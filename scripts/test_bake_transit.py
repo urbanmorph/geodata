@@ -592,3 +592,33 @@ def test_audit_counts_stops_by_mode_city_and_source():
     rows = [{'mode': 'bus', 'city': 'Goa', 'source': 'KTCL'}] * 2 + [{'mode': 'rail', 'city': 'AGRA', 'source': 'IR'},
                                                                      {'mode': 'rail', 'city': None, 'source': 'IR'}]
     assert b.audit_stops(rows) == {'bus | Goa | KTCL': 2, 'rail | None | IR': 2}
+
+
+def test_a_city_feed_keeps_its_home_state_stops_and_sends_its_interstate_stops_to_intercity():
+    """KTCL (Goa) runs buses into Karnataka and Maharashtra: those stops are intercity, not city bus (owner, 2026-11-28).
+    A stop with no state (just offshore) stays home."""
+    src = b.FEEDS['ktcl']['source']
+    rows = [{'stop_id': 'a', 'source': src, 'state': 'GOA', 'city': 'Goa'},
+            {'stop_id': 'b', 'source': src, 'state': 'KARNATAKA', 'city': 'Goa'},
+            {'stop_id': 'c', 'source': src, 'state': None, 'city': 'Goa'},
+            {'stop_id': 'd', 'source': 'Other', 'state': 'KARNATAKA', 'city': 'Hubballi'}]
+    kept, away = b.split_away_from_home(rows, src, 'GOA')
+    assert [r['stop_id'] for r in kept] == ['a', 'c', 'd']
+    assert [r['stop_id'] for r in away] == ['b']
+    # the feed's city does not describe a stop in another state
+    assert away[0]['city'] is None and rows[1]['city'] == 'Goa'
+
+
+def test_ktcl_names_its_home_state():
+    assert b.FEEDS['ktcl']['home_state'] == 'GOA'
+
+
+def test_intercity_bus_stands_credits_the_feeds_whose_interstate_stops_it_holds():
+    ktcl = b.FEEDS['ktcl']
+    assert ktcl in b._feeds_of('intercity_bus_stands') and ktcl in b._feeds_of('transit_stops')
+    assert 'Kadamba' in b.credit('intercity_bus_stands')
+
+
+def test_the_notes_say_where_ktcl_interstate_stops_went():
+    assert 'Karnataka and Maharashtra are in Intercity bus stands' in b.notes('transit_stops')
+    assert 'stops outside Goa' in b.notes('intercity_bus_stands')
