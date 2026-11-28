@@ -58,9 +58,27 @@ export type Catalog = {
  * that only the map uses. main.ts starts this fetch early (hover on a map link,
  * or a /view load) so it runs alongside the map chunk download.
  */
-export const getCatalog: () => Promise<Catalog> = memoRetry(() =>
-  fetch('/catalog.json').then((r) => {
+const loadCatalog = (init?: RequestInit): Promise<Catalog> =>
+  fetch('/catalog.json', init).then((r) => {
     // Shown to the reader ("failed to load layer: ..."), so plain words, no file name or status.
     if (!r.ok) throw new Error("couldn't load the layer list");
     return r.json() as Promise<Catalog>;
-  }));
+  });
+const firstCatalog = memoRetry(() => loadCatalog());
+// The copy fetched past the browser cache, once a layer was missing from the first: every caller gets it.
+let freshCatalog: Promise<Catalog> | null = null;
+
+export const getCatalog = (): Promise<Catalog> => freshCatalog ?? firstCatalog();
+
+/**
+ * The catalog with this layer in it, if the site has it. A browser may hold a
+ * day-old /catalog.json (stale-while-revalidate), without a layer published
+ * since: then ask once more past the browser cache (revalidated with the
+ * server), and keep that copy for everyone.
+ */
+export async function catalogHolding(layerId: string): Promise<Catalog> {
+  const cat = await getCatalog();
+  if (freshCatalog || cat.layers?.some((l) => l.id === layerId)) return cat;
+  freshCatalog = loadCatalog({ cache: 'no-cache' }).catch(() => cat);
+  return freshCatalog;
+}
