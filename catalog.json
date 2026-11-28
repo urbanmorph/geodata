@@ -12694,22 +12694,22 @@
       "id": "transit_stops",
       "level": "transit_stops",
       "source": "Indian Railways, OpenStreetMap and city transit feeds",
-      "rows": 63409,
+      "rows": 62828,
       "parquet": {
-        "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.a6d5c94c.parquet",
-        "bytes": 2878581
+        "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.e263e0b5.parquet",
+        "bytes": 2859977
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.8a64baee.geojson",
-        "bytes": 33898829
+        "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.3a46e7c3.geojson",
+        "bytes": 33594013
       },
       "kml": {
-        "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.6b27b9af.kml",
-        "bytes": 55316105
+        "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.28558f05.kml",
+        "bytes": 54819270
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.bc297eb6.shp.zip",
-        "bytes": 3522795
+        "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.c8d6a91b.shp.zip",
+        "bytes": 3489697
       },
       "licence": "ODbL-1.0",
       "attribution": {
@@ -12725,7 +12725,7 @@
       "category": "transport",
       "provenance": "curated",
       "fetched_at": "2026-11-27",
-      "notes": "Published under the Open Database License (ODbL 1.0): you may copy, change and share it if you credit \u00a9 OpenStreetMap contributors and the sources named here and share changed versions of the data under ODbL. One row per train, tram and city bus stop, with its mode: rail (every Indian Railways station in the Railway stations layer, ir_stations: CRIS via PM GatiShakti and the IR GIS portal, and Wikidata; CC BY 4.0, credit Indian Railways (CRIS); station_code is the railway's code), metro and rrts (the Metro and RRTS stations layer, urban_rail_stations, from OpenStreetMap), tram (Kolkata) and bus. There is no monorail row while the Mumbai Monorail is suspended. City bus stops come from these GTFS feeds (stops only, no timetables): BMTC GTFS (Vonter/bmtc-gtfs), ODbL-1.0, https://github.com/Vonter/bmtc-gtfs; PMPML GTFS (croyla/pmpml-gtfs), MIT-0, https://github.com/croyla/pmpml-gtfs; Mumbai region GTFS (croyla/mumbai-gtfs), MIT-0, https://github.com/croyla/mumbai-gtfs; Ahmedabad GTFS (croyla/amd-gtfs), MIT, https://github.com/croyla/amd-gtfs; CUMTA MTC GTFS (cumta.org), none stated (government data, republished with credit), https://cumta.tn.gov.in/; TGSRTC GTFS, Open Data Telangana (via reclaimchennai/tgsrtc), GODL-India, https://www.tgsrtc.telangana.gov.in/open-data; Kadamba Transport Corporation GTFS (ktclgoa.com), CC-BY-4.0, https://ktclgoa.com/gtfs/; Hubballi-Dharwad BRTS GTFS (croyla/hdbrts-gtfs), MIT, https://github.com/croyla/hdbrts-gtfs; Rajkot Rajpath GTFS (croyla/rrl-gtfs), MIT-0, https://github.com/croyla/rrl-gtfs; Davangere city bus GTFS (croyla/dvg-gtfs), MIT-0, https://github.com/croyla/dvg-gtfs; Calcutta Transport GTFS (arkodeepg/calcutta-transport), ODbL-1.0, https://github.com/arkodeepg/calcutta-transport. TGSRTC: only the stops of the official Hyderabad feed of Open Data Telangana (Government Open Data License India; \"Contains data provided by TGSRTC\"), read from the reclaimchennai/tgsrtc copy because the original download needs a form; the stops that copy adds from the TGSRTC bus tracker are left out. Kadamba (Goa): the feed's timetable ended in August 2025; its stops are kept, including those of its routes into Karnataka and Maharashtra. Navi Mumbai comes from the Mumbai region feed (NMMT). Kolkata: the bus, minibus and tram stops of the Calcutta Transport feed (its share autos, metro and suburban rail are left out; rail and metro rows come from the layers above). A city with a feed takes its bus stops from the feed only; OpenStreetMap (highway=bus_stop, or a bus platform) gives the stops of Delhi (NCT) and Kochi, inside the city's boundary layer (lgd_states, wards_kochi). The CUMTA feed is government data with no licence stated, republished with credit (bharatlas.com/about#sources-and-licensing); takedown on request. Intercity buses are in Intercity bus stands (intercity_bus_stands), ferries in Ferry and water metro stops (ferry_stops). state is the LGD state (lgd_states) the point falls in (empty for the few points on the coast or a river just outside that boundary). Every row names its source, source_licence and source_version (the feed's version or start date, or the OpenStreetMap extract date); stop_id is the feed's, osm_type and osm_id OpenStreetMap's. Names and positions are as published. For rail rows source_version is the ir_stations build date.",
+      "notes": "Published under the Open Database License (ODbL 1.0): you may copy, change and share it if you credit \u00a9 OpenStreetMap contributors and the sources named here and share changed versions of the data under ODbL. One row per train, tram and city bus stop, with its mode: rail (every Indian Railways station in the Railway stations layer, ir_stations: CRIS via PM GatiShakti and the IR GIS portal, and Wikidata; CC BY 4.0, credit Indian Railways (CRIS); station_code is the railway's code), metro and rrts (the Metro and RRTS stations layer, urban_rail_stations, from OpenStreetMap), tram (Kolkata) and bus. There is no monorail row while the Mumbai Monorail is suspended. City bus stops come from these GTFS feeds (stops only, no timetables): BMTC GTFS (Vonter/bmtc-gtfs), ODbL-1.0, https://github.com/Vonter/bmtc-gtfs; PMPML GTFS (croyla/pmpml-gtfs), MIT-0, https://github.com/croyla/pmpml-gtfs; Mumbai region GTFS (croyla/mumbai-gtfs), MIT-0, https://github.com/croyla/mumbai-gtfs; Ahmedabad GTFS (croyla/amd-gtfs), MIT, https://github.com/croyla/amd-gtfs; CUMTA MTC GTFS (cumta.org), none stated (government data, republished with credit), https://cumta.tn.gov.in/; TGSRTC GTFS, Open Data Telangana (via reclaimchennai/tgsrtc), GODL-India, https://www.tgsrtc.telangana.gov.in/open-data; Kadamba Transport Corporation GTFS (ktclgoa.com), CC-BY-4.0, https://ktclgoa.com/gtfs/; Hubballi-Dharwad BRTS GTFS (croyla/hdbrts-gtfs), MIT, https://github.com/croyla/hdbrts-gtfs; Rajkot Rajpath GTFS (croyla/rrl-gtfs), MIT-0, https://github.com/croyla/rrl-gtfs; Davangere city bus GTFS (croyla/dvg-gtfs), MIT-0, https://github.com/croyla/dvg-gtfs; Calcutta Transport GTFS (arkodeepg/calcutta-transport), ODbL-1.0, https://github.com/arkodeepg/calcutta-transport. TGSRTC: only the stops of the official Hyderabad feed of Open Data Telangana (Government Open Data License India; \"Contains data provided by TGSRTC\"), read from the reclaimchennai/tgsrtc copy because the original download needs a form; the stops that copy adds from the TGSRTC bus tracker are left out. Kadamba (Goa): the feed's timetable ended in August 2025; its stops in Goa are kept, and those of its routes into Karnataka and Maharashtra are in Intercity bus stands. Navi Mumbai comes from the Mumbai region feed (NMMT). Kolkata: the bus, minibus and tram stops of the Calcutta Transport feed (its share autos, metro and suburban rail are left out; rail and metro rows come from the layers above). A city with a feed takes its bus stops from the feed only; OpenStreetMap (highway=bus_stop, or a bus platform) gives the stops of Delhi (NCT) and Kochi, inside the city's boundary layer (lgd_states, wards_kochi). The CUMTA feed is government data with no licence stated, republished with credit (bharatlas.com/about#sources-and-licensing); takedown on request. Intercity buses are in Intercity bus stands (intercity_bus_stands), ferries in Ferry and water metro stops (ferry_stops). state is the LGD state (lgd_states) the point falls in (empty for the few points on the coast or a river just outside that boundary). Every row names its source, source_licence and source_version (the feed's version or start date, or the OpenStreetMap extract date); stop_id is the feed's, osm_type and osm_id OpenStreetMap's. Names and positions are as published. For rail rows source_version is the ir_stations build date.",
       "tags": [
         "public transport",
         "transit stops",
@@ -12768,7 +12768,7 @@
           "bus | Davangere | Davangere city bus GTFS (croyla/dvg-gtfs)": 146,
           "bus | Delhi | OpenStreetMap": 2539,
           "bus | Gandhinagar | Ahmedabad GTFS (croyla/amd-gtfs)": 74,
-          "bus | Goa | Kadamba Transport Corporation GTFS (ktclgoa.com)": 3255,
+          "bus | Goa | Kadamba Transport Corporation GTFS (ktclgoa.com)": 2674,
           "bus | Hubballi-Dharwad | Hubballi-Dharwad BRTS GTFS (croyla/hdbrts-gtfs)": 2332,
           "bus | Hyderabad | TGSRTC GTFS, Open Data Telangana (via reclaimchennai/tgsrtc)": 5177,
           "bus | Kalyan-Dombivli | Mumbai region GTFS (croyla/mumbai-gtfs)": 160,
@@ -12807,8 +12807,8 @@
         }
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.e96f7d55.pmtiles",
-        "bytes": 11896289
+        "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.31f7251e.pmtiles",
+        "bytes": 11810427
       }
     },
     {
@@ -12887,27 +12887,27 @@
       "id": "intercity_bus_stands",
       "level": "intercity_bus_stands",
       "source": "OpenStreetMap and KSRTC (croyla/ksrtc-gtfs)",
-      "rows": 5799,
+      "rows": 6349,
       "parquet": {
-        "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.e0b1d1b0.parquet",
-        "bytes": 334062
+        "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.8597f5fa.parquet",
+        "bytes": 353836
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.3696c3ae.geojson",
-        "bytes": 2610115
+        "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.8ccb52c2.geojson",
+        "bytes": 2879029
       },
       "kml": {
-        "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.acc4d925.kml",
-        "bytes": 4322928
+        "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.863ae808.kml",
+        "bytes": 4747445
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.2768be37.shp.zip",
-        "bytes": 378527
+        "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.bc3659c2.shp.zip",
+        "bytes": 409765
       },
       "licence": "ODbL-1.0",
       "attribution": {
         "primary": {
-          "name": "\u00a9 OpenStreetMap contributors; KSRTC Karnataka intercity GTFS (croyla/ksrtc-gtfs)",
+          "name": "\u00a9 OpenStreetMap contributors; Kadamba Transport Corporation GTFS (ktclgoa.com); KSRTC Karnataka intercity GTFS (croyla/ksrtc-gtfs)",
           "url": "https://www.openstreetmap.org/copyright"
         },
         "publisher": {
@@ -12918,7 +12918,7 @@
       "category": "transport",
       "provenance": "curated",
       "fetched_at": "2026-11-27",
-      "notes": "Published under the Open Database License (ODbL 1.0): you may copy, change and share it if you credit \u00a9 OpenStreetMap contributors and the sources named here and share changed versions of the data under ODbL. The stops of the KSRTC Karnataka intercity feed (KSRTC Karnataka intercity GTFS (croyla/ksrtc-gtfs), MIT-0, https://github.com/croyla/ksrtc-gtfs): bus stands and stops on its routes, some outside Karnataka (its timetable ran from August to September 2026; stops only). And every bus station in OpenStreetMap (amenity=bus_station), which also holds city bus stations and depots mapped as stations, leaving out anything mapped as disused or under construction. One row per place: points of one name within 300 m, or of any name within 50 m, are one, and an OpenStreetMap station within 200 m of a feed stop is that stop. state is the LGD state (lgd_states) the point falls in (empty for the few points on the coast or a river just outside that boundary). Every row names its source, source_licence and source_version (the feed's version or start date, or the OpenStreetMap extract date); stop_id is the feed's, osm_type and osm_id OpenStreetMap's. Names and positions are as published.",
+      "notes": "Published under the Open Database License (ODbL 1.0): you may copy, change and share it if you credit \u00a9 OpenStreetMap contributors and the sources named here and share changed versions of the data under ODbL. The stops of these feeds (Kadamba Transport Corporation GTFS (ktclgoa.com), CC-BY-4.0, https://ktclgoa.com/gtfs/; KSRTC Karnataka intercity GTFS (croyla/ksrtc-gtfs), MIT-0, https://github.com/croyla/ksrtc-gtfs): KSRTC Karnataka intercity, bus stands and stops on its routes, some outside Karnataka (its timetable ran from August to September 2026; stops only); and the Kadamba (Goa) feed's stops outside Goa, on its routes into Karnataka and Maharashtra (its stops in Goa are city bus stops, in Public transport stops). And every bus station in OpenStreetMap (amenity=bus_station), which also holds city bus stations and depots mapped as stations, leaving out anything mapped as disused or under construction. One row per place: points of one name within 300 m, or of any name within 50 m, are one, and an OpenStreetMap station within 200 m of a feed stop is that stop. state is the LGD state (lgd_states) the point falls in (empty for the few points on the coast or a river just outside that boundary). Every row names its source, source_licence and source_version (the feed's version or start date, or the OpenStreetMap extract date); stop_id is the feed's, osm_type and osm_id OpenStreetMap's. Names and positions are as published.",
       "tags": [
         "bus stands",
         "bus stations",
@@ -12947,12 +12947,13 @@
         "next_due": "2026-12-27",
         "audit_result": {
           "bus | None | KSRTC Karnataka intercity GTFS (croyla/ksrtc-gtfs)": 689,
-          "bus | None | OpenStreetMap": 5110
+          "bus | None | Kadamba Transport Corporation GTFS (ktclgoa.com)": 581,
+          "bus | None | OpenStreetMap": 5079
         }
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.b3e12e28.pmtiles",
-        "bytes": 2105143
+        "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.88843170.pmtiles",
+        "bytes": 2198279
       }
     }
   ],
