@@ -237,7 +237,7 @@ async function handleTool(name, args) {
   if (isReadTool(name)) {
     if (POINT_PROFILE_TOOLS.has(name) && !POINT_PROFILES) throw new Error(`Unknown tool: ${name}`);
     const req = readToolRequest(name, args);
-    return shapeReadResult(name, await callApi(req.path, req.params));
+    return shapeReadResult(name, await callApi(req.path, req.params), args);
   }
   switch (name) {
     // --- collect (authoring) ---

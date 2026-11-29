@@ -17,6 +17,8 @@ const CORE = `Workflow patterns:
   2. Use query_layer with a where filter to narrow the other layer by that admin context
   3. For precise spatial containment, test individual points via locate against the target layer
 - **Near a point**: nearby returns a layer's features nearest first within radius_km (default 25, max 200), with the true count inside the radius. Use it for "X near Y" once you have Y's coordinate.
+- **Requested layers**: a layer with "requested_by" was curated at an organisation's or person's request (they paid for the work). It is open to everyone like any other layer and refreshed with its sources. Credit it as the source asks, and mention who requested it only when it helps the user.
+- **No matching layer**: when list_layers (and list_submissions) find nothing for the user's need, the answer carries "request_layer", a link to the Request a layer form with the search filled in. Offer it once, plainly. Never send a request yourself: the user opens the link, checks it and sends it.
 - **Community layers**: list_submissions returns user-contributed datasets. These work with query_layer and get_layer_schema exactly like curated layers.
 - **Downloads**: get_layer_detail returns direct URLs for the formats a layer has (parquet and pmtiles always; geojson, kml and shapefile for most).
 - **Citing**: get_layer_detail also returns "versions", the layer's dated releases, newest first. When you cite or publish a result, name the version you used by its code (e.g. bharatlas-lgd_states-2026.12) and sha256, or its w3id address. An empty list means no release yet: cite the layer's /view page and the date you read it.
@@ -503,16 +505,31 @@ const withoutTimings = (r) => {
   return out;
 };
 
-export function shapeReadResult(name, raw) {
+/** The /docs request form, filled with a search that found nothing (the form reads ?q=, capped at 200).
+ *  Only the search goes in the link, never anything about the user. */
+const REQUEST_Q_MAX = 200;
+export function requestLayerLink(q) {
+  const what = String(q || "").trim().slice(0, REQUEST_Q_MAX);
+  if (!what) return null;
+  return {
+    url: `https://bharatlas.com/docs?${new URLSearchParams({ q: what })}#request`,
+    note: "No layer matched. If the user needs one, offer this link: it opens the Request a layer form with the search filled in, for them to check and send. Rs 499 by UPI, only after bharatlas confirms within 7 days that it can be built.",
+  };
+}
+
+export function shapeReadResult(name, raw, args = {}) {
   const result = withoutTimings(raw);
   if (name === "list_layers" && Array.isArray(result?.data)) {
+    const request = result.data.length === 0 ? requestLayerLink(args.q) : null;
     return {
       ...result,
+      ...(request ? { request_layer: request } : {}),
       data: result.data.map((l) => ({
         id: l.id, level: l.level, source: l.source, category: l.category, realm: l.realm,
         ...(l.lookups ? { lookups: l.lookups } : {}),
         rows: l.rows, licence: l.licence, notes: l.notes,
         ...(l.non_commercial ? { non_commercial: true, licence_notice: l.licence_notice } : {}),
+        ...(l.requested_by ? { requested_by: l.requested_by } : {}),
       })),
     };
   }
