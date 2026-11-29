@@ -273,3 +273,8 @@ def test_the_je_list_matches_its_annexure_counts():
         text = re.sub(r'\s+', ' ', src.read_text(errors='replace'))
         for r in rows:
             assert r['district'] in text, r['district']
+
+
+def test_every_summary_ends_at_a_sentence():
+    for layer_id in d.LAYERS:
+        assert d.short(d.notes(layer_id, {'rows': 2, 'mapped': 2})).endswith('.'), layer_id

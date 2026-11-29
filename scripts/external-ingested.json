@@ -3370,7 +3370,7 @@
     "level": "odop_districts",
     "category": "boundaries",
     "source": "Department for Promotion of Industry and Internal Trade (One District One Product list, V32)",
-    "description": "The One District One Product list of the Department for Promotion of Industry and Internal Trade (version 32, 19 August 2025): 1,243 products in about 775 districts, one row per district with its product in each category (primary, secondary, tertiary, others; several joined with a semicolon) and the",
+    "description": "The One District One Product list of the Department for Promotion of Industry and Internal Trade (version 32, 19 August 2025): 1,243 products in about 775 districts.",
     "unit": "districts",
     "features": 776,
     "license": "CC0-1.0",
@@ -3381,7 +3381,7 @@
     "pmtiles_bytes": 9427131,
     "source_url": "https://www.indianembassyalgiers.gov.in/content/odop_product_list-Aug-2025.pdf",
     "source_org": "Department for Promotion of Industry and Internal Trade (One District One Product list, V32)",
-    "notes": "The One District One Product list of the Department for Promotion of Industry and Internal Trade (version 32, 19 August 2025): 1,243 products in about 775 districts, one row per district with its product in each category (primary, secondary, tertiary, others; several joined with a semicolon) and their sectors (agriculture, handloom, handicraft, food processing and others). Drawn on today's LGD districts; the list names a district as DPIIT writes it. 3 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+    "notes": "The One District One Product list of the Department for Promotion of Industry and Internal Trade (version 32, 19 August 2025): 1,243 products in about 775 districts. Each row is a district with its product in each category (primary, secondary, tertiary, others; several joined with a semicolon) and their sectors (agriculture, handloom, handicraft, food processing and others). Drawn on today's LGD districts; the list names a district as DPIIT writes it. 3 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
     "tags": [
       "One District One Product",
       "ODOP",

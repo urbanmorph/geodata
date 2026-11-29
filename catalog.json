@@ -1355,7 +1355,7 @@
     "odop_districts": {
       "label": "One District One Product",
       "unit": "districts",
-      "description": "The One District One Product list of the Department for Promotion of Industry and Internal Trade (version 32, 19 August 2025): 1,243 products in about 775 districts, one row per district with its product in each category (primary, secondary, tertiary, others; several joined with a semicolon) and the"
+      "description": "The One District One Product list of the Department for Promotion of Industry and Internal Trade (version 32, 19 August 2025): 1,243 products in about 775 districts."
     },
     "filariasis_districts": {
       "label": "Lymphatic filariasis endemic districts",
@@ -13368,7 +13368,7 @@
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-11-29T17:46:44+00:00",
-      "notes": "The One District One Product list of the Department for Promotion of Industry and Internal Trade (version 32, 19 August 2025): 1,243 products in about 775 districts, one row per district with its product in each category (primary, secondary, tertiary, others; several joined with a semicolon) and their sectors (agriculture, handloom, handicraft, food processing and others). Drawn on today's LGD districts; the list names a district as DPIIT writes it. 3 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+      "notes": "The One District One Product list of the Department for Promotion of Industry and Internal Trade (version 32, 19 August 2025): 1,243 products in about 775 districts. Each row is a district with its product in each category (primary, secondary, tertiary, others; several joined with a semicolon) and their sectors (agriculture, handloom, handicraft, food processing and others). Drawn on today's LGD districts; the list names a district as DPIIT writes it. 3 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
       "tags": [
         "One District One Product",
         "ODOP",

@@ -795,7 +795,7 @@ def notes(layer_id: str, s: dict) -> str:
             'carries 583.'),
         'odop_districts': (
             'The One District One Product list of the Department for Promotion of Industry and Internal Trade '
-            '(version 32, 19 August 2025): 1,243 products in about 775 districts, one row per district with its '
+            '(version 32, 19 August 2025): 1,243 products in about 775 districts. Each row is a district with its '
             'product in each category (primary, secondary, tertiary, others; several joined with a semicolon) '
             'and their sectors (agriculture, handloom, handicraft, food processing and others). Drawn on '
             'today\'s LGD districts; the list names a district as DPIIT writes it.'),
