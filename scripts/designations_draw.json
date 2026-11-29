@@ -1,5 +1,5 @@
 {
- "_comment": "How a listed place is drawn when its name does not match a boundary by itself: keyed 'state|name' as the list writes them, per layer or for every layer ('*'). soi: Survey of India districts (about 2020) by their exact name, or '*' for the whole state; districts: today's LGD districts; blocks: LGD blocks; ulbs: Swachh Bharat Mission ULB names; unmapped: a reason. Each entry was checked by hand (2026-11-29).",
+ "_comment": "How a listed place is drawn when its name does not match a boundary by itself: keyed 'state|name' as the list writes them, per layer or for every layer ('*'). soi: Survey of India districts (about 2020) by their exact name, or '*' for the whole state; districts: today's LGD districts; blocks: LGD blocks; ulbs: Swachh Bharat Mission ULB names; qid: a city's Wikidata item; ulb_point: a point inside an SBM ULB (where Wikidata's point is wrong); search: another name to look up; unmapped: a reason. Each entry was checked by hand (2026-11-29).",
  "*": {
   "Jharkhand|PurbiSinghbhum": {
    "soi": [
@@ -123,6 +123,58 @@
     "AYODHYA"
    ],
    "note": "Faizabad is now Ayodhya"
+  },
+  "Bihar|Biharsharif": {
+   "qid": "Q2308343"
+  },
+  "Chhattisgarh|Atal Nagar": {
+   "qid": "Q6983051",
+   "note": "Atal Nagar-Nava Raipur"
+  },
+  "Delhi|NDMC": {
+   "qid": "Q987",
+   "note": "the New Delhi Municipal Council area, shown at New Delhi"
+  },
+  "Karnataka|Shivamogga": {
+   "qid": "Q281796"
+  },
+  "Lakshadweep|Kavaratti": {
+   "qid": "Q271287",
+   "note": "Kavaratti, the island town"
+  },
+  "Madhya Pradesh|Indore": {
+   "qid": "Q66616"
+  },
+  "Telangana|Greater Warangal": {
+   "qid": "Q25563103",
+   "note": "Greater Warangal, shown at Warangal city"
+  },
+  "West Bengal|New Town Kolkata": {
+   "qid": "Q26236372",
+   "note": "New Town (Rajarhat), Kolkata"
+  },
+  "Puducherry|Puducherry": {
+   "qid": "Q639421",
+   "note": "Puducherry (Pondicherry) city"
+  },
+  "Andhra Pradesh|Tirupati": {
+   "qid": "Q1436816"
+  },
+  "Karnataka|Davanagere": {
+   "qid": "Q519486"
+  },
+  "Madhya Pradesh|Sagar": {
+   "qid": "Q1006355"
+  },
+  "Rajasthan|Ajmer": {
+   "qid": "Q200049"
+  },
+  "Punjab|Sultanpur Lodhi": {
+   "qid": "Q2545249"
+  },
+  "Gujarat|Dahod": {
+   "ulb_point": "DAHOD",
+   "note": "Wikidata's point for Dahod lies about 35 km south, in Madhya Pradesh; drawn inside the city's SBM boundary"
   }
  },
  "ncr_districts": {

@@ -132,3 +132,55 @@ def test_the_summary_ends_at_a_sentence():
     text = 'One sentence here. ' * 30
     assert d.short(text).endswith('here.') and len(d.short(text)) <= 300
     assert d.short('Short.') == 'Short.'
+
+
+# Cities: points from Wikidata (CC0), found by name within their state; a city with several matching items
+# takes the most populous and says so; rules can search another name or pin an item.
+
+def test_the_smart_cities_table_drops_its_summary_rows():
+    raw = [{'records': [
+        {'sl__no_': '1', 'city_name': 'Port Blair', 'state_ut': 'Andaman and Nicobar Islands'},
+        {'sl__no_': '13', 'city_name': 'Chandigarh', 'state_ut': 'Chandigarh'},
+        {'sl__no_': 'Total', 'city_name': 'Total', 'state_ut': 'Total'},
+        {'sl__no_': 'Non-Selected Smart Cities', 'city_name': 'Non-Selected Smart Cities',
+         'state_ut': 'Non-Selected Smart Cities'},
+        {'sl__no_': 'Sultanpur Lodhi', 'city_name': 'Sultanpur Lodhi', 'state_ut': 'Sultanpur Lodhi'}]}]
+    rows = d.listed_rows('smart_cities', raw)
+    assert [(r['state'], r['city']) for r in rows] == [
+        ('Andaman and Nicobar Islands', 'Port Blair'), ('Chandigarh', 'Chandigarh'), ('Punjab', 'Sultanpur Lodhi')]
+    assert rows[2]['listed_as'] == 'Sultanpur Lodhi (funded outside the 100 cities)'
+
+
+def test_a_city_point_is_the_one_wikidata_item_or_the_most_populous():
+    one = [{'qid': 'Q1', 'label': 'Pune', 'lon': 73.8, 'lat': 18.5, 'pop': 6200000}]
+    assert d.choose_point(one) == {**one[0], 'of': 1}
+    two = one + [{'qid': 'Q2', 'label': 'Pune', 'lon': 74.0, 'lat': 18.0, 'pop': 900},
+                 {'qid': 'Q1', 'label': 'Pune', 'lon': 73.9, 'lat': 18.6, 'pop': 6200000}]
+    assert d.choose_point(two)['qid'] == 'Q1' and d.choose_point(two)['of'] == 2
+    assert d.choose_point([]) is None
+
+
+def test_a_city_is_drawn_from_its_cached_point_or_left_unmapped():
+    cache = {'Maharashtra|Pune': [{'qid': 'Q1', 'label': 'Pune', 'lon': 73.8, 'lat': 18.5, 'pop': 1}],
+             'Gujarat|Nowhere': [],
+             'qid|Q9': [{'qid': 'Q9', 'label': 'New Town', 'lon': 88.4, 'lat': 22.6, 'pop': None}]}
+    assert d.draw_city({'state': 'Maharashtra', 'city': 'Pune'}, cache, {}, 'smart_cities') == \
+        {'parts': [('wikidata_points', 'Q1')], 'drawn_as': 'Pune (Wikidata Q1)', 'note': ''}
+    assert 'why' in d.draw_city({'state': 'Gujarat', 'city': 'Nowhere'}, cache, {}, 'smart_cities')
+    rules = {'*': {'West Bengal|New Town Kolkata': {'qid': 'Q9', 'note': 'New Town, Kolkata'}}}
+    out = d.draw_city({'state': 'West Bengal', 'city': 'New Town Kolkata'}, cache, rules, 'smart_cities')
+    assert out['parts'] == [('wikidata_points', 'Q9')] and out['note'] == 'New Town, Kolkata'
+
+
+def test_city_lookups_name_the_state_as_wikidata_does():
+    assert d.wikidata_state('Daman and Diu') == 'Dadra and Nagar Haveli and Daman and Diu'
+    assert d.wikidata_state('Odisha') == 'Odisha'
+
+
+def test_a_city_with_a_wrong_wikidata_point_is_placed_inside_its_ulb():
+    cache = {'ulb|DAHOD': [{'qid': 'ulb33', 'label': 'Dahod', 'lon': 74.26, 'lat': 22.84, 'pop': None}]}
+    rules = {'*': {'Gujarat|Dahod': {'ulb_point': 'DAHOD', 'note': 'moved'}}}
+    out = d.draw_city({'state': 'Gujarat', 'city': 'Dahod'}, cache, rules, 'smart_cities')
+    assert out == {'parts': [('wikidata_points', 'ulb33')],
+                   'drawn_as': 'Dahod (inside its Swachh Bharat Mission boundary)', 'note': 'moved'}
+    assert d.city_lookups([{'state': 'Gujarat', 'city': 'Dahod'}], rules, 'smart_cities') == [('ulb|DAHOD', None)]

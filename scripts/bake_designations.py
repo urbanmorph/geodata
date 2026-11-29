@@ -57,6 +57,8 @@ DATAGOV = {'aspirational_districts': ['6a5f780a-2b94-43ac-bbb6-a684eaa15b74'],
            'hriday_cities': ['21b7ad57-ec17-45c4-b8f6-8defbc3faf45']}
 JJM_VVP = 'https://ejalshakti.gov.in/JJM/JJMReports/pr_area/rpt_pr_area_vibrant_village.aspx'
 JJM_BUTTON = 'ctl00$CPHPage$btnDownload'
+# Cities are points from Wikidata: SBM has no boundary for about 40 of them (Pune, Kochi, Varanasi, Guwahati).
+CITY_LAYERS = ('smart_cities', 'hriday_cities')
 GEO_LAYERS = ('lgd_districts', 'lgd_subdistricts', 'lgd_blocks', 'sbm_ulbs', 'soi_districts')
 # The district boundaries a list is drawn on: lists from 2015 to 2018 on Survey of India's districts of about
 # 2020 (before the 2021 to 2023 splits in Andhra Pradesh, Sikkim, Rajasthan, Chhattisgarh and Assam), falling
@@ -136,6 +138,7 @@ def fetch(refresh: bool = False) -> None:
     for layer_id in DATAGOV:
         pipeline.log(f'{layer_id}: {fetch_datagov(layer_id, refresh)}')
     pipeline.log(f'vibrant_villages: {fetch_jjm(refresh)}')
+    pipeline.log(f'city points: {fetch_city_points(refresh)}')
     import bake_formats
     for layer in GEO_LAYERS:
         dest = RAW / 'geo' / f'{layer}.parquet'
@@ -178,10 +181,14 @@ def listed_rows(layer_id: str, raw: dict) -> list[dict]:
     if layer_id == 'smart_cities':
         out = []
         for r in raw[0]['records']:
-            if is_total(r) or not _field(r, 'city_name'):
+            city = _field(r, 'city_name')
+            if is_total(r) or not city or city.startswith('Non-Selected'):
                 continue
             num = {k: v for k, v in r.items() if k not in ('sl__no_', 'city_name', 'state_ut')}
-            out.append({'state': _field(r, 'state_ut'), 'city': _field(r, 'city_name'), **num})
+            # The table lists Sultanpur Lodhi (Punjab) after the 100 cities, with its state cell left as its name.
+            extra = not str(r.get('sl__no_', '')).strip().isdigit()   # its row number cell holds its name too
+            out.append({'state': 'Punjab' if extra else _field(r, 'state_ut'), 'city': city,
+                        'listed_as': f'{city} (funded outside the 100 cities)' if extra else city, **num})
         return out
     if layer_id == 'hriday_cities':
         out = []
@@ -203,6 +210,126 @@ def load_listed(layer_id: str) -> list[dict]:
     if layer_id == 'vibrant_village_blocks':
         return vvp_blocks(read_csv(RAW / 'vibrant_villages.csv'))
     return read_csv(LISTS / f'{layer_id}.csv')
+
+
+# ── city points (Wikidata, CC0) ──────────────────────────────────────────────
+
+WIKIDATA = 'https://query.wikidata.org/sparql'
+WD_CACHE = RAW / 'wikidata_cities.json'      # 'state|name' or 'qid|Q..' -> the items found (raw answers)
+WD_UA = 'bharatlas-bake/1.0 (https://bharatlas.com)'
+WD_STATES = {'Daman and Diu': 'Dadra and Nagar Haveli and Daman and Diu',
+             'Dadra and Nagar Haveli': 'Dadra and Nagar Haveli and Daman and Diu'}
+# A settlement (Q486972 or a subclass) in India with coordinates, named so (label or alias), inside the state.
+WD_BY_NAME = '''SELECT DISTINCT ?item ?itemLabel ?coord ?pop WHERE {
+  { ?item rdfs:label "%(name)s"@en } UNION { ?item skos:altLabel "%(name)s"@en }
+  ?item wdt:P17 wd:Q668; wdt:P625 ?coord; wdt:P31/wdt:P279* wd:Q486972; wdt:P131+ ?st.
+  ?st rdfs:label "%(state)s"@en .
+  OPTIONAL { ?item wdt:P1082 ?pop }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+} LIMIT 50'''
+WD_BY_QID = '''SELECT ?item ?itemLabel ?coord ?pop WHERE {
+  VALUES ?item { wd:%(qid)s } ?item wdt:P625 ?coord. OPTIONAL { ?item wdt:P1082 ?pop }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}'''
+POINT = re.compile(r'Point\(([-0-9.]+) ([-0-9.]+)\)')
+
+
+def wikidata_state(state: str) -> str:
+    return WD_STATES.get(state_of(state), state_of(state))
+
+
+def wikidata_query(sparql: str) -> list[dict]:
+    url = WIKIDATA + '?' + urllib.parse.urlencode({'query': sparql, 'format': 'json'})
+    req = urllib.request.Request(url, headers={'User-Agent': WD_UA})
+    body = pipeline.with_retries(lambda: urllib.request.urlopen(req, timeout=90).read())
+    out = []
+    for b in json.loads(body)['results']['bindings']:
+        m = POINT.match(b['coord']['value'])
+        if m:
+            pop = b.get('pop', {}).get('value')
+            out.append({'qid': b['item']['value'].rsplit('/', 1)[1], 'label': b['itemLabel']['value'],
+                        'lon': float(m.group(1)), 'lat': float(m.group(2)), 'pop': float(pop) if pop else None})
+    return out
+
+
+def city_lookups(listed: list[dict], rules: dict, layer_id: str) -> list[tuple[str, str]]:
+    """The (cache key, SPARQL) each listed city needs: its rule's item or other name, else its own name."""
+    out = []
+    for r in listed:
+        rule = rule_for(rules, layer_id, r['state'], r['city']) or {}
+        if 'ulb_point' in rule:   # Wikidata's point is wrong: a point inside the city's SBM boundary
+            out.append((f"ulb|{rule['ulb_point']}", None))
+        elif 'qid' in rule:
+            out.append((f"qid|{rule['qid']}", WD_BY_QID % {'qid': rule['qid']}))
+        elif 'unmapped' not in rule:
+            name = rule.get('search', r['city'])
+            out.append((f"{state_of(r['state'])}|{name}",
+                        WD_BY_NAME % {'name': name.replace('"', ''), 'state': wikidata_state(r['state'])}))
+    return out
+
+
+def fetch_city_points(refresh: bool = False) -> Path:
+    """Each city's Wikidata items, saved after every answer (a stopped run continues; a rerun asks nothing)."""
+    cache = json.loads(WD_CACHE.read_text()) if WD_CACHE.exists() and not refresh else {}
+    rules = json.loads(DRAW.read_text())
+    for layer_id in CITY_LAYERS:
+        for key, sparql in city_lookups(load_listed(layer_id), rules, layer_id):
+            if key not in cache:
+                cache[key] = ulb_point(key.split('|', 1)[1]) if sparql is None else wikidata_query(sparql)
+                pipeline.write_json(WD_CACHE, cache)
+                pipeline.log(f'  {key}: {len(cache[key])} found')
+    return WD_CACHE
+
+
+def ulb_point(name: str) -> list[dict]:
+    """A point inside the one SBM urban local body of this exact name."""
+    con = pipeline.make_con()
+    con.execute('LOAD spatial')
+    hits = con.execute(f"SELECT objectid, ST_X(p), ST_Y(p) FROM (SELECT objectid, ST_PointOnSurface(geometry) p "
+                       f"FROM '{RAW}/geo/sbm_ulbs.parquet' WHERE ulbnm = ?)", [name]).fetchall()
+    if len(hits) != 1:
+        raise ValueError(f'designations_draw.json: ULB {name!r} matches {len(hits)}')
+    oid, lon, lat = hits[0]
+    return [{'qid': f'ulb{oid}', 'label': name.title(), 'lon': lon, 'lat': lat, 'pop': None}]
+
+
+def choose_point(found: list[dict]) -> dict | None:
+    """One point for a city: its single item, or the most populous of several (of says how many)."""
+    if not found:
+        return None
+    items: dict[str, dict] = {}
+    for f in found:
+        items.setdefault(f['qid'], f)
+    best = max(items.values(), key=lambda f: (f['pop'] or 0, -int(re.sub(r'\D', '', f['qid']) or 0)))
+    return {**best, 'of': len(items)}
+
+
+def draw_city(row: dict, cache: dict, rules: dict, layer_id: str) -> dict:
+    rule = rule_for(rules, layer_id, row['state'], row['city']) or {}
+    if 'unmapped' in rule:
+        return {'why': rule['unmapped']}
+    key = (f"ulb|{rule['ulb_point']}" if 'ulb_point' in rule else f"qid|{rule['qid']}" if 'qid' in rule
+           else f"{state_of(row['state'])}|{rule.get('search', row['city'])}")
+    p = choose_point(cache.get(key, []))
+    if not p:
+        return {'why': 'no Wikidata settlement of this name found in its state'}
+    shared = f"{p['of']} Wikidata places share the name; the most populous is used" if p['of'] > 1 else ''
+    note = rule.get('note', '') or shared
+    where = f"Wikidata {p['qid']}" if p['qid'].startswith('Q') else 'inside its Swachh Bharat Mission boundary'
+    return {'parts': [('wikidata_points', p['qid'])], 'drawn_as': f"{p['label']} ({where})", 'note': note}
+
+
+def write_city_points(cache: dict) -> Path:
+    """Every chosen point, as the shape table write_layer joins (code = the Wikidata id)."""
+    pts = {p['qid']: p for p in (choose_point(v) for v in cache.values()) if p}
+    out = RAW / 'geo' / 'wikidata_points.parquet'
+    rows = RAW / 'geo' / 'wikidata_points.json'
+    rows.write_text(json.dumps([{'qid': q, 'lon': p['lon'], 'lat': p['lat']} for q, p in sorted(pts.items())]))
+    con = pipeline.make_con()
+    con.execute('LOAD spatial')
+    con.execute(f"COPY (SELECT qid, ST_Point(lon, lat) AS geometry FROM read_json_auto('{rows}')) "
+                f"TO '{out}' (FORMAT PARQUET)")
+    return out
 
 
 # ── matching ─────────────────────────────────────────────────────────────────
@@ -381,12 +508,15 @@ def resolve_rule(rule: dict, state: str, geo: Geo) -> dict:
     return {'parts': parts, 'drawn_as': '; '.join(names), 'note': rule.get('note', '')}
 
 
-def place_rows(layer_id: str, listed: list[dict], geo: Geo, rules: dict) -> tuple[list[dict], dict[int, list]]:
+def place_rows(layer_id: str, listed: list[dict], geo: Geo, rules: dict,
+               cities: dict | None = None) -> tuple[list[dict], dict[int, list]]:
     """The layer's rows (list columns + drawn_as, mapped, why_unmapped, note) and each row's parts."""
     rows, parts = [], {}
     for i, r in enumerate(listed):
         rule = rule_for(rules, layer_id, r['state'], r.get('block') or r.get('district') or r.get('city'))
-        if rule is not None:
+        if layer_id in CITY_LAYERS:
+            d = draw_city(r, cities or {}, rules, layer_id)
+        elif rule is not None:
             d = resolve_rule(rule, r['state'], geo)
         else:
             d = draw_block(r, geo) if layer_id == 'vibrant_village_blocks' else draw_place(layer_id, r, geo, {})
@@ -399,12 +529,10 @@ def place_rows(layer_id: str, listed: list[dict], geo: Geo, rules: dict) -> tupl
 
 # ── bake ─────────────────────────────────────────────────────────────────────
 
-LAYERS = ['aspirational_districts', 'bbbp_districts', 'lwe_districts', 'ncr_districts', 'vibrant_village_blocks']
-# Fetched and matched but not baked yet: SBM has no boundary for about 40 of the cities (Pune, Kochi, Varanasi,
-# Guwahati, Madurai), so these wait for city points.
-HELD = ['smart_cities', 'hriday_cities']
+LAYERS = ['aspirational_districts', 'bbbp_districts', 'lwe_districts', 'ncr_districts', 'vibrant_village_blocks',
+          'smart_cities', 'hriday_cities']
 KEY_SQL = {'lgd_districts': 'dist_lgd', 'lgd_subdistricts': 'subdt_lgd', 'lgd_blocks': 'block_lgd',
-           'sbm_ulbs': 'objectid', 'soi_districts': "STATE || '|' || District"}
+           'sbm_ulbs': 'objectid', 'soi_districts': "STATE || '|' || District", 'wikidata_points': 'qid'}
 TILE_FIELDS = {'aspirational_districts': ['district', 'state'], 'bbbp_districts': ['district', 'state', 'phase'],
                'smart_cities': ['city', 'state'], 'hriday_cities': ['city', 'state'],
                'lwe_districts': ['district', 'state', 'category'], 'ncr_districts': ['district', 'state', 'sub_region'],
@@ -449,8 +577,11 @@ def bake(only: list[str] | None = None) -> dict:
     rules = json.loads(DRAW.read_text())
     summary_path = OUT / 'summary.json'
     summary = json.loads(summary_path.read_text()) if summary_path.exists() else {}
+    cities = json.loads(WD_CACHE.read_text()) if WD_CACHE.exists() else {}
+    if cities:
+        write_city_points(cities)
     for layer_id in only or LAYERS:
-        rows, parts = place_rows(layer_id, load_listed(layer_id), geo, rules)
+        rows, parts = place_rows(layer_id, load_listed(layer_id), geo, rules, cities)
         unmapped = [f"{r['state']}|{r.get('district') or r.get('city') or r.get('village')}: {r['why_unmapped']}"
                     for r in rows if not r['mapped']]
         pipeline.log('\n  '.join([f'{layer_id}: {len(rows)} rows, {len(unmapped)} unmapped', *unmapped]))
@@ -511,12 +642,14 @@ def notes(layer_id: str, s: dict) -> str:
         'smart_cities': (
             'The cities of the Smart Cities Mission with central funds claimed and used and their '
             'projects (total, completed, under way; Rs crore), as on 1 March 2026, from a Rajya Sabha answer on '
-            'data.gov.in. Each city is drawn as its urban local body (Swachh Bharat Mission boundaries); a mission '
-            'area can be smaller (an area-based development zone) or a new town.'),
+            'data.gov.in; the table also lists Sultanpur Lodhi, funded outside the 100 cities. Each city is a '
+            'point from Wikidata (CC0), found by its name in its state; drawn_as names the Wikidata item and note '
+            'records a name looked up another way. A mission area can be smaller than the city (an area-based '
+            'development zone) or a new town.'),
         'hriday_cities': (
             'The 12 heritage cities of the National Heritage City Development and Augmentation Yojana '
-            '(HRIDAY, 2015 to 2019), with funds allocated, released and used (Rs crore), from a Rajya Sabha answer on '
-            'data.gov.in. Each city is drawn as its urban local body.'),
+            '(HRIDAY, 2015 to 2019), with funds allocated, released and used (Rs crore), from a Rajya Sabha '
+            'answer on data.gov.in. Each city is a point from Wikidata (CC0), found by its name in its state.'),
         'lwe_districts': (
             'The Left Wing Extremism affected districts the Ministry of Home Affairs named in April '
             '2025: 6 most affected, 6 districts of concern and 6 other affected districts (PIB backgrounder, 10 '

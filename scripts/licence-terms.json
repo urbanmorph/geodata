@@ -160,7 +160,9 @@
     "nin_health_facilities",
     "atal_bhujal_wells",
     "aspirational_districts",
-    "bbbp_districts"
+    "bbbp_districts",
+    "smart_cities",
+    "hriday_cities"
    ],
    "sha256": "794528c6a32560fbb1a714c78d907bb4c3aab31340f0437c92a15505f1f9c5e4"
   },

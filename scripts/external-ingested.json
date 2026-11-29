@@ -3312,5 +3312,56 @@
       "villages",
       "scheme"
     ]
+  },
+  {
+    "id": "smart_cities",
+    "name": "Smart Cities",
+    "level": "smart_cities",
+    "category": "boundaries",
+    "source": "Ministry of Housing and Urban Affairs, via data.gov.in",
+    "description": "The cities of the Smart Cities Mission with central funds claimed and used and their projects (total, completed, under way; Rs crore), as on 1 March 2026, from a Rajya Sabha answer on data.gov.in; the table also lists Sultanpur Lodhi, funded outside the 100 cities.",
+    "unit": "cities",
+    "features": 101,
+    "license": "GODL-India",
+    "r2_prefix": "boundaries/designations",
+    "parquet_file": "smart_cities.66dafa66.parquet",
+    "parquet_bytes": 13234,
+    "pmtiles_file": "smart_cities.0d0aafdc.pmtiles",
+    "pmtiles_bytes": 3210,
+    "source_url": "https://www.data.gov.in/",
+    "source_org": "Ministry of Housing and Urban Affairs, via data.gov.in",
+    "notes": "The cities of the Smart Cities Mission with central funds claimed and used and their projects (total, completed, under way; Rs crore), as on 1 March 2026, from a Rajya Sabha answer on data.gov.in; the table also lists Sultanpur Lodhi, funded outside the 100 cities. Each city is a point from Wikidata (CC0), found by its name in its state; drawn_as names the Wikidata item and note records a name looked up another way. A mission area can be smaller than the city (an area-based development zone) or a new town. A compilation for reference: the government's own list prevails.",
+    "tags": [
+      "Smart Cities Mission",
+      "cities",
+      "urban",
+      "scheme",
+      "funds"
+    ]
+  },
+  {
+    "id": "hriday_cities",
+    "name": "HRIDAY heritage cities",
+    "level": "hriday_cities",
+    "category": "boundaries",
+    "source": "Ministry of Housing and Urban Affairs, via data.gov.in",
+    "description": "The 12 heritage cities of the National Heritage City Development and Augmentation Yojana (HRIDAY, 2015 to 2019), with funds allocated, released and used (Rs crore), from a Rajya Sabha answer on data.gov.in. Each city is a point from Wikidata (CC0), found by its name in its state.",
+    "unit": "cities",
+    "features": 12,
+    "license": "GODL-India",
+    "r2_prefix": "boundaries/designations",
+    "parquet_file": "hriday_cities.db1a3851.parquet",
+    "parquet_bytes": 3649,
+    "pmtiles_file": "hriday_cities.ddb75557.pmtiles",
+    "pmtiles_bytes": 1127,
+    "source_url": "https://www.data.gov.in/",
+    "source_org": "Ministry of Housing and Urban Affairs, via data.gov.in",
+    "notes": "The 12 heritage cities of the National Heritage City Development and Augmentation Yojana (HRIDAY, 2015 to 2019), with funds allocated, released and used (Rs crore), from a Rajya Sabha answer on data.gov.in. Each city is a point from Wikidata (CC0), found by its name in its state. A compilation for reference: the government's own list prevails.",
+    "tags": [
+      "HRIDAY",
+      "heritage cities",
+      "urban",
+      "scheme"
+    ]
   }
 ]

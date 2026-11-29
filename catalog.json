@@ -1341,6 +1341,16 @@
       "label": "Vibrant Villages Programme blocks",
       "unit": "blocks",
       "description": "The blocks holding the villages of the Vibrant Villages Programme (phase 1, northern land border), as the Jal Jeevan Mission priority-areas report lists them: each block with its listed villages, their LGD village codes, and the report's household and tap connection counts."
+    },
+    "smart_cities": {
+      "label": "Smart Cities",
+      "unit": "cities",
+      "description": "The cities of the Smart Cities Mission with central funds claimed and used and their projects (total, completed, under way; Rs crore), as on 1 March 2026, from a Rajya Sabha answer on data.gov.in; the table also lists Sultanpur Lodhi, funded outside the 100 cities."
+    },
+    "hriday_cities": {
+      "label": "HRIDAY heritage cities",
+      "unit": "cities",
+      "description": "The 12 heritage cities of the National Heritage City Development and Augmentation Yojana (HRIDAY, 2015 to 2019), with funds allocated, released and used (Rs crore), from a Rajya Sabha answer on data.gov.in. Each city is a point from Wikidata (CC0), found by its name in its state."
     }
   },
   "level_order": [
@@ -1520,7 +1530,9 @@
     "bbbp_districts",
     "lwe_districts",
     "ncr_districts",
-    "vibrant_village_blocks"
+    "vibrant_village_blocks",
+    "smart_cities",
+    "hriday_cities"
   ],
   "layers": [
     {
@@ -13212,6 +13224,95 @@
         "villages",
         "scheme"
       ]
+    },
+    {
+      "id": "smart_cities",
+      "level": "smart_cities",
+      "source": "Ministry of Housing and Urban Affairs, via data.gov.in",
+      "rows": 101,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/smart_cities.66dafa66.parquet",
+        "bytes": 13234
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/smart_cities.b8cf2122.geojson",
+        "bytes": 83872
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/smart_cities.e36d801a.kml",
+        "bytes": 131327
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/smart_cities.3a7a7bc4.shp.zip",
+        "bytes": 9646
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/smart_cities.0d0aafdc.pmtiles",
+        "bytes": 3210
+      },
+      "licence": "GODL-India",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Housing and Urban Affairs, via data.gov.in",
+          "url": "https://www.data.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-29T16:56:04+00:00",
+      "notes": "The cities of the Smart Cities Mission with central funds claimed and used and their projects (total, completed, under way; Rs crore), as on 1 March 2026, from a Rajya Sabha answer on data.gov.in; the table also lists Sultanpur Lodhi, funded outside the 100 cities. Each city is a point from Wikidata (CC0), found by its name in its state; drawn_as names the Wikidata item and note records a name looked up another way. A mission area can be smaller than the city (an area-based development zone) or a new town. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "Smart Cities Mission",
+        "cities",
+        "urban",
+        "scheme",
+        "funds"
+      ]
+    },
+    {
+      "id": "hriday_cities",
+      "level": "hriday_cities",
+      "source": "Ministry of Housing and Urban Affairs, via data.gov.in",
+      "rows": 12,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/hriday_cities.db1a3851.parquet",
+        "bytes": 3649
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/hriday_cities.6f5e1c65.geojson",
+        "bytes": 6014
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/hriday_cities.71c3554b.kml",
+        "bytes": 9644
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/hriday_cities.1edee52c.shp.zip",
+        "bytes": 2309
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/hriday_cities.ddb75557.pmtiles",
+        "bytes": 1127
+      },
+      "licence": "GODL-India",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Housing and Urban Affairs, via data.gov.in",
+          "url": "https://www.data.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-29T16:56:04+00:00",
+      "notes": "The 12 heritage cities of the National Heritage City Development and Augmentation Yojana (HRIDAY, 2015 to 2019), with funds allocated, released and used (Rs crore), from a Rajya Sabha answer on data.gov.in. Each city is a point from Wikidata (CC0), found by its name in its state. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "HRIDAY",
+        "heritage cities",
+        "urban",
+        "scheme"
+      ]
     }
   ],
   "state_extracts": [],
@@ -15740,6 +15841,10 @@
     "Ministry of Home Affairs list, via the Jal Jeevan Mission priority-areas report": {
       "name": "Ministry of Home Affairs list, via the Jal Jeevan Mission priority-areas report",
       "url": "https://ejalshakti.gov.in/JJM/JJMReports/pr_area/rpt_pr_area_vibrant_village.aspx"
+    },
+    "Ministry of Housing and Urban Affairs, via data.gov.in": {
+      "name": "Ministry of Housing and Urban Affairs, via data.gov.in",
+      "url": "https://www.data.gov.in/"
     }
   },
   "licence_summary": {
