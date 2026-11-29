@@ -3,7 +3,7 @@ import maplibregl, { Map as MlMap } from 'maplibre-gl';
 import { Protocol, PMTiles } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { overlayLoader, VERBS_ENGINE, VERBS_MAP } from './loading';
-import { getCatalog, type Layer } from './catalog';
+import { catalogHolding, getCatalog, type Layer } from './catalog';
 import { escapeHtml, triggerDownload } from './util';
 import { popupValueHtml, popupEntries } from './popup-value';
 import {
@@ -1166,7 +1166,8 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
   });
 
   try {
-    const cat = await getCatalog();
+    // A day-old cached catalog may predate this layer: catalogHolding asks once more before "unknown layer".
+    const cat = await catalogHolding(layerId);
     if (!live()) return;
     const layer = cat.layers?.find((l) => l.id === layerId);
     if (!layer) {

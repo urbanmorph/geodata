@@ -116,7 +116,7 @@ describe('map startup order (map.ts)', () => {
   it('builds the map before waiting on the catalog', () => {
     const body = fnBody('export async function openLayer');
     expect(body.indexOf('new maplibregl.Map(')).toBeGreaterThan(-1);
-    expect(body.indexOf('new maplibregl.Map(')).toBeLessThan(body.indexOf('await getCatalog()'));
+    expect(body.indexOf('new maplibregl.Map(')).toBeLessThan(body.indexOf('await catalogHolding(layerId)'));
   });
 
   it('starts the PMTiles header read before the style has loaded', () => {
