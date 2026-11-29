@@ -1,0 +1,157 @@
+{
+ "_comment": "How a listed place is drawn when its name does not match a boundary by itself: keyed 'state|name' as the list writes them, per layer or for every layer ('*'). soi: Survey of India districts (about 2020) by their exact name, or '*' for the whole state; districts: today's LGD districts; blocks: LGD blocks; ulbs: Swachh Bharat Mission ULB names; unmapped: a reason. Each entry was checked by hand (2026-11-29).",
+ "*": {
+  "Jharkhand|PurbiSinghbhum": {
+   "soi": [
+    "EAST SINGHBHUM"
+   ]
+  },
+  "Jharkhand|PashchimiSinghbhum": {
+   "soi": [
+    "WEST SINGHBHUM"
+   ]
+  },
+  "Madhya Pradesh|Khandwa": {
+   "soi": [
+    "EAST NIMAR"
+   ],
+   "note": "Khandwa district is officially East Nimar"
+  },
+  "Sikkim|West Sikkim": {
+   "soi": [
+    "WEST"
+   ]
+  },
+  "Sikkim|North District": {
+   "soi": [
+    "NORTH"
+   ]
+  },
+  "Telangana|Asifabad": {
+   "soi": [
+    "KUMURAM BHEEM"
+   ]
+  },
+  "Telangana|Bhoopalapally": {
+   "soi": [
+    "JAYASHANKAR BHUPALAPALLY",
+    "MULUGU"
+   ],
+   "note": "Mulugu district was formed from Jayashankar Bhupalpally in 2019, after this list"
+  },
+  "Punjab|Muktsar": {
+   "soi": [
+    "SRI MUKTSAR SĀHIB"
+   ]
+  },
+  "Punjab|SahibzadaAjit Singh Nagar": {
+   "soi": [
+    "SAS NAGAR (SAHĪBZĀDA AJĪT SINGH NAGAR)"
+   ]
+  },
+  "Uttar Pradesh|Mahamaya Nagar": {
+   "soi": [
+    "HĀTHRAS"
+   ],
+   "note": "Mahamaya Nagar is now Hathras"
+  },
+  "Assam|Kamrup Metropolitan": {
+   "soi": [
+    "KAMRUP METRO"
+   ]
+  },
+  "Karnataka|Bijapur": {
+   "soi": [
+    "VIJAYĀPURA"
+   ]
+  },
+  "Haryana|Gurgaon": {
+   "soi": [
+    "GURUGRĀM"
+   ]
+  },
+  "Andhra Pradesh|Sri PottiSriramulu Nellore": {
+   "soi": [
+    "POTTI SRIRAMULU NELLORE"
+   ]
+  },
+  "Jammu & Kashmir|Leh(Ladakh)": {
+   "soi": [
+    "LEH"
+   ],
+   "state": "LADĀKH",
+   "note": "Leh is in the Union Territory of Ladakh since 2019"
+  },
+  "Maharashtra|Raigarh": {
+   "soi": [
+    "RĀYGAD"
+   ]
+  },
+  "Odisha|Debagarh": {
+   "soi": [
+    "DEOGARH"
+   ]
+  },
+  "Uttar Pradesh|Allahabad": {
+   "soi": [
+    "PRAYAGRAJ"
+   ],
+   "note": "Allahabad is now Prayagraj"
+  },
+  "Uttar Pradesh|Kanshiram Nagar": {
+   "soi": [
+    "KASGANJ"
+   ]
+  },
+  "Uttar Pradesh|SantRavidas Nagar (Bhadohi)": {
+   "soi": [
+    "BHADOHI"
+   ]
+  },
+  "Uttar Pradesh|JyotibaPhule Nagar": {
+   "soi": [
+    "AMROHA"
+   ]
+  },
+  "Uttarakhand|Garhwal": {
+   "soi": [
+    "PAURI GARHWĀL"
+   ]
+  },
+  "Uttar Pradesh|Faizabad": {
+   "soi": [
+    "AYODHYA"
+   ],
+   "note": "Faizabad is now Ayodhya"
+  }
+ },
+ "ncr_districts": {
+  "Delhi|Whole of NCT Delhi": {
+   "soi": "*",
+   "note": "the whole of NCT Delhi"
+  }
+ },
+ "vibrant_village_blocks": {
+  "Arunachal Pradesh|Manigoan": {
+   "blocks": [
+    "Monigong-Pidi"
+   ],
+   "note": "listed as Manigoan; LGD block Monigong-Pidi"
+  },
+  "Arunachal Pradesh|Sawa": {
+   "unmapped": "not among the LGD block boundaries bharatlas holds (likely a block created since)"
+  },
+  "Arunachal Pradesh|Jengging": {
+   "unmapped": "not among the LGD block boundaries bharatlas holds (likely a block created since)"
+  },
+  "Arunachal Pradesh|Singa Gelling": {
+   "unmapped": "not among the LGD block boundaries bharatlas holds (likely a block created since)"
+  },
+  "Ladakh|Rong": {
+   "unmapped": "not among the LGD block boundaries bharatlas holds (likely a block created since)"
+  },
+  "Ladakh|Turtuk": {
+   "unmapped": "not among the LGD block boundaries bharatlas holds (likely a block created since)"
+  }
+ }
+}

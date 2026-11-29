@@ -1316,6 +1316,31 @@
       "label": "Intercity bus stands",
       "unit": "bus stands",
       "description": "Bus stands and bus stations across India from OpenStreetMap, with the stops of Karnataka's KSRTC intercity feed, one point per place."
+    },
+    "aspirational_districts": {
+      "label": "Aspirational Districts",
+      "unit": "districts",
+      "description": "The 112 Aspirational Districts NITI Aayog chose in 2018 for faster progress on health, education, agriculture, basic infrastructure and financial inclusion, as listed in a Rajya Sabha answer on data.gov.in. Each district is drawn as it stood when the list was made, from Survey of India district boun"
+    },
+    "bbbp_districts": {
+      "label": "Beti Bachao Beti Padhao districts",
+      "unit": "districts",
+      "description": "Districts chosen for multi-sectoral action under Beti Bachao Beti Padhao, by phase: 100 in 2015-16, 61 in 2016-17 and 244 in 2018-19 (the scheme has covered every district since 2018), as listed in a Rajya Sabha answer on data.gov.in. Each district is drawn as it stood when the list was made, from S"
+    },
+    "lwe_districts": {
+      "label": "Left Wing Extremism affected districts",
+      "unit": "districts",
+      "description": "The Left Wing Extremism affected districts the Ministry of Home Affairs named in April 2025: 6 most affected, 6 districts of concern and 6 other affected districts (PIB backgrounder, 10 April 2025). The same note gives the earlier totals: 126 districts, 90 (April 2018), 70 (July 2021) and 38 (April "
+    },
+    "ncr_districts": {
+      "label": "National Capital Region",
+      "unit": "districts",
+      "description": "The constituent areas of the National Capital Region as the NCR Planning Board lists them (as on April 2018): the whole of NCT Delhi, 14 districts of Haryana, 8 of Uttar Pradesh and 2 of Rajasthan, about 55,083 sq km, with each sub-region. Each district is drawn as it stood when the list was made, f"
+    },
+    "vibrant_village_blocks": {
+      "label": "Vibrant Villages Programme blocks",
+      "unit": "blocks",
+      "description": "The blocks holding the villages of the Vibrant Villages Programme (phase 1, northern land border), as the Jal Jeevan Mission priority-areas report lists them: each block with its listed villages, their LGD village codes, and the report's household and tap connection counts. Drawn by block because LG"
     }
   },
   "level_order": [
@@ -1490,7 +1515,12 @@
     "scheduled_areas_sixth",
     "transit_stops",
     "ferry_stops",
-    "intercity_bus_stands"
+    "intercity_bus_stands",
+    "aspirational_districts",
+    "bbbp_districts",
+    "lwe_districts",
+    "ncr_districts",
+    "vibrant_village_blocks"
   ],
   "layers": [
     {
@@ -12955,6 +12985,233 @@
         "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.88843170.pmtiles",
         "bytes": 2198279
       }
+    },
+    {
+      "id": "aspirational_districts",
+      "level": "aspirational_districts",
+      "source": "NITI Aayog, via data.gov.in",
+      "rows": 112,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.b048f17e.parquet",
+        "bytes": 5651317
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.687e0c53.geojson",
+        "bytes": 18681250
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.12f925d0.kml",
+        "bytes": 14685713
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.c3d4073b.shp.zip",
+        "bytes": 7928081
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.20636fa8.pmtiles",
+        "bytes": 1500782
+      },
+      "licence": "GODL-India",
+      "attribution": {
+        "primary": {
+          "name": "NITI Aayog, via data.gov.in",
+          "url": "https://www.data.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-29T16:12:14+00:00",
+      "notes": "The 112 Aspirational Districts NITI Aayog chose in 2018 for faster progress on health, education, agriculture, basic infrastructure and financial inclusion, as listed in a Rajya Sabha answer on data.gov.in. Each district is drawn as it stood when the list was made, from Survey of India district boundaries of about 2020 (before the 2021 to 2023 splits in Andhra Pradesh, Sikkim, Rajasthan, Chhattisgarh and Assam), or from today's LGD district where Survey of India names it differently; drawn_as says which, and note records a rename, a later split or a name matched by spelling. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "Aspirational Districts",
+        "NITI Aayog",
+        "development",
+        "districts",
+        "scheme"
+      ]
+    },
+    {
+      "id": "bbbp_districts",
+      "level": "bbbp_districts",
+      "source": "Ministry of Women and Child Development, via data.gov.in",
+      "rows": 405,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/bbbp_districts.a6f4ecb8.parquet",
+        "bytes": 17503319
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/bbbp_districts.9d64a40b.geojson",
+        "bytes": 66844086
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/bbbp_districts.bc837a38.kml",
+        "bytes": 52604763
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/bbbp_districts.44becf63.shp.zip",
+        "bytes": 28218257
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/bbbp_districts.238db1b7.pmtiles",
+        "bytes": 5365934
+      },
+      "licence": "GODL-India",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Women and Child Development, via data.gov.in",
+          "url": "https://www.data.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-29T16:12:14+00:00",
+      "notes": "Districts chosen for multi-sectoral action under Beti Bachao Beti Padhao, by phase: 100 in 2015-16, 61 in 2016-17 and 244 in 2018-19 (the scheme has covered every district since 2018), as listed in a Rajya Sabha answer on data.gov.in. Each district is drawn as it stood when the list was made, from Survey of India district boundaries of about 2020 (before the 2021 to 2023 splits in Andhra Pradesh, Sikkim, Rajasthan, Chhattisgarh and Assam), or from today's LGD district where Survey of India names it differently; drawn_as says which, and note records a rename, a later split or a name matched by spelling. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "Beti Bachao Beti Padhao",
+        "BBBP",
+        "child sex ratio",
+        "girls",
+        "districts",
+        "scheme"
+      ]
+    },
+    {
+      "id": "lwe_districts",
+      "level": "lwe_districts",
+      "source": "Ministry of Home Affairs (PIB backgrounder, April 2025)",
+      "rows": 18,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/lwe_districts.cf76a249.parquet",
+        "bytes": 912557
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/lwe_districts.1b6c4ee9.geojson",
+        "bytes": 2509640
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/lwe_districts.221d32e8.kml",
+        "bytes": 1974945
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/lwe_districts.363c71d3.shp.zip",
+        "bytes": 1074752
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/lwe_districts.0fdc5161.pmtiles",
+        "bytes": 160478
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Home Affairs (PIB backgrounder, April 2025)",
+          "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/apr/doc2025410538201.pdf"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-29T16:12:14+00:00",
+      "notes": "The Left Wing Extremism affected districts the Ministry of Home Affairs named in April 2025: 6 most affected, 6 districts of concern and 6 other affected districts (PIB backgrounder, 10 April 2025). The same note gives the earlier totals: 126 districts, 90 (April 2018), 70 (July 2021) and 38 (April 2024); the other 20 of the 38 are not named there. Earlier lists are to be added as versions. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "Left Wing Extremism",
+        "LWE",
+        "Naxal",
+        "Maoist",
+        "red corridor",
+        "districts"
+      ]
+    },
+    {
+      "id": "ncr_districts",
+      "level": "ncr_districts",
+      "source": "National Capital Region Planning Board",
+      "rows": 25,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/ncr_districts.ef9170c2.parquet",
+        "bytes": 812175
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/ncr_districts.91dad9f6.geojson",
+        "bytes": 2569119
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/ncr_districts.d195321a.kml",
+        "bytes": 2024935
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/ncr_districts.2b5eda10.shp.zip",
+        "bytes": 1071169
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/ncr_districts.207dfa76.pmtiles",
+        "bytes": 230642
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "National Capital Region Planning Board",
+          "url": "https://ncrpb.nic.in/ncrconstituent.html"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-29T16:12:14+00:00",
+      "notes": "The constituent areas of the National Capital Region as the NCR Planning Board lists them (as on April 2018): the whole of NCT Delhi, 14 districts of Haryana, 8 of Uttar Pradesh and 2 of Rajasthan, about 55,083 sq km, with each sub-region. Each district is drawn as it stood when the list was made, from Survey of India district boundaries of about 2020 (before the 2021 to 2023 splits in Andhra Pradesh, Sikkim, Rajasthan, Chhattisgarh and Assam), or from today's LGD district where Survey of India names it differently; drawn_as says which, and note records a rename, a later split or a name matched by spelling. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "National Capital Region",
+        "NCR",
+        "Delhi",
+        "districts",
+        "region"
+      ]
+    },
+    {
+      "id": "vibrant_village_blocks",
+      "level": "vibrant_village_blocks",
+      "source": "Ministry of Home Affairs list, via the Jal Jeevan Mission priority-areas report",
+      "rows": 50,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/vibrant_village_blocks.f0898a46.parquet",
+        "bytes": 548652
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/vibrant_village_blocks.fbb3a1a9.geojson",
+        "bytes": 1445172
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/vibrant_village_blocks.bdd5c303.kml",
+        "bytes": 1161351
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/vibrant_village_blocks.2f5ed85a.shp.zip",
+        "bytes": 587773
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/vibrant_village_blocks.77b1869a.pmtiles",
+        "bytes": 139741
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Home Affairs list, via the Jal Jeevan Mission priority-areas report",
+          "url": "https://ejalshakti.gov.in/JJM/JJMReports/pr_area/rpt_pr_area_vibrant_village.aspx"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-29T16:12:14+00:00",
+      "notes": "The blocks holding the villages of the Vibrant Villages Programme (phase 1, northern land border), as the Jal Jeevan Mission priority-areas report lists them: each block with its listed villages, their LGD village codes, and the report's household and tap connection counts. Drawn by block because LGD has no village boundaries for most of these villages (Arunachal Pradesh, Himachal Pradesh, Sikkim, Ladakh). The Ministry of Home Affairs gives 662 villages for phase 1; this report carries 583. 5 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "Vibrant Villages Programme",
+        "VVP",
+        "border villages",
+        "villages",
+        "scheme"
+      ]
     }
   ],
   "state_extracts": [],
@@ -15463,6 +15720,26 @@
     "bharatlas (Presidential orders, state lists, MoPR eGramSwaraj)": {
       "name": "bharatlas, compiled from the Scheduled Areas notifications",
       "url": "https://bharatlas.com"
+    },
+    "NITI Aayog, via data.gov.in": {
+      "name": "NITI Aayog, via data.gov.in",
+      "url": "https://www.data.gov.in/"
+    },
+    "Ministry of Women and Child Development, via data.gov.in": {
+      "name": "Ministry of Women and Child Development, via data.gov.in",
+      "url": "https://www.data.gov.in/"
+    },
+    "Ministry of Home Affairs (PIB backgrounder, April 2025)": {
+      "name": "Ministry of Home Affairs (PIB backgrounder, April 2025)",
+      "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/apr/doc2025410538201.pdf"
+    },
+    "National Capital Region Planning Board": {
+      "name": "National Capital Region Planning Board",
+      "url": "https://ncrpb.nic.in/ncrconstituent.html"
+    },
+    "Ministry of Home Affairs list, via the Jal Jeevan Mission priority-areas report": {
+      "name": "Ministry of Home Affairs list, via the Jal Jeevan Mission priority-areas report",
+      "url": "https://ejalshakti.gov.in/JJM/JJMReports/pr_area/rpt_pr_area_vibrant_village.aspx"
     }
   },
   "licence_summary": {

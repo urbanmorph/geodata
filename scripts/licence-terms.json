@@ -158,7 +158,9 @@
     "mi6_wells_districts",
     "nhp_hospitals",
     "nin_health_facilities",
-    "atal_bhujal_wells"
+    "atal_bhujal_wells",
+    "aspirational_districts",
+    "bbbp_districts"
    ],
    "sha256": "794528c6a32560fbb1a714c78d907bb4c3aab31340f0437c92a15505f1f9c5e4"
   },
@@ -1650,6 +1652,22 @@
     "scheduled_areas_sixth"
    ],
    "decided": "2026-11-27 (owner): CC0, bharatlas curated, sources in the notes"
+  },
+  {
+   "id": "bharatlas_designations",
+   "publisher": "bharatlas, compiled from government lists (Ministry of Home Affairs via PIB, NCR Planning Board, the Jal Jeevan Mission priority-areas report)",
+   "url": "https://bharatlas.com",
+   "kind": "manual",
+   "reason": "a bharatlas compilation of lists published on government pages that state no licence; no publisher terms page",
+   "stated": "CC0-1.0 (bharatlas curated); the lists and their sources named in the layer notes; boundaries from Survey of India and LGD layers",
+   "verdict": "ok",
+   "seen_at": "2026-11-29",
+   "layers": [
+    "lwe_districts",
+    "ncr_districts",
+    "vibrant_village_blocks"
+   ],
+   "decided": "2026-11-29: follows the Scheduled Areas decision (owner, 2026-11-27); owner to confirm"
   },
   {
    "id": "tgsrtc_open_data",
