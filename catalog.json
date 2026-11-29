@@ -1320,27 +1320,27 @@
     "aspirational_districts": {
       "label": "Aspirational Districts",
       "unit": "districts",
-      "description": "The 112 Aspirational Districts NITI Aayog chose in 2018 for faster progress on health, education, agriculture, basic infrastructure and financial inclusion, as listed in a Rajya Sabha answer on data.gov.in. Each district is drawn as it stood when the list was made, from Survey of India district boun"
+      "description": "The 112 Aspirational Districts NITI Aayog chose in 2018 for faster progress on health, education, agriculture, basic infrastructure and financial inclusion, as listed in a Rajya Sabha answer on data.gov.in."
     },
     "bbbp_districts": {
       "label": "Beti Bachao Beti Padhao districts",
       "unit": "districts",
-      "description": "Districts chosen for multi-sectoral action under Beti Bachao Beti Padhao, by phase: 100 in 2015-16, 61 in 2016-17 and 244 in 2018-19 (the scheme has covered every district since 2018), as listed in a Rajya Sabha answer on data.gov.in. Each district is drawn as it stood when the list was made, from S"
+      "description": "Districts chosen for multi-sectoral action under Beti Bachao Beti Padhao, by phase: 100 in 2015-16, 61 in 2016-17 and 244 in 2018-19 (the scheme has covered every district since 2018), as listed in a Rajya Sabha answer on data.gov.in."
     },
     "lwe_districts": {
       "label": "Left Wing Extremism affected districts",
       "unit": "districts",
-      "description": "The Left Wing Extremism affected districts the Ministry of Home Affairs named in April 2025: 6 most affected, 6 districts of concern and 6 other affected districts (PIB backgrounder, 10 April 2025). The same note gives the earlier totals: 126 districts, 90 (April 2018), 70 (July 2021) and 38 (April "
+      "description": "The Left Wing Extremism affected districts the Ministry of Home Affairs named in April 2025: 6 most affected, 6 districts of concern and 6 other affected districts (PIB backgrounder, 10 April 2025)."
     },
     "ncr_districts": {
       "label": "National Capital Region",
       "unit": "districts",
-      "description": "The constituent areas of the National Capital Region as the NCR Planning Board lists them (as on April 2018): the whole of NCT Delhi, 14 districts of Haryana, 8 of Uttar Pradesh and 2 of Rajasthan, about 55,083 sq km, with each sub-region. Each district is drawn as it stood when the list was made, f"
+      "description": "The constituent areas of the National Capital Region as the NCR Planning Board lists them (as on April 2018): the whole of NCT Delhi, 14 districts of Haryana, 8 of Uttar Pradesh and 2 of Rajasthan, about 55,083 sq km, with each sub-region."
     },
     "vibrant_village_blocks": {
       "label": "Vibrant Villages Programme blocks",
       "unit": "blocks",
-      "description": "The blocks holding the villages of the Vibrant Villages Programme (phase 1, northern land border), as the Jal Jeevan Mission priority-areas report lists them: each block with its listed villages, their LGD village codes, and the report's household and tap connection counts. Drawn by block because LG"
+      "description": "The blocks holding the villages of the Vibrant Villages Programme (phase 1, northern land border), as the Jal Jeevan Mission priority-areas report lists them: each block with its listed villages, their LGD village codes, and the report's household and tap connection counts."
     }
   },
   "level_order": [

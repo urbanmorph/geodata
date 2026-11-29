@@ -126,3 +126,9 @@ def test_a_block_is_found_when_its_district_is_spelled_differently():
     g.blocks.append({'stname': 'Himachal Pradesh', 'dtname': 'Lahul And Spiti', 'block_name': 'SPITI', 'block_lgd': 8})
     out = d.draw_block({'state': 'Himachal Pradesh', 'district': 'Lahaul And Spiti', 'block': 'Spiti'}, g)
     assert out['parts'] == [('lgd_blocks', '8')]
+
+
+def test_the_summary_ends_at_a_sentence():
+    text = 'One sentence here. ' * 30
+    assert d.short(text).endswith('here.') and len(d.short(text)) <= 300
+    assert d.short('Short.') == 'Short.'

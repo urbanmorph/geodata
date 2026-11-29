@@ -538,6 +538,13 @@ def notes(layer_id: str, s: dict) -> str:
     return text + tail + ' A compilation for reference: the government\'s own list prevails.'
 
 
+def short(text: str, limit: int = 300) -> str:
+    """The notes' opening sentences, whole, within limit (the About panel's summary)."""
+    cut = text[:limit]
+    end = cut.rfind('. ')
+    return cut[:end + 1] if end > 0 and len(text) > limit else cut
+
+
 def catalog_entry(layer_id: str, s: dict, fetched_at: str) -> dict:
     org, url, licence = SOURCES[layer_id]
     return {'id': layer_id, 'level': layer_id, 'source': org, 'rows': s['rows'],
@@ -557,7 +564,7 @@ def register(only: list[str] | None = None) -> None:
     for layer_id in only or LAYERS:
         s = summary[layer_id]
         org, url, licence = SOURCES[layer_id]
-        meta = {'label': LABEL[layer_id], 'unit': UNIT[layer_id], 'description': notes(layer_id, s)[:300]}
+        meta = {'label': LABEL[layer_id], 'unit': UNIT[layer_id], 'description': short(notes(layer_id, s))}
         row = {'id': layer_id, 'name': LABEL[layer_id], 'level': layer_id, 'category': 'boundaries', 'source': org,
                'description': meta['description'], 'unit': UNIT[layer_id], 'features': s['rows'], 'license': licence,
                'r2_prefix': R2_PREFIX, **pipeline.manifest_files(s['names'], s['sizes']), 'source_url': url,
