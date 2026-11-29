@@ -1657,7 +1657,7 @@
   },
   {
    "id": "bharatlas_designations",
-   "publisher": "bharatlas, compiled from government lists (Ministry of Home Affairs via PIB, NCR Planning Board, the Jal Jeevan Mission priority-areas report)",
+   "publisher": "bharatlas, compiled from government lists (Ministry of Home Affairs via PIB, NCR Planning Board, the Jal Jeevan Mission priority-areas report, DPIIT, NCVBDC)",
    "url": "https://bharatlas.com",
    "kind": "manual",
    "reason": "a bharatlas compilation of lists published on government pages that state no licence; no publisher terms page",
@@ -1667,7 +1667,10 @@
    "layers": [
     "lwe_districts",
     "ncr_districts",
-    "vibrant_village_blocks"
+    "vibrant_village_blocks",
+    "odop_districts",
+    "filariasis_districts",
+    "je_districts"
    ],
    "decided": "2026-11-29 (owner): CC0, bharatlas curated, sources in the notes"
   },

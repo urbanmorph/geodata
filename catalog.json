@@ -1351,6 +1351,21 @@
       "label": "HRIDAY heritage cities",
       "unit": "cities",
       "description": "The 12 heritage cities of the National Heritage City Development and Augmentation Yojana (HRIDAY, 2015 to 2019), with funds allocated, released and used (Rs crore), from a Rajya Sabha answer on data.gov.in. Each city is a point from Wikidata (CC0), found by its name in its state."
+    },
+    "odop_districts": {
+      "label": "One District One Product",
+      "unit": "districts",
+      "description": "The One District One Product list of the Department for Promotion of Industry and Internal Trade (version 32, 19 August 2025): 1,243 products in about 775 districts, one row per district with its product in each category (primary, secondary, tertiary, others; several joined with a semicolon) and the"
+    },
+    "filariasis_districts": {
+      "label": "Lymphatic filariasis endemic districts",
+      "unit": "districts",
+      "description": "The 345 districts endemic for lymphatic filariasis (elephantiasis), as the National Centre for Vector Borne Diseases Control lists them (July 2024): the districts of the mass drug administration programme."
+    },
+    "je_districts": {
+      "label": "Japanese Encephalitis endemic districts",
+      "unit": "districts",
+      "description": "Districts reporting Japanese Encephalitis and Acute Encephalitis Syndrome in the National Programme for Prevention and Control of JE/AES guidelines (2014): 60 priority districts (Annexure 1a) and 171 reporting districts in 19 states (Annexure 1b); a district in both lists is a row in each."
     }
   },
   "level_order": [
@@ -1532,7 +1547,10 @@
     "ncr_districts",
     "vibrant_village_blocks",
     "smart_cities",
-    "hriday_cities"
+    "hriday_cities",
+    "odop_districts",
+    "filariasis_districts",
+    "je_districts"
   ],
   "layers": [
     {
@@ -13313,6 +13331,147 @@
         "urban",
         "scheme"
       ]
+    },
+    {
+      "id": "odop_districts",
+      "level": "odop_districts",
+      "source": "Department for Promotion of Industry and Internal Trade (One District One Product list, V32)",
+      "rows": 776,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.dbec3acc.parquet",
+        "bytes": 23818920
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.a69fd0c8.geojson",
+        "bytes": 92006873
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.b0ea7d81.kml",
+        "bytes": 72556568
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.7cd63b00.shp.zip",
+        "bytes": 38874499
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.22498a70.pmtiles",
+        "bytes": 9427131
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Department for Promotion of Industry and Internal Trade (One District One Product list, V32)",
+          "url": "https://www.indianembassyalgiers.gov.in/content/odop_product_list-Aug-2025.pdf"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-29T17:46:44+00:00",
+      "notes": "The One District One Product list of the Department for Promotion of Industry and Internal Trade (version 32, 19 August 2025): 1,243 products in about 775 districts, one row per district with its product in each category (primary, secondary, tertiary, others; several joined with a semicolon) and their sectors (agriculture, handloom, handicraft, food processing and others). Drawn on today's LGD districts; the list names a district as DPIIT writes it. 3 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "One District One Product",
+        "ODOP",
+        "products",
+        "crafts",
+        "handloom",
+        "districts",
+        "scheme"
+      ]
+    },
+    {
+      "id": "filariasis_districts",
+      "level": "filariasis_districts",
+      "source": "National Centre for Vector Borne Diseases Control (Ministry of Health)",
+      "rows": 345,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/filariasis_districts.52daa5a7.parquet",
+        "bytes": 16020411
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/filariasis_districts.9d06e513.geojson",
+        "bytes": 60104375
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/filariasis_districts.f094079c.kml",
+        "bytes": 47319271
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/filariasis_districts.30ad004e.shp.zip",
+        "bytes": 25533985
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/filariasis_districts.a4b6edf8.pmtiles",
+        "bytes": 4553782
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "National Centre for Vector Borne Diseases Control (Ministry of Health)",
+          "url": "https://ncvbdc.mohfw.gov.in/Doc/LF-endemic-districts-July-2024.pdf"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-29T17:46:44+00:00",
+      "notes": "The 345 districts endemic for lymphatic filariasis (elephantiasis), as the National Centre for Vector Borne Diseases Control lists them (July 2024): the districts of the mass drug administration programme. A few are health districts (for example Diamond Harbour in West Bengal) with no boundary of their own. Each district is drawn as it stood when the list was made, from Survey of India district boundaries of about 2020 (before the 2021 to 2023 splits in Andhra Pradesh, Sikkim, Rajasthan, Chhattisgarh and Assam), or from today's LGD district where Survey of India names it differently; drawn_as says which, and note records a rename, a later split or a name matched by spelling. 5 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "lymphatic filariasis",
+        "elephantiasis",
+        "mass drug administration",
+        "health",
+        "endemic",
+        "districts"
+      ]
+    },
+    {
+      "id": "je_districts",
+      "level": "je_districts",
+      "source": "National Centre for Vector Borne Diseases Control (Ministry of Health)",
+      "rows": 231,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/je_districts.de542ada.parquet",
+        "bytes": 7999836
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/je_districts.9786248d.geojson",
+        "bytes": 36663012
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/je_districts.85c83ff6.kml",
+        "bytes": 28843838
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/je_districts.e87d73d3.shp.zip",
+        "bytes": 15586614
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/je_districts.91c7855e.pmtiles",
+        "bytes": 2276202
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "National Centre for Vector Borne Diseases Control (Ministry of Health)",
+          "url": "https://ncvbdc.mohfw.gov.in/Doc/JE-AES-Prevention-Control(NPPCJA).pdf"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-29T17:46:44+00:00",
+      "notes": "Districts reporting Japanese Encephalitis and Acute Encephalitis Syndrome in the National Programme for Prevention and Control of JE/AES guidelines (2014): 60 priority districts (Annexure 1a) and 171 reporting districts in 19 states (Annexure 1b); a district in both lists is a row in each. The list predates later district changes (Telangana appears under Andhra Pradesh); later counts give 200 or more endemic districts. Each district is drawn as it stood when the list was made, from Survey of India district boundaries of about 2020 (before the 2021 to 2023 splits in Andhra Pradesh, Sikkim, Rajasthan, Chhattisgarh and Assam), or from today's LGD district where Survey of India names it differently; drawn_as says which, and note records a rename, a later split or a name matched by spelling. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "Japanese Encephalitis",
+        "JE",
+        "AES",
+        "encephalitis",
+        "vaccination",
+        "health",
+        "endemic",
+        "districts"
+      ]
     }
   ],
   "state_extracts": [],
@@ -15845,6 +16004,14 @@
     "Ministry of Housing and Urban Affairs, via data.gov.in": {
       "name": "Ministry of Housing and Urban Affairs, via data.gov.in",
       "url": "https://www.data.gov.in/"
+    },
+    "Department for Promotion of Industry and Internal Trade (One District One Product list, V32)": {
+      "name": "Department for Promotion of Industry and Internal Trade (One District One Product list, V32)",
+      "url": "https://www.indianembassyalgiers.gov.in/content/odop_product_list-Aug-2025.pdf"
+    },
+    "National Centre for Vector Borne Diseases Control (Ministry of Health)": {
+      "name": "National Centre for Vector Borne Diseases Control (Ministry of Health)",
+      "url": "https://ncvbdc.mohfw.gov.in/Doc/JE-AES-Prevention-Control(NPPCJA).pdf"
     }
   },
   "licence_summary": {
