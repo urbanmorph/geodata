@@ -181,7 +181,7 @@ async function callTool(req: Request, env: Env, deps: McpDeps, name: string, arg
     const status = res.status;
     const body = await res.json().catch(() => ({ error: `API ${status}` }));
     if (!res.ok) return toolText({ error: (body as { error?: string }).error || `API ${status}` }, true);
-    return toolText(shapeReadResult(name, body));
+    return toolText(shapeReadResult(name, body, args));
   } catch (e) {
     console.error(`mcp tool ${name} failed:`, e instanceof Error ? e.stack || e.message : e);
     return toolText({ error: `The ${name} tool failed. Please try again.` }, true);

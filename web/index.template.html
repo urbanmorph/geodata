@@ -131,6 +131,8 @@
       .theme-card__name { font-size: var(--fs-md); font-weight: 700; }
       .theme-card__n { font: 600 var(--fs-sm) var(--font-mono); color: var(--muted); white-space: nowrap; }
       .see-all { margin: var(--sp-5) 0 0; }
+      .see-all__req { margin: var(--sp-3) 0 0; color: var(--muted); }
+      .see-all__req a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
       .theme-card__desc { grid-column: 2 / -1; font-size: var(--fs-sm); line-height: 1.45; color: var(--muted); }
       /* Themes grouped by realm (shared/realms.json), as on /layers. */
       .realm-group + .realm-group { margin-top: 28px; }
@@ -853,6 +855,7 @@
       <h2 class="section-title" id="themes-title">Browse by theme</h2>
       <!-- REALM_GROUPS -->
       <p class="see-all"><a class="btn btn--line" href="/layers">See all <!-- LAYER_TOTAL --> layers</a></p>
+      <p class="see-all__req">Need a layer that isn’t here? <a href="/docs#request">Request one</a></p>
     </section>
 
     <!-- POPULAR -->

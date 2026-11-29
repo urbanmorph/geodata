@@ -225,3 +225,32 @@ test("the instructions steer places with their own layer away from Overture", ()
     assert.match(text, /overture_places_india[^.]*for other kinds of place/);
   }
 });
+
+// Requested layers (owner, 2026-11-29): the model sees who asked for a layer, and a search that finds
+// nothing offers the user a filled-in request link. The model never sends the request: the form needs a
+// person (Turnstile) and leads to a payment, so the user opens the link and sends it.
+test("list_layers keeps a requested layer's credit", () => {
+  const by = { name: "Altmo", url: "https://www.altmo.app", logo: "https://bharatlas.com/requesters/altmo.svg" };
+  const out = shapeReadResult("list_layers", { data: [{ id: "transit_stops", requested_by: by }, { id: "lgd_states" }] });
+  assert.deepEqual(out.data[0].requested_by, by);
+  assert.equal("requested_by" in out.data[1], false);
+});
+
+test("a search that finds nothing offers a filled-in request link", () => {
+  const out = shapeReadResult("list_layers", { data: [], total: 0 }, { q: "anganwadi centres pune" });
+  assert.equal(out.request_layer.url, "https://bharatlas.com/docs?q=anganwadi+centres+pune#request");
+  assert.match(out.request_layer.note, /open/i);
+  assert.equal("request_layer" in shapeReadResult("list_layers", { data: [{ id: "a" }] }, { q: "x" }), false);
+  assert.equal("request_layer" in shapeReadResult("list_layers", { data: [] }, {}), false);
+});
+
+test("the request link carries only the search, capped like the form", () => {
+  const out = shapeReadResult("list_layers", { data: [] }, { q: "  " + "a".repeat(300) + " " });
+  assert.equal(new URL(out.request_layer.url).searchParams.get("q").length, 200);
+});
+
+test("the instructions say how to use requested layers and the request link", () => {
+  assert.match(INSTRUCTIONS_CORE, /requested_by/);
+  assert.match(INSTRUCTIONS_CORE, /request_layer/);
+  assert.match(INSTRUCTIONS_CORE, /never (send|submit)/i);
+});
