@@ -27,7 +27,8 @@ supporting-docs/transit-sources-2026-11.md and -2026-11-28.md):
     feeds (FEEDS). bus_stops keeps the five feeds it was published with;
     transit_stops adds TGSRTC (official stops only), Goa KTCL,
     Hubballi-Dharwad, Rajkot, Davangere and Kolkata (bus and tram);
-    ferry_stops takes Kolkata's ferries; intercity_bus_stands KSRTC.
+    ferry_stops takes Kolkata's ferries; intercity_bus_stands KSRTC, and the
+    KTCL (Goa) stops outside Goa (its interstate stops).
   * OpenStreetMap bus stops inside a city's own boundary layer (used only to
     select, never published), only where the layer has no feed for the city.
   * transit_stops' rail stops are the published ir_stations layer (CC BY 4.0).
@@ -128,7 +129,9 @@ FEEDS = {
                'page': 'https://www.tgsrtc.telangana.gov.in/open-data', 'layers': ('transit_stops',)},
     'ktcl': {'url': 'https://ktclgoa.com/uploads/gtfs.zip', 'city': 'Goa',
              'source': 'Kadamba Transport Corporation GTFS (ktclgoa.com)', 'licence': 'CC-BY-4.0',
-             'page': 'https://ktclgoa.com/gtfs/', 'layers': ('transit_stops',)},
+             'page': 'https://ktclgoa.com/gtfs/', 'layers': ('transit_stops',),
+             # its buses run into Karnataka and Maharashtra: those stops go to intercity_bus_stands
+             'home_state': 'GOA'},
     'hdbrts': {'url': 'https://github.com/croyla/hdbrts-gtfs/raw/refs/heads/main/gtfs_compat.zip',
                'city': 'Hubballi-Dharwad', 'source': 'Hubballi-Dharwad BRTS GTFS (croyla/hdbrts-gtfs)',
                'licence': 'MIT', 'page': 'https://github.com/croyla/hdbrts-gtfs', 'layers': ('transit_stops',)},
@@ -917,6 +920,16 @@ def audit_stops(rows: list[dict]) -> dict:
     return {f'{m} | {c} | {s}': n for (m, c, s), n in sorted(by.items(), key=lambda kv: tuple(map(str, kv[0])))}
 
 
+def split_away_from_home(rows: list[dict], source: str, home_state: str) -> tuple[list[dict], list[dict]]:
+    """(kept, away): a city feed's stops in another state are its interstate
+    stops, not city bus stops (owner, 2026-11-28: KTCL Goa). A stop with no
+    state (just offshore) stays home. The feed's city does not describe a stop
+    away, so it leaves those empty."""
+    away = [r for r in rows if r['source'] == source and r.get('state') not in (None, home_state)]
+    ids = {id(r) for r in away}
+    return [r for r in rows if id(r) not in ids], [{**r, 'city': None} for r in away]
+
+
 def add_states(con, rows: list[dict], states: Path) -> None:
     """Each row's state: the LGD state boundary (lgd_states) its point falls
     in, None offshore or outside them."""
@@ -1062,14 +1075,22 @@ def build_rows(con, sources: dict, features: dict, routes: list[dict], deadline:
     rail = rail_stops(con, area_path('ir_stations'))
     transit = transit_rows(rail, stations, of('transit_stops'), osm_where_no_feed(osm_bus, of('transit_stops', 'bus')),
                            rail_src=source_fields(IR_SOURCE, IR_LICENCE, sources['ir_stations']['as_of']), osm_src=osm)
-    ferry_feed, stands_feed = of('ferry_stops', 'ferry'), of('intercity_bus_stands')
+    # A city feed's stops outside its home state are intercity stops (states first, to tell).
+    add_states(con, transit, area_path('lgd_states'))
+    away = []
+    for feed in FEEDS.values():
+        if 'transit_stops' in feed['layers'] and feed.get('home_state'):
+            transit, out = split_away_from_home(transit, feed['source'], feed['home_state'])
+            away += out
+    ferry_feed, stands_feed = of('ferry_stops', 'ferry'), of('intercity_bus_stands') + away
     ferry = [_stop(r) for r in ferry_feed] + [
         _stop(r, mode='ferry', **osm) for r in drop_near(osm_ferry_stops(features, routes), ferry_feed)]
     stands = [_stop(r) for r in stands_feed] + [
         _stop(r, mode='bus', **osm) for r in drop_near(osm_bus_stations(features), stands_feed)]
     for lid, rows in (('transit_stops', transit), ('ferry_stops', ferry), ('intercity_bus_stands', stands)):
         refuse_non_commercial_sources(lid, rows)
-        add_states(con, rows, area_path('lgd_states'))
+        if lid != 'transit_stops':
+            add_states(con, rows, area_path('lgd_states'))
 
     point = 'ST_Point(lon, lat)'
     layer_rows = {'urban_rail_stations': (stations, point), 'urban_rail_lines': (lines, 'ST_GeomFromText(wkt)'),
@@ -1219,7 +1240,10 @@ NEW_LAYERS = ('transit_stops', 'ferry_stops', 'intercity_bus_stands')   # credit
 
 
 def _feeds_of(lid: str) -> list[dict]:
-    return [f for f in FEEDS.values() if lid in f['layers']]
+    """The feeds a layer's rows come from: its own, and for intercity_bus_stands
+    the city feeds whose stops outside their home state it holds."""
+    return [f for f in FEEDS.values()
+            if lid in f['layers'] or (lid == 'intercity_bus_stands' and f.get('home_state'))]
 
 
 def _feed_list(lid: str) -> str:
@@ -1272,8 +1296,9 @@ def notes(lid: str) -> str:
             'Hyderabad feed of Open Data Telangana (Government Open Data License India; "Contains data provided '
             'by TGSRTC"), read from the reclaimchennai/tgsrtc copy because the original download needs a form; '
             'the stops that copy adds from the TGSRTC bus tracker are left out. Kadamba (Goa): the feed\'s '
-            'timetable ended in August 2025; its stops are kept, including those of its routes into Karnataka and '
-            'Maharashtra. Navi Mumbai comes from the Mumbai region feed (NMMT). Kolkata: the bus, minibus and tram '
+            'timetable ended in August 2025; its stops in Goa are kept, and those of its routes into Karnataka and '
+            'Maharashtra are in Intercity bus stands. Navi Mumbai comes from the Mumbai region feed (NMMT). '
+            'Kolkata: the bus, minibus and tram '
             'stops of the Calcutta Transport feed (its share autos, metro and suburban rail are left out; rail and '
             'metro rows come from the layers above). A city with a feed takes its bus stops from the feed only; '
             'OpenStreetMap (highway=bus_stop, or a bus platform) gives the stops of Delhi (NCT) and Kochi, inside '
@@ -1292,8 +1317,10 @@ def notes(lid: str) -> str:
             'terminals, so not every row has a scheduled service. ' + SHARED_NOTE).strip()
     if lid == 'intercity_bus_stands':
         return ODBL_NOTE + (
-            f'The stops of the KSRTC Karnataka intercity feed ({_feed_list(lid)}): bus stands and stops on its '
-            'routes, some outside Karnataka (its timetable ran from August to September 2026; stops only). And '
+            f'The stops of these feeds ({_feed_list(lid)}): KSRTC Karnataka intercity, bus stands and stops on its '
+            'routes, some outside Karnataka (its timetable ran from August to September 2026; stops only); and '
+            'the Kadamba (Goa) feed\'s stops outside Goa, on its routes into Karnataka and Maharashtra (its '
+            'stops in Goa are city bus stops, in Public transport stops). And '
             'every bus station in OpenStreetMap (amenity=bus_station), which also holds city bus stations and '
             'depots mapped as stations, leaving out anything mapped as disused or under construction. One row '
             'per place: points of one name within 300 m, or of any name within 50 m, are one, and an '
