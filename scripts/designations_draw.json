@@ -1,5 +1,5 @@
 {
- "_comment": "How a listed place is drawn when its name does not match a boundary by itself: keyed 'state|name' as the list writes them, per layer or for every layer ('*'). soi: Survey of India districts (about 2020) by their exact name, or '*' for the whole state; districts: today's LGD districts; blocks: LGD blocks; ulbs: Swachh Bharat Mission ULB names; unmapped: a reason. Each entry was checked by hand (2026-11-29).",
+ "_comment": "How a listed place is drawn when its name does not match a boundary by itself: keyed 'state|name' as the list writes them, per layer, for both city lists ('cities') or for every district list ('*'). soi: Survey of India districts (about 2020) by their exact name, or '*' for the whole state; districts: today's LGD districts; blocks: LGD blocks; ulbs: Swachh Bharat Mission ULB names; qid: a city's Wikidata item; ulb_point: a point inside an SBM ULB (where Wikidata's point is wrong); search: another name to look up; unmapped: a reason. Each entry was checked by hand (2026-11-29). district_names: a district a village or block list names differently from the LGD layer it is matched in. successors: districts formed from a listed district since the list, where its units may now be.",
  "*": {
   "Jharkhand|PurbiSinghbhum": {
    "soi": [
@@ -123,6 +123,247 @@
     "AYODHYA"
    ],
    "note": "Faizabad is now Ayodhya"
+  },
+  "Andhra Pradesh|Nellore": {
+   "soi": [
+    "POTTI SRIRAMULU NELLORE"
+   ]
+  },
+  "Assam|South Salmara": {
+   "soi": [
+    "SOUTH SALMARA MANCACHAR"
+   ]
+  },
+  "Bihar|East Champaran": {
+   "soi": [
+    "PŪRBI CHAMPĀRAN"
+   ]
+  },
+  "Bihar|East Champaren": {
+   "soi": [
+    "PŪRBI CHAMPĀRAN"
+   ]
+  },
+  "Bihar|West Champaran": {
+   "soi": [
+    "PASHCHIMI CHAMPĀRAN"
+   ]
+  },
+  "Bihar|W. Champaran": {
+   "soi": [
+    "PASHCHIMI CHAMPĀRAN"
+   ]
+  },
+  "Chhattisgarh|Balrampur-Ramanujganj": {
+   "soi": [
+    "BALRĀMPUR"
+   ]
+  },
+  "Jharkhand|Saraikela": {
+   "soi": [
+    "SARAIKELA-KHARSAWAN"
+   ]
+  },
+  "Odisha|Balasore": {
+   "soi": [
+    "BALASORE (BĀLESHWAR)"
+   ]
+  },
+  "Tamil Nadu|Thoothukudi": {
+   "soi": [
+    "TUTICORIN"
+   ]
+  },
+  "Uttar Pradesh|Lakhimpur Kheri": {
+   "soi": [
+    "KHERI"
+   ]
+  },
+  "Uttar Pradesh|Lakhimpur kheri": {
+   "soi": [
+    "KHERI"
+   ]
+  },
+  "Uttar Pradesh|Rai Bareilly": {
+   "soi": [
+    "RAIBEARELI"
+   ]
+  },
+  "Uttar Pradesh|Raibareilly": {
+   "soi": [
+    "RAIBEARELI"
+   ]
+  },
+  "Uttar Pradesh|Shaharanpur": {
+   "soi": [
+    "SAHĀRANPUR"
+   ]
+  },
+  "Uttar Pradesh|Maujjafarnagar": {
+   "soi": [
+    "MUZAFFARNAGAR"
+   ]
+  },
+  "West Bengal|North 24 Parganas": {
+   "soi": [
+    "NORTH TWENTY-FOUR PARGANAS"
+   ]
+  },
+  "West Bengal|South 24 Parganas": {
+   "soi": [
+    "SOUTH TWENTY-FOUR PARGANAS"
+   ]
+  },
+  "Delhi|North District": {
+   "soi": [
+    "NORTH"
+   ]
+  },
+  "Delhi|North East District": {
+   "soi": [
+    "NORTH EAST"
+   ]
+  },
+  "Karnataka|Bellary": {
+   "soi": [
+    "BALLĀRI"
+   ]
+  },
+  "Kerala|Allepy": {
+   "soi": [
+    "ĀLAPPUZHA"
+   ]
+  },
+  "Kerala|Trivandrum": {
+   "soi": [
+    "THIRUVANANTHAPURAM"
+   ]
+  },
+  "Maharashtra|Yeotmal": {
+   "soi": [
+    "YAVATMĀL"
+   ]
+  },
+  "Nagaland|Juneheboto": {
+   "soi": [
+    "ZUNHEBOTO"
+   ]
+  },
+  "West Bengal|Burdwam": {
+   "soi": [
+    "PASCHIM BARDDHAMĀN",
+    "PURBA BARDDHAMĀN"
+   ],
+   "note": "Burdwan district was split into Paschim and Purba Bardhaman in 2017, after this list"
+  },
+  "West Bengal|Bardhaman": {
+   "soi": [
+    "PASCHIM BARDDHAMĀN",
+    "PURBA BARDDHAMĀN"
+   ],
+   "note": "Burdwan district was split into Paschim and Purba Bardhaman in 2017, after this list"
+  },
+  "Gujarat|Jamnagar Corporation": {
+   "soi": [
+    "JĀMNAGAR"
+   ],
+   "note": "the programme counts Jamnagar city and the rest of the district apart; both are drawn as the whole district"
+  },
+  "Gujarat|Jamnagar Rural": {
+   "soi": [
+    "JĀMNAGAR"
+   ],
+   "note": "the programme counts Jamnagar city and the rest of the district apart; both are drawn as the whole district"
+  },
+  "Gujarat|Junagarh Corporation": {
+   "soi": [
+    "JŪNĀGADH"
+   ],
+   "note": "the programme counts Junagarh city and the rest of the district apart; both are drawn as the whole district"
+  },
+  "Gujarat|Junagarh Rural": {
+   "soi": [
+    "JŪNĀGADH"
+   ],
+   "note": "the programme counts Junagarh city and the rest of the district apart; both are drawn as the whole district"
+  },
+  "Gujarat|Rajkot Corporation": {
+   "soi": [
+    "RĀJKOT"
+   ],
+   "note": "the programme counts Rajkot city and the rest of the district apart; both are drawn as the whole district"
+  },
+  "Gujarat|Rajkot Rural": {
+   "soi": [
+    "RĀJKOT"
+   ],
+   "note": "the programme counts Rajkot city and the rest of the district apart; both are drawn as the whole district"
+  },
+  "Gujarat|Surat Municipal Corporation": {
+   "soi": [
+    "SŪRAT"
+   ],
+   "note": "the programme counts Surat city and the rest of the district apart; both are drawn as the whole district"
+  },
+  "Gujarat|Surat Rural": {
+   "soi": [
+    "SŪRAT"
+   ],
+   "note": "the programme counts Surat city and the rest of the district apart; both are drawn as the whole district"
+  }
+ },
+ "cities": {
+  "Bihar|Biharsharif": {
+   "qid": "Q2308343"
+  },
+  "Chhattisgarh|Atal Nagar": {
+   "qid": "Q6983051",
+   "note": "Atal Nagar-Nava Raipur"
+  },
+  "Delhi|NDMC": {
+   "qid": "Q987",
+   "note": "the New Delhi Municipal Council area, shown at New Delhi"
+  },
+  "Karnataka|Shivamogga": {
+   "qid": "Q281796"
+  },
+  "Lakshadweep|Kavaratti": {
+   "qid": "Q271287",
+   "note": "Kavaratti, the island town"
+  },
+  "Madhya Pradesh|Indore": {
+   "qid": "Q66616"
+  },
+  "Telangana|Greater Warangal": {
+   "qid": "Q25563103",
+   "note": "Greater Warangal, shown at Warangal city"
+  },
+  "West Bengal|New Town Kolkata": {
+   "qid": "Q26236372",
+   "note": "New Town (Rajarhat), Kolkata"
+  },
+  "Puducherry|Puducherry": {
+   "qid": "Q639421",
+   "note": "Puducherry (Pondicherry) city"
+  },
+  "Andhra Pradesh|Tirupati": {
+   "qid": "Q1436816"
+  },
+  "Karnataka|Davanagere": {
+   "qid": "Q519486"
+  },
+  "Madhya Pradesh|Sagar": {
+   "qid": "Q1006355"
+  },
+  "Rajasthan|Ajmer": {
+   "qid": "Q200049"
+  },
+  "Punjab|Sultanpur Lodhi": {
+   "qid": "Q2545249"
+  },
+  "Gujarat|Dahod": {
+   "ulb_point": "DAHOD",
+   "note": "Wikidata's point for Dahod lies about 35 km south, in Madhya Pradesh; drawn inside the city's SBM boundary"
   }
  },
  "ncr_districts": {
@@ -152,6 +393,536 @@
   },
   "Ladakh|Turtuk": {
    "unmapped": "not among the LGD block boundaries bharatlas holds (likely a block created since)"
+  }
+ },
+ "filariasis_districts": {
+  "West Bengal|Bishnupur HD": {
+   "unmapped": "a health district within Bankura, with no boundary of its own"
+  },
+  "West Bengal|Rampurhat HD": {
+   "unmapped": "a health district within Birbhum, with no boundary of its own"
+  },
+  "West Bengal|Basirhat HD": {
+   "unmapped": "a health district within North 24 Parganas, with no boundary of its own"
+  },
+  "West Bengal|Nandigram HD": {
+   "unmapped": "a health district within Purba Medinipur, with no boundary of its own"
+  },
+  "West Bengal|Diamond Harbour HD": {
+   "unmapped": "a health district within South 24 Parganas, with no boundary of its own"
+  }
+ },
+ "je_districts": {
+  "Andhra Pradesh|Adilabad": {
+   "soi": [
+    "ADILABAD",
+    "NIRMAL",
+    "MANCHERIAL",
+    "KUMURAM BHEEM"
+   ],
+   "state": "TELANGĀNA",
+   "note": "listed under Andhra Pradesh (before Telangana, 2014); drawn as the districts formed from it in 2016, which also took in some mandals from neighbouring districts"
+  },
+  "Andhra Pradesh|Karim Nagar": {
+   "soi": [
+    "KARIMNAGAR",
+    "JAGTIAL",
+    "PEDDAPALLI",
+    "RANJANNA SIRCILLA"
+   ],
+   "state": "TELANGĀNA",
+   "note": "listed under Andhra Pradesh (before Telangana, 2014); drawn as the districts formed from it in 2016, which also took in some mandals from neighbouring districts"
+  },
+  "Andhra Pradesh|Khammam": {
+   "soi": [
+    "KHAMMAM",
+    "BHADRADRI KOTHAGUDEM"
+   ],
+   "state": "TELANGĀNA",
+   "note": "listed under Andhra Pradesh (before Telangana, 2014); drawn as the districts formed from it in 2016, which also took in some mandals from neighbouring districts"
+  },
+  "Andhra Pradesh|Medak": {
+   "soi": [
+    "MEDAK",
+    "SANGAREDDY",
+    "SIDDIPET"
+   ],
+   "state": "TELANGĀNA",
+   "note": "listed under Andhra Pradesh (before Telangana, 2014); drawn as the districts formed from it in 2016, which also took in some mandals from neighbouring districts"
+  },
+  "Andhra Pradesh|Mehboob Nagar": {
+   "soi": [
+    "MAHABUBNAGAR",
+    "NAGARKURNOOL",
+    "WANAPARTHY",
+    "JOGULAMBA GADWAL",
+    "NARAYANPET"
+   ],
+   "state": "TELANGĀNA",
+   "note": "listed under Andhra Pradesh (before Telangana, 2014); drawn as the districts formed from it in 2016, which also took in some mandals from neighbouring districts"
+  },
+  "Andhra Pradesh|Nalgonda": {
+   "soi": [
+    "NALGONDA",
+    "SURYAPET",
+    "YADADRI BHUVANAGIRI"
+   ],
+   "state": "TELANGĀNA",
+   "note": "listed under Andhra Pradesh (before Telangana, 2014); drawn as the districts formed from it in 2016, which also took in some mandals from neighbouring districts"
+  },
+  "Andhra Pradesh|Nizamabad": {
+   "soi": [
+    "NIZAMABAD",
+    "KAMAREDDY"
+   ],
+   "state": "TELANGĀNA",
+   "note": "listed under Andhra Pradesh (before Telangana, 2014); drawn as the districts formed from it in 2016, which also took in some mandals from neighbouring districts"
+  },
+  "Andhra Pradesh|Warangal": {
+   "soi": [
+    "WARANGAL (RURAL)",
+    "WARANGAL (URBAN)",
+    "JAYASHANKAR BHUPALAPALLY",
+    "MULUGU",
+    "MAHABUBABAD",
+    "JANGAON"
+   ],
+   "state": "TELANGĀNA",
+   "note": "listed under Andhra Pradesh (before Telangana, 2014); drawn as the districts formed from it in 2016, which also took in some mandals from neighbouring districts"
+  },
+  "Meghalaya|Jantia Hills": {
+   "soi": [
+    "EAST JAINTIA HILLS",
+    "WEST JAINTIA HILLS"
+   ],
+   "note": "Jaintia Hills was split into East and West Jaintia Hills in 2012"
+  },
+  "Maharashtra|Nagpur Rural": {
+   "soi": [
+    "NĀGPUR"
+   ],
+   "note": "Nagpur Rural is the district outside Nagpur city; drawn as the whole district"
+  }
+ },
+ "odop_districts": {
+  "Andhra Pradesh|Dr BR Ambedkar Konaseema": {
+   "districts": [
+    "Konaseema"
+   ]
+  },
+  "Andhra Pradesh|West Godavari District": {
+   "districts": [
+    "West Godavari"
+   ]
+  },
+  "Andhra Pradesh|YSR Kadapa": {
+   "districts": [
+    "Y.S.R."
+   ]
+  },
+  "Arunachal Pradesh|Bichom": {
+   "unmapped": "a district formed in 2024; the LGD boundaries bharatlas holds predate it"
+  },
+  "Arunachal Pradesh|Keyi Panyor": {
+   "unmapped": "a district formed in 2024; the LGD boundaries bharatlas holds predate it"
+  },
+  "Bihar|East Champaran": {
+   "districts": [
+    "Purbi Champaran"
+   ]
+  },
+  "Bihar|West Champaran": {
+   "districts": [
+    "Pashchim Champaran"
+   ]
+  },
+  "Bihar|Kaimur": {
+   "districts": [
+    "Kaimur (Bhabua)"
+   ]
+  },
+  "Chhattisgarh|Koriya": {
+   "districts": [
+    "Korea"
+   ]
+  },
+  "Chhattisgarh|Manpur-Mohla- Ambagad Chowki": {
+   "districts": [
+    "Mohla Manpur Ambagarh Chouki"
+   ]
+  },
+  "Chhattisgarh|Raigarh - Bilaigarh": {
+   "unmapped": "listed as 'Raigarh - Bilaigarh' beside a separate Sarangarh-Bilaigarh entry; not guessed"
+  },
+  "Gujarat|Dahod": {
+   "districts": [
+    "Dohad"
+   ]
+  },
+  "Jharkhand|East Singhbhum (Jamshedpur)": {
+   "districts": [
+    "East Singhbum"
+   ]
+  },
+  "Karnataka|Mysore": {
+   "districts": [
+    "Mysuru"
+   ]
+  },
+  "Ladakh|Leh": {
+   "districts": [
+    "Leh Ladakh"
+   ]
+  },
+  "Lakshadweep|Lakshadweep": {
+   "districts": [
+    "Lakshadweep District"
+   ]
+  },
+  "Madhya Pradesh|Hoshangabad": {
+   "districts": [
+    "Narmadapuram"
+   ]
+  },
+  "Maharashtra|Mumbai City": {
+   "districts": [
+    "Mumbai"
+   ]
+  },
+  "Odisha|Balasore": {
+   "districts": [
+    "Baleshwar"
+   ]
+  },
+  "Odisha|Khurda": {
+   "districts": [
+    "Khordha"
+   ]
+  },
+  "Puducherry|Puducherry": {
+   "districts": [
+    "Pondicherry"
+   ]
+  },
+  "Rajasthan|Sri Ganganagar": {
+   "districts": [
+    "Ganganagar"
+   ]
+  },
+  "Sikkim|West Sikkim (Geyzing)": {
+   "districts": [
+    "Gyalshing"
+   ]
+  },
+  "Tamil Nadu|Nilgiris": {
+   "districts": [
+    "The Nilgiris"
+   ]
+  },
+  "Telangana|Warangal Rural": {
+   "districts": [
+    "Warangal"
+   ],
+   "note": "Warangal Rural district was renamed Warangal in 2021"
+  },
+  "Uttar Pradesh|Lakhimpur Kheri": {
+   "districts": [
+    "Kheri"
+   ]
+  },
+  "West Bengal|Dakshin Dinajpur": {
+   "districts": [
+    "Dinajpur Dakshin"
+   ]
+  },
+  "West Bengal|Uttar Dinajpur (North Dinajpur)": {
+   "districts": [
+    "Dinajpur Uttar"
+   ]
+  },
+  "West Bengal|North 24 Parganas": {
+   "districts": [
+    "24 Paraganas North"
+   ]
+  },
+  "West Bengal|South 24 Parganas": {
+   "districts": [
+    "24 Paraganas South"
+   ]
+  },
+  "West Bengal|Paschim Medinipur (West Medinipur)": {
+   "districts": [
+    "Medinipur West"
+   ]
+  },
+  "West Bengal|Purba Medinipur (East Medinipur)": {
+   "districts": [
+    "Medinipur East"
+   ]
+  }
+ },
+ "district_names": {
+  "Maharashtra|Chhatrapati Sambhajinagar": "Aurangabad",
+  "Maharashtra|Dharashiv": "Osmanabad",
+  "Maharashtra|Ahilyanagar": "Ahmednagar",
+  "Tamil Nadu|Thoothukkudi": "Tuticorin",
+  "Andhra Pradesh|Sri Potti Sriramulu Nellore": "Spsr Nellore",
+  "Andhra Pradesh|Dr. B.R. Ambedkar Konaseema": "Konaseema",
+  "Andhra Pradesh|Cuddapah": "Y.S.R.",
+  "Chhattisgarh|Balodabazar-Bhatapara": "Baloda Bazar",
+  "Chhattisgarh|Balrampur-Ramanujganj": "Balrampur",
+  "Chhattisgarh|Dakshin Bastar Dantewada": "Dantewada",
+  "Chhattisgarh|Uttar Bastar Kanker": "Kanker",
+  "Gujarat|Dahod": "Dohad",
+  "West Bengal|Paschim Medinipur": "Medinipur West",
+  "West Bengal|Purba Medinipur": "Medinipur East",
+  "Arunachal Pradesh|W. Siang": "West Siang",
+  "Arunachal Pradesh|U. Siang": "Upper Siang",
+  "Assam|N.C.Hills": "Dima Hasao",
+  "Bihar|West Champaran": "Pashchim Champaran",
+  "Bihar|East Champaran": "Purbi Champaran",
+  "Karnataka|Gulbarga": "Kalaburagi",
+  "Uttar Pradesh|Jyotiba Phule Nagar": "Amroha",
+  "West Bengal|Koch Behar": "Coochbehar",
+  "West Bengal|Uttar Dinajpur": "Dinajpur Uttar",
+  "West Bengal|Dakshin Dinajpur": "Dinajpur Dakshin",
+  "West Bengal|North twenty four Parganas": "24 Paraganas North",
+  "West Bengal|South twenty four Parganas": "24 Paraganas South",
+  "West Bengal|Haora": "Howrah",
+  "Karnataka|Belgaum": "Belagavi",
+  "Karnataka|Chamaraja Nagar": "Chamarajanagara",
+  "Karnataka|Chikmagalur": "Chikkamagaluru",
+  "Karnataka|Coorg": "Kodagu",
+  "Karnataka|Karwar": "Uttara Kannada",
+  "Karnataka|Mangalore": "Dakshina Kannada",
+  "Karnataka|Mysore": "Mysuru",
+  "Karnataka|Shimoga": "Shivamogga",
+  "Gujarat|The Dangs": "Dang",
+  "Maharashtra|Raigarh": "Raigad",
+  "Maharashtra|Ahmadnagar": "Ahmednagar",
+  "Uttar Pradesh|Faizabad": "Ayodhya"
+ },
+ "sagy_panchayats": {
+  "Haryana|Manpur": {
+   "unmapped": "matched only loosely to a differently named LGD panchayat; not guessed"
+  },
+  "Maharashtra|Kondaval": {
+   "unmapped": "matched only loosely to a differently named LGD panchayat; not guessed"
+  },
+  "Uttar Pradesh|Anjana": {
+   "unmapped": "matched only loosely to a differently named LGD panchayat; not guessed"
+  }
+ },
+ "successors": {
+  "Maharashtra|Thane": [
+   "Palghar"
+  ],
+  "Gujarat|Surat": [
+   "Tapi"
+  ],
+  "Tamil Nadu|Tirunelveli": [
+   "Tenkasi"
+  ],
+  "Tamil Nadu|Coimbatore": [
+   "Tiruppur"
+  ],
+  "Karnataka|Mysuru": [
+   "Chamarajanagara"
+  ],
+  "Uttar Pradesh|Muzaffarnagar": [
+   "Shamli"
+  ],
+  "Tamil Nadu|Villupuram": [
+   "Kallakurichi"
+  ],
+  "Tamil Nadu|Vellore": [
+   "Ranipet",
+   "Tirupathur"
+  ],
+  "Tamil Nadu|Kanchipuram": [
+   "Chengalpattu"
+  ],
+  "Tamil Nadu|Nagapattinam": [
+   "Mayiladuthurai"
+  ],
+  "Karnataka|Ballari": [
+   "Vijayanagar"
+  ],
+  "West Bengal|Jalpaiguri": [
+   "Alipurduar"
+  ],
+  "West Bengal|Darjeeling": [
+   "Kalimpong"
+  ],
+  "West Bengal|Medinipur West": [
+   "Jhargram"
+  ],
+  "Jharkhand|Gumla": [
+   "Simdega"
+  ],
+  "Assam|Dhubri": [
+   "South Salmara Mancachar"
+  ],
+  "Assam|Nagaon": [
+   "Hojai"
+  ],
+  "Uttar Pradesh|Ghaziabad": [
+   "Hapur"
+  ],
+  "Jharkhand|Ranchi": [
+   "Khunti"
+  ],
+  "Uttar Pradesh|Moradabad": [
+   "Sambhal",
+   "Amroha"
+  ],
+  "Uttar Pradesh|Sultanpur": [
+   "Amethi"
+  ],
+  "Uttar Pradesh|Rae Bareli": [
+   "Amethi"
+  ],
+  "Andhra Pradesh|Kurnool": [
+   "Nandyal"
+  ],
+  "Rajasthan|Alwar": [
+   "Khairthal-Tijara",
+   "Kotputli-Behror"
+  ],
+  "Tripura|West Tripura": [
+   "Sepahijala",
+   "Khowai"
+  ],
+  "Tripura|South Tripura": [
+   "Gomati"
+  ],
+  "Tripura|North Tripura": [
+   "Unakoti"
+  ],
+  "Andhra Pradesh|Y.S.R.": [
+   "Annamayya"
+  ],
+  "Telangana|Medak": [
+   "Sangareddy",
+   "Siddipet"
+  ],
+  "Arunachal Pradesh|East Kameng": [
+   "Pakke Kessang"
+  ],
+  "Arunachal Pradesh|Lower Subansiri": [
+   "Kra Daadi",
+   "Kamle"
+  ],
+  "Arunachal Pradesh|West Siang": [
+   "Leparada",
+   "Lower Siang",
+   "Shi Yomi"
+  ],
+  "Arunachal Pradesh|Lohit": [
+   "Namsai"
+  ],
+  "Assam|Bongaigaon": [
+   "Chirang"
+  ],
+  "Assam|Darrang": [
+   "Udalguri"
+  ],
+  "Haryana|Faridabad": [
+   "Palwal"
+  ],
+  "Jharkhand|Palamu": [
+   "Latehar"
+  ],
+  "Jharkhand|Dumka": [
+   "Jamtara"
+  ],
+  "Manipur|Imphal East": [
+   "Jiribam"
+  ],
+  "Meghalaya|West Garo Hills": [
+   "South West Garo Hills"
+  ],
+  "Rajasthan|Bharatpur": [
+   "Deeg"
+  ],
+  "Uttar Pradesh|Amroha": [
+   "Sambhal"
+  ],
+  "Uttar Pradesh|Etah": [
+   "Kasganj"
+  ],
+  "Rajasthan|Jodhpur": [
+   "Jodhpur Gramin",
+   "Phalodi"
+  ],
+  "Rajasthan|Jaipur": [
+   "Jaipur Gramin",
+   "Dudu",
+   "Kotputli-Behror"
+  ],
+  "Rajasthan|Ganganagar": [
+   "Anoopgarh"
+  ],
+  "Rajasthan|Ajmer": [
+   "Kekri",
+   "Beawar"
+  ],
+  "Rajasthan|Bhilwara": [
+   "Shahpura"
+  ],
+  "Rajasthan|Jhunjhunu": [
+   "Neem Ka Thana"
+  ],
+  "Rajasthan|Sikar": [
+   "Neem Ka Thana"
+  ]
+ },
+ "minority_towns": {
+  "Bihar|Supaual": {
+   "unmapped": "Wikidata's point for Supaul lies in Darbhanga district, about 40 km away; not used"
+  },
+  "Bihar|Sasarm": {
+   "search": "Sasaram"
+  },
+  "Bihar|Bihar": {
+   "qid": "Q2308343",
+   "note": "listed as Bihar; Bihar Sharif"
+  },
+  "Telangana|Kagaznagar": {
+   "qid": "Q2290801"
+  },
+  "Karnataka|Jamkhandi": {
+   "ulb_point": "CITY MUNICIPAL COUNCIL JAMKHANDI",
+   "note": "no Wikidata point; drawn inside its SBM boundary"
+  },
+  "Karnataka|Gangawati": {
+   "qid": "Q1656906"
+  },
+  "Karnataka|Hospet": {
+   "qid": "Q33414",
+   "note": "Hospet, now Hosapete"
+  },
+  "Uttar Pradesh|Dadri": {
+   "qid": "Q1192802"
+  },
+  "Madhya Pradesh|Mhow": {
+   "qid": "Q2283203"
+  },
+  "Telangana|Rajendranagar": {
+   "qid": "Q2732987",
+   "note": "Rajendranagar, shown at its mandal"
+  },
+  "Uttar Pradesh|Fatehpur": {
+   "qid": "Q1525461",
+   "note": "the Fatehpur in Fatehpur district (three Wikidata places share the name)"
+  },
+  "Uttar Pradesh|Tanda": {
+   "qid": "Q3980776",
+   "note": "the Tanda in Ambedkar Nagar district (two Wikidata places share the name)"
+  },
+  "Uttar Pradesh|Bhadohi": {
+   "search": "Bhadohi",
+   "note": "Wikidata's point lies just across the line in Jaunpur district"
   }
  }
 }
