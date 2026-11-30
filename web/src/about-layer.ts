@@ -7,12 +7,14 @@ import { availableDownloads, fmtBytes } from './format-hints';
 import { escapeHtml as esc, fmtDate } from '../../shared/format.mjs';
 import { buildWardTable, type WardIndex } from '../functions/lib/view-dataset';
 import { licenceBadgeHtml, layerIsNonCommercial } from '../../shared/licences.mjs';
-import { requestedByAboutHtml } from '../../shared/requested-by.mjs';
+import { requestedByAboutHtml, supportedByAboutHtml, supportLinkHtml } from '../../shared/requested-by.mjs';
 
 type Fmt = { url: string; bytes: number } | null | undefined;
 export type AboutLayer = {
   id: string; source?: string; licence?: string; non_commercial?: boolean; rows?: number | null; fetched_at?: string;
   description?: string; notes?: string; requested_by?: { name?: string; line?: string; url?: string; logo?: string } | null;
+  supported_by?: { name?: string; line?: string; url?: string; logo?: string; until?: string } | null;
+  provenance?: string;
   parquet?: Fmt; pmtiles?: Fmt; geojson?: Fmt; kml?: Fmt; shapefile?: Fmt;
 };
 export type AboutMeta = { description?: string } | undefined;
@@ -46,8 +48,10 @@ export function aboutLayerHtml({ layer, meta, heading, wardIndex }: {
     `<p class="about-panel__usage" data-usage hidden></p>` +
     (layer.licence ? `<p class="about-panel__lic">${licenceBadgeHtml(layer.licence, layerIsNonCommercial(layer))}</p>` : '') +
     requestedByAboutHtml(layer) +
+    supportedByAboutHtml(layer) +
     (desc ? `<p class="about-panel__desc">${esc(desc)}</p>` : '') +
     (downloads ? `<h3 class="about-panel__h">Download</h3><div class="about-panel__dl">${downloads}</div>` : '') +
+    supportLinkHtml(layer) +
     // Its own slot: the ward list arrives later and fills just this (focus stays put).
     `<div data-ward-slot>${wardTableHtml(wardIndex)}</div>`;
 }

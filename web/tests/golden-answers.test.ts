@@ -53,7 +53,9 @@ const CATALOG = {
     facility: { order: 9, plural: 'facilities', category: 'health' },
   },
   layers: [
+    // a supported layer (support lasting to 2099): its supporter rides on the list and detail answers
     { id: 'dist', name: 'Districts', level: 'district', category: 'boundaries', source: 'LGD', rows: 6, licence: 'GODL-India',
+      supported_by: { name: 'Supporter B', url: 'https://supporter.example', until: '2099-12-31' },
       parquet: { url: 'https://pub-x.r2.dev/t/dist.parquet', bytes: DIST.byteLength } },
     // a requested layer: its requester rides on the list and detail answers
     { id: 'lines', name: 'Lines', level: 'river', category: 'water', source: 'Test', rows: 54, licence: 'CC0-1.0',

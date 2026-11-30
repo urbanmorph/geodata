@@ -68,3 +68,24 @@ describe('validateRequest', () => {
     expect(long.ok).toBe(false);
   });
 });
+
+// Supporting a current layer goes through the same form: the layer's id instead of a description.
+describe('/api/request-layer, supporting a current layer', () => {
+  const support = { support: 'wards_bengaluru', name: 'Janaagraha', email: 'team@example.org', turnstile_token: 'tok' };
+
+  it('saves the layer to support, needing no description, and says what happens next', async () => {
+    const db = sqliteD1();
+    const { status, body } = await call(support, db);
+    expect(status).toBe(201);
+    expect(String(body.message)).toMatch(/^Support request received\./);
+    expect((await rows(db))[0]).toMatchObject({ support_layer: 'wards_bengaluru', what: '', credit_name: 'Janaagraha' });
+  });
+
+  it('refuses a malformed layer id, naming the field', async () => {
+    const db = sqliteD1();
+    const r = await call({ ...support, support: 'wards; DROP TABLE' }, db);
+    expect([r.status, r.body.field]).toEqual([400, 'support']);
+    expect(await rows(db)).toEqual([]);
+  });
+});
+
