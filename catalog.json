@@ -5619,25 +5619,25 @@
       "source": "geoBoundaries",
       "rows": 36,
       "geojson": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.geojson",
-        "upstream_url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/IND/ADM1/geoBoundaries-IND-ADM1.geojson",
-        "bytes": 46170854
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.3481a02e.geojson",
+        "upstream_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM1/geoBoundaries-IND-ADM1.geojson",
+        "bytes": 29291511
       },
       "parquet": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.3f41867b.parquet",
-        "bytes": 14553804
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.c94f35de.parquet",
+        "bytes": 14605066
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.466461ac.pmtiles",
-        "bytes": 1899106
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.bd9b34fb.pmtiles",
+        "bytes": 1894930
       },
       "kml": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.058f2f5c.kml",
-        "bytes": 23021526
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.87d4db53.kml",
+        "bytes": 23022128
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.56108ebc.shp.zip",
-        "bytes": 12670648
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.9c09e403.shp.zip",
+        "bytes": 12679022
       },
       "licence": "CC-BY-2.5-IN",
       "attribution": {
@@ -5649,14 +5649,14 @@
       },
       "category": "boundaries",
       "provenance": "curated",
-      "fetched_at": "2026-05-19T07:51:25.765499+00:00",
+      "fetched_at": "2026-11-30T17:21:24.346373+00:00",
       "notes": "name-only",
       "source_check": {
-        "method": "http",
+        "method": "geoboundaries",
         "url": "https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/",
-        "fingerprint": "etag=\"6ca-6121e2cbbfa12\" last-modified=Sat, 24 Feb 2024 10:31:09 GMT length=1738",
-        "checked_at": "2026-11-18T13:23:56Z",
-        "changed_at": "2024-02-24T10:31:09Z"
+        "fingerprint": "boundaryID=IND-ADM1-93758946 buildDate=Nov 06, 2026",
+        "checked_at": "2026-11-30T17:23:53Z",
+        "changed_at": "2026-11-06T00:00:00Z"
       },
       "refresh": {
         "class": "slow",
@@ -5674,25 +5674,25 @@
       "source": "geoBoundaries",
       "rows": 735,
       "geojson": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.geojson",
-        "upstream_url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/IND/ADM2/geoBoundaries-IND-ADM2.geojson",
-        "bytes": 48317735
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.9126401f.geojson",
+        "upstream_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM2/geoBoundaries-IND-ADM2.geojson",
+        "bytes": 47961683
       },
       "parquet": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.d9b7c0f8.parquet",
-        "bytes": 10763924
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.6d988e00.parquet",
+        "bytes": 10827724
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.87bacccd.pmtiles",
-        "bytes": 4632639
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.92d70584.pmtiles",
+        "bytes": 4632756
       },
       "kml": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.ef195ae3.kml",
-        "bytes": 36596657
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.90504a7d.kml",
+        "bytes": 36189562
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.8958aee9.shp.zip",
-        "bytes": 15308685
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.50097356.shp.zip",
+        "bytes": 15377064
       },
       "licence": "ODbL-1.0",
       "attribution": {
@@ -5704,14 +5704,14 @@
       },
       "category": "boundaries",
       "provenance": "curated",
-      "fetched_at": "2026-05-19T07:49:05.585534+00:00",
+      "fetched_at": "2026-11-30T17:21:36.862308+00:00",
       "notes": "name-only",
       "source_check": {
-        "method": "http",
+        "method": "geoboundaries",
         "url": "https://www.geoboundaries.org/api/current/gbOpen/IND/ADM2/",
-        "fingerprint": "etag=\"6e7-6121e2cbc86b1\" last-modified=Sat, 24 Feb 2024 10:31:09 GMT length=1767",
-        "checked_at": "2026-11-18T13:23:57Z",
-        "changed_at": "2024-02-24T10:31:09Z"
+        "fingerprint": "boundaryID=IND-ADM2-76128533 buildDate=Nov 02, 2026",
+        "checked_at": "2026-11-30T17:23:54Z",
+        "changed_at": "2026-11-02T00:00:00Z"
       },
       "refresh": {
         "class": "slow",
@@ -5727,27 +5727,27 @@
       "id": "gb_adm3",
       "level": "subdistrict",
       "source": "geoBoundaries",
-      "rows": 6824,
+      "rows": 6820,
       "geojson": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.geojson",
-        "upstream_url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/IND/ADM3/geoBoundaries-IND-ADM3.geojson",
-        "bytes": 106291594
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.db0dfa78.geojson",
+        "upstream_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM3/geoBoundaries-IND-ADM3.geojson",
+        "bytes": 68067708
       },
       "parquet": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.863f2b95.parquet",
-        "bytes": 21045956
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.a754178f.parquet",
+        "bytes": 21086169
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.50b78dec.pmtiles",
-        "bytes": 11828870
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.8f1b39a7.pmtiles",
+        "bytes": 11829382
       },
       "kml": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.c6411667.kml",
-        "bytes": 91597897
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.0f9e097e.kml",
+        "bytes": 55721304
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.72438471.shp.zip",
-        "bytes": 24022857
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.55e4438e.shp.zip",
+        "bytes": 23104247
       },
       "licence": "ODbL-1.0",
       "attribution": {
@@ -5759,14 +5759,14 @@
       },
       "category": "boundaries",
       "provenance": "curated",
-      "fetched_at": "2026-05-19T07:49:41.513654+00:00",
+      "fetched_at": "2026-11-30T17:21:47.809740+00:00",
       "notes": "name-only",
       "source_check": {
-        "method": "http",
+        "method": "geoboundaries",
         "url": "https://www.geoboundaries.org/api/current/gbOpen/IND/ADM3/",
-        "fingerprint": "etag=\"6ec-6121e2cbd1351\" last-modified=Sat, 24 Feb 2024 10:31:09 GMT length=1772",
-        "checked_at": "2026-11-18T13:23:58Z",
-        "changed_at": "2024-02-24T10:31:09Z"
+        "fingerprint": "boundaryID=IND-ADM3-7132399 buildDate=Nov 06, 2026",
+        "checked_at": "2026-11-30T17:23:57Z",
+        "changed_at": "2026-11-06T00:00:00Z"
       },
       "refresh": {
         "class": "slow",
@@ -5784,25 +5784,25 @@
       "source": "geoBoundaries",
       "rows": 7143,
       "geojson": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM4.geojson",
-        "upstream_url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/IND/ADM4/geoBoundaries-IND-ADM4.geojson",
-        "bytes": 110364589
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM4.9ae7755f.geojson",
+        "upstream_url": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/IND/ADM4/geoBoundaries-IND-ADM4.geojson",
+        "bytes": 70844648
       },
       "parquet": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM4.ab9d8eed.parquet",
-        "bytes": 21815673
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM4.c18ecd04.parquet",
+        "bytes": 21893797
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM4.c1550f23.pmtiles",
-        "bytes": 12205168
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM4.8e4ed867.pmtiles",
+        "bytes": 12205771
       },
       "kml": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM4.06d94133.kml",
-        "bytes": 95101675
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM4.fbdfa932.kml",
+        "bytes": 57981845
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM4.4440f6eb.shp.zip",
-        "bytes": 24837626
+        "url": "https://data.bharatlas.com/geoboundaries/IND_ADM4.5dc92211.shp.zip",
+        "bytes": 23946039
       },
       "licence": "ODbL-1.0",
       "attribution": {
@@ -5814,14 +5814,14 @@
       },
       "category": "boundaries",
       "provenance": "curated",
-      "fetched_at": "2026-05-19T07:50:55.916651+00:00",
+      "fetched_at": "2026-11-30T17:21:59.344327+00:00",
       "notes": "Block-level boundaries from geoBoundaries (published upstream as ADM4, but they match blocks, not villages).",
       "source_check": {
-        "method": "http",
+        "method": "geoboundaries",
         "url": "https://www.geoboundaries.org/api/current/gbOpen/IND/ADM4/",
-        "fingerprint": "etag=\"6eb-6121e2cbdbb49\" last-modified=Sat, 24 Feb 2024 10:31:09 GMT length=1771",
-        "checked_at": "2026-11-18T13:23:59Z",
-        "changed_at": "2024-02-24T10:31:09Z"
+        "fingerprint": "boundaryID=IND-ADM4-45978901 buildDate=Nov 06, 2026",
+        "checked_at": "2026-11-30T17:23:59Z",
+        "changed_at": "2026-11-06T00:00:00Z"
       },
       "refresh": {
         "class": "slow",

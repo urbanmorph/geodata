@@ -80,8 +80,12 @@ def test_geoboundaries_is_checked_on_its_metadata_api_for_the_same_admin_level()
     up = ('https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/IND/ADM2/'
           'geoBoundaries-IND-ADM2.geojson')
     lyr = layer('gb_adm2', 'geoBoundaries', parquet=None, geojson={'url': f'{R2}/gb.geojson', 'upstream_url': up})
-    assert ps.infer(lyr, None) == {'method': 'http',
+    assert ps.infer(lyr, None) == {'method': 'geoboundaries',
                                    'url': 'https://www.geoboundaries.org/api/current/gbOpen/IND/ADM2/'}
+    snap = ('https://www.geoboundaries.org/data/snapshots/1c42/gbOpen/IND/ADM3/geoBoundaries-IND-ADM3.geojson')
+    lyr = layer('gb_adm3', 'geoBoundaries', parquet=None, geojson={'url': f'{R2}/gb.geojson', 'upstream_url': snap})
+    assert ps.infer(lyr, None) == {'method': 'geoboundaries',
+                                   'url': 'https://www.geoboundaries.org/api/current/gbOpen/IND/ADM3/'}
 
 
 def test_a_community_submission_is_manual():

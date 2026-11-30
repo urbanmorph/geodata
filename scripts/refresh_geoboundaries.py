@@ -15,7 +15,8 @@ Per level:
   5. upload each file to <stem>.<md5[:8]>.<ext> under geoboundaries/ (new keys:
      the old ones stay, so a published URL never breaks; md5-skipped)
   6. patch the layer in catalog.json in place: the new files, rows, fetched_at and
-     the source check's fingerprint (what the weekly check now sees)
+     the source check (the API record's boundaryID and buildDate: the API sends no
+     etag, and its last-modified is its cache's fill time)
 
 The map tiles come after, from the new parquet, with the usual checks:
     python3 -u scripts/rebake_tiles.py gb_adm1 gb_adm2 gb_adm3 gb_adm4
@@ -96,17 +97,16 @@ def patched_layer(layer: dict, meta: dict, files: dict[str, tuple[str, int]], ro
 
 # ── side-effecting steps ─────────────────────────────────────────────────
 
-def _get(url: str, method: str = 'GET'):
-    req = urllib.request.Request(url, method=method, headers={'User-Agent': USER_AGENT})
+def _get(url: str):
+    req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
     return with_retries(lambda: urllib.request.urlopen(req, timeout=60), 4)
 
 
-def source_check(adm: str) -> dict:
-    """What the weekly check (method http on the API record) will now see."""
-    check = {'method': 'http', 'url': API.format(adm=adm)}
-    with _get(check['url'], 'HEAD') as r:
-        fp, date = check_updates.fingerprint(check, {k.lower(): v for k, v in r.headers.items()})
-    return {'fingerprint': fp, 'checked_at': check_updates.utc_now(), 'changed_at': date}
+def source_check(adm: str, meta: dict, now: str) -> dict:
+    """What the weekly check (check_updates method geoboundaries) will now see in the API record."""
+    check = {'method': 'geoboundaries', 'url': API.format(adm=adm)}
+    fp, date = check_updates.fingerprint(check, meta)
+    return {**check, 'fingerprint': fp, 'checked_at': now, 'changed_at': date}
 
 
 def build(lid: str, adm: str, layer: dict) -> tuple[dict, dict[str, Path], int]:
@@ -155,7 +155,8 @@ def main(argv: list[str]) -> None:
         for fmt, (key, _) in files.items():
             r2_upload(s3, path[fmt], key, new_only=True)
         now = datetime.now(timezone.utc).isoformat()
-        catalog['layers'] = [patched_layer(x, meta, files, rows, source_check(adm), now, R2_PUBLIC)
+        catalog['layers'] = [patched_layer(x, meta, files, rows, source_check(adm, meta, check_updates.utc_now()), now,
+                                           R2_PUBLIC)
                              if x['id'] == lid else x for x in catalog['layers']]
         write_json(CATALOG, catalog)
         log(f'{lid}: uploaded and patched')

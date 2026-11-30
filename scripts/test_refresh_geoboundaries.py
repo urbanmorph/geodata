@@ -60,6 +60,13 @@ def test_the_patched_layer_names_the_new_files_the_snapshot_and_a_new_date():
     assert new['source_check'] == {**layer()['source_check'], **check}
 
 
+def test_the_source_check_is_the_api_records_boundary_and_build():
+    check = rg.source_check('ADM1', META, '2026-11-30T17:00:00Z')
+    assert check == {'method': 'geoboundaries', 'url': rg.API.format(adm='ADM1'),
+                     'fingerprint': 'boundaryID=IND-ADM1-93758946 buildDate=Nov 06, 2026',
+                     'checked_at': '2026-11-30T17:00:00Z', 'changed_at': '2026-11-06T00:00:00Z'}
+
+
 def test_a_rerun_on_the_same_files_keeps_the_date():
     files = {f: (k, b) for f, k, b in (('geojson', 'geoboundaries/IND_ADM1.aaaaaaaa.geojson', 10),
                                        ('parquet', 'geoboundaries/IND_ADM1.3f41867b.parquet', 2),

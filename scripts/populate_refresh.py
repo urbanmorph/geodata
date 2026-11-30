@@ -229,7 +229,7 @@ WEAK_CHECKS: dict[str, str] = {
 }
 DATA_FILE = re.compile(r'\.(parquet|geojson|json|zip|gpkg|shp|kml|kmz|csv|pmtiles|tiff?|gz|xlsx?)$', re.I)
 OSM_HOSTS = ('geofabrik.de', 'openstreetmap.org', 'openstreetmap.fr', 'overpass-api.de')
-STRONG_METHODS = ('github_release', 'github_commit', 'ckan', 'stac_latest')
+STRONG_METHODS = ('github_release', 'github_commit', 'ckan', 'stac_latest', 'geoboundaries')
 
 
 def weak_check(layer: dict) -> str | None:
