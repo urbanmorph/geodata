@@ -278,3 +278,100 @@ def test_the_je_list_matches_its_annexure_counts():
 def test_every_summary_ends_at_a_sentence():
     for layer_id in d.LAYERS:
         assert d.short(d.notes(layer_id, {'rows': 2, 'mapped': 2})).endswith('.'), layer_id
+
+
+# Lists that name panchayats or villages under their district and block (or taluk): matched down the chain
+# with the Scheduled Areas name matcher; a unit whose block is not found is looked for in its district.
+
+def chain():
+    return d.Chain([
+        {'state': 'ODISHA', 'district': 'Koraput', 'mid': 'Boipariguda', 'unit': 'Kenduguda', 'code': '11'},
+        {'state': 'ODISHA', 'district': 'Koraput', 'mid': 'Boipariguda', 'unit': 'Ramagiri', 'code': '12'},
+        {'state': 'ODISHA', 'district': 'Koraput', 'mid': 'Jeypore', 'unit': 'Ramagiri', 'code': '13'},
+        {'state': 'ODISHA', 'district': 'Malkangiri', 'mid': 'Kalimela', 'unit': 'Kenduguda', 'code': '14'}])
+
+
+def test_a_unit_is_found_inside_its_block():
+    c = chain()
+    assert c.resolve('Odisha', 'Koraput', 'Boipariguda', 'Kenduguda') == ('11', '', '')
+    assert c.resolve('Odisha', 'Koraput', 'Jeypore', 'Ramagiri')[0] == '13'
+    assert c.resolve('Odisha', 'Koraput', 'Boipariguda', 'Kendugudaa')[0] == '11'      # spelled a little differently
+
+
+def test_a_unit_whose_block_is_unknown_is_looked_for_in_its_district_only_if_unique():
+    c = chain()
+    code, note, why = c.resolve('Odisha', 'Koraput', 'Nowhere', 'Kenduguda')
+    assert code == '11' and 'block' in note
+    code, note, why = c.resolve('Odisha', 'Koraput', 'Nowhere', 'Ramagiri')
+    assert code == '' and 'two or more' in why
+
+
+def test_an_unknown_district_or_unit_says_why():
+    c = chain()
+    assert c.resolve('Odisha', 'Atlantis', 'X', 'Y')[2].startswith('district')
+    assert 'not matched' in c.resolve('Odisha', 'Koraput', 'Boipariguda', 'Zzzzz')[2]
+
+
+def test_a_numbered_block_matches_only_its_own_number_and_a_moved_one_is_found_in_its_state():
+    c = d.Chain([
+        {'state': 'WEST BENGAL', 'district': 'Coochbehar', 'mid': '', 'unit': 'TUFANGANJ-I', 'code': '1'},
+        {'state': 'WEST BENGAL', 'district': 'Coochbehar', 'mid': '', 'unit': 'TUFANGANJ-II', 'code': '2'},
+        {'state': 'WEST BENGAL', 'district': 'Shamli', 'mid': '', 'unit': 'KAIRANA', 'code': '3'}])
+    assert c.resolve('West Bengal', 'Coochbehar', '', 'Tufanganj - II')[0] == '2'
+    assert c.resolve('West Bengal', 'Coochbehar', '', 'Tufanganj-I')[0] == '1'
+    assert c.resolve('West Bengal', 'Coochbehar', '', 'Kairana')[0] == ''          # not a successor: not taken
+    d.SUCCESSORS['West Bengal|Coochbehar'] = ['Shamli']
+    try:
+        code, note, _ = c.resolve('West Bengal', 'Coochbehar', '', 'Kairana')
+        assert code == '3' and 'formed from Coochbehar' in note
+    finally:
+        del d.SUCCESSORS['West Bengal|Coochbehar']
+
+
+def test_a_listed_number_or_initial_must_agree():
+    c = d.Chain([
+        {'state': 'UP', 'district': 'Kheri', 'mid': 'B', 'unit': 'GRANT NO 11', 'code': '1'},
+        {'state': 'UP', 'district': 'Kheri', 'mid': 'B', 'unit': 'B.THANDRAPADU', 'code': '2'},
+        {'state': 'UP', 'district': 'Kheri', 'mid': 'B', 'unit': 'MADUGULA', 'code': '3'}])
+    assert c.resolve('UP', 'Kheri', 'B', 'Grant No 14')[0] == ''
+    assert c.resolve('UP', 'Kheri', 'B', 'E.thandrapadu')[0] == ''
+    assert c.resolve('UP', 'Kheri', 'B', 'V.MADUGULA')[0] == ''
+    assert c.resolve('UP', 'Kheri', 'B', 'Madugula')[0] == '3'
+    c2 = d.Chain([{'state': 'AS', 'district': 'D', 'mid': 'B', 'unit': 'TEKELIPHUTA NO.2', 'code': '9'}])
+    assert c2.resolve('AS', 'D', 'B', 'No.1 Tekeliphota Bagari')[0] == ''
+
+
+def test_dajgua_rows_parse_with_wrapped_blocks_and_joined_cells():
+    text = '\n'.join([
+        '     S.No.          STATE_NAME             DISTRICT_NAME        BLOCK_NAME             GP_NAME             VILLAGE_NAME',
+        '1            ANDHRA PRADESH      ALLURI SITHARAMA RAJU     NELLIPAKA         LAXMIPURAM          Lingalapalle',
+        '                                                                VARARAMACHANDRAPU',
+        '51           ANDHRA PRADESH      ALLURI SITHARAMA RAJU                       RAMAVARAM            Somulagudem',
+        '                                                                RAM',
+        '16388     HIMACHAL PRADESH    KINNAUR                 KALPA             THEMGARANG(BONING SARING) Boning Saring (34/4)'])
+    rows = d.parse_dajgua(text)
+    assert [r['sno'] for r in rows] == ['1', '51', '16388']
+    assert (rows[1]['block'], rows[1]['village']) == ('VARARAMACHANDRAPU RAM', 'Somulagudem')
+    assert (rows[2]['gp'], rows[2]['village']) == ('THEMGARANG(BONING SARING)', 'Boning Saring (34/4)')
+
+
+def test_a_village_known_by_two_names_is_one_match():
+    c = d.Chain([{'state': 'MP', 'district': 'Guna', 'mid': 'Bamori', 'unit': 'Rampur', 'code': '7'},
+                 {'state': 'MP', 'district': 'Guna', 'mid': 'Bamori', 'unit': 'Rampura', 'code': '7'}])
+    assert c.resolve('MP', 'Guna', 'Bamori', 'Rampur')[0] == '7'
+
+
+def test_same_named_villages_are_told_apart_by_their_gram_panchayat():
+    c = d.Chain([{'state': 'MP', 'district': 'Guna', 'mid': 'Bamori', 'unit': 'Rampur', 'code': '7', 'sub': 'Kharkha'},
+                 {'state': 'MP', 'district': 'Guna', 'mid': 'Bamori', 'unit': 'Rampur', 'code': '8', 'sub': 'Bhonra'}])
+    assert c.resolve('MP', 'Guna', 'Bamori', 'Rampur')[0] == ''
+    code, note, _ = c.resolve('MP', 'Guna', 'Bamori', 'Rampur', sub='BHONRA')
+    assert code == '8' and 'gram panchayat' in note
+
+
+def test_a_match_through_brackets_alone_is_not_taken():
+    assert not d.Chain.same_place('Sarangpur (Ditto)', ['Parsotimpur         (Ditto)'])
+    assert not d.Chain.same_place('Pipariya Mal.(Bijaypur)', ['BIJAYPUR'])
+    assert d.Chain.same_place('Shahpura(Kakarda)', ['KAKARDA (SHAHPURA)'])
+    assert d.Chain.same_place('Ujawani', ['CHIBANI(UJVANI)'])
+    assert d.Chain.same_place('Kupgal', ['KUPAGAL'])

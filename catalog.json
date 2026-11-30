@@ -1366,6 +1366,31 @@
       "label": "Japanese Encephalitis endemic districts",
       "unit": "districts",
       "description": "Districts reporting Japanese Encephalitis and Acute Encephalitis Syndrome in the National Programme for Prevention and Control of JE/AES guidelines (2014): 60 priority districts (Annexure 1a) and 171 reporting districts in 19 states (Annexure 1b); a district in both lists is a row in each."
+    },
+    "sagy_panchayats": {
+      "label": "Sansad Adarsh Gram Yojana panchayats",
+      "unit": "panchayats",
+      "description": "Gram panchayats adopted by Members of Parliament under the Sansad Adarsh Gram Yojana, as the Jal Jeevan Mission priority-areas report lists them (marked 29 November 2023), with its household and tap connection counts. The report does not name the MP."
+    },
+    "minority_blocks": {
+      "label": "Minority concentration blocks",
+      "unit": "blocks",
+      "description": "Blocks covered by the Multi-sectoral Development Programme for minority concentration areas in the 12th Five Year Plan (2013), from a Rajya Sabha answer (9 August 2016) on data.gov.in. Each block is matched to today's LGD block in its district, or in a district formed from it since."
+    },
+    "minority_towns": {
+      "label": "Minority concentration towns",
+      "unit": "towns",
+      "description": "Towns covered by the Multi-sectoral Development Programme for minority concentration areas in the 12th Five Year Plan (2013), from a Rajya Sabha answer (9 August 2016) on data.gov.in. Each town is a point from Wikidata (CC0), found by its name in its state."
+    },
+    "wgesa_villages": {
+      "label": "Western Ghats Ecologically Sensitive Area villages (2022 draft)",
+      "unit": "villages",
+      "description": "Villages in the Western Ghats Ecologically Sensitive Area of the Ministry of Environment's draft notification S.O. 3072(E) of 6 July 2022 (Annexure C): 3,964 villages in Goa, Gujarat, Karnataka, Maharashtra and Tamil Nadu. Kerala's 123 villages are set out by coordinates and are not in this list."
+    },
+    "dajgua_villages": {
+      "label": "Dharti Aaba Janjatiya Gram Utkarsh Abhiyan villages",
+      "unit": "villages",
+      "description": "The 63,843 villages of the Dharti Aaba Janjatiya Gram Utkarsh Abhiyan (Ministry of Tribal Affairs, Annexure I, July 2025), with their state, district, block and gram panchayat as listed."
     }
   },
   "level_order": [
@@ -1550,7 +1575,12 @@
     "hriday_cities",
     "odop_districts",
     "filariasis_districts",
-    "je_districts"
+    "je_districts",
+    "sagy_panchayats",
+    "minority_blocks",
+    "minority_towns",
+    "wgesa_villages",
+    "dajgua_villages"
   ],
   "layers": [
     {
@@ -13472,6 +13502,235 @@
         "endemic",
         "districts"
       ]
+    },
+    {
+      "id": "sagy_panchayats",
+      "level": "sagy_panchayats",
+      "source": "Ministry of Rural Development list, via the Jal Jeevan Mission priority-areas report",
+      "rows": 3277,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/sagy_panchayats.c7f7a020.parquet",
+        "bytes": 6303317
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/sagy_panchayats.b910c6db.geojson",
+        "bytes": 19076944
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/sagy_panchayats.766e75c9.kml",
+        "bytes": 16443837
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/sagy_panchayats.c1edc72a.shp.zip",
+        "bytes": 7836605
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/sagy_panchayats.c637846c.pmtiles",
+        "bytes": 2593406
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Rural Development list, via the Jal Jeevan Mission priority-areas report",
+          "url": "https://ejalshakti.gov.in/JJM/JJMReports/pr_area/rpt_pr_area_sagypanchayat_progress.aspx"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-30T01:54:33+00:00",
+      "notes": "Gram panchayats adopted by Members of Parliament under the Sansad Adarsh Gram Yojana, as the Jal Jeevan Mission priority-areas report lists them (marked 29 November 2023), with its household and tap connection counts. The report does not name the MP. Each panchayat is drawn as its LGD villages, matched by its district, block and name. 548 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "Sansad Adarsh Gram Yojana",
+        "SAGY",
+        "MP adopted villages",
+        "gram panchayat",
+        "scheme"
+      ]
+    },
+    {
+      "id": "minority_blocks",
+      "level": "minority_blocks",
+      "source": "Ministry of Minority Affairs, via data.gov.in",
+      "rows": 709,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/minority_blocks.8f883d82.parquet",
+        "bytes": 7495977
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/minority_blocks.a81ac550.geojson",
+        "bytes": 25165063
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/minority_blocks.6eadf513.kml",
+        "bytes": 19986521
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/minority_blocks.7a100bed.shp.zip",
+        "bytes": 10130248
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/minority_blocks.47337fe0.pmtiles",
+        "bytes": 2364901
+      },
+      "licence": "GODL-India",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Minority Affairs, via data.gov.in",
+          "url": "https://www.data.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-30T01:54:33+00:00",
+      "notes": "Blocks covered by the Multi-sectoral Development Programme for minority concentration areas in the 12th Five Year Plan (2013), from a Rajya Sabha answer (9 August 2016) on data.gov.in. Each block is matched to today's LGD block in its district, or in a district formed from it since. The towns of the same list are a separate layer. 112 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "minority concentration",
+        "MsDP",
+        "PMJVK",
+        "blocks",
+        "scheme"
+      ]
+    },
+    {
+      "id": "minority_towns",
+      "level": "minority_towns",
+      "source": "Ministry of Minority Affairs, via data.gov.in",
+      "rows": 66,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/minority_towns.a3dd9bf5.parquet",
+        "bytes": 7870
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/minority_towns.b7af7b3e.geojson",
+        "bytes": 25067
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/minority_towns.1d593e4f.kml",
+        "bytes": 42862
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/minority_towns.6d00e64d.shp.zip",
+        "bytes": 5949
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/minority_towns.65e0e3d1.pmtiles",
+        "bytes": 2601
+      },
+      "licence": "GODL-India",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Minority Affairs, via data.gov.in",
+          "url": "https://www.data.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-30T01:54:34+00:00",
+      "notes": "Towns covered by the Multi-sectoral Development Programme for minority concentration areas in the 12th Five Year Plan (2013), from a Rajya Sabha answer (9 August 2016) on data.gov.in. Each town is a point from Wikidata (CC0), found by its name in its state. 1 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "minority concentration",
+        "MsDP",
+        "PMJVK",
+        "towns",
+        "scheme"
+      ]
+    },
+    {
+      "id": "wgesa_villages",
+      "level": "wgesa_villages",
+      "source": "Ministry of Environment, Forest and Climate Change (draft notification S.O. 3072(E), 2022)",
+      "rows": 3964,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/wgesa_villages.a69ce827.parquet",
+        "bytes": 6332250
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/wgesa_villages.c9bf1b6a.geojson",
+        "bytes": 23781063
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/wgesa_villages.572da213.kml",
+        "bytes": 20172170
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/wgesa_villages.1d984594.shp.zip",
+        "bytes": 8236963
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/wgesa_villages.b6ff33b3.pmtiles",
+        "bytes": 2579634
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Environment, Forest and Climate Change (draft notification S.O. 3072(E), 2022)",
+          "url": "https://moef.gov.in/uploads/2022/07/Western-ghats-draft-notification-1.pdf"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-30T01:54:34+00:00",
+      "notes": "Villages in the Western Ghats Ecologically Sensitive Area of the Ministry of Environment's draft notification S.O. 3072(E) of 6 July 2022 (Annexure C): 3,964 villages in Goa, Gujarat, Karnataka, Maharashtra and Tamil Nadu. Kerala's 123 villages are set out by coordinates and are not in this list. A draft, not a final notification; later drafts (2024, 2026) may change the villages. Each village is matched to its LGD village in its taluk. 451 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "Western Ghats",
+        "Ecologically Sensitive Area",
+        "ESA",
+        "Kasturirangan",
+        "eco-sensitive",
+        "villages",
+        "environment"
+      ]
+    },
+    {
+      "id": "dajgua_villages",
+      "level": "dajgua_villages",
+      "source": "Ministry of Tribal Affairs (DA-JGUA, Annexure I)",
+      "rows": 63843,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/dajgua_villages.5bfc58da.parquet",
+        "bytes": 52833686
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/dajgua_villages.ab62eea3.geojson",
+        "bytes": 200240028
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/dajgua_villages.05455994.kml",
+        "bytes": 181472868
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/dajgua_villages.3b214646.shp.zip",
+        "bytes": 68560052
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/dajgua_villages.3196bb04.pmtiles",
+        "bytes": 23162524
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Tribal Affairs (DA-JGUA, Annexure I)",
+          "url": "https://tribal.nic.in/downloads/dajgua/Annexure-IListVillagesunderDA-JGUA.pdf"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-30T01:54:34+00:00",
+      "notes": "The 63,843 villages of the Dharti Aaba Janjatiya Gram Utkarsh Abhiyan (Ministry of Tribal Affairs, Annexure I, July 2025), with their state, district, block and gram panchayat as listed. Each village is matched to its LGD village in its block (its gram panchayat telling same-named villages apart); LGD has no village boundaries for most of the North East. 15006 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "DA-JGUA",
+        "Dharti Aaba",
+        "PM-JUGA",
+        "tribal villages",
+        "Adivasi",
+        "villages",
+        "scheme"
+      ]
     }
   ],
   "state_extracts": [],
@@ -16012,6 +16271,22 @@
     "National Centre for Vector Borne Diseases Control (Ministry of Health)": {
       "name": "National Centre for Vector Borne Diseases Control (Ministry of Health)",
       "url": "https://ncvbdc.mohfw.gov.in/Doc/JE-AES-Prevention-Control(NPPCJA).pdf"
+    },
+    "Ministry of Rural Development list, via the Jal Jeevan Mission priority-areas report": {
+      "name": "Ministry of Rural Development list, via the Jal Jeevan Mission priority-areas report",
+      "url": "https://ejalshakti.gov.in/JJM/JJMReports/pr_area/rpt_pr_area_sagypanchayat_progress.aspx"
+    },
+    "Ministry of Minority Affairs, via data.gov.in": {
+      "name": "Ministry of Minority Affairs, via data.gov.in",
+      "url": "https://www.data.gov.in/"
+    },
+    "Ministry of Environment, Forest and Climate Change (draft notification S.O. 3072(E), 2022)": {
+      "name": "Ministry of Environment, Forest and Climate Change (draft notification S.O. 3072(E), 2022)",
+      "url": "https://moef.gov.in/uploads/2022/07/Western-ghats-draft-notification-1.pdf"
+    },
+    "Ministry of Tribal Affairs (DA-JGUA, Annexure I)": {
+      "name": "Ministry of Tribal Affairs (DA-JGUA, Annexure I)",
+      "url": "https://tribal.nic.in/downloads/dajgua/Annexure-IListVillagesunderDA-JGUA.pdf"
     }
   },
   "licence_summary": {

@@ -162,7 +162,9 @@
     "aspirational_districts",
     "bbbp_districts",
     "smart_cities",
-    "hriday_cities"
+    "hriday_cities",
+    "minority_blocks",
+    "minority_towns"
    ],
    "sha256": "794528c6a32560fbb1a714c78d907bb4c3aab31340f0437c92a15505f1f9c5e4"
   },
@@ -1657,7 +1659,7 @@
   },
   {
    "id": "bharatlas_designations",
-   "publisher": "bharatlas, compiled from government lists (Ministry of Home Affairs via PIB, NCR Planning Board, the Jal Jeevan Mission priority-areas report, DPIIT, NCVBDC)",
+   "publisher": "bharatlas, compiled from government lists (Ministry of Home Affairs via PIB, NCR Planning Board, the Jal Jeevan Mission priority-areas report, DPIIT, NCVBDC, MoEFCC, Ministry of Tribal Affairs)",
    "url": "https://bharatlas.com",
    "kind": "manual",
    "reason": "a bharatlas compilation of lists published on government pages that state no licence; no publisher terms page",
@@ -1670,7 +1672,10 @@
     "vibrant_village_blocks",
     "odop_districts",
     "filariasis_districts",
-    "je_districts"
+    "je_districts",
+    "sagy_panchayats",
+    "wgesa_villages",
+    "dajgua_villages"
    ],
    "decided": "2026-11-29 (owner): CC0, bharatlas curated, sources in the notes"
   },

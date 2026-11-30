@@ -54,16 +54,26 @@ DATAGOV = {'aspirational_districts': ['6a5f780a-2b94-43ac-bbb6-a684eaa15b74'],
            'bbbp_districts': ['6fcd952f-b5dc-409a-8d0b-2bf422e2dfd8', '7938ec47-e3dd-4cc0-a08b-b8527098631a',
                               'd8e34a10-4334-44ce-b0c1-69de5cd92f08'],
            'smart_cities': ['8da830f7-de69-4fe5-8265-d7a4651a3763'],
-           'hriday_cities': ['21b7ad57-ec17-45c4-b8f6-8defbc3faf45']}
+           'hriday_cities': ['21b7ad57-ec17-45c4-b8f6-8defbc3faf45'],
+           'minority_blocks': ['3cefebae-4311-4edd-a95e-5c6b952acd21']}
 PDFS = {'filariasis_districts': ('lf_2024', 'https://ncvbdc.mohfw.gov.in/Doc/LF-endemic-districts-July-2024.pdf'),
         'je_districts': ('je_nppcja', 'https://ncvbdc.mohfw.gov.in/Doc/JE-AES-Prevention-Control(NPPCJA).pdf'),
         # DPIIT's V32 list (19 Aug 2025), as an Indian mission republishes it; Invest India's copy refuses scripts.
-        'odop_districts': ('odop_2025', 'https://www.indianembassyalgiers.gov.in/content/odop_product_list-Aug-2025.pdf')}
+        'odop_districts': ('odop_2025', 'https://www.indianembassyalgiers.gov.in/content/odop_product_list-Aug-2025.pdf'),
+        'wgesa_villages': ('wgesa_2022', 'https://moef.gov.in/uploads/2022/07/Western-ghats-draft-notification-1.pdf'),
+        'dajgua_villages': ('dajgua_2025', 'https://tribal.nic.in/downloads/dajgua/Annexure-IListVillagesunderDA-JGUA.pdf')}
 JJM_VVP = 'https://ejalshakti.gov.in/JJM/JJMReports/pr_area/rpt_pr_area_vibrant_village.aspx'
+JJM_SAGY = 'https://ejalshakti.gov.in/JJM/JJMReports/pr_area/rpt_pr_area_sagypanchayat_progress.aspx'
+JJM_REPORTS = {'vibrant_villages': JJM_VVP, 'sagy_panchayats': JJM_SAGY}
 JJM_BUTTON = 'ctl00$CPHPage$btnDownload'
 # Cities are points from Wikidata: SBM has no boundary for about 40 of them (Pune, Kochi, Varanasi, Guwahati).
-CITY_LAYERS = ('smart_cities', 'hriday_cities')
-GEO_LAYERS = ('lgd_districts', 'lgd_blocks', 'sbm_ulbs', 'soi_districts')
+CITY_LAYERS = ('smart_cities', 'hriday_cities', 'minority_towns')
+GEO_LAYERS = ('lgd_districts', 'lgd_blocks', 'sbm_ulbs', 'soi_districts', 'lgd_panchayats', 'lgd_villages')
+# Lists of units under their district and block, matched down the chain (Chain), and the LGD layer they draw.
+CHAIN_LAYERS = {'sagy_panchayats': 'lgd_panchayats', 'minority_blocks': 'lgd_blocks', 'wgesa_villages': 'lgd_villages',
+                'dajgua_villages': 'lgd_villages'}
+# The chain a layer's units are matched in, when not its LGD layer's own (villages under taluks or under blocks).
+CHAIN_OF = {'wgesa_villages': 'villages_by_taluk', 'dajgua_villages': 'villages_by_block'}
 # The district boundaries a list is drawn on: lists from 2015 to 2018 on Survey of India's districts of about
 # 2020 (before the 2021 to 2023 splits in Andhra Pradesh, Sikkim, Rajasthan, Chhattisgarh and Assam), falling
 # back to today's LGD districts; a current list on today's LGD districts.
@@ -86,7 +96,8 @@ def state_of(listed: str) -> str:
     return re.sub(r'\s*\(\s*\d+\s*\)\s*$', '', str(listed or '')).strip()
 
 
-STATE_ALIASES = {'telengana': 'telangana', 'andamanandnicobar': 'andamanandnicobarislands',
+STATE_ALIASES = {'telengana': 'telangana', 'chattisgarh': 'chhattisgarh', 'uttrakhand': 'uttarakhand',
+                 'andamanandnicobar': 'andamanandnicobarislands',
                  'delhi': 'nctofdelhi', 'nctdelhi': 'nctofdelhi',
                  'jandk': 'jammuandkashmir', 'orissa': 'odisha', 'pondicherry': 'puducherry',
                  'dadraandnagarhaveli': 'dadraandnagarhavelianddamananddiu',
@@ -118,21 +129,22 @@ def fetch_datagov(layer_id: str, refresh: bool = False) -> Path:
     return out
 
 
-def fetch_jjm(refresh: bool = False) -> Path:
-    """The Jal Jeevan Mission Vibrant Villages report's own 'download' CSV (an ASP.NET postback)."""
-    out = RAW / 'vibrant_villages.csv'
+def fetch_jjm(name: str = 'vibrant_villages', refresh: bool = False) -> Path:
+    """A Jal Jeevan Mission priority-areas report's own 'download' CSV (an ASP.NET postback)."""
+    out = RAW / f'{name}.csv'
     if out.exists() and not refresh:
         return out
+    url = JJM_REPORTS[name]
     jar = http.cookiejar.CookieJar()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
     op.addheaders = [('User-Agent', 'Mozilla/5.0')]
-    page = op.open(JJM_VVP, timeout=90).read().decode('utf8', 'ignore')
+    page = op.open(url, timeout=90).read().decode('utf8', 'ignore')
     form = {m.group(1): html.unescape(m.group(2)) for m in
             re.finditer(r'<input type="hidden" name="([^"]+)" id="[^"]*" value="([^"]*)"', page)}
     for m in re.finditer(r'<select name="([^"]+)".*?<option[^>]*value="([^"]*)"', page, re.S):
         form[m.group(1)] = m.group(2)
     form.update({'__EVENTTARGET': JJM_BUTTON, '__EVENTARGUMENT': ''})
-    body = op.open(JJM_VVP, data=urllib.parse.urlencode(form).encode(), timeout=180).read()
+    body = op.open(url, data=urllib.parse.urlencode(form).encode(), timeout=180).read()
     if not body.lstrip().startswith(b'SerialNo,'):
         raise ValueError('the JJM report did not return its CSV')
     pipeline.write_atomic(out, body)
@@ -156,7 +168,8 @@ def fetch(refresh: bool = False) -> None:
         pipeline.log(f'{layer_id}: {fetch_pdf(layer_id, refresh)}')
     for layer_id in DATAGOV:
         pipeline.log(f'{layer_id}: {fetch_datagov(layer_id, refresh)}')
-    pipeline.log(f'vibrant_villages: {fetch_jjm(refresh)}')
+    for name in JJM_REPORTS:
+        pipeline.log(f'{name}: {fetch_jjm(name, refresh)}')
     pipeline.log(f'city points: {fetch_city_points(refresh)}')
     import bake_formats
     for layer in GEO_LAYERS:
@@ -235,29 +248,25 @@ def _cells(line: str) -> list[tuple[int, str]]:
     return [(m.start(), m.group()) for m in re.finditer(r'\S+(?: \S+)*', line)]
 
 
-def parse_odop(text: str) -> list[dict]:
-    """DPIIT's product table: one dict per numbered product. A long state, district or product wraps onto the
-    lines above and below its row (as many below as above); each piece goes to the column it sits under. The
-    table of districts still awaiting a product, at the end, is left out."""
-    lines = text.splitlines()
-    head = next(i for i, ln in enumerate(lines) if ln.strip().startswith('S. No.'))
-    starts: list[int] = []           # where each of the six columns starts, from the last full row
+def wrapped_table(lines: list[str], cols: list[str], skip=lambda ln: False, stop=lambda ln: False,
+                  fix=lambda cells: cells) -> list[dict]:
+    """A PDF table as text, one dict per numbered row. A long cell wraps onto the lines above and below its row
+    (as many below as above); each piece goes to the column it sits under, by the column starts of the last
+    full row. fix(cells) may repair a row's cells first (two cells run together)."""
+    starts: list[int] = []
     rows: list[dict] = []
     above: list[list[tuple[int, str]]] = []
     below = 0                        # continuation lines still owed to the last row
 
-    def column(x: int) -> int:
-        return min(range(1, 6), key=lambda c: abs(starts[c] - x))
-
     def add(row: dict, cells: list[tuple[int, str]]) -> None:
         for x, t in cells:
-            k = ODOP_COLS[column(x)]
+            k = cols[min(range(1, len(cols)), key=lambda c: abs(starts[c] - x))]
             row[k] = f'{row[k]} {t}'.strip()
 
-    for ln in lines[head + 1:]:
-        if 'Product Awaited For' in ln:
+    for ln in lines:
+        if stop(ln):
             break
-        if not ln.strip() or ln.strip().startswith(('S. No.', 'V32 - ODOP')):
+        if not ln.strip() or skip(ln):
             continue
         cells = _cells(ln)
         m = re.match(r'^(\d+)(?: (.*))?$', cells[0][1])
@@ -268,25 +277,38 @@ def parse_odop(text: str) -> list[dict]:
             else:
                 above.append(cells)
             continue
-        if m.group(2):            # the number and the state with one space between
+        if m.group(2):            # the number and the next cell with one space between
             cells = [(cells[0][0], m.group(1)), (cells[0][0] + len(m.group(1)) + 1, m.group(2))] + cells[1:]
-        if len(cells) == 5 and cells[3][1].rsplit(' ', 1)[-1] in ODOP_CATS and cells[3][1] not in ODOP_CATS:
-            x, t = cells[3]       # product and category run together
-            prod, cat = t.rsplit(' ', 1)
-            cells = cells[:3] + [(x, prod), (x + len(prod) + 1, cat)] + cells[4:]
-        if len(cells) == 6:
+        cells = fix(cells)
+        if len(cells) == len(cols):
             starts = [x for x, _ in cells]
-        row = dict.fromkeys(ODOP_COLS, '')
-        row['sno'] = m.group(1)
-        if len(cells) == 6:
-            row.update(zip(ODOP_COLS[1:], [t for _, t in cells[1:]]))
+        row = dict.fromkeys(cols, '')
+        row[cols[0]] = m.group(1)
+        if len(cells) == len(cols):
+            row.update(zip(cols[1:], [t for _, t in cells[1:]]))
         else:
             add(row, cells[1:])
         for c in above:
             add(row, c)
-        below = len(above)
-        above = []
+        below, above = len(above), []
         rows.append(row)
+    return rows
+
+
+def parse_odop(text: str) -> list[dict]:
+    """DPIIT's product table: one dict per numbered product; the table of districts still awaiting a product,
+    at the end, is left out."""
+    lines = text.splitlines()
+    head = next(i for i, ln in enumerate(lines) if ln.strip().startswith('S. No.'))
+
+    def fix(cells):
+        if len(cells) == 5 and cells[3][1].rsplit(' ', 1)[-1] in ODOP_CATS and cells[3][1] not in ODOP_CATS:
+            x, t = cells[3]       # product and category run together
+            prod, cat = t.rsplit(' ', 1)
+            cells = cells[:3] + [(x, prod), (x + len(prod) + 1, cat)] + cells[4:]
+        return cells
+    rows = wrapped_table(lines[head + 1:], ODOP_COLS, skip=lambda ln: ln.strip().startswith(('S. No.', 'V32 - ODOP')),
+                         stop=lambda ln: 'Product Awaited For' in ln, fix=fix)
     for r in rows:
         if not r['product']:
             long = next((n for n in ODOP_LONG_DISTRICTS if r['district'].startswith(n + ' ')), None)
@@ -295,6 +317,57 @@ def parse_odop(text: str) -> list[dict]:
             r['district'], r['product'] = long, r['district'][len(long) + 1:]
         if r['category'] not in ODOP_CATS or not r['state'] or not r['district']:
             raise ValueError(f'ODOP row not understood: {r}')
+    return rows
+
+
+DAJGUA_COLS = ['sno', 'state', 'district', 'block', 'gp', 'village']
+
+
+def parse_dajgua(text: str) -> list[dict]:
+    """Annexure I of the DA-JGUA guidelines (Ministry of Tribal Affairs, 2025): S.No, state, district, block,
+    gram panchayat and village of each of its 63,843 villages."""
+    rows = wrapped_table(text.splitlines(), DAJGUA_COLS, skip=lambda ln: ln.strip().startswith('S.No'))
+    for r in rows:
+        m = re.match(r'^(.*[A-Z)])\s+([A-Z][a-z].*)$', r['gp']) if not r['village'] else None
+        if m:   # the panchayat (capitals) and the village (title case) run together with one space
+            r['gp'], r['village'] = m.groups()
+        if not all(r[c] for c in ('state', 'district', 'village')):
+            raise ValueError(f'DA-JGUA row not understood: {r}')
+    return rows
+
+
+WG_STATES = ('Goa', 'Gujarat', 'Karnataka', 'Maharashtra', 'Tamil Nadu')
+
+
+def parse_wgesa(text: str) -> list[dict]:
+    """Annexure C of the Western Ghats ESA draft (S.O. 3072(E), 2022): State, District, Taluk, Village rows.
+    A long village name wraps onto the line above its row (and the rest below); pieces go to the row whose
+    village column they sit under."""
+    lines = text.splitlines()
+    start = next(i for i, ln in enumerate(lines) if 'ANNEXURE C' in ln)
+    rows: list[dict] = []
+    above: list[str] = []
+    below = 0
+    for ln in lines[start + 1:]:
+        cells = _cells(ln)
+        if not cells or cells[0][1].startswith(('State', 'List of Villages', '[')) or cells[0][1].isdigit():
+            continue
+        if cells[0][1] in WG_STATES and len(cells) >= 3:
+            if len(cells) == 3:          # the village is wholly on the lines around
+                cells.append((cells[2][0] + len(cells[2][1]) + 2, ''))
+            state, district, taluk = (c[1] for c in cells[:3])
+            village = ' '.join([*above, ' '.join(c[1] for c in cells[3:])]).strip()
+            rows.append({'state': state, 'district': district, 'taluk': taluk, 'village': village})
+            below, above = len(above), []
+            continue
+        piece = ' '.join(c[1] for c in cells)
+        if below and rows:
+            rows[-1]['village'] = f"{rows[-1]['village']} {piece}".strip()
+            below -= 1
+        else:
+            above.append(piece)
+    for r in rows:
+        r['village'] = re.sub(r'\s+\.$', '', r['village']).strip()
     return rows
 
 
@@ -320,7 +393,38 @@ def parse_lf(text: str) -> list[dict]:
             for m in (re.match(r'^\s*\d+\s+(.+?)\s{2,}(.+?)\s*$', ln) for ln in text.splitlines()) if m]
 
 
+TOWN_TAG = re.compile(r'\s*\((?:M|M C[lI]|M Corp\.?|CT|NP|NA|TP|MB|M\.Cl\.?|CB|NPP|NAC|TMC|CMC|CMC & OG)\)\s*$')
+TOWN_SUFFIX = re.compile(r'\s+Cantt\.?$')
+
+
+def minority_rows(records: list[dict]) -> tuple[list[dict], list[dict]]:
+    """The 12th Plan MSDP table's blocks and towns, apart (a row may name one of each)."""
+    blocks, towns = [], []
+    for r in records:
+        if not str(r.get('sr_no_', '')).strip().isdigit():
+            continue                                   # 'Sub-total' and 'Total' rows
+        state, district = state_of(r['states']), (r.get('district') or '').strip()
+        b, t = (_field(r, 'name_of_the_blocks_towns___blocks'), _field(r, 'name_of_the_blocks_towns___towns'))
+        if b and b.upper() != 'NA':
+            blocks.append({'state': state, 'district': district, 'block': b})
+        if t and t.upper() != 'NA':
+            towns.append({'state': state, 'district': district, 'city': TOWN_SUFFIX.sub('', TOWN_TAG.sub('', t)),
+                          'listed_as': t})
+    return blocks, towns
+
+
 def load_listed(layer_id: str) -> list[dict]:
+    if layer_id in ('minority_blocks', 'minority_towns'):
+        blocks, towns = minority_rows(json.loads((RAW / 'minority_blocks.json').read_text())[0]['records'])
+        return blocks if layer_id == 'minority_blocks' else towns
+    if layer_id == 'dajgua_villages':
+        return [{k: v for k, v in r.items() if k != 'sno'} for r in parse_dajgua((RAW / 'dajgua_2025.txt').read_text())]
+    if layer_id == 'wgesa_villages':
+        return parse_wgesa((RAW / 'wgesa_2022.txt').read_text())
+    if layer_id == 'sagy_panchayats':
+        return [{'state': r['State'], 'district': r['District'], 'block': r['Block'], 'panchayat': r['Panchayat'],
+                 'households': int(r['Households'] or 0), 'house_connections': int(r['Houseconnection'] or 0)}
+                for r in read_csv(RAW / 'sagy_panchayats.csv')]
     if layer_id in DATAGOV:
         return listed_rows(layer_id, json.loads((RAW / f'{layer_id}.json').read_text()))
     if layer_id == 'vibrant_village_blocks':
@@ -433,7 +537,8 @@ def draw_city(row: dict, cache: dict, rules: dict, layer_id: str) -> dict:
     p = choose_point(cache.get(key, []))
     if not p:
         return {'why': 'no Wikidata settlement of this name found in its state'}
-    shared = f"{p['of']} Wikidata places share the name; the most populous is used" if p['of'] > 1 else ''
+    shared = (f"{p['of']} Wikidata places share the name; the one used is the most populous, else the earliest "
+              "entered" if p['of'] > 1 else '')
     note = rule.get('note', '') or shared
     where = f"Wikidata {p['qid']}" if p['qid'].startswith('Q') else 'inside its Swachh Bharat Mission boundary'
     return {'parts': [('wikidata_points', p['qid'])], 'drawn_as': f"{p['label']} ({where})", 'note': note}
@@ -475,6 +580,30 @@ class Geo:
                  f"FROM '{g}/lgd_blocks.parquet' WHERE block_lgd > 0"),
             rows(f"SELECT STATE AS stname, District AS dtname, {KEY_SQL['soi_districts']} AS code "
                  f"FROM '{g}/soi_districts.parquet'"))
+
+    _chains: dict = {}
+    CHAIN_SQL = {
+        'lgd_panchayats': "SELECT DISTINCT stname AS state, dtname AS district, blkname AS mid, gp_name AS unit, "
+                          "gp_code AS code FROM '{g}/lgd_panchayats.parquet' WHERE gp_code IS NOT NULL",
+        'lgd_blocks': "SELECT state, district, '' AS mid, block_name AS unit, block_lgd AS code "
+                      "FROM '{g}/lgd_blocks.parquet' WHERE block_lgd > 0",
+        # a village under both its Census 2011 name and its Survey of India name, when they differ
+        'villages_by_taluk': "SELECT DISTINCT stname AS state, dtname AS district, sdtname AS mid, unnest(list_distinct("
+                             "list_filter([vilname11, vilnam_soi], x -> x IS NOT NULL))) AS unit, vil_lgd AS code "
+                             "FROM '{g}/lgd_villages.parquet' WHERE vil_lgd > 0",
+        'villages_by_block': "SELECT DISTINCT stname AS state, dtname AS district, block_name AS mid, unnest(list_distinct("
+                             "list_filter([vilname11, vilnam_soi], x -> x IS NOT NULL))) AS unit, vil_lgd AS code, "
+                             "gp_name AS sub FROM '{g}/lgd_villages.parquet' WHERE vil_lgd > 0"}
+
+    def chain(self, layer: str) -> 'Chain':
+        """The units of an LGD layer under their district and block, built once."""
+        if layer not in self._chains:
+            con = pipeline.make_con()
+            cur = con.execute(self.CHAIN_SQL[layer].format(g=RAW / 'geo'))
+            cols = [c[0] for c in cur.description]
+            self._chains[layer] = Chain([dict(zip(cols, r)) for r in cur.fetchall()],
+                                        min_units=100 if layer.startswith('villages') else 0)
+        return self._chains[layer]
 
     def district(self, state: str, name: str) -> list[dict]:
         return [d for d in self.districts if state_key(d['stname']) == state_key(state)
@@ -545,6 +674,154 @@ def draw_place(layer_id: str, row: dict, geo: Geo, rules: dict) -> dict:
     return {'why': note}
 
 
+class Chain:
+    """Units (panchayats or villages) under their state, district and block or taluk, for lists that name the
+    whole chain. Each step uses the Scheduled Areas name matcher; a unit whose block or taluk is not found is
+    looked for in its whole district, and taken only if one unit there has the name."""
+
+    WHY = {'ambiguous': 'two or more units share the name; not guessed',
+           'review': 'name not matched with confidence (candidates need a check)',
+           'none': 'name not matched in its block or district'}
+
+    def __init__(self, units: list[dict], min_units: int = 0):
+        import match_scheduled_areas as m
+        self.min_units = min_units        # a state with fewer units has no real coverage
+        self.m = m
+        self.districts: dict[str, list[str]] = {}
+        self.mids: dict[tuple, list[str]] = {}
+        self.units: dict[tuple, list[dict]] = {}
+        self.names: dict[str, list[str]] = {}   # code -> the unit's LGD name(s)
+        self.district_of: dict[str, str] = {}
+        self.count: dict[str, int] = {}
+        for u in units:
+            self.count[state_key(u['state'])] = self.count.get(state_key(u['state']), 0) + 1
+            self.names.setdefault(str(u['code']), []).append(u['unit'])
+            self.district_of[str(u['code'])] = u['district']
+            st = state_key(u['state'])
+            if u['district'] not in self.districts.setdefault(st, []):
+                self.districts[st].append(u['district'])
+            if u['mid'] not in self.mids.setdefault((st, u['district']), []):
+                self.mids[(st, u['district'])].append(u['mid'])
+            unit = {'id': str(u['code']), 'name': u['unit'], 'sub': u.get('sub') or ''}
+            self.units.setdefault((st, u['district'], u['mid']), []).append(unit)
+            self.units.setdefault((st, u['district']), []).append(unit)
+
+    def resolve(self, state: str, district: str, mid: str, unit: str,
+                district_as: str | None = None, kind: str = 'unit', sub: str = '') -> tuple[str, str, str]:
+        """(code, note, why): the unit's code and how it was found, or '' and why not."""
+        st = state_key(state)
+        if self.count.get(st, 0) <= self.min_units:   # none, or stray rows (a Kamrup village filed under Meghalaya)
+            return '', '', f'LGD has no {kind} boundaries for this state'
+        names = [{'dtname': n} for n in self.districts[st]]
+        if district_as:
+            hit = [x for x in names if x['dtname'] == district_as]
+            dist = hit[0] if hit else None
+        else:
+            dist, _ = match_district(district, names, lambda x: name_key(x['dtname']), lambda x: x['dtname'])
+        if not dist:      # a district since split or renamed past matching: look in the whole state
+            pool = [u for n in self.districts[st] for u in self.units[(st, n)]]
+            um = self.match(unit, pool)
+            if um.status in ('exact', 'fuzzy') and len(set(um.ids)) == 1:
+                return um.ids[0], 'its district was not matched; found in its state', ''
+            return '', '', f'district not matched to LGD, and the {kind} not found once in the state'
+        dn = dist['dtname']
+        mm = self.m.match_name(mid, [{'id': x, 'name': x} for x in self.mids.get((st, dn), [])]) if mid else None
+        note = ''
+        if mm and mm.status in ('exact', 'fuzzy'):
+            pool = self.units[(st, dn, mm.ids[0])]
+        else:
+            pool = self.units[(st, dn)]
+            note = 'its block or taluk was not matched; found in its district' if mid else ''
+        um = self.match(unit, pool)
+        if um.status in ('exact', 'fuzzy') and len(set(um.ids)) == 1:
+            return um.ids[0], note, ''
+        if um.status == 'ambiguous' and sub:   # same-named villages: the one in the listed gram panchayat
+            subs = [u for u in pool if u['id'] in set(um.ids)]
+            gm = self.m.match_name(sub, [{'id': u['id'], 'name': u['sub']} for u in subs if u['sub']])
+            if gm.status in ('exact', 'fuzzy') and len(set(gm.ids)) == 1:
+                return gm.ids[0], note or 'told apart from a same-named village by its gram panchayat', ''
+        # moved to a district formed since (Kairana: Muzaffarnagar, now Shamli): an exact, unique name in the
+        # listed district's successors (SUCCESSORS), never anywhere else in the state
+        later = [n for n in SUCCESSORS.get(f'{state_of(state)}|{dn}', []) if (st, n) in self.units]
+        if later:
+            sm = self.match(unit, [u for n in later for u in self.units[(st, n)]])
+            if sm.status == 'exact' and len(set(sm.ids)) == 1:
+                return sm.ids[0], f'found in {self.district_of[sm.ids[0]]}, a district formed from {dn}', ''
+        return '', '', self.WHY.get(um.status, um.status)
+
+    NUMERAL = re.compile(r'[\s-]*\b(i{1,3}|iv|v|vi{1,3}|\d+|[a-z]\.?)\s*$', re.I)   # II, 14, a letter tag (N.)
+    INITIAL = re.compile(r'^\s*([a-z])\s*\.', re.I)
+
+    def match(self, unit: str, pool: list[dict]):
+        """match_name among the units that agree on a trailing number (Tufanganj-I is not Tufanganj-II, Grant No 14
+        is not Grant No 11) and a leading initial (E. Thandrapadu is not B. Thandrapadu, nor plain Madugula)."""
+        def num(n):
+            m = self.NUMERAL.search(n or '')
+            return m.group(1).lower().rstrip('.') if m else ''
+
+        def initial(n):
+            m = self.INITIAL.match(n or '')
+            return m.group(1).lower() if m else ''
+
+        def digits(n):
+            return set(re.findall(r'\d+', n or ''))
+        want_n, want_i, want_d = num(unit), initial(unit), digits(unit)
+        if want_n:
+            pool = [u for u in pool if num(u['name']) == want_n]
+        else:
+            pool = [u for u in pool if not num(u['name'])] or pool
+        if want_d:            # No.1 Tekeliphota is not Tekeliphuta No.2
+            pool = [u for u in pool if not digits(u['name']) or digits(u['name']) == want_d]
+        if want_i:
+            pool = [u for u in pool if initial(u['name']) == want_i]
+        found = self.m.match_name(unit, pool)
+        if found.status == 'ambiguous' and len(set(found.ids)) == 1:   # one village under both its names
+            found.status = 'exact'
+        names = [u['name'] for u in pool if u['id'] in set(found.ids)]
+        if found.status in ('exact', 'fuzzy') and not self.same_place(unit, names):
+            found.status = 'review'
+        return found
+
+    @staticmethod
+    def same_place(listed: str, names: list[str]) -> bool:
+        """The listed name outside its brackets resembles one of the candidate's names or bracketed aliases;
+        a match through brackets alone ('Sarangpur (Ditto)' and 'Parsotimpur (Ditto)', or 'Pipariya Mal.
+        (Bijaypur)', a village near Bijaypur, and Bijaypur itself) is not taken."""
+        from difflib import SequenceMatcher
+        main = name_key(re.sub(r'\([^)]*\)?', '', listed))
+        if not main:
+            return True
+        forms = {name_key(f) for n in names for f in [re.sub(r'\([^)]*\)?', '', n), *re.findall(r'\(([^)]*)', n)]}
+        return any(f and SequenceMatcher(None, main, f).ratio() >= 0.75 for f in forms)
+
+
+# Districts a list names by a newer or older name than the LGD layer it is matched in (state|name -> LGD name).
+DISTRICT_NAMES = json.loads(DRAW.read_text()).get('district_names', {}) if DRAW.exists() else {}
+# Districts formed from a listed one since the list (state|LGD name -> LGD names), where a unit may now be.
+SUCCESSORS = json.loads(DRAW.read_text()).get('successors', {}) if DRAW.exists() else {}
+CHAIN_SUB = {'dajgua_villages': 'gp'}     # a field that tells same-named units apart
+CHAIN_FIELDS = {'sagy_panchayats': ('block', 'panchayat'), 'minority_blocks': (None, 'block'),
+                'wgesa_villages': ('taluk', 'village'), 'dajgua_villages': ('block', 'village')}
+
+
+def draw_in_chain(layer_id: str, row: dict, geo: Geo, rule: dict) -> dict:
+    if 'unmapped' in rule:
+        return {'why': rule['unmapped']}
+    mid, unit = CHAIN_FIELDS[layer_id]
+    district_as = rule.get('district_as') or DISTRICT_NAMES.get(f"{state_of(row['state'])}|{row['district']}")
+    chain = geo.chain(CHAIN_OF.get(layer_id, CHAIN_LAYERS[layer_id]))
+    code, note, why = chain.resolve(
+        row['state'], row['district'], row[mid] if mid else '', rule.get('name', row[unit]), district_as, unit,
+        row.get(CHAIN_SUB.get(layer_id, ''), ''))
+    if not code:
+        return {'why': why}
+    from difflib import SequenceMatcher
+    listed = name_key(row[unit])
+    shown = max(chain.names[code], key=lambda n: SequenceMatcher(None, listed, name_key(n)).ratio())
+    return {'parts': [(CHAIN_LAYERS[layer_id], code)], 'drawn_as': f'{shown} (LGD {code})',
+            'note': rule.get('note') or note}
+
+
 def vvp_blocks(villages: list[dict]) -> list[dict]:
     """The Vibrant Villages list grouped by block: the villages, their count and their households."""
     out: dict[tuple, dict] = {}
@@ -583,7 +860,8 @@ def rule_for(rules: dict, layer_id: str, state: str, name: str) -> dict | None:
     """The drawing rule for a listed place: the layer's own, else the cities' (for a city list), else one
     shared by every district list ('*')."""
     key = f'{state_of(state)}|{name}'
-    shared = rules.get('cities', {}) if layer_id in CITY_LAYERS else rules.get('*', {})
+    shared = (rules.get('cities', {}) if layer_id in CITY_LAYERS else
+              {} if layer_id in CHAIN_LAYERS else rules.get('*', {}))
     return rules.get(layer_id, {}).get(key) or shared.get(key)
 
 
@@ -623,9 +901,13 @@ def place_rows(layer_id: str, listed: list[dict], geo: Geo, rules: dict,
     """The layer's rows (list columns + drawn_as, mapped, why_unmapped, note) and each row's parts."""
     rows, parts = [], {}
     for i, r in enumerate(listed):
-        rule = rule_for(rules, layer_id, r['state'], r.get('block') or r.get('district') or r.get('city'))
+        name = r[CHAIN_FIELDS[layer_id][1]] if layer_id in CHAIN_FIELDS else (
+            r.get('block') or r.get('district') or r.get('city'))
+        rule = rule_for(rules, layer_id, r['state'], name)
         if layer_id in CITY_LAYERS:
             d = draw_city(r, cities or {}, rules, layer_id)
+        elif layer_id in CHAIN_LAYERS:
+            d = draw_in_chain(layer_id, r, geo, rule or {})
         elif rule is not None:
             d = resolve_rule(rule, r['state'], geo)
         else:
@@ -640,15 +922,20 @@ def place_rows(layer_id: str, listed: list[dict], geo: Geo, rules: dict,
 # ── bake ─────────────────────────────────────────────────────────────────────
 
 LAYERS = ['aspirational_districts', 'bbbp_districts', 'lwe_districts', 'ncr_districts', 'vibrant_village_blocks',
-          'smart_cities', 'hriday_cities', 'odop_districts', 'filariasis_districts', 'je_districts']
+          'smart_cities', 'hriday_cities', 'odop_districts', 'filariasis_districts', 'je_districts', 'sagy_panchayats',
+          'minority_blocks', 'minority_towns', 'wgesa_villages', 'dajgua_villages']
 KEY_SQL = {'lgd_districts': 'dist_lgd', 'lgd_blocks': 'block_lgd', 'soi_districts': "STATE || '|' || District",
+           'lgd_panchayats': 'gp_code', 'lgd_villages': 'vil_lgd',
            'wikidata_points': 'qid'}
 TILE_FIELDS = {'aspirational_districts': ['district', 'state'], 'bbbp_districts': ['district', 'state', 'phase'],
                'smart_cities': ['city', 'state'], 'hriday_cities': ['city', 'state'],
                'lwe_districts': ['district', 'state', 'category'], 'ncr_districts': ['district', 'state', 'sub_region'],
                'vibrant_village_blocks': ['block', 'district', 'state', 'villages'],
                'odop_districts': ['district', 'state', 'primary'], 'filariasis_districts': ['district', 'state'],
-               'je_districts': ['district', 'state', 'list']}
+               'je_districts': ['district', 'state', 'list'], 'sagy_panchayats': ['panchayat', 'block', 'district', 'state'],
+               'minority_blocks': ['block', 'district', 'state'], 'minority_towns': ['city', 'district', 'state'],
+               'wgesa_villages': ['village', 'taluk', 'district', 'state'],
+               'dajgua_villages': ['village', 'gp', 'block', 'district', 'state']}
 
 
 def write_layer(con, layer_id: str, rows: list[dict], parts: dict[int, list]) -> dict:
@@ -660,15 +947,23 @@ def write_layer(con, layer_id: str, rows: list[dict], parts: dict[int, list]) ->
     links.write_text(json.dumps([{'_row': i, 'layer': lyr, 'code': code}
                                  for i, ps in parts.items() for lyr, code in ps] or [{'_row': -1, 'layer': '', 'code': ''}]))
     geo = RAW / 'geo'
-    shapes = ' UNION ALL '.join(f"SELECT '{lyr}' AS layer, CAST({k} AS VARCHAR) AS code, geometry "
-                                f"FROM read_parquet('{geo}/{lyr}.parquet')" for lyr, k in KEY_SQL.items())
+    used = sorted({lyr for ps in parts.values() for lyr, _ in ps} or {'lgd_districts'})
+    # only the layers this list uses, and in them only its codes (a village list would otherwise read every
+    # boundary file whole); a row of one shape takes it as it is, a row of several is their union
+    shapes = ' UNION ALL '.join(
+        f"SELECT '{lyr}' AS layer, CAST({KEY_SQL[lyr]} AS VARCHAR) AS code, geometry "
+        f"FROM read_parquet('{geo}/{lyr}.parquet') WHERE CAST({KEY_SQL[lyr]} AS VARCHAR) IN "
+        f"(SELECT CAST(code AS VARCHAR) FROM read_json_auto('{links}') WHERE layer = '{lyr}')" for lyr in used)
+    # A village with two polygons is kept as both (ST_Collect): dissolving some LGD village shapes crashes
+    # GEOS. Districts and blocks are dissolved, so a district drawn from several shows no inner lines.
+    merge = 'ST_Collect(list(s.geometry))' if 'lgd_villages' in used else 'ST_Union_Agg(s.geometry)'
     sel = ', '.join(f'a."{c}"' for c in cols)
     joined = OUT / f'{layer_id}.joined.parquet'
     con.execute(f"""COPY (
-        WITH p AS (SELECT l._row, ST_Union_Agg(s.geometry) AS geometry
-                   FROM read_json_auto('{links}') l JOIN ({shapes}) s
-                     ON s.layer = l.layer AND s.code = CAST(l.code AS VARCHAR)
-                   GROUP BY l._row)
+        WITH s AS ({shapes}),
+        p AS (SELECT l._row, CASE WHEN count(*) = 1 THEN any_value(s.geometry) ELSE {merge} END AS geometry
+              FROM read_json_auto('{links}') l JOIN s ON s.layer = l.layer AND s.code = CAST(l.code AS VARCHAR)
+              GROUP BY l._row)
         SELECT {sel}, p.geometry FROM read_json_auto('{attrs}', maximum_object_size=1000000000) a
         LEFT JOIN p ON p._row = a._row ORDER BY a._row) TO '{joined}' (FORMAT PARQUET)""")
     n, drawn, flagged = con.execute(f"SELECT count(*), count(geometry), count(*) FILTER (WHERE mapped) "
@@ -722,17 +1017,29 @@ SOURCES = {
                              PDFS['filariasis_districts'][1], 'CC0-1.0'),
     'je_districts': ('National Centre for Vector Borne Diseases Control (Ministry of Health)',
                      PDFS['je_districts'][1], 'CC0-1.0'),
+    'sagy_panchayats': ('Ministry of Rural Development list, via the Jal Jeevan Mission priority-areas report',
+                        JJM_SAGY, 'CC0-1.0'),
+    'minority_blocks': ('Ministry of Minority Affairs, via data.gov.in', 'https://www.data.gov.in/', 'GODL-India'),
+    'minority_towns': ('Ministry of Minority Affairs, via data.gov.in', 'https://www.data.gov.in/', 'GODL-India'),
+    'wgesa_villages': ('Ministry of Environment, Forest and Climate Change (draft notification S.O. 3072(E), 2022)',
+                       PDFS['wgesa_villages'][1], 'CC0-1.0'),
+    'dajgua_villages': ('Ministry of Tribal Affairs (DA-JGUA, Annexure I)', PDFS['dajgua_villages'][1], 'CC0-1.0'),
 }
 LABEL = {'aspirational_districts': 'Aspirational Districts', 'bbbp_districts': 'Beti Bachao Beti Padhao districts',
          'smart_cities': 'Smart Cities', 'hriday_cities': 'HRIDAY heritage cities',
          'lwe_districts': 'Left Wing Extremism affected districts', 'ncr_districts': 'National Capital Region',
          'vibrant_village_blocks': 'Vibrant Villages Programme blocks', 'odop_districts': 'One District One Product',
          'filariasis_districts': 'Lymphatic filariasis endemic districts',
-         'je_districts': 'Japanese Encephalitis endemic districts'}
+         'je_districts': 'Japanese Encephalitis endemic districts',
+         'sagy_panchayats': 'Sansad Adarsh Gram Yojana panchayats', 'minority_blocks': 'Minority concentration blocks',
+         'minority_towns': 'Minority concentration towns',
+         'wgesa_villages': 'Western Ghats Ecologically Sensitive Area villages (2022 draft)',
+         'dajgua_villages': 'Dharti Aaba Janjatiya Gram Utkarsh Abhiyan villages'}
 UNIT = {'aspirational_districts': 'districts', 'bbbp_districts': 'districts', 'smart_cities': 'cities',
         'hriday_cities': 'cities', 'lwe_districts': 'districts', 'ncr_districts': 'districts',
         'vibrant_village_blocks': 'blocks', 'odop_districts': 'districts', 'filariasis_districts': 'districts',
-        'je_districts': 'districts'}
+        'je_districts': 'districts', 'sagy_panchayats': 'panchayats', 'minority_blocks': 'blocks',
+        'minority_towns': 'towns', 'wgesa_villages': 'villages', 'dajgua_villages': 'villages'}
 TAGS = {'aspirational_districts': ['Aspirational Districts', 'NITI Aayog', 'development', 'districts', 'scheme'],
         'bbbp_districts': ['Beti Bachao Beti Padhao', 'BBBP', 'child sex ratio', 'girls', 'districts', 'scheme'],
         'smart_cities': ['Smart Cities Mission', 'cities', 'urban', 'scheme', 'funds'],
@@ -744,7 +1051,13 @@ TAGS = {'aspirational_districts': ['Aspirational Districts', 'NITI Aayog', 'deve
         'filariasis_districts': ['lymphatic filariasis', 'elephantiasis', 'mass drug administration', 'health',
                                  'endemic', 'districts'],
         'je_districts': ['Japanese Encephalitis', 'JE', 'AES', 'encephalitis', 'vaccination', 'health', 'endemic',
-                         'districts']}
+                         'districts'],
+        'sagy_panchayats': ['Sansad Adarsh Gram Yojana', 'SAGY', 'MP adopted villages', 'gram panchayat', 'scheme'],
+        'minority_blocks': ['minority concentration', 'MsDP', 'PMJVK', 'blocks', 'scheme'],
+        'minority_towns': ['minority concentration', 'MsDP', 'PMJVK', 'towns', 'scheme'],
+        'wgesa_villages': ['Western Ghats', 'Ecologically Sensitive Area', 'ESA', 'Kasturirangan', 'eco-sensitive',
+                           'villages', 'environment'],
+        'dajgua_villages': ['DA-JGUA', 'Dharti Aaba', 'PM-JUGA', 'tribal villages', 'Adivasi', 'villages', 'scheme']}
 
 DRAWN = ('Each district is drawn as it stood when the list was made, from Survey of India district boundaries of '
          'about 2020 (before the 2021 to 2023 splits in Andhra Pradesh, Sikkim, Rajasthan, Chhattisgarh and Assam), '
@@ -810,6 +1123,31 @@ def notes(layer_id: str, s: dict) -> str:
             'reporting districts in 19 states (Annexure 1b); a district in both lists is a row in each. The list '
             'predates later district changes (Telangana appears under Andhra Pradesh); later counts give 200 or '
             f'more endemic districts. {DRAWN}'),
+        'sagy_panchayats': (
+            'Gram panchayats adopted by Members of Parliament under the Sansad Adarsh Gram Yojana, as the Jal Jeevan '
+            'Mission priority-areas report lists them (marked 29 November 2023), with its household and tap '
+            'connection counts. The report does not name the MP. Each panchayat is drawn as its LGD villages, '
+            'matched by its district, block and name.'),
+        'minority_blocks': (
+            'Blocks covered by the Multi-sectoral Development Programme for minority concentration areas in the '
+            '12th Five Year Plan (2013), from a Rajya Sabha answer (9 August 2016) on data.gov.in. Each block is '
+            'matched to today\'s LGD block in its district, or in a district formed from it since. The towns of the '
+            'same list are a separate layer.'),
+        'minority_towns': (
+            'Towns covered by the Multi-sectoral Development Programme for minority concentration areas in the 12th '
+            'Five Year Plan (2013), from a Rajya Sabha answer (9 August 2016) on data.gov.in. Each town is a point '
+            'from Wikidata (CC0), found by its name in its state.'),
+        'wgesa_villages': (
+            'Villages in the Western Ghats Ecologically Sensitive Area of the Ministry of Environment\'s draft '
+            'notification S.O. 3072(E) of 6 July 2022 (Annexure C): 3,964 villages in Goa, Gujarat, Karnataka, '
+            'Maharashtra and Tamil Nadu. Kerala\'s 123 villages are set out by coordinates and are not in this list. '
+            'A draft, not a final notification; later drafts (2024, 2026) may change the villages. Each village is '
+            'matched to its LGD village in its taluk.'),
+        'dajgua_villages': (
+            'The 63,843 villages of the Dharti Aaba Janjatiya Gram Utkarsh Abhiyan (Ministry of Tribal Affairs, '
+            'Annexure I, July 2025), with their state, district, block and gram panchayat as listed. Each village '
+            'is matched to its LGD village in its block (its gram panchayat telling same-named villages apart); '
+            'LGD has no village boundaries for most of the North East.'),
     }[layer_id]
     return text + tail + ' A compilation for reference: the government\'s own list prevails.'
 
