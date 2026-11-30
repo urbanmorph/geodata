@@ -144,6 +144,8 @@ def test_release_assets_commits_and_dataset_records_are_strong_checks():
     assert pr.weak_check(checked('github_commit', 'https://github.com/datameet/Municipal_Spatial_Data/tree/master/'
                                                   'Delhi')) is None
     assert pr.weak_check(checked('ckan', 'https://www.data.gov.in/backend/dmspublic/v1/resources?x=1')) is None
+    assert pr.weak_check(checked('stac_latest', 'https://stac.overturemaps.org/catalog.json')) is None
+    assert pr.weak_check(checked('geoboundaries', 'https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/')) is None
 
 
 def test_an_http_check_is_strong_on_a_data_file_or_an_api_record_and_weak_on_a_page():

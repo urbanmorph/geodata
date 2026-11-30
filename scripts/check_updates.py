@@ -134,7 +134,7 @@ def request_of(check: dict) -> tuple[str, str]:
             raise CheckError(f'not a GitHub folder URL: {url}')
         q = urlencode({'sha': m.group(2), 'path': unquote(m.group(3)), 'per_page': 1}, quote_via=quote)
         return 'json', f'{GH_API}/repos/{m.group(1)}/commits?{q}'
-    if method == 'ckan':
+    if method in ('ckan', 'stac_latest', 'geoboundaries'):
         return 'json', url
     if method == 'gtfs':
         # TODO: fetch feed_info.txt alone (a ranged read of the zip's central directory) and use feed_version
@@ -179,6 +179,25 @@ def _ckan(doc: dict) -> tuple[str, str | None]:
     raise CheckError('no dataset record in the answer')
 
 
+def _stac_latest(doc: dict) -> tuple[str, str | None]:
+    """A STAC catalog's `latest` release (Overture: 2026-11-18.0): the catalog file itself is rewritten between
+    releases (its registry manifest moved on 25 Nov 2026 with no new release), so its etag is no version."""
+    latest = doc.get('latest') if isinstance(doc, dict) else None
+    if not latest:
+        raise CheckError('no latest release in the STAC catalog')
+    m = re.match(r'\d{4}-\d{2}-\d{2}', latest)
+    return f'latest={latest}', f'{m.group(0)}T00:00:00Z' if m else None
+
+
+def _geoboundaries(record: dict) -> tuple[str, str | None]:
+    """A geoBoundaries API record's boundaryID and buildDate: the API sends no etag, and its last-modified is when
+    its cache filled, not when the boundary changed."""
+    if not isinstance(record, dict) or not record.get('boundaryID') or not record.get('buildDate'):
+        raise CheckError('no boundaryID and buildDate in the geoBoundaries record')
+    built = datetime.strptime(record['buildDate'], '%b %d, %Y').replace(tzinfo=timezone.utc)
+    return f'boundaryID={record["boundaryID"]} buildDate={record["buildDate"]}', iso(built)
+
+
 def answer_weakness(check: dict, answer) -> str | None:
     """Why this answer cannot confirm the data unchanged, beyond what populate_refresh.weak_check sees in the
     catalog: data.gov.in moves a resource's `changed` every day when the resource is marked frequency Daily,
@@ -200,6 +219,10 @@ def fingerprint(check: dict, answer) -> tuple[str, str | None]:
         return _github_commit(answer)
     if method == 'ckan':
         return _ckan(answer)
+    if method == 'stac_latest':
+        return _stac_latest(answer)
+    if method == 'geoboundaries':
+        return _geoboundaries(answer)
     raise CheckError(f'unknown method {method!r}')
 
 

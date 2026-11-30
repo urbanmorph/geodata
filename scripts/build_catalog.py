@@ -4,6 +4,7 @@ Generate catalog.json from local files. Single source of truth for the viewer.
 Run after scripts/fetch.sh (and bake_extracts.py for the per-state extracts).
 """
 import json
+import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -514,6 +515,13 @@ def build_state_counts():
     return out
 
 
+def unless_refreshed(layer: dict, prev: dict | None) -> dict:
+    """The previous entry when refresh_geoboundaries.py republished the layer (a versioned GeoJSON key) from a newer
+    geoBoundaries build than the pinned commit this build reads; otherwise `layer`."""
+    url = ((prev or {}).get('geojson') or {}).get('url') or ''
+    return prev if re.search(r'\.[0-9a-f]{8}\.geojson$', url) else layer
+
+
 def carry_forward_from_prev(layer: dict, prev_layers: dict[str, dict]) -> None:
     """Fill in null bytes, missing baked downloads, and null fetched_at
     from the previous catalog.json entry for the same layer id. This makes
@@ -727,7 +735,7 @@ def build():
             'notes': notes,
         }
         carry_forward_from_prev(gb_layer, prev_layers)
-        layers.append(gb_layer)
+        layers.append(unless_refreshed(gb_layer, prev_layers.get(id_)))
 
     # Carry forward any layers from the previous catalog that this build
     # didn't produce. Critically this includes community submissions baked by

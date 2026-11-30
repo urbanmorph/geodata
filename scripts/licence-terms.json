@@ -189,15 +189,15 @@
    "publisher": "NIC HealthGIS (healthgis.nic.in), via yashveeeeeeer/india-geodata",
    "url": "https://raw.githubusercontent.com/yashveeeeeeer/india-geodata/main/data/healthcare/facilities/metadata.json",
    "kind": "json",
-   "json_path": "$.license",
+   "json_path": "$.files[filename=INDIA_HEALTH_FACILITIES_NIC.geojson].license",
    "stated": "CC0-1.0 or compiler's claim; GODL-India only if a data.gov.in copy is confirmed",
-   "quote": "not found (host did not resolve)",
+   "quote": "India-OGL (the compiler's licence for INDIA_HEALTH_FACILITIES_NIC.geojson; the dataset as a whole became 'Per source' when OSM files joined it, 2026-11-28)",
    "verdict": "unclear",
-   "seen_at": "2026-11-20",
+   "seen_at": "2026-11-30",
    "layers": [
     "nic_health"
    ],
-   "sha256": "339829345c9bed94ce9b6a965e0d53eb05fe4c138f92b2586335a54a83e1d660"
+   "sha256": "4276cea10d72c5ea93df9364a14bfb76a7a79a903694be93bb4d7beef9aa03f1"
   },
   {
    "id": "cgwb",

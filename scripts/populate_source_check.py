@@ -154,12 +154,12 @@ def infer(layer: dict, ext: dict | None) -> dict:
     if gh and (gh[0] != YASHVEER_REPO or layer.get('source') in YASHVEER_HOSTED):
         return {'method': 'github_release', 'url': up}
     if 'overturemaps' in up:
-        return {'method': 'http', 'url': OVERTURE_STAC}
+        return {'method': 'stac_latest', 'url': OVERTURE_STAC}
     if 'drive.google.com' in up:
         return manual('a Google Drive file: Drive gives no metadata without an API key', up)
     m = _GB_ADM.search(up)
     if m and 'geoBoundaries' in up:
-        return {'method': 'http', 'url': GEOBOUNDARIES_API.format(adm=m.group(1))}
+        return {'method': 'geoboundaries', 'url': GEOBOUNDARIES_API.format(adm=m.group(1))}
 
     if not src:
         return manual('no upstream link is recorded')

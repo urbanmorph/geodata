@@ -111,6 +111,30 @@ def test_the_data_gov_in_listing_is_dated_by_its_latest_changed_resource():
     assert cu.fingerprint(check, listing) == ('resources=2 changed=1786334103', '2026-08-10T03:55:03Z')
 
 
+def test_overture_is_checked_on_the_latest_release_its_stac_catalog_names():
+    # the catalog file itself is rewritten between releases (its registry manifest), so its etag is no version
+    check = sc('stac_latest', 'https://stac.overturemaps.org/catalog.json')
+    assert cu.request_of(check) == ('json', check['url'])
+    assert cu.fingerprint(check, {'latest': '2026-11-18.0', 'registry': {}}) == (
+        'latest=2026-11-18.0', '2026-11-18T00:00:00Z')
+
+
+def test_a_stac_catalog_without_latest_is_an_error():
+    with pytest.raises(cu.CheckError, match='latest'):
+        cu.fingerprint(sc('stac_latest', 'u'), {'type': 'Catalog'})
+
+
+def test_geoboundaries_is_checked_on_the_boundary_id_and_build_date_of_its_api_record():
+    # the API answers with no etag and a last-modified that is its cache's fill time, so headers prove nothing
+    check = sc('geoboundaries', 'https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/')
+    assert cu.request_of(check) == ('json', check['url'])
+    record = {'boundaryID': 'IND-ADM1-93758946', 'buildDate': 'Nov 06, 2026', 'admUnitCount': '36'}
+    assert cu.fingerprint(check, record) == ('boundaryID=IND-ADM1-93758946 buildDate=Nov 06, 2026',
+                                             '2026-11-06T00:00:00Z')
+    with pytest.raises(cu.CheckError, match='boundaryID'):
+        cu.fingerprint(check, {'buildDate': 'Nov 06, 2026'})
+
+
 def test_gtfs_is_routed_but_not_built_yet():
     with pytest.raises(cu.CheckError, match='gtfs'):
         cu.request_of(sc('gtfs', 'https://example.org/feed.zip'))

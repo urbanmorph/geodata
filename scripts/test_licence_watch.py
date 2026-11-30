@@ -49,6 +49,16 @@ def test_a_json_licence_is_read_by_its_path():
     assert lw.extract({**gh, 'json_path': '$.license.spdx_id'}, '{"license": {"spdx_id": "MIT"}}') == 'MIT'
 
 
+def test_a_json_path_can_pick_a_list_item_by_a_field():
+    # a dataset's own licence moves to "Per source" when other files join it; the file bharatlas took keeps its own
+    terms = {'id': 'nic', 'kind': 'json', 'json_path': '$.files[filename=NIC.geojson].license'}
+    doc = {'license': {'id': 'Per source'}, 'files': [{'filename': 'osm.csv.gz', 'license': 'ODbL-1.0'},
+                                                      {'filename': 'NIC.geojson', 'license': 'India-OGL'}]}
+    assert lw.extract(terms, json.dumps(doc)) == 'India-OGL'
+    with pytest.raises(lw.LicenceTextMissing):
+        lw.extract(terms, json.dumps({'files': [{'filename': 'osm.csv.gz', 'license': 'ODbL-1.0'}]}))
+
+
 def test_a_missing_anchor_is_an_error_not_an_empty_licence():
     with pytest.raises(lw.LicenceTextMissing):
         lw.extract(TERMS, '<p>This page has moved.</p>')
