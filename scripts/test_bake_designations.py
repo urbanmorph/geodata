@@ -16,9 +16,6 @@ def test_names_compare_loosely():
 
 
 def test_datagov_rows_skip_totals_and_keep_the_list_columns():
-    raw = [{'records': [{'_sl__no_': 1, 'state_ut': 'Assam', 'district': 'Baksa'},
-                        {'_sl__no_': '', 'state_ut': 'Total', 'district': ''}]}]
-    assert d.listed_rows('aspirational_districts', raw) == [{'state': 'Assam', 'district': 'Baksa'}]
     bbbp = [{'records': [{'sr__no_': 1, 'name_of_state_ut': 'Gujarat (5)', 'name_of_districts': 'Surat'}]},
             {'records': []}, {'records': [{'s_no_': 1, 'name_of_state_uts': 'Bihar (1)', 'name_of_districts': 'Patna'}]}]
     assert d.listed_rows('bbbp_districts', bbbp) == [
@@ -54,12 +51,12 @@ def test_a_split_district_is_drawn_as_it_stood_from_the_survey_of_india_district
     g.soi = [{'stname': 'TELANGĀNA', 'dtname': 'JAYASHANKAR BHUPALAPALLY', 'code': 'T|J'},
              {'stname': 'TELANGĀNA', 'dtname': 'MULUGU', 'code': 'T|M'}]
     rules = {'*': {'Telangana|Bhoopalapally': {'soi': ['JAYASHANKAR BHUPALAPALLY', 'MULUGU'], 'note': 'split 2019'}}}
-    out = d.draw_place('aspirational_districts', {'state': 'Telangana', 'district': 'Bhoopalapally'}, g, rules)
+    out = d.draw_place('bbbp_districts', {'state': 'Telangana', 'district': 'Bhoopalapally'}, g, rules)
     assert out['parts'] == [('soi_districts', 'T|J'), ('soi_districts', 'T|M')] and out['note'] == 'split 2019'
     # an older list prefers the Survey of India district; a current one today's LGD district
     g.soi.append({'stname': 'TELANGĀNA', 'dtname': 'BHADRADRI KOTHAGUDEM', 'code': 'T|B'})
     row = {'state': 'Telangana', 'district': 'Bhadradri Kothagudem'}
-    assert d.draw_place('aspirational_districts', row, g, {})['parts'] == [('soi_districts', 'T|B')]
+    assert d.draw_place('bbbp_districts', row, g, {})['parts'] == [('soi_districts', 'T|B')]
     assert d.draw_place('lwe_districts', row, g, {})['parts'] == [('lgd_districts', '1')]
 
 
@@ -375,3 +372,49 @@ def test_a_match_through_brackets_alone_is_not_taken():
     assert d.Chain.same_place('Shahpura(Kakarda)', ['KAKARDA (SHAHPURA)'])
     assert d.Chain.same_place('Ujawani', ['CHIBANI(UJVANI)'])
     assert d.Chain.same_place('Kupgal', ['KUPAGAL'])
+
+
+def test_the_landslide_ranking_reads_both_columns_and_skips_page_furniture():
+    text = '\n'.join([
+        '     1     Rudraprayag                Uttaranchal                   36       Coimbatore               Tamil Nadu',
+        '                                                                    49       Goalpara                  Assam',
+        '    14     Jammu                      J&K',
+        'National Remote Sensing Centre, ISRO, Hyderabad' + ' ' * 80 + '60'])
+    rows = d.parse_landslide(text)
+    assert sorted((r['rank'], r['district'], r['state']) for r in rows) == [
+        (1, 'Rudraprayag', 'Uttaranchal'), (14, 'Jammu', 'J&K'), (36, 'Coimbatore', 'Tamil Nadu'), (49, 'Goalpara', 'Assam')]
+
+
+MH_TEXT = '\n'.join([
+    '                                             Annexure - I',
+    '     1. KONKAN DIVISION',
+    '     District       Group A          Group B             Group C      Group D       Group D+',
+    'Thane            Thane             Murbad              Bhivandi $',
+    '                 Bhivandi @',
+    'Palghar          Vasai             Dahanu                                         Jawhar',
+    '@:       Within Mumbai Metropolitan Region (MMR),',
+    '$:       Outside MMR',
+    '     6. NAGPUR DIVISION',
+    '        District           Group A         Group B     Group C     Group D        Group D+',
+    '     Gadchiroli                                        NO INDUSTRY DISTRICT',
+    '                                             Annexure-II'])
+
+
+def test_maharashtra_zones_read_each_taluka_under_its_group_with_its_area_mark():
+    rows = d.parse_mh_zones(MH_TEXT)
+    got = {(r['district'], r['taluka'], r['group'], r['area']) for r in rows}
+    assert got == {('Thane', 'Thane', 'A', ''), ('Thane', 'Murbad', 'B', ''),
+                   ('Thane', 'Bhivandi', 'C', 'Outside MMR'),
+                   ('Thane', 'Bhivandi', 'A', 'Within Mumbai Metropolitan Region (MMR)'),
+                   ('Palghar', 'Vasai', 'A', ''), ('Palghar', 'Dahanu', 'B', ''), ('Palghar', 'Jawhar', 'D+', ''),
+                   ('Gadchiroli', '', 'No Industry District', '')}
+    assert {r['division'] for r in rows} == {'Konkan', 'Nagpur'}
+
+
+def test_a_name_wrapped_onto_two_lines_is_joined_only_when_together_it_is_a_unit():
+    chain = d.Chain([{'state': 'MH', 'district': 'Amravati', 'mid': '', 'unit': 'Nandgaon-Khandeshwar', 'code': '1'},
+                     {'state': 'MH', 'district': 'Amravati', 'mid': '', 'unit': 'Morshi', 'code': '2'},
+                     {'state': 'MH', 'district': 'Amravati', 'mid': '', 'unit': 'Warud', 'code': '3'}])
+    rows = [{'state': 'MH', 'district': 'Amravati', 'group': 'D+', 'taluka': t}
+            for t in ('Nandgaon', 'Khandeshwar', 'Morshi', 'Warud')]
+    assert [r['taluka'] for r in d.join_wrapped_names(rows, 'taluka', chain)] == ['Nandgaon Khandeshwar', 'Morshi', 'Warud']

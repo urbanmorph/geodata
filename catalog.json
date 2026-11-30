@@ -1320,7 +1320,7 @@
     "aspirational_districts": {
       "label": "Aspirational Districts",
       "unit": "districts",
-      "description": "The 112 Aspirational Districts NITI Aayog chose in 2018 for faster progress on health, education, agriculture, basic infrastructure and financial inclusion, as listed in a Rajya Sabha answer on data.gov.in."
+      "description": "The 112 Aspirational Districts NITI Aayog chose in 2018 for faster progress on health, education, agriculture, basic infrastructure and financial inclusion."
     },
     "bbbp_districts": {
       "label": "Beti Bachao Beti Padhao districts",
@@ -1391,6 +1391,21 @@
       "label": "Dharti Aaba Janjatiya Gram Utkarsh Abhiyan villages",
       "unit": "villages",
       "description": "The 63,843 villages of the Dharti Aaba Janjatiya Gram Utkarsh Abhiyan (Ministry of Tribal Affairs, Annexure I, July 2025), with their state, district, block and gram panchayat as listed."
+    },
+    "asi_monuments": {
+      "label": "Monuments of national importance (ASI)",
+      "unit": "monuments",
+      "description": "Centrally protected monuments (monuments of national importance under the Archaeological Survey of India), as Wikidata records them with their ASI monument ID (N-<state>-...): each item with its ID, name, place and coordinates."
+    },
+    "landslide_districts": {
+      "label": "Districts ranked by landslide exposure",
+      "unit": "districts",
+      "description": "The 147 districts of 17 states and 2 union territories ranked by their exposure to landslides (1 is the most exposed), from Table 3 of the Landslide Atlas of India (NRSC, ISRO, 2023)."
+    },
+    "mh_industrial_zones": {
+      "label": "Maharashtra industrial incentive zones",
+      "unit": "talukas",
+      "description": "Maharashtra's classification of talukas for industrial incentives (Package Scheme of Incentives 2019, Annexure I): groups A (most developed) to D+ (least), and No Industry Districts, where incentives are highest."
     }
   },
   "level_order": [
@@ -1580,7 +1595,10 @@
     "minority_blocks",
     "minority_towns",
     "wgesa_villages",
-    "dajgua_villages"
+    "dajgua_villages",
+    "asi_monuments",
+    "landslide_districts",
+    "mh_industrial_zones"
   ],
   "layers": [
     {
@@ -13049,40 +13067,40 @@
     {
       "id": "aspirational_districts",
       "level": "aspirational_districts",
-      "source": "NITI Aayog, via data.gov.in",
+      "source": "NITI Aayog (list of 112 Aspirational Districts, July 2023)",
       "rows": 112,
       "parquet": {
-        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.b048f17e.parquet",
-        "bytes": 5651317
+        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.1e97d285.parquet",
+        "bytes": 4410340
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.687e0c53.geojson",
-        "bytes": 18681250
+        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.8c3cd57e.geojson",
+        "bytes": 13985127
       },
       "kml": {
-        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.12f925d0.kml",
-        "bytes": 14685713
+        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.bee431bf.kml",
+        "bytes": 11005303
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.c3d4073b.shp.zip",
-        "bytes": 7928081
+        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.69cb2daf.shp.zip",
+        "bytes": 5960305
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.20636fa8.pmtiles",
-        "bytes": 1500782
+        "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.cbb3753d.pmtiles",
+        "bytes": 862339
       },
-      "licence": "GODL-India",
+      "licence": "CC0-1.0",
       "attribution": {
         "primary": {
-          "name": "NITI Aayog, via data.gov.in",
-          "url": "https://www.data.gov.in/"
+          "name": "NITI Aayog (list of 112 Aspirational Districts, July 2023)",
+          "url": "https://www.niti.gov.in/sites/default/files/2023-07/List-of-112-Aspirational-Districts%20%281%29.pdf"
         },
         "publisher": null
       },
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-11-29T16:12:14+00:00",
-      "notes": "The 112 Aspirational Districts NITI Aayog chose in 2018 for faster progress on health, education, agriculture, basic infrastructure and financial inclusion, as listed in a Rajya Sabha answer on data.gov.in. Each district is drawn as it stood when the list was made, from Survey of India district boundaries of about 2020 (before the 2021 to 2023 splits in Andhra Pradesh, Sikkim, Rajasthan, Chhattisgarh and Assam), or from today's LGD district where Survey of India names it differently; drawn_as says which, and note records a rename, a later split or a name matched by spelling. A compilation for reference: the government's own list prevails.",
+      "notes": "The 112 Aspirational Districts NITI Aayog chose in 2018 for faster progress on health, education, agriculture, basic infrastructure and financial inclusion. This is NITI's list of July 2023, on today's districts (Alluri Sitharamaraju and Parvathipuram Manyam in Andhra Pradesh, Soreng in Sikkim, where the 2018 list named the districts they came from). Drawn on today's LGD districts. A compilation for reference: the government's own list prevails.",
       "tags": [
         "Aspirational Districts",
         "NITI Aayog",
@@ -13368,24 +13386,24 @@
       "source": "Department for Promotion of Industry and Internal Trade (One District One Product list, V32)",
       "rows": 776,
       "parquet": {
-        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.dbec3acc.parquet",
-        "bytes": 23818920
+        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.60e6fa15.parquet",
+        "bytes": 23815956
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.a69fd0c8.geojson",
-        "bytes": 92006873
+        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.4606c626.geojson",
+        "bytes": 92012225
       },
       "kml": {
-        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.b0ea7d81.kml",
-        "bytes": 72556568
+        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.a8ff3390.kml",
+        "bytes": 72560438
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.7cd63b00.shp.zip",
-        "bytes": 38874499
+        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.b34cc808.shp.zip",
+        "bytes": 38859687
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.22498a70.pmtiles",
-        "bytes": 9427131
+        "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.b66d593c.pmtiles",
+        "bytes": 9426964
       },
       "licence": "CC0-1.0",
       "attribution": {
@@ -13730,6 +13748,146 @@
         "Adivasi",
         "villages",
         "scheme"
+      ]
+    },
+    {
+      "id": "asi_monuments",
+      "level": "asi_monuments",
+      "source": "Wikidata (ASI monument IDs, property P1371)",
+      "rows": 3957,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/asi_monuments.06d7f24e.parquet",
+        "bytes": 201905
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/asi_monuments.d451fb60.geojson",
+        "bytes": 1631544
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/asi_monuments.bc2bbade.kml",
+        "bytes": 2719544
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/asi_monuments.c51e6fd0.shp.zip",
+        "bytes": 249422
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/asi_monuments.579f5dcb.pmtiles",
+        "bytes": 214432
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Wikidata (ASI monument IDs, property P1371)",
+          "url": "https://www.wikidata.org/wiki/Property:P1371"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-30T04:32:11+00:00",
+      "notes": "Centrally protected monuments (monuments of national importance under the Archaeological Survey of India), as Wikidata records them with their ASI monument ID (N-<state>-...): each item with its ID, name, place and coordinates. ASI's own list has about 3,700 monuments; Wikidata's IDs include a few since dropped or merged. A point where Wikidata has coordinates; the protected and regulated zones (100 m and 300 m) are not drawn. 1042 listed places with no boundary found are rows without geometry; why_unmapped says why. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "Archaeological Survey of India",
+        "ASI",
+        "protected monuments",
+        "heritage",
+        "monuments",
+        "archaeology"
+      ]
+    },
+    {
+      "id": "landslide_districts",
+      "level": "landslide_districts",
+      "source": "NRSC, ISRO (Landslide Atlas of India, 2023, Table 3)",
+      "rows": 147,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/landslide_districts.fdc891f5.parquet",
+        "bytes": 5830420
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/landslide_districts.11985008.geojson",
+        "bytes": 20509957
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/landslide_districts.57f837ec.kml",
+        "bytes": 16130604
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/landslide_districts.03af9a3c.shp.zip",
+        "bytes": 8661692
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/landslide_districts.ac80763a.pmtiles",
+        "bytes": 1673820
+      },
+      "licence": "NRSC terms",
+      "attribution": {
+        "primary": {
+          "name": "NRSC, ISRO/DOS",
+          "url": "https://www.nrsc.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-30T04:32:11+00:00",
+      "notes": "The 147 districts of 17 states and 2 union territories ranked by their exposure to landslides (1 is the most exposed), from Table 3 of the Landslide Atlas of India (NRSC, ISRO, 2023). The rank weighs landslide density with population, households and other socio-economic exposure: it is not a hazard map. Districts are as the atlas names them, from the 2011 Census. Each district is drawn as it stood when the list was made, from Survey of India district boundaries of about 2020 (before the 2021 to 2023 splits in Andhra Pradesh, Sikkim, Rajasthan, Chhattisgarh and Assam), or from today's LGD district where Survey of India names it differently; drawn_as says which, and note records a rename, a later split or a name matched by spelling. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "landslide",
+        "Landslide Atlas",
+        "NRSC",
+        "hazard",
+        "exposure",
+        "districts"
+      ],
+      "non_commercial": true
+    },
+    {
+      "id": "mh_industrial_zones",
+      "level": "mh_industrial_zones",
+      "source": "Government of Maharashtra, Industries Department (Package Scheme of Incentives 2019)",
+      "rows": 350,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/designations/mh_industrial_zones.e03cbe22.parquet",
+        "bytes": 8382250
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/designations/mh_industrial_zones.e93770d0.geojson",
+        "bytes": 33879973
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/designations/mh_industrial_zones.5ea6cbeb.kml",
+        "bytes": 26736162
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/designations/mh_industrial_zones.d5621f96.shp.zip",
+        "bytes": 13758114
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/designations/mh_industrial_zones.78f92f59.pmtiles",
+        "bytes": 2797249
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Government of Maharashtra, Industries Department (Package Scheme of Incentives 2019)",
+          "url": "https://www.midcindia.org/wp-content/uploads/2021/09/Package-Scheme-of-Incentives-2019.pdf"
+        },
+        "publisher": null
+      },
+      "category": "boundaries",
+      "provenance": "curated",
+      "fetched_at": "2026-11-30T04:33:01+00:00",
+      "notes": "Maharashtra's classification of talukas for industrial incentives (Package Scheme of Incentives 2019, Annexure I): groups A (most developed) to D+ (least), and No Industry Districts, where incentives are highest. A taluka split between two groups is a row in each, with the part named (within or outside the Mumbai or Pune metropolitan region); both rows are drawn as the whole taluka. Drawn on today's LGD talukas. A compilation for reference: the government's own list prevails.",
+      "tags": [
+        "Maharashtra",
+        "industrial incentives",
+        "Package Scheme of Incentives",
+        "PSI",
+        "MIDC",
+        "talukas",
+        "industry"
       ]
     }
   ],
@@ -16287,6 +16445,22 @@
     "Ministry of Tribal Affairs (DA-JGUA, Annexure I)": {
       "name": "Ministry of Tribal Affairs (DA-JGUA, Annexure I)",
       "url": "https://tribal.nic.in/downloads/dajgua/Annexure-IListVillagesunderDA-JGUA.pdf"
+    },
+    "NITI Aayog (list of 112 Aspirational Districts, July 2023)": {
+      "name": "NITI Aayog (list of 112 Aspirational Districts, July 2023)",
+      "url": "https://www.niti.gov.in/sites/default/files/2023-07/List-of-112-Aspirational-Districts%20%281%29.pdf"
+    },
+    "Wikidata (ASI monument IDs, property P1371)": {
+      "name": "Wikidata (ASI monument IDs, property P1371)",
+      "url": "https://www.wikidata.org/wiki/Property:P1371"
+    },
+    "NRSC, ISRO (Landslide Atlas of India, 2023, Table 3)": {
+      "name": "NRSC, ISRO (Landslide Atlas of India, 2023, Table 3)",
+      "url": "https://www.isro.gov.in/media_isro/pdf/LandslideAtlas_2023.pdf"
+    },
+    "Government of Maharashtra, Industries Department (Package Scheme of Incentives 2019)": {
+      "name": "Government of Maharashtra, Industries Department (Package Scheme of Incentives 2019)",
+      "url": "https://www.midcindia.org/wp-content/uploads/2021/09/Package-Scheme-of-Incentives-2019.pdf"
     }
   },
   "licence_summary": {
