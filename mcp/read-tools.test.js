@@ -254,3 +254,12 @@ test("the instructions say how to use requested layers and the request link", ()
   assert.match(INSTRUCTIONS_CORE, /request_layer/);
   assert.match(INSTRUCTIONS_CORE, /never (send|submit)/i);
 });
+
+
+test("list_layers keeps a supported layer's credit", () => {
+  const by = { name: "Janaagraha", url: "https://www.janaagraha.org", until: "2027-11-30" };
+  const out = shapeReadResult("list_layers", { data: [{ id: "wards_bengaluru", supported_by: by }, { id: "lgd_states" }] });
+  assert.deepEqual(out.data[0].supported_by, by);
+  assert.equal("supported_by" in out.data[1], false);
+  assert.match(INSTRUCTIONS_CORE, /supported_by/);
+});

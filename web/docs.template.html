@@ -32,7 +32,12 @@
       .req-lic { margin: var(--sp-3) 0 var(--sp-4); }
       .req-form { display: grid; gap: var(--sp-3); max-width: 40rem; margin: 0 0 var(--sp-6); }
       .req-form label { display: grid; gap: var(--sp-1); font-weight: 600; font-size: var(--fs-sm); }
-      .req-form input, .req-form textarea { font: inherit; font-size: var(--fs-md); font-weight: 400; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--fg); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); }
+      .req-form [hidden] { display: none; }
+      .req-kind { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: 0; padding: 0; border: 0; }
+      .req-kind legend { padding: 0; margin: 0 0 var(--sp-1); font-weight: 600; font-size: var(--fs-sm); }
+      .req-form .req-kind label { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-weight: 400; font-size: var(--fs-md); }
+      .req-form .req-kind input { min-height: 0; width: 1.15rem; height: 1.15rem; padding: 0; accent-color: var(--accent-fill); }
+      .req-form input, .req-form textarea, .req-form select { font: inherit; font-size: var(--fs-md); font-weight: 400; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--fg); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); }
       .req-form textarea { min-height: 6rem; resize: vertical; }
       .req-hint { font-weight: 400; color: var(--muted); }
       .req-form .btn { justify-self: start; }
@@ -72,6 +77,7 @@ seismic zone  Zone II</code></pre>
         <a href="#limits">Limits and promises</a>
         <a href="#licences">Licences and credit</a>
         <a href="#request">Request a layer</a>
+        <a href="#support">Support a layer</a>
         <a href="#built-with">Built with bharatlas</a>
         <a href="#reference">Full reference</a>
       </nav>
@@ -225,14 +231,31 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
         <p><strong>Licences on every curated layer.</strong> Each layer keeps its sources’ licences, stated on the layer and credited as the source asks. Where bharatlas compiles public records or adds its own work (codes, matching, fixes), we release that part as CC0. A requested layer never uses sources licensed for non-commercial use only: it is paid work, so its sources must allow any use, and the site checks this before a requested layer is published. A request can’t make a layer private, exclusive or non-commercial, or change what the sources say.</p>
       </div>
 
+      <h2 id="support">Support a layer</h2>
+      <p>Rely on a layer that is already here? Support keeps it current: we refresh it when its sources update and fix it first when something breaks. While your support lasts, the layer shows “Supported by” your organisation, with a link to your site and your logo if you like.</p>
+      <ul class="req-list">
+        <li>Rs 499 a year by UPI, once we confirm the layer can be supported. The credit comes off if it is not renewed.</li>
+        <li>One supporter per layer at a time.</li>
+        <li>The data stays open to everyone. Support does not change the layer’s data, its licence or the licences of its sources, and the sources keep their credit.</li>
+        <li>A layer with any part licensed for non-commercial use only cannot be supported, nor can a layer contributed by the community.</li>
+      </ul>
+      <p>Choose “Support an existing layer” below, or use “Support this layer” on any layer’s About panel.</p>
+
       <form class="req-form" id="request-form" novalidate>
-        <label for="rq-what">What layer do you need?
+        <fieldset class="req-kind">
+          <legend>What would you like?</legend>
+          <label><input type="radio" name="kind" value="new" checked> A new layer</label>
+          <label><input type="radio" name="kind" value="support"> Support an existing layer</label>
+        </fieldset>
+        <label for="rq-layer" data-kind="support" hidden>Layer to support
+          <select id="rq-layer" name="support"><option value="">Choose a layer</option></select></label>
+        <label for="rq-what" data-kind="new">What layer do you need?
           <textarea id="rq-what" name="what" required maxlength="2000" placeholder="e.g. Anganwadi centres in Pune with their ward"></textarea></label>
-        <label for="rq-place">Where
+        <label for="rq-place" data-kind="new">Where
           <input id="rq-place" name="place" maxlength="200" placeholder="State, district or city"></label>
-        <label for="rq-source">Source, if you know one <span class="req-hint">A link to the data or the notification</span>
+        <label for="rq-source" data-kind="new">Source, if you know one <span class="req-hint">A link to the data or the notification</span>
           <input id="rq-source" name="source" maxlength="500" placeholder="https://"></label>
-        <label for="rq-name">Name for the credit <span class="req-hint">Shown as “Requested by”. Leave blank to stay anonymous</span>
+        <label for="rq-name">Name for the credit <span class="req-hint">Shown as “Requested by” or “Supported by”. Leave blank to stay anonymous</span>
           <input id="rq-name" name="name" maxlength="80"></label>
         <label for="rq-email">Email <span class="req-hint">For our reply and the UPI details. Never shown</span>
           <input id="rq-email" name="email" type="email" required maxlength="200" autocomplete="email"></label>

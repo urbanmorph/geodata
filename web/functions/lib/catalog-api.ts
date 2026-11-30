@@ -5,7 +5,7 @@ import { json } from './http';
 import { layerIsNonCommercial, NC_NOTICE } from '../../../shared/licences.mjs';
 import { realmOf } from '../../../shared/realms.mjs';
 import { usesServerFilter } from '../../../shared/large-load.mjs';
-import { requestedBy } from '../../../shared/requested-by.mjs';
+import { requestedBy, supportedBy } from '../../../shared/requested-by.mjs';
 export interface CatalogLayer {
   id: string;
   level: string;
@@ -29,6 +29,7 @@ export interface CatalogLayer {
   versions?: LayerVersion[];
   /** Who requested the layer (shared/requested-by.mjs): credited as "Requested by". */
   requested_by?: { name?: string; line?: string; url?: string; logo?: string } | null;
+  supported_by?: { name?: string; line?: string; url?: string; logo?: string; until?: string } | null;
 }
 
 /** One dated release of a layer: cite it by its code, SHA-256 or w3id address. */
@@ -92,18 +93,22 @@ export interface ApiLayer {
   versions?: LayerVersion[];
   /** Set on a layer someone requested: credit them as "Requested by <name>". */
   requested_by?: ApiRequestedBy;
+  /** Set while someone supports the layer (until is the support's last day): credit them as "Supported by <name>". */
+  supported_by?: ApiRequestedBy & { until: string };
 }
 
 /** The requester's credit: a line, link and logo (an absolute URL to our SVG) only when given. */
 type ApiRequestedBy = { name: string; line?: string; url?: string; logo?: string };
 
-function requestedFields(layer: CatalogLayer): { requested_by?: ApiRequestedBy } {
+const credit = (c: { name: string; line: string; url: string; logo: string }): ApiRequestedBy => ({
+  name: c.name, ...(c.line ? { line: c.line } : {}), ...(c.url ? { url: c.url } : {}),
+  ...(c.logo ? { logo: `${SITE_ORIGIN}${c.logo}` } : {}),
+});
+
+function requestedFields(layer: CatalogLayer): Pick<ApiLayer, 'requested_by' | 'supported_by'> {
   const r = requestedBy(layer);
-  if (!r) return {};
-  return { requested_by: {
-    name: r.name, ...(r.line ? { line: r.line } : {}), ...(r.url ? { url: r.url } : {}),
-    ...(r.logo ? { logo: `${SITE_ORIGIN}${r.logo}` } : {}),
-  } };
+  const s = supportedBy(layer);
+  return { ...(r ? { requested_by: credit(r) } : {}), ...(s ? { supported_by: { ...credit(s), until: s.until } } : {}) };
 }
 
 export function filterLayers(layers: CatalogLayer[], filter: LayerFilter): CatalogLayer[] {

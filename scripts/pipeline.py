@@ -930,7 +930,12 @@ def is_non_commercial(entry: dict) -> bool:
 
 
 def refuse_non_commercial_request(entry: dict) -> None:
-    """A layer someone requested (requested_by) is never non-commercial (owner rule, 2026-11-28)."""
+    """A layer someone requested (requested_by) or supports (supported_by) is never non-commercial (owner rule,
+    2026-11-28), and a community layer, which belongs to its author, is never supported (2026-11-30)."""
+    sup = (entry.get('supported_by') or {}).get('name')
+    if sup and (is_non_commercial(entry) or entry.get('provenance') == 'community'):
+        raise RequestedLayerNotOpen(f"{entry['id']}: supported by {sup} but non-commercial or a community layer; "
+                                    "only an open, curated layer can be supported")
     if (entry.get('requested_by') or {}).get('name') and is_non_commercial(entry):
         raise RequestedLayerNotOpen(f"{entry['id']}: requested by {entry['requested_by']['name']} but licensed "
                                     f"{entry.get('licence')!r} (non-commercial); a requested layer must allow any use")
@@ -957,10 +962,12 @@ def upsert_layer(catalog: dict, entry: dict, level_meta: dict, level: str | None
     from tile_keys import keep_all_rebaked
     LICENCE_GATE(entry['id'])
     entry = licence_labelled(entry)
-    refuse_non_commercial_request(entry)
     prev = prev_layer(catalog, entry['id'])
     catalog.setdefault('layers', [])
     entry = {**entry, 'fetched_at': prev.get('fetched_at') or entry.get('fetched_at') or now_iso()}
+    if prev.get('supported_by') and 'supported_by' not in entry:   # support is catalog state (set_supported_by.py)
+        entry['supported_by'] = prev['supported_by']
+    refuse_non_commercial_request(entry)
     keep_all_rebaked(entry, prev)  # rebaked tiles (filter columns) stay while the data is unchanged
     catalog['layers'] = upsert_by_id(catalog['layers'], entry)
     level = level or entry.get('level') or entry['id']

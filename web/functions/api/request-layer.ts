@@ -1,4 +1,5 @@
-// POST /api/request-layer: someone asks for a layer bharatlas does not have (docs#request). The request is
+// POST /api/request-layer: someone asks for a layer bharatlas does not have (docs#request), or to support a
+// current one (docs#support: support names its id; credited "Supported by <name>" for the term). The request is
 // saved with a reference, or refused with nothing kept. Nothing is paid here: the owner checks it can be done
 // (an open source that allows any use; a requested layer is never non-commercial), then emails to arrange
 // Rs 499 by UPI. The email is stored for that reply only and never sent back or shown.
@@ -8,11 +9,13 @@ import { checkRateLimit } from '../lib/ratelimit';
 import { json } from '../lib/http';
 import { ipHashFor, nanoid, submitterSalt } from '../lib/submit-helpers';
 
-const LIMITS = { what: 2000, place: 200, source: 500, name: 80, email: 200, q: 200 } as const;
+const LIMITS = { what: 2000, place: 200, source: 500, name: 80, email: 200, q: 200, support: 80 } as const;
+const LAYER_ID = /^[a-z0-9_]+$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type LayerRequest = {
   what: string; place: string; source: string; credit_name: string; email: string; query: string;
+  support_layer: string;
 };
 
 type Field = keyof typeof LIMITS;
@@ -24,11 +27,13 @@ export function validateRequest(body: Record<string, unknown>):
   for (const f of Object.keys(LIMITS) as Field[]) {
     if (text(body, f).length > LIMITS[f]) return { ok: false, field: f, error: `${f} is longer than ${LIMITS[f]} characters` };
   }
-  if (!text(body, 'what')) return { ok: false, field: 'what', error: 'say what layer you need' };
+  const support = text(body, 'support');
+  if (support && !LAYER_ID.test(support)) return { ok: false, field: 'support', error: 'choose a layer from the list' };
+  if (!support && !text(body, 'what')) return { ok: false, field: 'what', error: 'say what layer you need' };
   if (!EMAIL.test(text(body, 'email'))) return { ok: false, field: 'email', error: 'an email address is needed for our reply' };
   return { ok: true, value: {
     what: text(body, 'what'), place: text(body, 'place'), source: text(body, 'source'),
-    credit_name: text(body, 'name'), email: text(body, 'email'), query: text(body, 'q'),
+    credit_name: text(body, 'name'), email: text(body, 'email'), query: text(body, 'q'), support_layer: support,
   } };
 }
 
@@ -51,12 +56,15 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   const r = v.value;
   try {
     await ctx.env.DB.prepare(
-      `INSERT INTO layer_requests (id, created_at, what, place, source, credit_name, email, query, ip_hash)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(reference, new Date().toISOString(), r.what, r.place, r.source, r.credit_name, r.email, r.query, ipHash).run();
+      `INSERT INTO layer_requests (id, created_at, what, place, source, credit_name, email, query, ip_hash, support_layer)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(reference, new Date().toISOString(), r.what, r.place, r.source, r.credit_name, r.email, r.query, ipHash,
+      r.support_layer).run();
   } catch (e) {
     console.error('request-layer insert failed', (e as Error).message);
     return json(500, { error: "we couldn't save your request, and nothing was kept; please try again" });
   }
-  return json(201, { reference, message: "Request received. We'll reply within 7 days to say whether we can build it. Nothing to pay yet." });
+  return json(201, { reference, message: r.support_layer
+    ? "Support request received. We'll reply within 7 days to confirm the layer can be supported. Nothing to pay yet."
+    : "Request received. We'll reply within 7 days to say whether we can build it. Nothing to pay yet." });
 };

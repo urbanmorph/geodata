@@ -39,7 +39,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > counts: f
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > detail@v3 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > detail@v4 1`] = `
 [
   {
     "body": {
@@ -58,6 +58,11 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > 
         "rows": 6,
         "schema_url": "/api/v1/layers/dist/schema",
         "source": "LGD",
+        "supported_by": {
+          "name": "Supporter B",
+          "until": "2099-12-31",
+          "url": "https://supporter.example",
+        },
         "versions": [],
       },
     },
@@ -82,6 +87,11 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > 
         "rows": 6,
         "schema_url": "/api/v1/layers/dist/schema",
         "source": "LGD",
+        "supported_by": {
+          "name": "Supporter B",
+          "until": "2099-12-31",
+          "url": "https://supporter.example",
+        },
         "versions": [],
       },
     },
@@ -931,7 +941,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > ground > 
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: the list, categories and levels > layers@v3 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: the list, categories and levels > layers@v4 1`] = `
 [
   {
     "body": {
@@ -951,6 +961,11 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: t
           "rows": 6,
           "schema_url": "/api/v1/layers/dist/schema",
           "source": "LGD",
+          "supported_by": {
+            "name": "Supporter B",
+            "until": "2099-12-31",
+            "url": "https://supporter.example",
+          },
         },
         {
           "category": "water",
@@ -1018,6 +1033,11 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: t
           "rows": 6,
           "schema_url": "/api/v1/layers/dist/schema",
           "source": "LGD",
+          "supported_by": {
+            "name": "Supporter B",
+            "until": "2099-12-31",
+            "url": "https://supporter.example",
+          },
         },
         {
           "category": "water",
