@@ -58,3 +58,15 @@ def test_no_previous_catalog_is_an_empty_one(tmp_path, monkeypatch):
     import build_catalog
     monkeypatch.setattr(build_catalog, 'ROOT', tmp_path)
     assert build_catalog._load_prev_catalog() == {}
+
+
+def test_a_geoboundaries_layer_refreshed_after_the_build_keeps_its_refresh() -> None:
+    # refresh_geoboundaries.py publishes versioned files from geoBoundaries' current build; a rebuild from the
+    # pinned commit in sources/geoboundaries must not put the old files back
+    import build_catalog
+    R2 = 'https://data.bharatlas.com/geoboundaries'
+    built = {'id': 'gb_adm3', 'rows': 6824, 'geojson': {'url': f'{R2}/IND_ADM3.geojson'}}
+    refreshed = {'id': 'gb_adm3', 'rows': 6820, 'geojson': {'url': f'{R2}/IND_ADM3.db0dfa78.geojson'}}
+    assert build_catalog.unless_refreshed(built, refreshed) == refreshed
+    assert build_catalog.unless_refreshed(built, {**refreshed, 'geojson': built['geojson']}) == built
+    assert build_catalog.unless_refreshed(built, None) == built

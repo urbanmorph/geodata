@@ -67,7 +67,7 @@ def test_a_datameet_folder_on_github_is_checked_by_its_latest_commit():
 def test_overture_is_checked_on_its_release_catalogue():
     up = 'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-09-23.1/theme=places/type=place/'
     sc = ps.infer(layer('overture_places_india', 'Overture', up), {'source_url': 'https://docs.overturemaps.org/'})
-    assert sc == {'method': 'http', 'url': 'https://stac.overturemaps.org/catalog.json'}
+    assert sc == {'method': 'stac_latest', 'url': 'https://stac.overturemaps.org/catalog.json'}
 
 
 def test_a_google_drive_file_is_manual_because_drive_has_no_keyless_metadata():

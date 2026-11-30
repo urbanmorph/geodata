@@ -33,6 +33,7 @@ HERE = Path(__file__).resolve().parent
 REGISTRY = HERE / 'licence-terms.json'
 USER_AGENT = 'bharatlas-licence-check/1.0'
 TIMEOUT_S = 30
+JSON_STEP = re.compile(r'\[([^=\]]+)=([^\]]*)\]|([^.\[]+)')
 
 
 class LicenceTextMissing(ValueError):
@@ -62,10 +63,14 @@ def extract(terms: dict, body: str) -> str:
     """The licence text of one terms document, normalised (no markup, single spaces)."""
     if terms['kind'] == 'json':
         value = json.loads(body)
-        for key in terms['json_path'].removeprefix('$.').split('.'):
+        # dotted keys and list indices; [field=value] picks the list item whose field is that value
+        for field, want, key in JSON_STEP.findall(terms['json_path'].removeprefix('$.')):
             try:
-                value = value[int(key)] if isinstance(value, list) else value[key]
-            except (KeyError, IndexError, ValueError, TypeError) as e:
+                if field:
+                    value = next(v for v in value if isinstance(v, dict) and str(v.get(field)) == want)
+                else:
+                    value = value[int(key)] if isinstance(value, list) else value[key]
+            except (KeyError, IndexError, ValueError, TypeError, StopIteration) as e:
                 raise LicenceTextMissing(f'{terms["id"]}: no {terms["json_path"]} in the answer') from e
         return value if isinstance(value, str) else json.dumps(value, sort_keys=True)
     text = _plain(body) if terms['kind'] == 'html' else re.sub(r'\s+', ' ', body).strip()
