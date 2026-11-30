@@ -1,5 +1,5 @@
 {
- "_comment": "How a listed place is drawn when its name does not match a boundary by itself: keyed 'state|name' as the list writes them, per layer, for both city lists ('cities') or for every district list ('*'). soi: Survey of India districts (about 2020) by their exact name, or '*' for the whole state; districts: today's LGD districts; blocks: LGD blocks; ulbs: Swachh Bharat Mission ULB names; qid: a city's Wikidata item; ulb_point: a point inside an SBM ULB (where Wikidata's point is wrong); search: another name to look up; unmapped: a reason. Each entry was checked by hand (2026-11-29). district_names: a district a village or block list names differently from the LGD layer it is matched in. successors: districts formed from a listed district since the list, where its units may now be.",
+ "_comment": "How a listed place is drawn when its name does not match a boundary by itself: keyed 'state|name' as the list writes them, per layer, for both city lists ('cities') or for every district list ('*'). soi: Survey of India districts (about 2020) by their exact name, or '*' for the whole state; districts: today's LGD districts; blocks: LGD blocks; ulbs: Swachh Bharat Mission ULB names; qid: a city's Wikidata item; ulb_point: a point inside an SBM ULB (where Wikidata's point is wrong); search: another name to look up; unmapped: a reason. Each entry was checked by hand (2026-11-29). district_names: a district a village or block list names differently from the LGD layer it is matched in. successors: districts formed from a listed district since the list, where its units may now be. For a panchayat, block or taluka list: name (LGD's spelling), code (an LGD code), districts (drawn as whole districts).",
  "*": {
   "Jharkhand|PurbiSinghbhum": {
    "soi": [
@@ -659,6 +659,12 @@
    "districts": [
     "Medinipur East"
    ]
+  },
+  "Madhya Pradesh|Khandwa": {
+   "districts": [
+    "East Nimar"
+   ],
+   "note": "Khandwa district is officially East Nimar"
   }
  },
  "district_names": {
@@ -923,6 +929,178 @@
   "Uttar Pradesh|Bhadohi": {
    "search": "Bhadohi",
    "note": "Wikidata's point lies just across the line in Jaunpur district"
+  }
+ },
+ "aspirational_districts": {
+  "Andhra Pradesh|Y.S.R. Kadapa": {
+   "districts": [
+    "Y.S.R."
+   ]
+  },
+  "Gujarat|Dahod": {
+   "districts": [
+    "Dohad"
+   ]
+  },
+  "Haryana|Mewat": {
+   "districts": [
+    "Nuh"
+   ]
+  },
+  "Jharkhand|Pashchimi Singhbhum": {
+   "districts": [
+    "West Singhbhum"
+   ]
+  },
+  "Jharkhand|Purbi Singhbhum": {
+   "districts": [
+    "East Singhbum"
+   ]
+  },
+  "Madhya Pradesh|Khandwa": {
+   "districts": [
+    "East Nimar"
+   ],
+   "note": "Khandwa district is officially East Nimar"
+  },
+  "Telangana|Asifabad": {
+   "districts": [
+    "Kumuram Bheem Asifabad"
+   ]
+  },
+  "Telangana|Bhupalpally": {
+   "districts": [
+    "Jayashankar Bhupalapally"
+   ]
+  }
+ },
+ "landslide_districts": {
+  "Sikkim|South District": {
+   "soi": [
+    "SOUTH"
+   ]
+  },
+  "Sikkim|East District": {
+   "soi": [
+    "EAST"
+   ]
+  },
+  "Sikkim|West District": {
+   "soi": [
+    "WEST"
+   ]
+  },
+  "Uttaranchal|Garhwal": {
+   "soi": [
+    "PAURI GARHWĀL"
+   ]
+  },
+  "Meghalaya|Jaintia Hills": {
+   "soi": [
+    "EAST JAINTIA HILLS",
+    "WEST JAINTIA HILLS"
+   ],
+   "note": "Jaintia Hills was split into East and West Jaintia Hills in 2012"
+  },
+  "Assam|North Cachar Hills": {
+   "soi": [
+    "DIMĀ HĀSAO"
+   ],
+   "note": "North Cachar Hills is now Dima Hasao"
+  },
+  "Maharashtra|Raygarh": {
+   "soi": [
+    "RĀYGAD"
+   ]
+  },
+  "J&K|Kargil": {
+   "soi": [
+    "KARGIL"
+   ],
+   "state": "LADĀKH",
+   "note": "Kargil is in the Union Territory of Ladakh since 2019"
+  },
+  "J&K|Leh-ladakh": {
+   "soi": [
+    "LEH"
+   ],
+   "state": "LADĀKH",
+   "note": "Leh is in the Union Territory of Ladakh since 2019"
+  }
+ },
+ "mh_industrial_zones": {
+  "Maharashtra|Ambernath": {
+   "name": "Ambarnath"
+  },
+  "Maharashtra|Deogad": {
+   "name": "Devgad"
+  },
+  "Maharashtra|Solapur (North)": {
+   "name": "Solapur North"
+  },
+  "Maharashtra|Solapur (South)": {
+   "name": "Solapur South"
+  },
+  "Maharashtra|Yeola": {
+   "name": "Yevla"
+  },
+  "Maharashtra|Beed": {
+   "name": "Bid"
+  },
+  "Maharashtra|Majalgaon": {
+   "name": "Manjlegaon"
+  },
+  "Maharashtra|Pharur": {
+   "name": "Dharur"
+  },
+  "Maharashtra|Shirur Kasar": {
+   "name": "Shirur (Kasar)"
+  },
+  "Maharashtra|Omerga": {
+   "name": "Umarga"
+  },
+  "Maharashtra|Selu": {
+   "name": "Sailu"
+  },
+  "Maharashtra|Ahmedpur": {
+   "name": "Ahmadpur"
+  },
+  "Maharashtra|Umari": {
+   "name": "Umri"
+  },
+  "Maharashtra|Mahur": {
+   "name": "Mahoor"
+  },
+  "Maharashtra|Chandur Rly.": {
+   "name": "Chandur Railway"
+  },
+  "Maharashtra|Dhamangaon Rly.": {
+   "name": "Dhamangaon Railway"
+  },
+  "Maharashtra|Manglurpir": {
+   "name": "Mangrulpir"
+  },
+  "Maharashtra|Zari-Jamdi": {
+   "name": "Zari-Jamani"
+  },
+  "Maharashtra|Nagpur City": {
+   "code": "4032"
+  },
+  "Maharashtra|Nagpur (R)": {
+   "code": "4031"
+  },
+  "Maharashtra|Nagbhid": {
+   "name": "Nagbhir"
+  },
+  "Maharashtra|Greater Mumbai": {
+   "districts": [
+    "Mumbai",
+    "Mumbai Suburban"
+   ],
+   "note": "Greater Mumbai, drawn as the Mumbai and Mumbai Suburban districts"
+  },
+  "Maharashtra|Jalgaon Jamod": {
+   "code": "3975"
   }
  }
 }

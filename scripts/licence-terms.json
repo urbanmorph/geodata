@@ -24,7 +24,8 @@
     "bhuvan_land_degradation_1516",
     "ndem_floods_1998_2022",
     "ndem_landslide_hazard",
-    "ndem_cyclone_tracks"
+    "ndem_cyclone_tracks",
+    "landslide_districts"
    ],
    "sha256": "bd43270e8da1cbf82da9e9cb23a466aafe15a2c731d0ff2019cc05035c0cc8e3",
    "labels": {
@@ -159,7 +160,6 @@
     "nhp_hospitals",
     "nin_health_facilities",
     "atal_bhujal_wells",
-    "aspirational_districts",
     "bbbp_districts",
     "smart_cities",
     "hriday_cities",
@@ -1659,7 +1659,7 @@
   },
   {
    "id": "bharatlas_designations",
-   "publisher": "bharatlas, compiled from government lists (Ministry of Home Affairs via PIB, NCR Planning Board, the Jal Jeevan Mission priority-areas report, DPIIT, NCVBDC, MoEFCC, Ministry of Tribal Affairs)",
+   "publisher": "bharatlas, compiled from government lists (Ministry of Home Affairs via PIB, NCR Planning Board, the Jal Jeevan Mission priority-areas report, DPIIT, NCVBDC, MoEFCC, Ministry of Tribal Affairs, NITI Aayog, Government of Maharashtra)",
    "url": "https://bharatlas.com",
    "kind": "manual",
    "reason": "a bharatlas compilation of lists published on government pages that state no licence; no publisher terms page",
@@ -1675,7 +1675,9 @@
     "je_districts",
     "sagy_panchayats",
     "wgesa_villages",
-    "dajgua_villages"
+    "dajgua_villages",
+    "aspirational_districts",
+    "mh_industrial_zones"
    ],
    "decided": "2026-11-29 (owner): CC0, bharatlas curated, sources in the notes"
   },
@@ -1794,6 +1796,19 @@
    "decided": "2026-11-28 (owner): sources for transit_stops (requested by Altmo), ferry_stops, intercity_bus_stands",
    "sha256": "30c9d55094e8d7287191bb37b0b12c2ca9dcea700183f9d9ba536a650b0362bd",
    "seen_at": "2026-11-28"
+  },
+  {
+   "id": "wikidata",
+   "publisher": "Wikidata (Wikimedia Foundation)",
+   "url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+   "kind": "manual",
+   "reason": "Wikidata states CC0 for all structured data",
+   "stated": "CC0-1.0 (all structured data in the main namespace)",
+   "verdict": "ok",
+   "seen_at": "2026-11-30",
+   "layers": [
+    "asi_monuments"
+   ]
   }
  ]
 }
