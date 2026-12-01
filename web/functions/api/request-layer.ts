@@ -7,11 +7,10 @@ import type { Env } from './_middleware';
 import { verifyTurnstile } from '../lib/turnstile';
 import { checkRateLimit } from '../lib/ratelimit';
 import { json } from '../lib/http';
-import { ipHashFor, nanoid, submitterSalt } from '../lib/submit-helpers';
+import { EMAIL, ipHashFor, nanoid, submitterSalt } from '../lib/submit-helpers';
 
 const LIMITS = { what: 2000, place: 200, source: 500, name: 80, email: 200, q: 200, support: 80 } as const;
 const LAYER_ID = /^[a-z0-9_]+$/;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type LayerRequest = {
   what: string; place: string; source: string; credit_name: string; email: string; query: string;

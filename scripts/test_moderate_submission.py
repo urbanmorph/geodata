@@ -87,6 +87,11 @@ def test_reject_records_the_reason(fake_d1):
     assert "rejection_reason='upload failed; file was not stored (contributor''s error)'" in update
 
 
+def test_show_gives_the_maintainer_the_contact_email(fake_d1, capsys):
+    m.show('abc')
+    assert 'contact_email' in next(sql for sql in fake_d1 if sql.startswith('SELECT'))
+
+
 # ── wrangler lookup ───────────────────────────────────────────────────────
 
 def test_wrangler_used_only_when_it_actually_runs(monkeypatch):

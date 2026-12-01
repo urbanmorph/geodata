@@ -61,3 +61,14 @@ export function parseDataYear(raw: string, now = new Date()): number | null | Er
   const y = /^\d{4}$/.test(raw) ? Number(raw) : NaN;
   return y >= 1800 && y <= max ? y : new Error(`data_year must be a year from 1800 to ${max}`);
 }
+
+/** One email address, the shape layer requests and the Contribute form accept. */
+export const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
+const MAX_EMAIL = 200;
+
+/** The optional contact email on the Contribute form: null when blank, the
+ *  address as given, or an Error naming the field. */
+export function parseContactEmail(raw: string): string | null | Error {
+  if (!raw) return null;
+  return raw.length <= MAX_EMAIL && EMAIL.test(raw) ? raw : new Error('contact_email must be one email address');
+}

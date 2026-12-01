@@ -589,6 +589,10 @@ function renderSuccess(payload: SuccessPayload): void {
   (document.getElementById('success-url') as HTMLElement).innerHTML =
     `It'll appear at <a href="${escapeHtml(shareUrl)}">${escapeHtml(shareUrl)}</a> once a maintainer approves it.`;
   (document.getElementById('success-token') as HTMLElement).textContent = payload.admin_token;
+  const contact = (form.elements.namedItem('contact_email') as HTMLInputElement | null)?.value?.trim() || '';
+  const contactLine = document.getElementById('success-contact') as HTMLElement;
+  contactLine.textContent = contact ? `We'll write to ${contact} only if we find a problem with it.` : '';
+  contactLine.hidden = !contact;
 
   // onclick, not addEventListener: a second submission in this tab replaces the
   // handlers (and the token they hold) instead of adding to them.

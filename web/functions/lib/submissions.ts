@@ -15,6 +15,8 @@ export type SubmissionRow = {
   /** http(s) URL when is_original=0; free-text 'method' description when 1. */
   source_url: string;
   data_year: number | null;
+  /** The contributor's optional email: for the maintainers only, never selected by a public query. */
+  contact_email: string | null;
   is_original: 0 | 1;
   format: string;
   bytes: number;
@@ -32,8 +34,8 @@ export function submissionInsert(db: RunnableD1, row: SubmissionRow): D1Prepared
     .prepare(
       `INSERT INTO submissions
        (id, created_at, status, name, description, category, license, attribution, source_url, data_year, is_original,
-        format, bytes, feature_count, geometry_types, content_hash, ip_hash, validation_report, r2_key)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        format, bytes, feature_count, geometry_types, content_hash, ip_hash, validation_report, r2_key, contact_email)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       row.id,
@@ -55,6 +57,7 @@ export function submissionInsert(db: RunnableD1, row: SubmissionRow): D1Prepared
       row.ip_hash,
       row.validation_report,
       row.r2_key,
+      row.contact_email,
     );
 }
 

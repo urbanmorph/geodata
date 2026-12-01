@@ -20,7 +20,7 @@ import { findDuplicateByHash } from '../lib/submissions';
 import { persistSubmission } from '../lib/persist-submission';
 import { mimeFor } from '../../../shared/mime.mjs';
 import { generateToken, hashToken, tokenPrefix } from '../lib/tokens';
-import { nanoid, sha256Hex, sanitizeFilename, ipHashFor, submitterSalt, parseDataYear } from '../lib/submit-helpers';
+import { nanoid, sha256Hex, sanitizeFilename, ipHashFor, submitterSalt, parseDataYear, parseContactEmail } from '../lib/submit-helpers';
 import { normaliseFC } from '../../src/validate';
 import { attemptRowFromResult, attemptRowReject, logAttempt, parseErrorSummary, type AttemptRow } from '../lib/submit-log';
 
@@ -89,10 +89,13 @@ async function handleSubmit(
   const attribution = f('attribution');
   const sourceUrl = f('source_url');
   const dataYear = parseDataYear(f('data_year'));
+  const contactEmail = parseContactEmail(f('contact_email'));
   const isOriginal = f('is_original') === '1';
-  if (dataYear instanceof Error) {
-    log(attemptRowReject('fields', dataYear.message, { ipHash }));
-    return reply(400, { error: dataYear.message });
+  for (const bad of [dataYear, contactEmail]) {
+    if (bad instanceof Error) {
+      log(attemptRowReject('fields', bad.message, { ipHash }));
+      return reply(400, { error: bad.message });
+    }
   }
 
   const filename = sanitizeFilename(file.name);
@@ -195,7 +198,8 @@ async function handleSubmit(
         license,
         attribution,
         source_url: sourceUrl,
-        data_year: dataYear,
+        data_year: dataYear as number | null,
+        contact_email: contactEmail as string | null,
         is_original: isOriginal ? 1 : 0,
         format: ext,
         bytes: file.size,
