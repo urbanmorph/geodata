@@ -105,7 +105,7 @@ def list_pending() -> None:
 
 def show(sub_id: str) -> None:
     rows = d1(f"SELECT id, status, name, description, category, license, attribution, feature_count, "
-              f"is_original, source_url, data_year, r2_key, substr(COALESCE(created_at,''),1,19) created "
+              f"is_original, source_url, data_year, contact_email, r2_key, substr(COALESCE(created_at,''),1,19) created "
               f"FROM submissions WHERE id='{esc(sub_id)}'")
     if not rows:
         sys.exit(f'submission {sub_id!r} not found')

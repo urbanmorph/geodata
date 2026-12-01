@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { nanoid, sha256Hex, sanitizeFilename, ipHashFor } from '../functions/lib/submit-helpers';
+import { nanoid, sha256Hex, sanitizeFilename, ipHashFor, parseContactEmail } from '../functions/lib/submit-helpers';
 
 describe('nanoid', () => {
   it('returns a string of the requested length', () => {
@@ -145,5 +145,23 @@ describe('ipSalt', () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(submitterSalt({})).toBe('geodata-v1');
     err.mockRestore();
+  });
+});
+
+describe('parseContactEmail (the optional email on the Contribute form)', () => {
+  it('is null when left blank', () => {
+    expect(parseContactEmail('')).toBeNull();
+  });
+
+  it('keeps a plausible address as given', () => {
+    expect(parseContactEmail('mapper@example.org')).toBe('mapper@example.org');
+  });
+
+  it('refuses anything that is not one address, saying which field', () => {
+    for (const bad of ['mapper', 'mapper@example', 'a b@example.org', 'a@x.org,b@x.org', `${'a'.repeat(200)}@example.org`]) {
+      const r = parseContactEmail(bad);
+      expect(r, bad).toBeInstanceOf(Error);
+      expect(String((r as Error).message), bad).toMatch(/contact_email/);
+    }
   });
 });

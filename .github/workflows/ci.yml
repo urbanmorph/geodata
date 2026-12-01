@@ -83,6 +83,13 @@ jobs:
           DEL_ROWS=$(echo "$PRUNED" | jq -r '.result[0].meta.changes // 0')
           echo "Pruned $DEL_ROWS stale rate_limits rows"
 
+          # 3. Privacy: the optional contact email on a contributed layer is kept
+          #    12 months from submitting, as the form and /privacy promise
+          #    (web/tests/contact-email-retention.test.ts runs this statement).
+          FORGOT=$(d1_query '{"sql":"UPDATE submissions SET contact_email = NULL WHERE contact_email IS NOT NULL AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}')
+          FORGOT_ROWS=$(echo "$FORGOT" | jq -r '.result[0].meta.changes // 0')
+          echo "Deleted $FORGOT_ROWS contact email(s) older than 12 months"
+
   test-and-deploy:
     needs: [check-community-queue]
     # Run when:

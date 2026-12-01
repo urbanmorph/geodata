@@ -59,6 +59,7 @@ def main():
     checks += [
         ("submissions gained collection_id", "collection_id" in s),
         ("submissions gained collection_version", "collection_version" in s),
+        ("submissions gained contact_email (0022)", "contact_email" in s),
     ]
 
     r = cols(conn, "records")

@@ -211,6 +211,29 @@ describe('/api/submit', () => {
     expect(String(a.detail)).not.toContain(secret);
   });
 
+  it('keeps the optional contact email for the maintainers, and only there', async () => {
+    const db = sqliteD1();
+    const r = await call(form({ contact_email: 'mapper@example.org' }), { DB: db, R2: fakeR2() });
+    expect(r.status).toBe(200);
+    expect(await db.prepare('SELECT contact_email FROM submissions').first()).toEqual({ contact_email: 'mapper@example.org' });
+    expect(JSON.stringify(await attempts(db))).not.toContain('mapper@example.org');
+  });
+
+  it('stores no contact email when the field is left blank', async () => {
+    const db = sqliteD1();
+    expect((await call(form({ contact_email: '  ' }), { DB: db, R2: fakeR2() })).status).toBe(200);
+    expect(await db.prepare('SELECT contact_email FROM submissions').first()).toEqual({ contact_email: null });
+  });
+
+  it('refuses a malformed contact email and keeps nothing', async () => {
+    const db = sqliteD1();
+    const r = await call(form({ contact_email: 'not an address' }), { DB: db, R2: fakeR2() });
+    expect(r.status).toBe(400);
+    expect(String(r.body.error)).toMatch(/contact_email/);
+    expect(await count(db, 'submissions')).toBe(0);
+    expect(JSON.stringify(await attempts(db))).not.toContain('not an address');
+  });
+
   it('refuses a data year that is not a four-digit year from 1800 to next year', async () => {
     const next = new Date().getUTCFullYear() + 1;
     for (const y of ['20x9', '99', '1799', String(next + 1), '2019.5', '02019']) {

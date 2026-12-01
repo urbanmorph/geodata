@@ -11,8 +11,8 @@ let db: SqliteDb;
 
 beforeAll(() => {
   db = migratedDb();
-  const ins = db.prepare(`INSERT INTO submissions (id, created_at, status, name, category, license, attribution, source_url, format, bytes, ip_hash, r2_key, data_year)
-    VALUES (?, ?, 'accepted', ?, 'environment', 'CC0-1.0', 'x', 'https://x', 'geojson', 10, 'h', 'k', ?)`);
+  const ins = db.prepare(`INSERT INTO submissions (id, created_at, status, name, category, license, attribution, source_url, format, bytes, ip_hash, r2_key, data_year, contact_email)
+    VALUES (?, ?, 'accepted', ?, 'environment', 'CC0-1.0', 'x', 'https://x', 'geojson', 10, 'h', 'k', ?, 'mapper@example.org')`);
   ins.run('aaa', '2026-01-01', 'Older, liked', 2019);
   ins.run('bbb', '2026-02-01', 'Newer, unliked', null);
   const vote = db.prepare(`INSERT INTO submission_ratings (submission_id, ip_hash, created_at, vote) VALUES (?, ?, '2026-03-01', ?)`);
@@ -22,6 +22,18 @@ beforeAll(() => {
 });
 
 describe('submissions SQL', () => {
+  it('never hands out the contributor\'s contact email (list, detail and /c/<id> page)', () => {
+    const rows = [
+      ...db.prepare(submissionListSql("status = 'accepted'", 'newest')).all(10, 0),
+      db.prepare(SUBMISSION_DETAIL_SQL).get('aaa'),
+      db.prepare(SUBMISSION_VIEW_SQL).get('aaa'),
+    ];
+    for (const r of rows) {
+      expect(r).toBeTruthy();
+      expect(JSON.stringify(r)).not.toContain('mapper@example.org');
+    }
+  });
+
   it('lists with data_year and useful_count counted from votes', () => {
     const rows = db.prepare(submissionListSql("status = 'accepted'", 'useful')).all(10, 0) as Record<string, unknown>[];
     expect(rows.map((r) => r.id)).toEqual(['aaa', 'bbb']);

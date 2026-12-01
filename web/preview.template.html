@@ -357,6 +357,12 @@
             <div class="hint">When was this data collected or delimited? Helps users judge freshness.</div>
           </div>
 
+          <div class="field">
+            <label for="f-contact">Email for problems with this layer <span class="hint-inline">(optional)</span></label>
+            <input id="f-contact" name="contact_email" type="email" maxlength="200" autocomplete="email" placeholder="you@example.com" />
+            <div class="hint">Leave it if you'd like us to tell you when we find a problem with this layer, during review or later. Only the bharatlas maintainers see it. It is never shown on the site, in the API or in downloads, and we delete it 12 months after you submit.</div>
+          </div>
+
           <p class="legal">By submitting you confirm you have the right to share this content under the selected open licence. Copyrighted or proprietary data is not accepted.</p>
 
           <div id="captcha" data-sitekey="<!-- TURNSTILE_SITEKEY -->"></div>
@@ -373,6 +379,7 @@
       <h2>✓ Submitted for review</h2>
       <p class="ok-line" id="success-url"></p>
       <p class="ok-meta">A curator reviews it before it goes live. It appears on bharatlas, and the link works, once it's approved.</p>
+      <p class="ok-meta" id="success-contact" hidden></p>
 
       <div class="warn">
         <strong>Admin token (shown once). Save it.</strong>

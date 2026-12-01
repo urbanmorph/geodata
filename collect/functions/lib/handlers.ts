@@ -950,6 +950,7 @@ async function publishMap(env: Env, req: Request, id: string, { attemptId, log, 
         attribution: attribution.line,
         source_url: mapUrl('https://collect.bharatlas.com', id),
         data_year: c.data_year,
+        contact_email: null, // a collect map is reached through its own admin link
         is_original: 1,
         format: 'geojson',
         bytes: bytes.byteLength,
