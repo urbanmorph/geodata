@@ -591,7 +591,7 @@ function renderSuccess(payload: SuccessPayload): void {
   (document.getElementById('success-token') as HTMLElement).textContent = payload.admin_token;
   const contact = (form.elements.namedItem('contact_email') as HTMLInputElement | null)?.value?.trim() || '';
   const contactLine = document.getElementById('success-contact') as HTMLElement;
-  contactLine.textContent = contact ? `We'll write to ${contact} only if we find a problem with it.` : '';
+  contactLine.textContent = contact ? `We'll write to ${contact} only if we find a problem with it, and delete the address after 12 months.` : '';
   contactLine.hidden = !contact;
 
   // onclick, not addEventListener: a second submission in this tab replaces the
