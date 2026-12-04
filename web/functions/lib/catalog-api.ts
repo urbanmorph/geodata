@@ -29,7 +29,8 @@ export interface CatalogLayer {
   versions?: LayerVersion[];
   /** Who requested the layer (shared/requested-by.mjs): credited as "Requested by". */
   requested_by?: { name?: string; line?: string; url?: string; logo?: string } | null;
-  supported_by?: { name?: string; line?: string; url?: string; logo?: string; until?: string } | null;
+  /** Who supports the layer (shared/requested-by.mjs): each credited as "Supported by" until their year ends. */
+  supported_by?: { name?: string; url?: string; until?: string }[] | null;
 }
 
 /** One dated release of a layer: cite it by its code, SHA-256 or w3id address. */
@@ -93,8 +94,9 @@ export interface ApiLayer {
   versions?: LayerVersion[];
   /** Set on a layer someone requested: credit them as "Requested by <name>". */
   requested_by?: ApiRequestedBy;
-  /** Set while someone supports the layer (until is the support's last day): credit them as "Supported by <name>". */
-  supported_by?: ApiRequestedBy & { until: string };
+  /** Set while anyone supports the layer: each supporter (until is the last day of their year), credited as
+   *  "Supported by <names>". */
+  supported_by?: { name: string; url?: string; until: string }[];
 }
 
 /** The requester's credit: a line, link and logo (an absolute URL to our SVG) only when given. */
@@ -108,7 +110,8 @@ const credit = (c: { name: string; line: string; url: string; logo: string }): A
 function requestedFields(layer: CatalogLayer): Pick<ApiLayer, 'requested_by' | 'supported_by'> {
   const r = requestedBy(layer);
   const s = supportedBy(layer);
-  return { ...(r ? { requested_by: credit(r) } : {}), ...(s ? { supported_by: { ...credit(s), until: s.until } } : {}) };
+  return { ...(r ? { requested_by: credit(r) } : {}),
+    ...(s.length ? { supported_by: s.map((x) => ({ name: x.name, ...(x.url ? { url: x.url } : {}), until: x.until })) } : {}) };
 }
 
 export function filterLayers(layers: CatalogLayer[], filter: LayerFilter): CatalogLayer[] {

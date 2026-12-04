@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""List layer requests (docs#request) from D1, newest first, for the owner to reply to.
+"""List what came in through the form on /docs (layer_requests in D1), newest first, for the owner to reply to.
 
-The site sends no email: a request is a row in layer_requests. Read them here, check the layer can be built
-(an open source that allows any use: a requested layer is never non-commercial), reply by email, then set
-the status. Reads with the deploy token in web/.dev.vars (never printed).
+Three kinds: a new layer (free: check an open source allows any use), support for layers (Rs 1,000 a layer for
+a year; once paid, credit it with scripts/set_supported_by.py), or a grant or partnership. The site sends no
+email; the ops dashboard lists what waits. Reply by email, then set the status ('answered' when nothing else
+applies). Reads with the deploy token in web/.dev.vars (never printed).
 
     python3 scripts/list_layer_requests.py              # status 'new'
     python3 scripts/list_layer_requests.py --all
-    python3 scripts/list_layer_requests.py --set req_abc123defg feasible   # new | feasible | not_feasible | paid | published
+    python3 scripts/list_layer_requests.py --set req_abc123defg answered   # see STATUSES
 """
 from __future__ import annotations
 
@@ -20,7 +21,8 @@ import sys
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parent.parent / 'web'
-STATUSES = ('new', 'feasible', 'not_feasible', 'paid', 'published')
+STATUSES = ('new', 'answered', 'feasible', 'not_feasible', 'paid', 'published')
+SUPPORT_COST = 1000   # Rs a layer for a year (shared/requested-by.mjs SUPPORT_COST)
 DB = 'geodata-submissions'
 
 
@@ -30,9 +32,15 @@ def table(rows: list[dict]) -> str:
         return 'No requests.'
     out = []
     for r in rows:
-        out.append(f"{r['id']}  {r['created_at'][:16]}  [{r['status']}]  {r['email']}"
-                   f"{'  credit: ' + r['credit_name'] if r['credit_name'] else '  (anonymous)'}")
-        out.append(f"    what: {r['what']}")
+        kind = r.get('kind') or 'new'
+        who = (f"  organisation: {r['credit_name']}" if kind == 'grant' else
+               f"  credit: {r['credit_name']}" if r['credit_name'] else '  (anonymous)')
+        out.append(f"{r['id']}  {r['created_at'][:16]}  [{r['status']}] {kind}  {r['email'] or '(email deleted)'}{who}")
+        layers = (r.get('support_layer') or '').split()
+        if layers:
+            out.append(f"    layers: {', '.join(layers)} (Rs {len(layers) * SUPPORT_COST:,} for a year)")
+        if r['what']:
+            out.append(f"    what: {r['what']}")
         for k in ('place', 'source', 'query'):
             if r.get(k):
                 out.append(f'    {k}: {r[k]}')

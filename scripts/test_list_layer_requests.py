@@ -19,3 +19,24 @@ def test_each_request_shows_its_reference_status_email_credit_and_what():
 
 def test_no_requests_says_so():
     assert lr.table([]) == 'No requests.'
+
+
+def test_a_support_request_shows_its_layers_and_what_to_ask_for():
+    rows = [{'id': 'req_klmnopqrst', 'created_at': '2026-12-04T09:00:00Z', 'status': 'new', 'kind': 'support',
+             'email': 'team@example.org', 'credit_name': 'Org A', 'what': '', 'place': '', 'source': '', 'query': '',
+             'support_layer': 'wards_bengaluru lgd_states'}]
+    out = lr.table(rows)
+    assert '[new] support' in out and 'credit: Org A' in out
+    assert 'layers: wards_bengaluru, lgd_states (Rs 2,000 for a year)' in out
+
+
+def test_a_grant_shows_the_organisation_and_what_it_would_fund():
+    rows = [{'id': 'req_uvwxyzabcd', 'created_at': '2026-12-04T09:00:00Z', 'status': 'new', 'kind': 'grant',
+             'email': 'grants@example.org', 'credit_name': 'Example Foundation', 'what': 'Ward layers for 10 cities',
+             'place': '', 'source': '', 'query': '', 'support_layer': ''}]
+    out = lr.table(rows)
+    assert '[new] grant' in out and 'organisation: Example Foundation' in out and 'what: Ward layers' in out
+
+
+def test_answered_is_a_status():
+    assert 'answered' in lr.STATUSES

@@ -61,6 +61,7 @@ def main():
         ("submissions gained collection_version", "collection_version" in s),
         ("submissions gained contact_email (0022)", "contact_email" in s),
     ]
+    checks.append(("layer_requests gained kind (0023)", "kind" in cols(conn, "layer_requests")))
 
     r = cols(conn, "records")
     checks += [

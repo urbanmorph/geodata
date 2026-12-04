@@ -32,8 +32,9 @@ describe('/api/request-layer', () => {
     expect(body.reference).toMatch(/^req_[A-Za-z0-9_-]{10}$/);
     expect(JSON.stringify(body)).not.toContain('asha@example.org');
     const [r] = await rows(db);
-    expect(r).toMatchObject({ id: body.reference, what: good.what, place: 'Pune', credit_name: 'Asha R.',
+    expect(r).toMatchObject({ id: body.reference, kind: 'new', what: good.what, place: 'Pune', credit_name: 'Asha R.',
       email: 'asha@example.org', query: 'anganwadi pune', status: 'new' });
+    expect(body.message).toBe("Request received. We'll reply within 7 days to say whether we can build it. It's free.");
     expect(String(r.ip_hash)).not.toContain('203.0.113.9');
   });
 
@@ -69,23 +70,68 @@ describe('validateRequest', () => {
   });
 });
 
-// Supporting a current layer goes through the same form: the layer's id instead of a description.
-describe('/api/request-layer, supporting a current layer', () => {
-  const support = { support: 'wards_bengaluru', name: 'Janaagraha', email: 'team@example.org', turnstile_token: 'tok' };
+// Supporting layers goes through the same form (owner, 2026-12-04): each Rs 1,000 supports one layer for a
+// year, so a supporter picks one or more layers and the reply asks for Rs 1,000 a layer.
+describe('/api/request-layer, supporting layers', () => {
+  const support = { kind: 'support', layers: ['wards_bengaluru', 'lgd_states'], name: 'Org A', email: 'team@example.org',
+    turnstile_token: 'tok' };
 
-  it('saves the layer to support, needing no description, and says what happens next', async () => {
+  it('saves the layers, needing no description, and says what it will cost', async () => {
     const db = sqliteD1();
     const { status, body } = await call(support, db);
     expect(status).toBe(201);
-    expect(String(body.message)).toMatch(/^Support request received\./);
-    expect((await rows(db))[0]).toMatchObject({ support_layer: 'wards_bengaluru', what: '', credit_name: 'Janaagraha' });
+    expect(body.message).toBe("Thanks. We'll reply within 7 days with the UPI details for Rs 2,000 (Rs 1,000 a layer " +
+      'for a year). The credit goes up when it arrives.');
+    expect((await rows(db))[0]).toMatchObject({ kind: 'support', support_layer: 'wards_bengaluru lgd_states', what: '',
+      credit_name: 'Org A' });
   });
 
-  it('refuses a malformed layer id, naming the field', async () => {
+  it('counts a layer picked twice once', async () => {
     const db = sqliteD1();
-    const r = await call({ ...support, support: 'wards; DROP TABLE' }, db);
-    expect([r.status, r.body.field]).toEqual([400, 'support']);
+    const { body } = await call({ ...support, layers: ['a_b', 'a_b'] }, db);
+    expect(String(body.message)).toContain('Rs 1,000 (');
+    expect((await rows(db))[0].support_layer).toBe('a_b');
+  });
+
+  it('refuses no layer, a malformed id or too many layers, naming the field, and keeps nothing', async () => {
+    const db = sqliteD1();
+    for (const layers of [[], ['wards; DROP TABLE'], Array.from({ length: 51 }, (_, i) => `l${i}`), 'not-a-list']) {
+      const r = await call({ ...support, layers }, db);
+      expect([r.status, r.body.field]).toEqual([400, 'layers']);
+    }
     expect(await rows(db)).toEqual([]);
+  });
+
+  it('still takes the single layer an older page sends (support: id)', async () => {
+    const db = sqliteD1();
+    const { status } = await call({ support: 'wards_bengaluru', name: 'Org A', email: 'team@example.org', turnstile_token: 'tok' }, db);
+    expect(status).toBe(201);
+    expect((await rows(db))[0]).toMatchObject({ kind: 'support', support_layer: 'wards_bengaluru' });
   });
 });
 
+// A grant or partnership: an institution says what it would like to fund; the owner writes back.
+describe('/api/request-layer, a grant or partnership', () => {
+  const grant = { kind: 'grant', what: 'Ward layers for 10 cities, about a year', name: 'Example Foundation',
+    email: 'grants@example.org', turnstile_token: 'tok' };
+
+  it('saves it with the organisation and says we will write back', async () => {
+    const db = sqliteD1();
+    const { status, body } = await call(grant, db);
+    expect(status).toBe(201);
+    expect(body.message).toBe("Thanks. We'll write back within 7 days.");
+    expect((await rows(db))[0]).toMatchObject({ kind: 'grant', what: grant.what, credit_name: 'Example Foundation', support_layer: '' });
+  });
+
+  it('needs what to fund and the organisation', async () => {
+    const db = sqliteD1();
+    expect((await call({ ...grant, what: '' }, db)).body.field).toBe('what');
+    expect((await call({ ...grant, name: '' }, db)).body.field).toBe('name');
+    expect(await rows(db)).toEqual([]);
+  });
+
+  it('refuses an unknown kind', async () => {
+    const db = sqliteD1();
+    expect((await call({ ...grant, kind: 'loan' }, db)).body.field).toBe('kind');
+  });
+});

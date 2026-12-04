@@ -26,7 +26,7 @@ describe('requested-by credit', () => {
   it('says "Curated by bharatlas at the request of" on the About panel, with the line only when given', () => {
     const html = requestedByAboutHtml(pesa);
     expect(html).toContain('Curated by bharatlas at the request of <span class="about-panel__req-name">Sandilya MV</span>');
-    expect(html).toContain('href="/docs#request"');
+    expect(html).not.toContain("/docs#request");   // one link per panel: the support line (docs has the request form)
     expect(html).not.toContain('about-panel__req-line');
     expect(requestedByAboutHtml({ ...pesa, requested_by: { name: 'A', line: 'For gram sabhas' } }))
       .toContain('For gram sabhas');

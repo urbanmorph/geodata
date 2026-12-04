@@ -13,7 +13,7 @@ type Fmt = { url: string; bytes: number } | null | undefined;
 export type AboutLayer = {
   id: string; source?: string; licence?: string; non_commercial?: boolean; rows?: number | null; fetched_at?: string;
   description?: string; notes?: string; requested_by?: { name?: string; line?: string; url?: string; logo?: string } | null;
-  supported_by?: { name?: string; line?: string; url?: string; logo?: string; until?: string } | null;
+  supported_by?: { name?: string; url?: string; until?: string }[] | null;
   provenance?: string;
   parquet?: Fmt; pmtiles?: Fmt; geojson?: Fmt; kml?: Fmt; shapefile?: Fmt;
 };
