@@ -1032,7 +1032,7 @@ def test_an_open_requested_layer_and_an_unrequested_nc_layer_are_both_registered
 def test_a_rebuilt_layer_keeps_its_support(monkeypatch):
     monkeypatch.setattr(pipeline, 'LICENCE_GATE', lambda _id: None)
     monkeypatch.setattr(pipeline, 'licence_labelled', lambda e: e)
-    sup = {'name': 'Janaagraha', 'until': '2027-11-30'}
+    sup = [{'name': 'Org A', 'until': '2027-11-30'}, {'name': 'Org B', 'until': '2027-06-30'}]
     cat = {'layers': [{'id': 'a', 'level': 'a', 'licence': 'CC0-1.0', 'rows': 1, 'supported_by': sup}]}
     cat = pipeline.upsert_layer(cat, {'id': 'a', 'level': 'a', 'licence': 'CC0-1.0', 'rows': 2}, {'label': 'A'})
     assert cat['layers'][0]['supported_by'] == sup and cat['layers'][0]['rows'] == 2
@@ -1043,7 +1043,7 @@ def test_a_rebuilt_layer_keeps_its_support(monkeypatch):
 def test_a_supported_layer_that_is_non_commercial_or_community_is_refused(monkeypatch):
     monkeypatch.setattr(pipeline, 'LICENCE_GATE', lambda _id: None)
     monkeypatch.setattr(pipeline, 'licence_labelled', lambda e: e)
-    sup = {'name': 'A', 'until': '2027-01-01'}
+    sup = [{'name': 'A', 'until': '2027-01-01'}]
     for bad in ({'licence': 'CC-BY-NC-4.0'}, {'licence': 'CC0-1.0', 'provenance': 'community'}):
         with pytest.raises(pipeline.RequestedLayerNotOpen):
             pipeline.upsert_layer({'layers': []}, {'id': 'x', 'level': 'x', 'supported_by': sup, **bad}, {'label': 'X'})

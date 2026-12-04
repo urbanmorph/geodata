@@ -1,39 +1,74 @@
-// POST /api/request-layer: someone asks for a layer bharatlas does not have (docs#request), or to support a
-// current one (docs#support: support names its id; credited "Supported by <name>" for the term). The request is
-// saved with a reference, or refused with nothing kept. Nothing is paid here: the owner checks it can be done
-// (an open source that allows any use; a requested layer is never non-commercial), then emails to arrange
-// Rs 499 by UPI. The email is stored for that reply only and never sent back or shown.
+// POST /api/request-layer: the one form on /docs for three kinds of message (owner, 2026-12-04):
+//   new      a layer bharatlas does not have (docs#request). Free: the owner checks an open source allows any use.
+//   support  one or more current layers (docs#support): Rs 1,000 a layer for a year, credited "Supported by
+//            <name>"; any number of supporters per layer. layers lists their ids.
+//   grant    an institution funding maintainership or development (docs#grants): what, and the organisation.
+// Saved with a reference, or refused with nothing kept. Nothing is paid here: the owner writes back by email
+// (the ops dashboard lists what waits). The email is for that reply only, never sent back or shown, and is
+// cleared 12 months after the message (CI housekeeping).
 import type { Env } from './_middleware';
 import { verifyTurnstile } from '../lib/turnstile';
 import { checkRateLimit } from '../lib/ratelimit';
 import { json } from '../lib/http';
 import { EMAIL, ipHashFor, nanoid, submitterSalt } from '../lib/submit-helpers';
+import { SUPPORT_COST } from '../../../shared/requested-by.mjs';
 
-const LIMITS = { what: 2000, place: 200, source: 500, name: 80, email: 200, q: 200, support: 80 } as const;
-const LAYER_ID = /^[a-z0-9_]+$/;
+const LIMITS = { what: 2000, place: 200, source: 500, name: 80, email: 200, q: 200 } as const;
+const LAYER_ID = /^[a-z0-9_]{1,80}$/;
+const MAX_LAYERS = 50;
+const KINDS = ['new', 'support', 'grant'] as const;
+type Kind = typeof KINDS[number];
 
 export type LayerRequest = {
-  what: string; place: string; source: string; credit_name: string; email: string; query: string;
-  support_layer: string;
+  kind: Kind; what: string; place: string; source: string; credit_name: string; email: string; query: string;
+  layers: string[];
 };
 
-type Field = keyof typeof LIMITS;
-const text = (body: Record<string, unknown>, f: Field) => (typeof body[f] === 'string' ? (body[f] as string).trim() : '');
+type Field = keyof typeof LIMITS | 'kind' | 'layers';
+const text = (body: Record<string, unknown>, f: string) => (typeof body[f] === 'string' ? (body[f] as string).trim() : '');
+const bad = (field: Field, error: string) => ({ ok: false as const, field, error });
 
-/** The request's fields, trimmed and checked, or the first field that is wrong. */
+/** The request's fields, trimmed and checked, or the first field that is wrong. An older page sends a single
+ *  support: <id> and no kind; that is a support request for that layer. */
 export function validateRequest(body: Record<string, unknown>):
   { ok: true; value: LayerRequest } | { ok: false; field: Field; error: string } {
-  for (const f of Object.keys(LIMITS) as Field[]) {
-    if (text(body, f).length > LIMITS[f]) return { ok: false, field: f, error: `${f} is longer than ${LIMITS[f]} characters` };
+  for (const f of Object.keys(LIMITS) as (keyof typeof LIMITS)[]) {
+    if (text(body, f).length > LIMITS[f]) return bad(f, `${f} is longer than ${LIMITS[f]} characters`);
   }
-  const support = text(body, 'support');
-  if (support && !LAYER_ID.test(support)) return { ok: false, field: 'support', error: 'choose a layer from the list' };
-  if (!support && !text(body, 'what')) return { ok: false, field: 'what', error: 'say what layer you need' };
-  if (!EMAIL.test(text(body, 'email'))) return { ok: false, field: 'email', error: 'an email address is needed for our reply' };
+  const legacy = text(body, 'support');
+  const kind = (text(body, 'kind') || (legacy ? 'support' : 'new')) as Kind;
+  if (!KINDS.includes(kind)) return bad('kind', 'choose what you would like');
+  let layers: string[] = [];
+  if (kind === 'support') {
+    const raw = body.layers ?? (legacy ? [legacy] : []);
+    if (!Array.isArray(raw)) return bad('layers', 'choose layers from the list');
+    layers = [...new Set(raw.map((x) => (typeof x === 'string' ? x.trim() : '')))];
+    if (!layers.length) return bad('layers', 'choose at least one layer to support');
+    if (layers.length > MAX_LAYERS) return bad('layers', `choose at most ${MAX_LAYERS} layers; for more, ask about a grant`);
+    if (!layers.every((l) => LAYER_ID.test(l))) return bad('layers', 'choose layers from the list');
+  } else if (!text(body, 'what')) {
+    return bad('what', kind === 'grant' ? 'say what you would like to fund' : 'say what layer you need');
+  }
+  if (kind === 'grant' && !text(body, 'name')) return bad('name', 'say which organisation this is');
+  if (!EMAIL.test(text(body, 'email'))) return bad('email', 'an email address is needed for our reply');
+  const support = kind === 'support';
   return { ok: true, value: {
-    what: text(body, 'what'), place: text(body, 'place'), source: text(body, 'source'),
-    credit_name: text(body, 'name'), email: text(body, 'email'), query: text(body, 'q'), support_layer: support,
+    kind, what: support ? '' : text(body, 'what'), place: kind === 'new' ? text(body, 'place') : '',
+    source: kind === 'new' ? text(body, 'source') : '', credit_name: text(body, 'name'), email: text(body, 'email'),
+    query: kind === 'new' ? text(body, 'q') : '', layers,
   } };
+}
+
+const rupees = (n: number) => `Rs ${n.toLocaleString('en-IN')}`;
+
+/** What the sender is told next. */
+export function nextStep(r: LayerRequest): string {
+  if (r.kind === 'support') {
+    return `Thanks. We'll reply within 7 days with the UPI details for ${rupees(r.layers.length * SUPPORT_COST)} ` +
+      `(${rupees(SUPPORT_COST)} a layer for a year). The credit goes up when it arrives.`;
+  }
+  if (r.kind === 'grant') return "Thanks. We'll write back within 7 days.";
+  return "Request received. We'll reply within 7 days to say whether we can build it. It's free.";
 }
 
 export const onRequestPost: PagesFunction<Env> = async (ctx) => {
@@ -55,15 +90,13 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   const r = v.value;
   try {
     await ctx.env.DB.prepare(
-      `INSERT INTO layer_requests (id, created_at, what, place, source, credit_name, email, query, ip_hash, support_layer)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(reference, new Date().toISOString(), r.what, r.place, r.source, r.credit_name, r.email, r.query, ipHash,
-      r.support_layer).run();
+      `INSERT INTO layer_requests (id, created_at, kind, what, place, source, credit_name, email, query, ip_hash, support_layer)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(reference, new Date().toISOString(), r.kind, r.what, r.place, r.source, r.credit_name, r.email, r.query, ipHash,
+      r.layers.join(' ')).run();
   } catch (e) {
     console.error('request-layer insert failed', (e as Error).message);
     return json(500, { error: "we couldn't save your request, and nothing was kept; please try again" });
   }
-  return json(201, { reference, message: r.support_layer
-    ? "Support request received. We'll reply within 7 days to confirm the layer can be supported. Nothing to pay yet."
-    : "Request received. We'll reply within 7 days to say whether we can build it. Nothing to pay yet." });
+  return json(201, { reference, message: nextStep(r) });
 };

@@ -1,11 +1,12 @@
 export declare const REQUEST_URL: string;
 export declare const SUPPORT_URL: string;
+export declare const SUPPORT_COST: number;
 export declare function requestLayerUrl(q: string | null | undefined): string;
-export type RequestedLayer = { id?: string; name?: string; licence?: string; non_commercial?: boolean; requested_by?: { name?: string; line?: string; url?: string; logo?: string } | null; provenance?: string; supported_by?: { name?: string; line?: string; url?: string; logo?: string; until?: string } | null };
+export type RequestedLayer = { id?: string; name?: string; licence?: string; non_commercial?: boolean; requested_by?: { name?: string; line?: string; url?: string; logo?: string } | null; provenance?: string; supported_by?: { name?: string; url?: string; until?: string }[] | null };
 export declare function requestedBy(layer: RequestedLayer | null | undefined): { name: string; line: string; url: string; logo: string } | null;
-export declare function supportedBy(layer: RequestedLayer | null | undefined, now?: Date): { name: string; line: string; url: string; logo: string; until: string } | null;
+export declare function supportedBy(layer: RequestedLayer | null | undefined, now?: Date): { name: string; url: string; until: string }[];
 export declare function requestedByTagHtml(layer: RequestedLayer | null | undefined, now?: Date): string;
-export declare function supportLinkHtml(layer: RequestedLayer | null | undefined, now?: Date): string;
+export declare function supportLinkHtml(layer: RequestedLayer | null | undefined): string;
 export declare function supportedByAboutHtml(layer: RequestedLayer | null | undefined, now?: Date): string;
 export declare function creditedLayersThatAreNotOpen(layers: RequestedLayer[] | null | undefined): string[];
 export declare function requestedByAboutHtml(layer: RequestedLayer | null | undefined): string;

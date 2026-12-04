@@ -1,18 +1,19 @@
-// The "Request a layer" form on /docs (#request): posts to /api/request-layer. Nothing is paid here; the
-// owner replies by email after checking the layer can be built. A search that found nothing links here with
-// ?q=, which fills in the request. The same form asks to support a current layer (docs#support): an About
-// panel's "Support a layer" link adds ?support=<id>, which picks it.
-import { supportedBy } from '../../shared/requested-by.mjs';
+// The one form on /docs (#request, #support, #grants): posts to /api/request-layer. Three kinds: request a new
+// layer (free), support layers (Rs 1,000 a layer for a year, any number of supporters per layer), or a grant or
+// partnership. Nothing is paid here; the owner writes back by email. A search that found nothing links here
+// with ?q=, which fills in the request; an About panel's "Support this layer" adds ?support=<id>, which ticks it.
+import { SUPPORT_COST } from '../../shared/requested-by.mjs';
 import { layerIsNonCommercial } from '../../shared/licences.mjs';
 import { LEVEL_META } from '../../shared/level-meta.mjs';
 
-type Fields = { what: string; place: string; source: string; name: string; email: string; support: string };
-type CatalogLike = { layers: { id: string; level?: string; source?: string; licence?: string; non_commercial?: boolean; provenance?: string;
-  supported_by?: { name?: string; until?: string } | null }[]; level_meta?: Record<string, { label?: string }> };
+type Kind = 'new' | 'support' | 'grant';
+type Fields = { what: string; place: string; source: string; name: string; email: string };
+type CatalogLike = { layers: { id: string; level?: string; source?: string; licence?: string; non_commercial?: boolean;
+  provenance?: string }[]; level_meta?: Record<string, { label?: string }> };
 
 const MAX_Q = 200;
 
-/** What a ?q= search fills in, and the layer a ?support= link picks. */
+/** What a ?q= search fills in, and the layer a ?support= link ticks. */
 export function prefill(search: string): { what: string; q: string; support: string } {
   const p = new URLSearchParams(search);
   const q = (p.get('q') || '').trim().slice(0, MAX_Q);
@@ -20,10 +21,10 @@ export function prefill(search: string): { what: string; q: string; support: str
   return { what: q, q, support: /^[a-z0-9_]{1,80}$/.test(support) ? support : '' };
 }
 
-/** The layers that can be supported now: open (never non-commercial), curated (a community layer belongs to its
- *  author) and not supported by anyone today; by their title, with the source after a comma where layers
- *  share a title (States from LGD, Survey of India and Bhuvan). */
-export function supportableLayers(catalog: CatalogLike, now = new Date()): { id: string; label: string }[] {
+/** The layers that can be supported: open (never non-commercial) and curated (a community layer belongs to its
+ *  author), supported already or not; by their title, with the source after a comma where layers share a title
+ *  (States from LGD, Survey of India and Bhuvan). */
+export function supportableLayers(catalog: CatalogLike): { id: string; label: string }[] {
   const meta = LEVEL_META as Record<string, { label?: string }>;
   const title = (l: CatalogLike['layers'][number]) => {
     const lvl = l.level || l.id;
@@ -32,15 +33,23 @@ export function supportableLayers(catalog: CatalogLike, now = new Date()): { id:
   const shared = new Map<string, number>();
   for (const l of catalog.layers) shared.set(title(l), (shared.get(title(l)) || 0) + 1);
   return catalog.layers
-    .filter((l) => l.provenance !== 'community' && !layerIsNonCommercial(l) && !supportedBy(l, now))
+    .filter((l) => l.provenance !== 'community' && !layerIsNonCommercial(l))
     .map((l) => ({ id: l.id, label: (shared.get(title(l)) || 0) > 1 && l.source ? `${title(l)}, ${l.source}` : title(l) }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 
-/** The JSON body /api/request-layer reads. */
-export function requestBody(f: Fields, q: string, token: string | null) {
-  return { what: f.what.trim(), place: f.place.trim(), source: f.source.trim(), name: f.name.trim(),
-    email: f.email.trim(), q, support: f.support, turnstile_token: token || '' };
+/** The running total under the layer list. */
+export function supportTotal(n: number): string {
+  if (!n) return 'Choose the layers to support';
+  return `${n} ${n === 1 ? 'layer' : 'layers'} for a year: Rs ${(n * SUPPORT_COST).toLocaleString('en-IN')}`;
+}
+
+/** The JSON body /api/request-layer reads: only the fields the kind uses. */
+export function requestBody(kind: Kind, f: Fields, layers: string[], q: string, token: string | null) {
+  const who = { name: f.name.trim(), email: f.email.trim(), turnstile_token: token || '' };
+  if (kind === 'support') return { kind, layers, ...who };
+  if (kind === 'grant') return { kind, what: f.what.trim(), ...who };
+  return { kind, what: f.what.trim(), place: f.place.trim(), source: f.source.trim(), ...who, q };
 }
 
 const sentence = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/\.?$/, '.') : s);
@@ -64,37 +73,55 @@ function wire(): void {
   const send = form.querySelector<HTMLButtonElement>('#rq-send')!;
   const captcha = form.querySelector<HTMLElement>('#rq-captcha')!;
   const field = (id: string) => form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#rq-${id}`)!;
+  const picks = form.querySelector<HTMLElement>('#rq-layers')!;
+  const total = form.querySelector<HTMLElement>('#rq-total')!;
   const { what, q, support } = prefill(location.search);
   if (what && !field('what').value) field('what').value = what;
-  // the layer picker (a <select>), typed by what is used of it
-  const picker = form.querySelector('#rq-layer') as (HTMLElement & { value: string; required: boolean;
-    add(option: unknown): void }) | null;
-  const kinds = form.querySelectorAll<HTMLInputElement>('input[name="kind"]');
-  const supporting = () => form.querySelector<HTMLInputElement>('input[name="kind"]:checked')?.value === 'support';
+  const kind = (): Kind => (form.querySelector<HTMLInputElement>('input[name="kind"]:checked')?.value || 'new') as Kind;
+  const ticked = () => [...picks.querySelectorAll<HTMLInputElement>('input:checked')].map((c) => c.value);
+  const recount = () => { total.textContent = supportTotal(ticked().length); };
+
+  // The layer list loads once, when Support is first chosen; a ?support= layer comes first, ticked.
   let listed = false;
-  const fillPicker = async (pick = '') => {
-    if (!picker || listed) return;
+  const fillPicks = async (pick = '') => {
+    if (listed) return;
     listed = true;
     try {
       const cat = (await (await fetch('/catalog.json')).json()) as CatalogLike;
-      for (const l of supportableLayers(cat)) picker.add(new Option(l.label, l.id, false, l.id === pick));
+      const all = supportableLayers(cat);
+      const first = all.filter((l) => l.id === pick);
+      for (const l of [...first, ...all.filter((x) => x.id !== pick)]) {
+        const label = document.createElement('label');
+        const box = Object.assign(document.createElement('input'), { type: 'checkbox', value: l.id, checked: l.id === pick });
+        label.appendChild(box);
+        label.appendChild(document.createTextNode(` ${l.label}`));
+        picks.appendChild(label);
+      }
+      recount();
     } catch {
       listed = false;
     }
   };
-  // A new layer needs its description; a supported one needs the layer chosen. Only the right fields show.
+  picks.addEventListener('change', recount);
+  field('find').addEventListener('input', () => {
+    const t = field('find').value.trim().toLowerCase();
+    picks.querySelectorAll<HTMLLabelElement>('label').forEach((l) => { l.hidden = !!t && !l.textContent!.toLowerCase().includes(t); });
+  });
+
+  // Only the chosen kind's fields show, and only they are required.
   const showKind = () => {
-    const s = supporting();
-    form.querySelectorAll<HTMLElement>('[data-kind]').forEach((el) => { el.hidden = el.dataset.kind !== (s ? 'support' : 'new'); });
-    field('what').required = !s;
-    if (picker) picker.required = s;
-    if (s) void fillPicker();
+    const k = kind();
+    form.querySelectorAll<HTMLElement>('[data-kind]').forEach((el) => { el.hidden = !el.dataset.kind!.split(' ').includes(k); });
+    field('what').required = k === 'new';
+    field('fund').required = k === 'grant';
+    field('name').required = k === 'grant';
+    if (k === 'support') void fillPicks();
   };
-  kinds.forEach((k) => k.addEventListener('change', showKind));
+  form.querySelectorAll<HTMLInputElement>('input[name="kind"]').forEach((r) => r.addEventListener('change', showKind));
   if (support) {
     const k = form.querySelector<HTMLInputElement>('input[name="kind"][value="support"]');
     if (k) k.checked = true;
-    void fillPicker(support);
+    void fillPicks(support);
   }
   showKind();
 
@@ -123,18 +150,17 @@ function wire(): void {
       status.textContent = wait;
       return;
     }
-    const s = supporting();
-    const f = { what: s ? '' : field('what').value, place: s ? '' : field('place').value,
-      source: s ? '' : field('source').value, name: field('name').value, email: field('email').value,
-      support: s ? picker?.value || '' : '' };
+    const k = kind();
+    const f = { what: k === 'grant' ? field('fund').value : field('what').value, place: field('place').value,
+      source: field('source').value, name: field('name').value, email: field('email').value };
     send.disabled = true;
     status.dataset.state = '';
     status.textContent = 'Sending…';
     let shown: { ok: boolean; text: string };
     try {
       const res = await fetch('/api/request-layer', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(requestBody(f, q, token)) });
-      shown = answerText(res.status, await res.json().catch(() => ({})));
+        body: JSON.stringify(requestBody(k, f, ticked(), q, token)) });
+      shown = answerText(res.status, (await res.json().catch(() => ({}))) as Parameters<typeof answerText>[1]);
     } catch {
       shown = answerText(0, {});
     }
@@ -142,7 +168,12 @@ function wire(): void {
     status.textContent = shown.text;
     send.disabled = false;
     if (shown.ok) {
-      form.reset();
+      form.querySelectorAll<HTMLInputElement>(`input[name="kind"][value="${k}"]`).forEach((r) => { r.checked = true; });
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('textarea, input:not([type=radio])').forEach((el) => {
+        if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = false; else el.value = '';
+      });
+      picks.querySelectorAll('label').forEach((l) => { l.hidden = false; });
+      recount();
       showKind();
     }
     // @ts-expect-error Cloudflare's global

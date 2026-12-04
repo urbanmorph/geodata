@@ -90,6 +90,13 @@ jobs:
           FORGOT_ROWS=$(echo "$FORGOT" | jq -r '.result[0].meta.changes // 0')
           echo "Deleted $FORGOT_ROWS contact email(s) older than 12 months"
 
+          # 4. Privacy: the email on the /docs form (a request, support or a grant)
+          #    is kept 12 months from sending, as the form and /privacy promise
+          #    (contact-email-retention.test.ts runs this statement). email is NOT NULL, so '' means deleted.
+          FORGOT=$(d1_query '{"sql":"UPDATE layer_requests SET email = '\'''\'' WHERE email <> '\'''\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}')
+          FORGOT_ROWS=$(echo "$FORGOT" | jq -r '.result[0].meta.changes // 0')
+          echo "Deleted $FORGOT_ROWS request email(s) older than 12 months"
+
   test-and-deploy:
     needs: [check-community-queue]
     # Run when:

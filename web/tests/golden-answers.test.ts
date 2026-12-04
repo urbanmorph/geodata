@@ -53,9 +53,10 @@ const CATALOG = {
     facility: { order: 9, plural: 'facilities', category: 'health' },
   },
   layers: [
-    // a supported layer (support lasting to 2099): its supporter rides on the list and detail answers
+    // a supported layer: its supporters whose year lasts ride on the list and detail answers (an ended one does not)
     { id: 'dist', name: 'Districts', level: 'district', category: 'boundaries', source: 'LGD', rows: 6, licence: 'GODL-India',
-      supported_by: { name: 'Supporter B', url: 'https://supporter.example', until: '2099-12-31' },
+      supported_by: [{ name: 'Supporter B', url: 'https://supporter.example', until: '2099-12-31' },
+        { name: 'Supporter C', until: '2099-06-30' }, { name: 'Ended D', until: '2020-01-01' }],
       parquet: { url: 'https://pub-x.r2.dev/t/dist.parquet', bytes: DIST.byteLength } },
     // a requested layer: its requester rides on the list and detail answers
     { id: 'lines', name: 'Lines', level: 'river', category: 'water', source: 'Test', rows: 54, licence: 'CC0-1.0',

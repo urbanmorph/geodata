@@ -38,7 +38,7 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     const q = url.searchParams.get('q')?.trim();
     const request = q && filtered.length === 0
       ? { request: { url: `${url.origin}${requestLayerUrl(q)}`,
-        note: 'No layer matches. Anyone can request one: bharatlas checks it can be built from an open source, then asks Rs 499 by UPI.' } }
+        note: 'No layer matches. Anyone can request one, free: bharatlas checks it can be built from an open source.' } }
       : {};
     return json(200, { ...page, ...request }, { 'cache-control': CACHE_CONTROL.catalog });
   });

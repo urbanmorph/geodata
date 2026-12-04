@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """
-Credit an organisation as "Supported by X" on a current layer for a term, or clear the credit.
+Add a supporter to one or more current layers for a year, or remove one.
 
-A supporter pays to keep a layer refreshed and fixed (owner, 2026-11-30). The layer stays open to everyone and
-keeps its source credits. The credit shows while the term lasts (until is its last day, an Indian date) and
-drops off by itself after: at once on the map's About panel; on /layers at the next deploy; in the API within
-two days (its answers are cached a day, then served stale for up to a day). To end it everywhere at once, clear
-it here and deploy. Only an open, curated layer can be supported: never a non-commercial one (paid
-credit needs sources that allow any use) and never a community layer (it belongs to its author). Patches
-catalog.json in place; a rebuild of the layer keeps the support (pipeline.upsert_layer).
+Each Rs 1,000 supports one layer for a year, and any number of people can support the same layer (owner,
+2026-12-04). A supporter is credited "Supported by <name>" (with a link if they like; no logo) until their
+year ends: until is its last day, an Indian date, by default a year from today. The credit drops off by itself
+after: at once on the map's About panel; on /layers at the next deploy; in the API within two days (its answers
+are cached a day, then served stale for up to a day). To end it everywhere at once, remove it here and deploy.
+Only an open, curated layer can be supported: never a non-commercial one (requested and supported layers are
+open to everyone for any use) and never a community layer (it belongs to its author). Patches catalog.json
+in place; a rebuild of the layer keeps its supporters (pipeline.upsert_layer).
 
 Usage:
-    python3 scripts/set_supported_by.py <layer_id> --name "Org" --until 2027-11-30 [--url https://...]
-                                        [--logo /requesters/org.svg] [--line "..."] [--replace]
-    python3 scripts/set_supported_by.py <layer_id> --clear
+    python3 scripts/set_supported_by.py <layer_id> [<layer_id> ...] --name "Org" [--url https://...] [--until 2027-12-03]
+    python3 scripts/set_supported_by.py <layer_id> [<layer_id> ...] --name "Org" --remove
+
+A renewal is the same command again: the supporter's date moves, nobody else's.
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ import argparse
 import json
 import re
 import sys
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -29,8 +32,7 @@ import pipeline  # noqa: E402
 
 ROOT = HERE.parent
 CATALOG = ROOT / 'catalog.json'
-PUBLIC = ROOT / 'web' / 'public'
-LOGO = re.compile(r'^/requesters/[a-z0-9-]+\.svg$')
+IST = timezone(timedelta(hours=5, minutes=30))
 
 
 def _layer(catalog: dict, layer_id: str) -> dict:
@@ -40,54 +42,78 @@ def _layer(catalog: dict, layer_id: str) -> dict:
     return hit[0]
 
 
-def set_support(catalog: dict, layer_id: str, name: str, until: str, url: str = '', logo: str = '',
-                line: str = '', replace: bool = False) -> dict:
-    """The catalog with layer_id supported by name until the given date (a renewal by the same supporter
-    just moves the date; another supporter needs replace=True)."""
+def a_year_from(day: str) -> str:
+    """The last day of a year of support that starts on day (YYYY-MM-DD)."""
+    d = date.fromisoformat(day)
+    try:
+        nxt = d.replace(year=d.year + 1)
+    except ValueError:                      # 29 Feb: next year's 1 March
+        nxt = date(d.year + 1, 3, 1)
+    return (nxt - timedelta(days=1)).isoformat()
+
+
+def _supportable(catalog: dict, layer_id: str) -> dict:
     layer = _layer(catalog, layer_id)
     if layer.get('provenance') == 'community':
         raise ValueError(f'{layer_id}: a community layer belongs to its author and cannot be supported')
     if pipeline.is_non_commercial(layer):
         raise ValueError(f'{layer_id}: non-commercial; only a layer whose sources allow any use can be supported')
-    if not name.strip():
+    return layer
+
+
+def add_supporter(catalog: dict, layer_ids: list[str], name: str, until: str, url: str = '') -> dict:
+    """The catalog with name supporting each layer until the given date. A supporter already on a layer just
+    gets the new date (and link). Every layer and field is checked before any is changed."""
+    name = name.strip()
+    if not layer_ids:
+        raise ValueError('name at least one layer')
+    if not name:
         raise ValueError('a supporter needs a name')
     if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', until):
         raise ValueError(f'until must be YYYY-MM-DD, not {until!r}')
     if url and not re.fullmatch(r'https://[^\s"<>]+', url):
         raise ValueError(f'the link must be https: {url!r}')
-    if logo and not (LOGO.match(logo) and (PUBLIC / logo.lstrip('/')).exists()):
-        raise ValueError(f'the logo must be an SVG in web/public/requesters/: {logo!r}')
-    held = (layer.get('supported_by') or {}).get('name')
-    if held and held != name.strip() and not replace:
-        raise ValueError(f'{layer_id}: already supported by {held}; pass replace to change the supporter')
-    layer['supported_by'] = {'name': name.strip(), 'until': until,
-                             **{k: v for k, v in (('line', line.strip()), ('url', url), ('logo', logo)) if v}}
+    layers = [_supportable(catalog, lid) for lid in layer_ids]
+    entry = {'name': name, 'until': until, **({'url': url} if url else {})}
+    for layer in layers:
+        held = layer.get('supported_by') or []
+        names = [s.get('name') for s in held]
+        layer['supported_by'] = ([*held[:names.index(name)], entry, *held[names.index(name) + 1:]] if name in names
+                                 else [*held, entry])
     return catalog
 
 
-def clear_support(catalog: dict, layer_id: str) -> dict:
-    _layer(catalog, layer_id).pop('supported_by', None)
+def remove_supporter(catalog: dict, layer_ids: list[str], name: str) -> dict:
+    name = name.strip()
+    for lid in layer_ids:
+        layer = _layer(catalog, lid)
+        rest = [s for s in layer.get('supported_by') or [] if s.get('name') != name]
+        if len(rest) == len(layer.get('supported_by') or []):
+            raise ValueError(f'{lid}: {name!r} does not support it')
+        if rest:
+            layer['supported_by'] = rest
+        else:
+            layer.pop('supported_by', None)
     return catalog
 
 
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('layer_id')
-    ap.add_argument('--name', default='')
-    ap.add_argument('--until', default='')
+    ap.add_argument('layer_ids', nargs='+')
+    ap.add_argument('--name', required=True)
     ap.add_argument('--url', default='')
-    ap.add_argument('--logo', default='')
-    ap.add_argument('--line', default='')
-    ap.add_argument('--replace', action='store_true')
-    ap.add_argument('--clear', action='store_true')
+    ap.add_argument('--until', default='')
+    ap.add_argument('--remove', action='store_true')
     a = ap.parse_args(argv)
     catalog = json.loads(CATALOG.read_text())
-    if a.clear:
-        clear_support(catalog, a.layer_id)
+    if a.remove:
+        remove_supporter(catalog, a.layer_ids, a.name)
     else:
-        set_support(catalog, a.layer_id, a.name, a.until, a.url, a.logo, a.line, a.replace)
+        until = a.until or a_year_from(datetime.now(IST).date().isoformat())
+        add_supporter(catalog, a.layer_ids, a.name, until, a.url)
     pipeline.write_json(CATALOG, catalog)
-    pipeline.log(f"{a.layer_id}: {_layer(catalog, a.layer_id).get('supported_by') or 'support cleared'}")
+    for lid in a.layer_ids:
+        pipeline.log(f"{lid}: {_layer(catalog, lid).get('supported_by') or 'no supporters'}")
 
 
 if __name__ == '__main__':

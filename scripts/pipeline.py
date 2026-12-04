@@ -930,9 +930,10 @@ def is_non_commercial(entry: dict) -> bool:
 
 
 def refuse_non_commercial_request(entry: dict) -> None:
-    """A layer someone requested (requested_by) or supports (supported_by) is never non-commercial (owner rule,
-    2026-11-28), and a community layer, which belongs to its author, is never supported (2026-11-30)."""
-    sup = (entry.get('supported_by') or {}).get('name')
+    """A layer someone requested (requested_by) or supports (supported_by, a list) is never non-commercial (owner
+    rule, 2026-11-28: requested and supported layers are open to everyone for any use), and a community layer,
+    which belongs to its author, is never supported (2026-11-30)."""
+    sup = ', '.join(s.get('name') for s in entry.get('supported_by') or [] if s.get('name'))
     if sup and (is_non_commercial(entry) or entry.get('provenance') == 'community'):
         raise RequestedLayerNotOpen(f"{entry['id']}: supported by {sup} but non-commercial or a community layer; "
                                     "only an open, curated layer can be supported")

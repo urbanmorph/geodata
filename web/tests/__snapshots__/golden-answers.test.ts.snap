@@ -39,7 +39,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > counts: f
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > detail@v4 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > detail@v5 1`] = `
 [
   {
     "body": {
@@ -58,11 +58,17 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > 
         "rows": 6,
         "schema_url": "/api/v1/layers/dist/schema",
         "source": "LGD",
-        "supported_by": {
-          "name": "Supporter B",
-          "until": "2099-12-31",
-          "url": "https://supporter.example",
-        },
+        "supported_by": [
+          {
+            "name": "Supporter B",
+            "until": "2099-12-31",
+            "url": "https://supporter.example",
+          },
+          {
+            "name": "Supporter C",
+            "until": "2099-06-30",
+          },
+        ],
         "versions": [],
       },
     },
@@ -87,11 +93,17 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > 
         "rows": 6,
         "schema_url": "/api/v1/layers/dist/schema",
         "source": "LGD",
-        "supported_by": {
-          "name": "Supporter B",
-          "until": "2099-12-31",
-          "url": "https://supporter.example",
-        },
+        "supported_by": [
+          {
+            "name": "Supporter B",
+            "until": "2099-12-31",
+            "url": "https://supporter.example",
+          },
+          {
+            "name": "Supporter C",
+            "until": "2099-06-30",
+          },
+        ],
         "versions": [],
       },
     },
@@ -941,7 +953,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > ground > 
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: the list, categories and levels > layers@v4 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: the list, categories and levels > layers@v5 1`] = `
 [
   {
     "body": {
@@ -961,11 +973,17 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: t
           "rows": 6,
           "schema_url": "/api/v1/layers/dist/schema",
           "source": "LGD",
-          "supported_by": {
-            "name": "Supporter B",
-            "until": "2099-12-31",
-            "url": "https://supporter.example",
-          },
+          "supported_by": [
+            {
+              "name": "Supporter B",
+              "until": "2099-12-31",
+              "url": "https://supporter.example",
+            },
+            {
+              "name": "Supporter C",
+              "until": "2099-06-30",
+            },
+          ],
         },
         {
           "category": "water",
@@ -1033,11 +1051,17 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: t
           "rows": 6,
           "schema_url": "/api/v1/layers/dist/schema",
           "source": "LGD",
-          "supported_by": {
-            "name": "Supporter B",
-            "until": "2099-12-31",
-            "url": "https://supporter.example",
-          },
+          "supported_by": [
+            {
+              "name": "Supporter B",
+              "until": "2099-12-31",
+              "url": "https://supporter.example",
+            },
+            {
+              "name": "Supporter C",
+              "until": "2099-06-30",
+            },
+          ],
         },
         {
           "category": "water",
@@ -1153,7 +1177,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: t
       "limit": 100,
       "offset": 0,
       "request": {
-        "note": "No layer matches. Anyone can request one: bharatlas checks it can be built from an open source, then asks Rs 499 by UPI.",
+        "note": "No layer matches. Anyone can request one, free: bharatlas checks it can be built from an open source.",
         "url": "https://bharatlas.com/docs?q=anganwadi#request",
       },
       "total": 0,

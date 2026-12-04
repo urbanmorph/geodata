@@ -17,7 +17,7 @@ const CORE = `Workflow patterns:
   2. Use query_layer with a where filter to narrow the other layer by that admin context
   3. For precise spatial containment, test individual points via locate against the target layer
 - **Near a point**: nearby returns a layer's features nearest first within radius_km (default 25, max 200), with the true count inside the radius. Use it for "X near Y" once you have Y's coordinate.
-- **Requested layers**: a layer with "requested_by" was curated at an organisation's or person's request (they paid for the work). It is open to everyone like any other layer and refreshed with its sources. Credit it as the source asks, and mention who requested it only when it helps the user. A layer with "supported_by" is kept current with that organisation's support (until its date); the same applies.
+- **Requested layers**: a layer with "requested_by" was curated at an organisation's or person's request. It is open to everyone like any other layer and refreshed with its sources. Credit it as the source asks, and mention who requested it only when it helps the user. A layer with "supported_by" lists who supports its upkeep (each until their date); the same applies.
 - **No matching layer**: when list_layers (and list_submissions) find nothing for the user's need, the answer carries "request_layer", a link to the Request a layer form with the search filled in. Offer it once, plainly. Never send a request yourself: the user opens the link, checks it and sends it.
 - **Community layers**: list_submissions returns user-contributed datasets. These work with query_layer and get_layer_schema exactly like curated layers.
 - **Downloads**: get_layer_detail returns direct URLs for the formats a layer has (parquet and pmtiles always; geojson, kml and shapefile for most).
@@ -513,7 +513,7 @@ export function requestLayerLink(q) {
   if (!what) return null;
   return {
     url: `https://bharatlas.com/docs?${new URLSearchParams({ q: what })}#request`,
-    note: "No layer matched. If the user needs one, offer this link: it opens the Request a layer form with the search filled in, for them to check and send. Rs 499 by UPI, only after bharatlas confirms within 7 days that it can be built.",
+    note: "No layer matched. If the user needs one, offer this link: it opens the Request a layer form with the search filled in, for them to check and send. Requests are free; bharatlas replies within 7 days to say whether it can be built.",
   };
 }
 
