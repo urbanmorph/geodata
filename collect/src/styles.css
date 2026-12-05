@@ -53,6 +53,11 @@ strong { font-weight: 650; letter-spacing: -.01em; }
 /* bharatlas wordmark — matches apex: bhar + accent "atlas" */
 .topbar .brand { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-1-5); font-size: var(--fs-md); font-weight: 800; letter-spacing: -.025em; color: var(--fg); text-decoration: none; }
 .topbar .brand .brand-mark { flex: none; }
+/* under collect's header: the atlas's main places (topbar.ts), quiet, by the bharatlas mark */
+.topbar:has(+ .atlas-nav) { border-bottom: var(--border-line); } /* a hairline: the strip carries the strong edge */
+.atlas-nav { display: flex; justify-content: flex-end; flex-wrap: wrap; column-gap: var(--sp-4); padding: 0 var(--sp-4); border-bottom: var(--border-edge); background: var(--bg-elevated); font-size: var(--fs-sm); }
+.atlas-nav a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.atlas-nav a:hover { color: var(--accent); text-decoration: underline; }
 
 /* ── action buttons: one shape, one height ─────────────────────────────── */
 button, .btn {
@@ -462,7 +467,7 @@ html:has(#app > .map), html:has(#app > .map) body { overflow: hidden; overscroll
 
 /* home footer */
 .foot-note { display: flex; flex-direction: column; gap: var(--sp-1); margin-top: 28px; padding-top: var(--sp-4); border-top: var(--border-line); color: var(--muted); font-size: var(--fs-xs); }
-.foot-note a { color: var(--muted); text-decoration: none; border-bottom: var(--border-bright); }
+.foot-note a { color: var(--muted); text-decoration: underline; text-decoration-color: var(--line-bright); text-underline-offset: 3px; }
 .foot-note a:hover { color: var(--accent); }
 
 /* role pill on "Your maps" (Owner / Collect / View) */
@@ -621,6 +626,7 @@ label.btn.primary { color: var(--on-accent-fill); }
   .photo-rm::after { content: ""; position: absolute; inset: -4px -4px -12px -12px; } /* 28 px dot, 44 px to tap */
   .opt-chip button { position: relative; }
   .opt-chip button::after { content: ""; position: absolute; inset: -12px; } /* the small ✕ in a 44 px chip, 44 px to tap */
+  .atlas-nav a, .foot-note a { display: inline-flex; align-items: center; min-height: 44px; }
   .topbar > a:first-child, .topbar .brand { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin-block: -11px; }
   .maplibregl-map .maplibregl-ctrl-group button { position: relative; }
   .maplibregl-map .maplibregl-ctrl-group button::after { content: ""; position: absolute; inset: 0 -8px; }

@@ -77,6 +77,12 @@ describe('renderNav', () => {
     expect(html).not.toMatch(/href="\/preview"[^>]*target="_blank"/);
   });
 
+  // collect is part of bharatlas: a new tab would drop people out of the
+  // installed app with no way back (audit P8).
+  it('opens collect in the same window', () => {
+    expect(renderNav('catalog')).toMatch(/<a href="https:\/\/collect\.bharatlas\.com">Collect<\/a>/);
+  });
+
   it('follows the mockup: Layers, Collect, API & MCP, About, then an "Add a map" button', () => {
     const html = renderNav('layers');
     expect(NAV_LINKS.map((l: { label: string }) => l.label)).toEqual(['Home', 'Layers', 'Collect', 'API &amp; MCP', 'About']);

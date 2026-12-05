@@ -335,7 +335,7 @@ export function renderNav(activeKey, { installScript = true, trail = [] } = {}) 
       <nav class="site-nav" id="site-nav" aria-label="Primary">
         ${NAV_LINKS.map(
           (l) =>
-            `<a href="${l.href}"${current(l.keys, activeKey)}${l.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a>`,
+            `<a href="${l.href}"${current(l.keys, activeKey)}>${l.label}</a>`,
         ).join('\n        ')}
         <a class="nav-cta" href="/preview"${current(['preview'], activeKey)}>Add a map</a>
       </nav>
