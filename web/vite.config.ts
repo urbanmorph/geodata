@@ -28,6 +28,7 @@ function prerenderPlugin(): Plugin {
         resolve(server.config.root, 'about.template.html'),
         resolve(server.config.root, 'design.template.html'),
         resolve(server.config.root, 'preview.template.html'),
+        resolve(server.config.root, 'take-part.template.html'),
         resolve(server.config.root, 'scripts', 'prerender.mjs'),
         resolve(server.config.root, '..', 'catalog.json'),
       ];
@@ -125,6 +126,7 @@ export default defineConfig({
         terms: resolve(__dirname, 'terms.html'),
         docs: resolve(__dirname, 'docs.html'),
         mcp: resolve(__dirname, 'mcp.html'),
+        'take-part': resolve(__dirname, 'take-part.html'),
       },
       output: {
         manualChunks(id) {

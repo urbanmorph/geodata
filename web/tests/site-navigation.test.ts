@@ -161,7 +161,7 @@ describe('breadcrumbs', () => {
   });
 
   // The built pages (prerender runs before vitest in `npm run build` and `npm test`).
-  const built = ['layers', 'about', 'docs', 'mcp', 'preview', 'privacy', 'terms', 'design'].filter((p) => existsSync(resolve(web, `${p}.html`)));
+  const built = ['layers', 'about', 'docs', 'mcp', 'preview', 'privacy', 'terms', 'design', 'take-part'].filter((p) => existsSync(resolve(web, `${p}.html`)));
   it.each(built)('/%s shows the trail its JSON-LD declares', (p) => {
     const html = read(`${p}.html`);
     expectTrailsMatch(html);

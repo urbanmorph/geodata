@@ -7,6 +7,7 @@ import { refreshLiveCounts } from './live-counts';
 import { showLayerError } from './layer-errors';
 import { wireFindMyWard } from './find-my-ward';
 import { fitQuickSearch, wireOpenFile } from './home-hero';
+import { handOffFile, wireDropAnywhere } from './file-handoff';
 import { fetchWardIndex } from './ward-index';
 import { rankHits, hitsHtml, moveActive, allLayersUrl, focusOnSlash, matchSummaryHtml, type Hit } from './search-pop';
 
@@ -308,57 +309,8 @@ if (searchInput) {
   }
 }
 
-// A file picked or dropped on the home page: stash it via the handoff and
-// open /preview, which picks it up.
-async function handOffFile(file: File): Promise<void> {
-  console.log('[home] file:', file.name, file.size, file.type);
-  try {
-    const { stashForSubmit } = await import('./handoff');
-    await stashForSubmit(file);
-    console.log('[home] stashed · sessionStorage:', sessionStorage.getItem('geodata:handoff'));
-  } catch (err) {
-    console.error('[home] handoff stash failed', err);
-  }
-  console.log('[home] → /preview');
-  location.assign('/preview');
-}
-
-// Drag-anywhere on the home page → handOffFile. "Open a file" (an anchor to
-// /preview) is the click route for the same flow.
-{
-  let dragDepth = 0;
-  const hasFiles = (dt: DataTransfer | null) =>
-    !!dt && Array.from(dt.types || []).includes('Files');
-
-  window.addEventListener('dragenter', (e) => {
-    if (!hasFiles(e.dataTransfer)) return;
-    e.preventDefault();
-    dragDepth++;
-    document.body.classList.add('is-dragging');
-  });
-  window.addEventListener('dragover', (e) => {
-    if (hasFiles(e.dataTransfer)) e.preventDefault();
-  });
-  window.addEventListener('dragleave', () => {
-    dragDepth--;
-    if (dragDepth <= 0) {
-      dragDepth = 0;
-      document.body.classList.remove('is-dragging');
-    }
-  });
-  window.addEventListener('drop', async (e) => {
-    const dt = e.dataTransfer;
-    // Diagnostic breadcrumbs are deliberate. Removing them has historically
-    // re-introduced an intermittent home→verify handoff bug in real browsers
-    // (works in headless e2e, breaks in actual Chrome). Don't strip without
-    // a replacement diagnostic and a soak test against the real flow.
-    console.log('[home] drop fired · files:', dt?.files?.length, '· types:', dt && Array.from(dt.types));
-    if (!dt?.files.length) return;
-    e.preventDefault();
-    document.body.classList.remove('is-dragging');
-    dragDepth = 0;
-    await handOffFile(dt.files[0]);
-  });
-}
+// Drag-anywhere on the home page → handOffFile (file-handoff.ts, shared with
+// /take-part). "Open a file" (an anchor to /preview) is the click route for the same flow.
+wireDropAnywhere();
 
 if (catalogVisibleOnLoad(location.pathname)) refreshLiveCounts();

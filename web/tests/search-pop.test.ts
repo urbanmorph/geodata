@@ -34,7 +34,7 @@ describe('hitsHtml', () => {
   it('says so when nothing matches, and offers to request the layer with the search filled in', () => {
     const html = hitsHtml([], { rows: 0, layers: 0 }, 'anganwadi pune');
     expect(html).toContain('No layer matches');
-    expect(html).toContain('href="/docs?q=anganwadi%20pune#request"');
+    expect(html).toContain('href="/take-part?q=anganwadi%20pune#request"');
     expect(html).toContain('Request this layer');
   });
 
@@ -74,7 +74,7 @@ describe('contributeUrl', () => {
 
 describe('requestLayerUrl', () => {
   it('opens the request form on /docs with the search filled in', () => {
-    expect(requestLayerUrl('a&b')).toBe('/docs?q=a%26b#request');
-    expect(requestLayerUrl('')).toBe('/docs#request');
+    expect(requestLayerUrl('a&b')).toBe('/take-part?q=a%26b#request');
+    expect(requestLayerUrl('')).toBe('/take-part#request');
   });
 });

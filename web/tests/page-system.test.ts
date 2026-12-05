@@ -11,7 +11,7 @@ import { TOKENS } from '../scripts/shared-chrome.mjs';
 const read = (f: string) => readFileSync(resolve(__dirname, '..', f), 'utf8');
 const localCss = (f: string) => [...read(f).matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('');
 
-const PAGES = ['about', 'privacy', 'terms', 'mcp', 'docs', 'preview'];
+const PAGES = ['about', 'privacy', 'terms', 'mcp', 'docs', 'preview', 'take-part'];
 const READING = ['about', 'privacy', 'terms', 'mcp'];
 
 describe('page system tokens', () => {

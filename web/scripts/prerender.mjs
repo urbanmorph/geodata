@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync, execFileSync } from 'node:child_process';
-import { TOKENS, MAP_TOKENS, renderNav, FOOTER } from './shared-chrome.mjs';
+import { TOKENS, MAP_TOKENS, renderNav, FOOTER, DROP_OVERLAY_CSS } from './shared-chrome.mjs';
 import { escapeHtml as esc, fmtCount, fmtDate, fmtInt } from '../../shared/format.mjs';
 import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL } from '../../shared/licences.mjs';
 import { requestedByTagHtml, requestedFirst, requestedStripHtml } from '../../shared/requested-by.mjs';
@@ -739,7 +739,7 @@ const homeDownloads = dlCounts.total;
 const apiUse = (await fetchUsageTotals()) ?? { api: 0, mcp: 0 };
 const siteUse = { downloads: homeDownloads, ...apiUse };
 // Turnstile site key: the test key locally and on pull requests; a deploy build without the real one fails here.
-// The map's problem report (layer-feedback.ts), /preview and the /docs form use it.
+// The map's problem report (layer-feedback.ts), /preview and the /take-part form use it.
 const TURNSTILE_SITEKEY = turnstileSiteKey(process.env);
 const out = fillTemplate(tmpl, {
   TURNSTILE_SITEKEY,
@@ -749,6 +749,7 @@ const out = fillTemplate(tmpl, {
   TOKENS: MAP_TOKENS,
   NAV: renderNav('home'),
   FOOTER,
+  DROP_OVERLAY: DROP_OVERLAY_CSS,
   POPULAR: popularHtml,
   MAP_BRAND: `<a class="map-brand" href="/" aria-label="bharatlas home">${brandMarkSvg(26)}</a>`,
   QUICK_SEARCH: quickSearchHtml,
@@ -955,8 +956,24 @@ await renderPage(
   { TURNSTILE_SITEKEY, TOKENS: MAP_TOKENS },
 );
 
-// Shared minimal WebSite ref for legal pages' isPartOf.
+// Shared minimal WebSite ref for isPartOf (legal pages, /take-part).
 const WEBSITE_REF = { '@type': 'WebSite', name: 'bharatlas', url: ORIGIN + '/' };
+
+// /take-part: every way to take part. Add your map hands a file to /preview; request, support and grants
+// share the one form (src/request-layer.ts) that posts to /api/request-layer.
+await renderPage('take-part', {
+  title: 'Take part',
+  description:
+    "Add a map you have, request a layer you need (free), support the layers you rely on, or fund a sector's layers. Everything on bharatlas stays open to everyone.",
+  url: ORIGIN + '/take-part',
+  structuredData: {
+    '@context': 'https://schema.org',
+    '@graph': [
+      crumbs(['Take part', '/take-part']),
+      { '@type': 'WebPage', name: 'Take part', url: ORIGIN + '/take-part', isPartOf: WEBSITE_REF },
+    ],
+  },
+}, { TURNSTILE_SITEKEY, DROP_OVERLAY: DROP_OVERLAY_CSS });
 
 await renderPage('privacy', {
   title: 'Privacy',
@@ -1083,7 +1100,6 @@ await renderPage('docs', {
     ],
   },
 }, {
-  TURNSTILE_SITEKEY,
   DOCS_FAQ_HTML: docsFaqHtml,
   DOCS_LAYERS: String(docs.layers),
   DOCS_LOCATE_N: String(LOCATE_N),

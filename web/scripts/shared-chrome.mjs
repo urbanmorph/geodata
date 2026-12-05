@@ -288,6 +288,21 @@ export const TOKENS = `
   @media (pointer: coarse) { .crumbs :is(a, span) { padding: var(--sp-3) 0; } }
 `;
 
+/** The drag-anywhere overlay (src/file-handoff.ts wireDropAnywhere sets body.is-dragging), on the pages
+ *  that take a dropped file and hand it to /preview: the home page and /take-part. */
+export const DROP_OVERLAY_CSS = `
+      body.is-dragging::after {
+        content: 'Drop to verify and share →';
+        position: fixed; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        font: 600 var(--fs-xl)/1.2 var(--font-sans);
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+        border: 4px dashed var(--accent);
+        pointer-events: none;
+        z-index: calc(var(--z-skip) + 1);
+      }`;
+
 /** TOKENS plus MapLibre's controls in dark mode, for pages with a map. */
 export const MAP_TOKENS = TOKENS + MAP_CONTROLS_DARK;
 

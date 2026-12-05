@@ -34,9 +34,9 @@ export const FOOTER_GROUPS = [
     title: 'Take part',
     links: [
       ['Add a map', '/preview'],
-      ['Request a layer', '/docs#request'],
-      ['Support layers', '/docs#support'],
-      ['Grants', '/docs#grants'],
+      ['Request a layer', '/take-part#request'],
+      ['Support layers', '/take-part#support'],
+      ['Grants', '/take-part#grants'],
     ],
   },
   {

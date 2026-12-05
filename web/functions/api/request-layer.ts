@@ -1,8 +1,8 @@
 // POST /api/request-layer: the one form on /docs for three kinds of message (owner, 2026-12-04):
-//   new      a layer bharatlas does not have (docs#request). Free: the owner checks an open source allows any use.
-//   support  one or more current layers (docs#support): Rs 1,000 a layer for a year, credited "Supported by
+//   new      a layer bharatlas does not have (/take-part#request). Free: the owner checks an open source allows any use.
+//   support  one or more current layers (/take-part#support): Rs 1,000 a layer for a year, credited "Supported by
 //            <name>"; any number of supporters per layer. layers lists their ids.
-//   grant    an institution funding maintainership or development (docs#grants): what, and the organisation.
+//   grant    an institution funding maintainership or development (/take-part#grants): what, and the organisation.
 // Saved with a reference, or refused with nothing kept. Nothing is paid here: the owner writes back by email
 // (the ops dashboard lists what waits). The email is for that reply only, never sent back or shown, and is
 // cleared 12 months after the message (CI housekeeping).

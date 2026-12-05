@@ -11,6 +11,7 @@ export const STATIC_PAGES = [
   { loc: SITE_ORIGIN + '/layers', changefreq: 'weekly', priority: '0.9' },
   { loc: SITE_ORIGIN + '/about', changefreq: 'monthly', priority: '0.8' },
   { loc: SITE_ORIGIN + '/preview', changefreq: 'monthly', priority: '0.8' },
+  { loc: SITE_ORIGIN + '/take-part', changefreq: 'monthly', priority: '0.7' },
   { loc: SITE_ORIGIN + '/docs', changefreq: 'monthly', priority: '0.7' },
   { loc: SITE_ORIGIN + '/mcp', changefreq: 'monthly', priority: '0.7' },
   { loc: SITE_ORIGIN + '/releases', changefreq: 'monthly', priority: '0.5' },

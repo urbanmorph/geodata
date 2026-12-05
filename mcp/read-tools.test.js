@@ -238,7 +238,7 @@ test("list_layers keeps a requested layer's credit", () => {
 
 test("a search that finds nothing offers a filled-in request link", () => {
   const out = shapeReadResult("list_layers", { data: [], total: 0 }, { q: "anganwadi centres pune" });
-  assert.equal(out.request_layer.url, "https://bharatlas.com/docs?q=anganwadi+centres+pune#request");
+  assert.equal(out.request_layer.url, "https://bharatlas.com/take-part?q=anganwadi+centres+pune#request");
   assert.match(out.request_layer.note, /open/i);
   assert.equal("request_layer" in shapeReadResult("list_layers", { data: [{ id: "a" }] }, { q: "x" }), false);
   assert.equal("request_layer" in shapeReadResult("list_layers", { data: [] }, {}), false);

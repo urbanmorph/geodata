@@ -553,7 +553,7 @@ const withoutTimings = (r) => {
   return out;
 };
 
-/** The /docs request form (reads ?q=, capped at 200) and the Contribute page (reads ?name=, its name field
+/** The /take-part request form (reads ?q=, capped at 200) and the Contribute page (reads ?name=, its name field
  *  holds 120), each filled with a search that found nothing. Only the search goes in the links, never anything
  *  about the user. */
 const REQUEST_Q_MAX = 200;
@@ -562,7 +562,7 @@ export function requestLayerLink(q) {
   const what = String(q || "").trim();
   if (!what) return null;
   return {
-    url: `https://bharatlas.com/docs?${new URLSearchParams({ q: what.slice(0, REQUEST_Q_MAX) })}#request`,
+    url: `https://bharatlas.com/take-part?${new URLSearchParams({ q: what.slice(0, REQUEST_Q_MAX) })}#request`,
     contribute_url: `https://bharatlas.com/preview?${new URLSearchParams({ name: what.slice(0, CONTRIBUTE_NAME_MAX).trim() })}`,
     note: "No layer matched. If the user needs one, offer both links once and let them choose. url opens the Request a layer form with the search filled in: requests are free, and bharatlas replies within 7 days to say whether it can be built. contribute_url opens the Contribute page, for a user who already has the data: their file is checked, credited to them, and published after review. Never send anything yourself: the user opens a link, checks it and sends it.",
   };
