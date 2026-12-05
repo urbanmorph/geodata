@@ -1,5 +1,5 @@
 // SQL for the public submissions API (/api/v1/submissions[/<id>]). Votes live
-// in submission_ratings (migration 0004), so useful_count is counted there;
+// in layer_votes as layer c_<id> (migration 0024), so useful_count is counted there;
 // there is no useful_count column. tests/submissions-sql.test.ts runs these
 // against a database built from the migrations.
 
@@ -8,7 +8,7 @@ export const SUBMISSION_ID = /^[A-Za-z0-9_-]{8,16}$/;
 
 const COLUMNS = `id, created_at, name, description, category, license, attribution,
   source_url, data_year, format, bytes, feature_count, geometry_types,
-  (SELECT COUNT(*) FROM submission_ratings r WHERE r.submission_id = submissions.id AND r.vote = 1) AS useful_count`;
+  (SELECT COUNT(*) FROM layer_votes v WHERE v.layer_id = 'c_' || submissions.id) AS useful_count`;
 
 export type SubmissionSort = 'useful' | 'newest';
 

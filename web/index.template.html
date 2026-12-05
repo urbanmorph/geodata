@@ -431,6 +431,45 @@
       .about-panel__dl { display: grid; gap: var(--sp-0-5); margin: 0 calc(var(--sp-2-5) * -1); }
       .about-panel__usage { margin: calc(var(--sp-1) * -1) 0 var(--sp-2-5); font: 600 var(--fs-sm) var(--font-mono); color: var(--brand-green); }
       .dl-rec { margin-left: var(--sp-1-5); font: 600 var(--fs-xs) var(--font-mono); font-style: normal; color: var(--brand-green); }
+      /* Useful and Report a problem (layer-feedback.ts): people judge the layer. */
+      .about-panel__feedback { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2-5); margin: 0 0 var(--sp-3-5); }
+      .about-panel__feedback .btn { min-height: 44px; padding: 0 var(--sp-4); font-size: var(--fs-base); }
+      .about-panel__feedback .btn[aria-pressed="true"] { background: var(--land); border-color: var(--brand-green); }
+      .about-panel__count { font-variant-numeric: tabular-nums; }
+      .about-panel__problems { flex: 1 0 100%; margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+      /* The report form opens over the map like the About panel (left drawer; bottom sheet on phones),
+         leaving the map free to tap for the pin. */
+      .report-form {
+        position: absolute; top: 0; left: 0; bottom: 0; z-index: calc(var(--z-map-ui) + 2);
+        width: min(380px, 92vw); overflow-y: auto; padding: var(--sp-4-5) var(--sp-5) var(--sp-6);
+        background: var(--bg-elevated); border-right: var(--border-edge); color: var(--fg);
+      }
+      .report-form__title { margin: 0 var(--tap) var(--sp-1) 0; font-size: var(--fs-xl); font-weight: 850; line-height: 1.2; }
+      .report-form__layer { margin: 0 0 var(--sp-4); font-size: var(--fs-sm); color: var(--muted); }
+      .report-form__field { display: block; margin: 0 0 var(--sp-4); padding: 0; border: 0; font-weight: 650; font-size: var(--fs-base); }
+      .report-form__field legend { padding: 0; font-weight: 650; }
+      .report-form__hint { display: block; font-weight: 400; font-size: var(--fs-xs); color: var(--muted); }
+      .report-form textarea, .report-form input[type="email"] {
+        display: block; width: 100%; box-sizing: border-box; margin-top: var(--sp-1); min-height: 44px; padding: var(--sp-2-5) var(--sp-3);
+        font: inherit; font-weight: 400; font-size: var(--fs-md); color: var(--fg); background: var(--bg); border: var(--border-strong); border-radius: var(--radius-sm);
+      }
+      .report-form textarea { min-height: 96px; resize: vertical; }
+      .report-form__pin .btn { min-height: 44px; padding: 0 var(--sp-3-5); font-size: var(--fs-sm); margin: var(--sp-1) var(--sp-1) 0 0; }
+      .report-form__pin-status { margin: var(--sp-1) 0 0; font: var(--fs-sm) var(--font-mono); color: var(--fg); font-weight: 400; }
+      .report-form__captcha { margin: 0 0 var(--sp-3); min-height: 0; }
+      .report-form__status { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); }
+      .report-form__status[data-state="error"] { color: var(--err); }
+      .report-form__status[data-state="ok"] { color: var(--brand-green); font-weight: 650; }
+      /* Asked once per layer after a download: a small note over the map that never blocks it. */
+      .fb-toast {
+        position: absolute; left: 50%; bottom: var(--sp-5); transform: translateX(-50%); z-index: calc(var(--z-map-ui) + 3);
+        width: min(440px, calc(100% - 24px)); box-sizing: border-box; padding: var(--sp-3) var(--sp-4);
+        background: var(--bg-elevated); color: var(--fg); border: var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow);
+      }
+      .fb-toast__text { margin: 0 0 var(--sp-2); font-size: var(--fs-base); }
+      .fb-toast__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+      .fb-toast__actions .btn { min-height: 44px; padding: 0 var(--sp-4); font-size: var(--fs-base); }
+      .fb-toast__close { margin-left: auto; min-height: 44px; min-width: 44px; padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-sm); text-decoration: underline; cursor: pointer; }
       .about-panel .ward-index { width: 100%; margin-top: var(--sp-4); border-collapse: collapse; font-size: var(--fs-sm); }
       .about-panel .ward-index caption { text-align: left; font-size: var(--fs-xs); color: var(--muted); padding-bottom: var(--sp-1-5); }
       .about-panel .ward-index th, .about-panel .ward-index td { text-align: left; padding: var(--sp-1-5) var(--sp-2); border-top: var(--border-line); vertical-align: top; }
@@ -592,6 +631,12 @@
            seats it flush on the toolbar. (Using var(--map-toolbar-h) here would
            double-count that reservation and leave a ~60px gap — unlike the
            popover, which is position:fixed against the viewport.) */
+        .report-form {
+          top: auto; right: 0; width: 100%; height: 60vh;
+          border-right: none; border-top: var(--border-line);
+          border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,0.10); z-index: calc(var(--z-sheet) + 1);
+        }
+        .fb-toast { bottom: var(--sp-3); }
         .about-panel {
           top: auto; right: 0; width: 100%; height: 52vh;
           border-right: none; border-top: var(--border-line);
@@ -880,7 +925,7 @@
 
     <!-- FOOTER -->
 
-    <div id="map-overlay" role="dialog" aria-modal="true" aria-labelledby="map-title" tabindex="-1" aria-hidden="true">
+    <div id="map-overlay" role="dialog" aria-modal="true" aria-labelledby="map-title" tabindex="-1" aria-hidden="true" data-turnstile-sitekey="<!-- TURNSTILE_SITEKEY -->">
       <header class="map-bar">
         <!-- MAP_BRAND -->
         <span class="map-title" id="map-title">map</span>

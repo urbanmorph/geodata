@@ -8,6 +8,7 @@ import { escapeHtml as esc, fmtDate } from '../../shared/format.mjs';
 import { buildWardTable, type WardIndex } from '../functions/lib/view-dataset';
 import { licenceBadgeHtml, layerIsNonCommercial } from '../../shared/licences.mjs';
 import { requestedByAboutHtml, supportedByAboutHtml, supportLinkHtml } from '../../shared/requested-by.mjs';
+import { feedbackHtml } from './layer-feedback';
 
 type Fmt = { url: string; bytes: number } | null | undefined;
 export type AboutLayer = {
@@ -50,6 +51,8 @@ export function aboutLayerHtml({ layer, meta, heading, wardIndex }: {
     requestedByAboutHtml(layer) +
     supportedByAboutHtml(layer) +
     (desc ? `<p class="about-panel__desc">${esc(desc)}</p>` : '') +
+    // Useful and Report a problem (layer-feedback.ts): filled and wired by map.ts when the panel first shows.
+    feedbackHtml() +
     (downloads ? `<h3 class="about-panel__h">Download</h3><div class="about-panel__dl">${downloads}</div>` : '') +
     supportLinkHtml(layer) +
     // Its own slot: the ward list arrives later and fills just this (focus stays put).

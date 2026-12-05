@@ -13,3 +13,7 @@ export declare function requestedByAboutHtml(layer: RequestedLayer | null | unde
 export declare function requestedLayersThatAreNonCommercial(layers: RequestedLayer[] | null | undefined): string[];
 export declare function requestedStripHtml(layers: RequestedLayer[] | null | undefined, labelOf?: (l: RequestedLayer) => string, now?: Date): string;
 export declare function requestedFirst(levels: string[], byLevel: Record<string, RequestedLayer[]>, now?: Date): string[];
+export declare const CONTRIBUTE_URL: string;
+export declare function contributeUrl(q: string | null | undefined): string;
+export declare function contributeNameFrom(search: string): string;
+export declare function noMatchOffers(q: string | null | undefined): { href: string; label: string; hint: string }[];

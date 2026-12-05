@@ -415,10 +415,9 @@ function fetchCommunitySubmissions() {
       `${wranglerPrefix} d1 execute geodata-submissions --${COMMUNITY_SCOPE} --json --command "${
         'SELECT s.id, s.name, s.description, s.category, s.attribution, s.is_original, ' +
         's.format, s.bytes, s.feature_count, s.r2_key, s.created_at, s.collection_id, ' +
-        "COALESCE(SUM(CASE WHEN r.vote = 1 THEN 1 ELSE 0 END), 0) AS up_count, " +
-        "COALESCE(SUM(CASE WHEN r.vote = -1 THEN 1 ELSE 0 END), 0) AS down_count " +
-        'FROM submissions s LEFT JOIN submission_ratings r ON r.submission_id = s.id ' +
-        "WHERE s.status='accepted' GROUP BY s.id ORDER BY s.created_at DESC LIMIT 200"
+        // Useful votes are the layer's: layer_votes, layer id c_<id> (migration 0024).
+        "(SELECT COUNT(*) FROM layer_votes v WHERE v.layer_id = 'c_' || s.id) AS up_count, 0 AS down_count " +
+        "FROM submissions s WHERE s.status='accepted' ORDER BY s.created_at DESC LIMIT 200"
       }"`,
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
     );
@@ -738,7 +737,11 @@ const homeDownloads = dlCounts.total;
 // API/MCP totals for the home line and the /layers block (shown once past API_SHOW_MIN).
 const apiUse = (await fetchUsageTotals()) ?? { api: 0, mcp: 0 };
 const siteUse = { downloads: homeDownloads, ...apiUse };
+// Turnstile site key: the test key locally and on pull requests; a deploy build without the real one fails here.
+// The map's problem report (layer-feedback.ts), /preview and the /docs form use it.
+const TURNSTILE_SITEKEY = turnstileSiteKey(process.env);
 const out = fillTemplate(tmpl, {
+  TURNSTILE_SITEKEY,
   REALM_GROUPS: homeRealmsHtml,
   SEO_HEAD: homeSeo,
   HEAD_ICONS,
@@ -923,9 +926,6 @@ await renderPage('about', {
     ],
   },
 }, { ATTR_LINKS: attrLinks, ABOUT_FAQ: aboutFaqHtml });
-
-// Turnstile site key: the test key locally and on pull requests; a deploy build without the real one fails here.
-const TURNSTILE_SITEKEY = turnstileSiteKey(process.env);
 
 await renderPage(
   'preview',

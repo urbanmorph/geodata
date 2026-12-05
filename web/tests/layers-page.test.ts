@@ -162,10 +162,15 @@ describe('/layers shows what the community added', () => {
     expect(at).toBeGreaterThan(layers.indexOf('id="requested"'));
     expect(at).toBeLessThan(layers.indexOf('id="catalog-grid"'));
     const strip = layers.slice(at, layers.indexOf('</section>', at));
-    // the test build's community fixture (tests/fixtures/community.json): newest first
-    expect(strip.indexOf('href="/c/fixtureUnb1"')).toBeLessThan(strip.indexOf('href="/c/nL7zNStsW3"'));
-    expect(strip).toContain('Contributed by Sample ward office · Nov 2026');
-    expect(strip).toContain('href="/preview"><span class="req-strip__name">Add your map</span>');
+    // the build's community layers (the fixture in npm test, D1 otherwise), each with who and when, then the invitation
+    const items = [...strip.matchAll(/<a class="req-strip__item" href="([^"]+)">.*?<span class="req-strip__by">([^<]*)<\/span><\/a>/g)];
+    expect(items.length).toBeLessThanOrEqual(7);
+    expect(items.at(-1)![1]).toBe('/preview');
+    expect(strip).toContain('<span class="req-strip__name">Add your map</span>');
+    for (const [, href, by] of items.slice(0, -1)) {
+      expect(href).toMatch(/^\/c\/[A-Za-z0-9_-]+$/);
+      expect(by).toMatch(/^Contributed by .+ · [A-Z][a-z]{2} \d{4}$/);
+    }
   });
 });
 

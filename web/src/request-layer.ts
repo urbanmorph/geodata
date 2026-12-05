@@ -5,6 +5,7 @@
 import { SUPPORT_COST } from '../../shared/requested-by.mjs';
 import { layerIsNonCommercial } from '../../shared/licences.mjs';
 import { LEVEL_META } from '../../shared/level-meta.mjs';
+import { lazyTurnstile, notReady } from './turnstile-lazy';
 
 type Kind = 'new' | 'support' | 'grant';
 type Fields = { what: string; place: string; source: string; name: string; email: string };
@@ -61,10 +62,7 @@ export function answerText(status: number, body: { reference?: string; message?:
   return { ok: false, text: "We couldn't send your request. Please try again." };
 }
 
-/** Why the form can't send yet ('' when it can): no Turnstile token, so the server would refuse it. */
-export function notReady(token: string | null): string {
-  return token ? '' : 'The verification check is still loading. Try again in a moment.';
-}
+export { notReady };
 
 function wire(): void {
   const form = document.querySelector<HTMLFormElement>('#request-form');
@@ -125,25 +123,12 @@ function wire(): void {
   }
   showKind();
 
-  let token: string | null = null;
-  let widget: unknown = null;
-  const renderCaptcha = () => {
-    // @ts-expect-error Cloudflare's global
-    widget = window.turnstile?.render(captcha, { sitekey: captcha.dataset.sitekey ?? '',
-      callback: (t: string) => { token = t; }, 'expired-callback': () => { token = null; } }) ?? null;
-  };
-  form.addEventListener('focusin', () => {
-    if (widget || document.querySelector('script[data-turnstile]')) return;
-    const s = document.createElement('script');
-    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    s.async = true;
-    s.dataset.turnstile = '';
-    s.onload = renderCaptcha;
-    document.head.appendChild(s);
-  });
+  const turnstile = lazyTurnstile(captcha, captcha.dataset.sitekey ?? '');
+  form.addEventListener('focusin', turnstile.load);
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const token = turnstile.token();
     const wait = notReady(token);
     if (wait) {
       status.dataset.state = 'error';
@@ -176,9 +161,7 @@ function wire(): void {
       recount();
       showKind();
     }
-    // @ts-expect-error Cloudflare's global
-    if (widget != null) window.turnstile?.reset(widget);
-    token = null;
+    turnstile.reset();
   });
 }
 

@@ -5,7 +5,7 @@
 
 import { getSubmissionForView } from '../lib/submissions';
 import { SUBMISSION_ID } from '../lib/submissions-sql';
-import { countVotes } from '../lib/ratings';
+import { COMMUNITY_PREFIX, layerFeedback } from '../lib/layer-feedback';
 import { renderViewPage } from '../lib/render-view';
 import { SECURITY_HEADERS_HTML } from '../lib/security-headers';
 import type { Env as MiddlewareEnv } from '../api/_middleware';
@@ -30,11 +30,10 @@ export const onRequestGet: PagesFunction<Env, keyof Params> = async (ctx) => {
 async function render(ctx: Parameters<PagesFunction<Env, keyof Params>>[0], id: string): Promise<Response> {
   const [submission, tally] = await Promise.all([
     getSubmissionForView(ctx.env.DB, id),
-    countVotes(ctx.env.DB, id),
+    layerFeedback(ctx.env.DB, COMMUNITY_PREFIX + id, ''),
   ]);
-  // Display count = upvotes only ("N useful"). Legacy downvote totals in
-  // pre-existing rows are intentionally ignored — see task #61.
-  const ratingsCount = tally.up;
+  // "N useful": the layer's votes (layer_votes, shared with its map's About panel).
+  const ratingsCount = tally.useful;
 
   if (!submission) {
     return notFoundResponse(ctx, NOT_FOUND, { 'cache-control': 'public, max-age=60' });

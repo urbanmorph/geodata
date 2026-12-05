@@ -70,6 +70,18 @@ describe('aboutLayerHtml', () => {
   });
 });
 
+describe('aboutLayerHtml: people judge the layer', () => {
+  it('has Useful and Report a problem on every layer, after the description and before the downloads', () => {
+    for (const l of [layer, { ...layer, provenance: 'community', id: 'c_abcdefgh12' }]) {
+      const html = aboutLayerHtml({ layer: l, meta, heading });
+      expect(html).toContain('data-useful');
+      expect(html).toContain('>Report a problem</button>');
+      expect(html.indexOf('data-feedback')).toBeGreaterThan(html.indexOf('about-panel__desc'));
+      expect(html.indexOf('data-feedback')).toBeLessThan(html.indexOf('about-panel__dl'));
+    }
+  });
+});
+
 describe('aboutLayerHtml: usage and downloads up front', () => {
   const html = aboutLayerHtml({ layer, meta, heading });
   it('has a usage line slot under the facts, filled live from /api/v1/usage', () => {

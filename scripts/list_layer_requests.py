@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""List what came in through the form on /docs (layer_requests in D1), newest first, for the owner to reply to.
+"""List the messages from the site (layer_requests in D1), newest first, for the owner to reply to.
 
-Three kinds: a new layer (free: check an open source allows any use), support for layers (Rs 1,000 a layer for
-a year; once paid, credit it with scripts/set_supported_by.py), or a grant or partnership. The site sends no
+Four kinds: a new layer (free: check an open source allows any use), support for layers (Rs 1,000 a layer for
+a year; once paid, credit it with scripts/set_supported_by.py), a grant or partnership (all three from the form
+on /docs), or a problem with a layer (its About panel or the MCP tool layer_feedback: the layer, an optional
+point and an optional email). The site sends no
 email; the ops dashboard lists what waits. Reply by email, then set the status ('answered' when nothing else
 applies). Reads with the deploy token in web/.dev.vars (never printed).
 
@@ -24,6 +26,7 @@ WEB = Path(__file__).resolve().parent.parent / 'web'
 STATUSES = ('new', 'answered', 'feasible', 'not_feasible', 'paid', 'published')
 SUPPORT_COST = 1000   # Rs a layer for a year (shared/requested-by.mjs SUPPORT_COST)
 DB = 'geodata-submissions'
+SITE = 'https://bharatlas.com'
 
 
 def table(rows: list[dict]) -> str:
@@ -33,6 +36,15 @@ def table(rows: list[dict]) -> str:
     out = []
     for r in rows:
         kind = r.get('kind') or 'new'
+        if kind == 'problem':   # the email is optional on a problem report, and there is no credit
+            out.append(f"{r['id']}  {r['created_at'][:16]}  [{r['status']}] problem  {r['email'] or '(no email)'}")
+            layer = r.get('layer_id') or ''
+            out.append(f"    layer: {layer}  via {r.get('channel') or 'web'}")
+            if r.get('lat') is not None and r.get('lng') is not None:
+                at = f"{r['lat']},{r['lng']}"
+                out.append(f"    point: {at}  {SITE}/view/{layer}?at={at}")
+            out.append(f"    what: {r['what']}")
+            continue
         who = (f"  organisation: {r['credit_name']}" if kind == 'grant' else
                f"  credit: {r['credit_name']}" if r['credit_name'] else '  (anonymous)')
         out.append(f"{r['id']}  {r['created_at'][:16]}  [{r['status']}] {kind}  {r['email'] or '(email deleted)'}{who}")

@@ -30,6 +30,7 @@ import { arrivalZoom, resolveLocateConfig } from './locate-config';
 // locate is tiny and folds into this already-lazy map chunk.
 import { openLocate, closeLocate } from './locate';
 import { aboutLayerHtml, downloadListHtml, wardTableHtml, type AboutMeta } from './about-layer';
+import { askAfterDownload, closeReportForm, wireFeedback, type FeedbackLayer } from './layer-feedback';
 import { usageLine, type Usage } from '../functions/lib/usage';
 import { confirmLargeLoad, clearLargeLoad } from './large-load';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
@@ -737,7 +738,7 @@ function applyActiveFilters(
 // Header button wiring
 // ---------------------------------------------------------------------------
 
-function wireDownloadButton(layer: Layer): void {
+function wireDownloadButton(layer: Layer, heading: LayerHeading): void {
   const btn = document.getElementById('map-download') as HTMLButtonElement | null;
   const popover = document.getElementById('map-download-popover');
   if (!btn || !popover) return;
@@ -758,6 +759,7 @@ function wireDownloadButton(layer: Layer): void {
       <span class="map-popover__fmt">Export image (PNG)</span>
       <span class="map-popover__hint">current viewport, your active base map</span>
     </button>`;
+  askOnDownload(popover, { id: layer.id, title: heading.title });
   const copyBtn = popover.querySelector<HTMLButtonElement>('[data-action="copy-embed"]');
   const exportBtn = popover.querySelector<HTMLButtonElement>('[data-action="export-png"]');
   copyBtn?.addEventListener('click', async (e) => {
@@ -1067,6 +1069,12 @@ function wireLocateButton(
   };
 }
 
+/** After a download from `root` (the About panel or the Download menu), ask once whether the layer was useful.
+ *  On the links themselves: the Download menu outlives a layer, its links do not. */
+function askOnDownload(root: HTMLElement, layer: FeedbackLayer): void {
+  for (const a of root.querySelectorAll('a[download]')) a.addEventListener('click', () => askAfterDownload(layer, () => map));
+}
+
 // "About this layer": the answer, licence, downloads and (ward maps) the ward
 // list, in a left drawer on desktop and a bottom sheet on phones. Opens by
 // default on wide screens so the page leads with the answer; the ward list is
@@ -1085,6 +1093,8 @@ function wireAboutButton(layer: Layer, levelMeta: AboutMeta, heading: LayerHeadi
   panel.innerHTML = `<button type="button" class="about-panel__close" aria-label="Close">×</button>` +
     aboutLayerHtml({ layer, meta: levelMeta, heading });
   panel.querySelector('.about-panel__close')?.addEventListener('click', () => dispatchOverlay({ type: 'close' }));
+  const fbLayer = { id: layer.id, title: heading.title };
+  askOnDownload(panel, fbLayer);
   container.appendChild(panel);
   // The usage line and the ward list are fetched the first time the panel shows
   // (closed by default on phones and narrow screens, where many never open it).
@@ -1103,6 +1113,8 @@ function wireAboutButton(layer: Layer, levelMeta: AboutMeta, heading: LayerHeadi
           if (u && el) { el.textContent = usageLine(u); el.hidden = false; }
         })
         .catch(() => {});
+      // Useful (its count and this person's vote), Report a problem, and how many problems are open.
+      void wireFeedback(panel, fbLayer, () => map);
       // Fills only the ward slot: re-rendering the panel would drop the reader's focus.
       fetchWardIndex(layer.id).then((idx) => {
         const slot = panel.querySelector<HTMLElement>('[data-ward-slot]');
@@ -1128,6 +1140,7 @@ function wireAboutButton(layer: Layer, levelMeta: AboutMeta, heading: LayerHeadi
 export async function openLayer(layerId: string, opts: { titleEl: HTMLElement }) {
   const gen = opens.next();
   resetOverlays();
+  closeReportForm();
   const container = document.getElementById('map')!;
   container.innerHTML = '';
   if (map) {
@@ -1185,7 +1198,7 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
     setMapTitle(opts.titleEl, heading);
 
     wireFilterButton(layer).catch((e) => console.warn('wireFilterButton failed', e));
-    wireDownloadButton(layer);
+    wireDownloadButton(layer, heading);
     wireBasemapButton();
     currentLayerLevel = layer.level;
     wireLocateButton(layer, levelMeta);
@@ -1224,6 +1237,7 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
 
 export function closeLayer() {
   clearLargeLoad(document);
+  closeReportForm();
   opens.next(); // an open still in flight stops at its next step
   if (map) {
     map.remove();
@@ -1247,6 +1261,8 @@ export function closeLayer() {
 /** Escape: close what is open on the map (a popover, sheet, the filter panel or the
  *  large-load card) and say so; false when nothing was, so the map itself closes. */
 export function closeTopSurface(): boolean {
+  // The problem report form sits over the map, outside the overlay states.
+  if (closeReportForm()) return true;
   if (overlayState.active === 'filter') {
     // The panel's own close: hides it on desktop too, and keeps the filter.
     const close = document.querySelector<HTMLButtonElement>('.filter-panel__close');

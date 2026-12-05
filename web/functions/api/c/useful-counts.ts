@@ -1,5 +1,5 @@
-// GET /api/c/useful-counts — bulk up-vote tally for every community
-// submission. Client patches the prerendered 👍 counts on the home grid
+// GET /api/c/useful-counts — bulk useful tally for every community
+// submission (layer_votes, layer id c_<id>). Client patches the prerendered 👍 counts on the home grid
 // in-place so they're always current (no catalog.json drift), mirroring
 // the /api/dl/counts pattern.
 //
@@ -8,10 +8,11 @@
 // entries as 0 (the baked default). A D1 failure is a 503.
 
 import type { Env } from '../_middleware';
-import { countAllUpVotes } from '../../lib/ratings';
+import { COMMUNITY_PREFIX, usefulCounts } from '../../lib/layer-feedback';
 import { json } from '../../lib/http';
 import { CACHE_CONTROL, cachedLive } from '../../lib/edge-cache';
 
 export const onRequestGet: PagesFunction<Env> = (ctx) =>
   cachedLive(ctx, async () =>
-    json(200, Object.fromEntries(await countAllUpVotes(ctx.env.DB)), { 'cache-control': CACHE_CONTROL.live }));
+    json(200, Object.fromEntries([...await usefulCounts(ctx.env.DB, COMMUNITY_PREFIX)]
+      .map(([layer, n]) => [layer.slice(COMMUNITY_PREFIX.length), n])), { 'cache-control': CACHE_CONTROL.live }));
