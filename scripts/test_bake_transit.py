@@ -559,12 +559,13 @@ def test_a_station_two_systems_share_is_one_row_per_mode():
                                                           ('rrts', 'Delhi-Meerut RRTS (Namo Bharat)')]
 
 
-def test_a_requested_layer_refuses_a_non_commercial_source():
+def test_a_stop_layer_refuses_a_non_commercial_source_because_its_label_is_fixed():
+    # The label (OSM_LICENCE) is fixed, so any stop layer, requested or not, stops on a non-commercial row.
     ok = [{'source': 'a', 'source_licence': 'ODbL-1.0'}, {'source': 'b', 'source_licence': 'GODL-India'}]
-    b.refuse_non_commercial_sources('transit_stops', ok)
-    with pytest.raises(b.pipeline.RequestedLayerNotOpen):
-        b.refuse_non_commercial_sources('transit_stops', [*ok, {'source': 'c', 'source_licence': 'CC-BY-NC-4.0'}])
-    b.refuse_non_commercial_sources('ferry_stops', [{'source': 'c', 'source_licence': 'CC-BY-NC-4.0'}])  # not requested
+    for lid in ('transit_stops', 'ferry_stops', 'intercity_bus_stands'):
+        b.refuse_non_commercial_sources(lid, ok)
+        with pytest.raises(ValueError, match='non-commercial'):
+            b.refuse_non_commercial_sources(lid, [*ok, {'source': 'c', 'source_licence': 'CC-BY-NC-4.0'}])
 
 
 def test_only_transit_stops_is_requested_by_altmo():

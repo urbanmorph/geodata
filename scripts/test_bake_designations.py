@@ -107,7 +107,7 @@ def test_the_transcribed_lists_match_their_source(layer_id):
             assert r['district'] in text, r['district']
 
 
-def test_every_layer_has_a_source_label_and_no_requested_layer_is_non_commercial():
+def test_every_layer_has_a_source_label_and_an_open_licence():
     for layer_id in d.LAYERS:
         assert layer_id in d.SOURCES and layer_id in d.LABEL and layer_id in d.TAGS and layer_id in d.TILE_FIELDS
         assert 'NC' not in d.SOURCES[layer_id][2]

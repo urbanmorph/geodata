@@ -353,7 +353,7 @@ export function renderNav(activeKey, { installScript = true, trail = [] } = {}) 
           (l) =>
             `<a href="${l.href}"${current(l.keys, activeKey)}>${l.label}</a>`,
         ).join('\n        ')}
-        <a class="nav-cta" href="/preview"${current(['preview'], activeKey)}>Add a map</a>
+        <a class="nav-cta" href="/take-part"${current(['take-part', 'preview'], activeKey)}>Take part</a>
       </nav>
       <button type="button" id="install-app" class="install-app" hidden>Install app</button>
     </header>${trail.length ? `\n    ${breadcrumbsHtml(trail)}` : ''}

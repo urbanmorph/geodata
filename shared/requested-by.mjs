@@ -5,9 +5,9 @@
 // A requested layer: someone asked for it, bharatlas curated it, and it is open to everyone. The list row says
 // "Requested by <name>"; the About panel says "Curated by bharatlas at the request of <name>". Every
 // non-community layer is curated by bharatlas, so a layer no one requested carries no credit line at all.
-// Requested and supported layers are open to everyone for any use, so they never use sources licensed for
-// non-commercial use only: requestedLayersThatAreNonCommercial and creditedLayersThatAreNotOpen are the checks
-// (catalog test, and the pipeline refuses to register one).
+// A requested layer follows the usual licence policy (requests are free, owner 2026-12-05): it may be
+// non-commercial, labelled like any other. A supported layer is open for any use and curated:
+// supportedLayersThatAreNotOpen is the check (catalog test, and the pipeline refuses to register one).
 import { escapeHtml as esc } from './format.mjs';
 import { layerIsNonCommercial } from './licences.mjs';
 
@@ -137,17 +137,10 @@ export function requestedFirst(levels, byLevel, now = new Date()) {
   return [...levels.filter(asked), ...levels.filter((lvl) => !asked(lvl))];
 }
 
-/** Ids of requested layers that are non-commercial (licence or flag): must always be empty. */
-export function requestedLayersThatAreNonCommercial(layers) {
-  return (layers || []).filter((l) => requestedBy(l) && layerIsNonCommercial(l)).map((l) => l.id);
-}
-
-/** Ids of requested or supported layers (any term, past or present) that are non-commercial or a community
- *  layer: must always be empty. Paid credit needs sources that allow any use, and a community layer belongs
- *  to its author. */
-export function creditedLayersThatAreNotOpen(layers) {
-  const credited = (l) => str(l?.requested_by?.name) ||
-    (Array.isArray(l?.supported_by) && l.supported_by.some((x) => str(x?.name)));
-  return (layers || []).filter((l) => credited(l) && (layerIsNonCommercial(l) || l.provenance === 'community'))
+/** Ids of supported layers (any term, past or present) that are non-commercial or a community layer: must
+ *  always be empty. Support needs sources that allow any use, and a community layer belongs to its author. */
+export function supportedLayersThatAreNotOpen(layers) {
+  const supported = (l) => Array.isArray(l?.supported_by) && l.supported_by.some((x) => str(x?.name));
+  return (layers || []).filter((l) => supported(l) && (layerIsNonCommercial(l) || l.provenance === 'community'))
     .map((l) => l.id);
 }

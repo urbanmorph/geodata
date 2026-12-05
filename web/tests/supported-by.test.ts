@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   supportedBy, requestedByTagHtml, supportedByAboutHtml, requestedStripHtml, requestedFirst, supportLinkHtml,
-  creditedLayersThatAreNotOpen,
+  supportedLayersThatAreNotOpen,
 } from '../../shared/requested-by.mjs';
 import catalog from '../../catalog.json';
 
@@ -51,19 +51,19 @@ describe('the credit', () => {
   });
 });
 
-describe('only open, curated layers can be credited', () => {
-  it('flags a requested or supported layer that is non-commercial or a community layer', () => {
-    expect(creditedLayersThatAreNotOpen([
+describe('only open, curated layers can be supported', () => {
+  it('flags a supported layer that is non-commercial or a community layer, not a requested one', () => {
+    expect(supportedLayersThatAreNotOpen([
       wards,
       { id: 'nc', licence: 'CC-BY-NC-4.0', supported_by: [{ name: 'A', until: '2027-01-01' }] },
       { id: 'c_x', provenance: 'community', licence: 'CC0-1.0', supported_by: [{ name: 'A', until: '2020-01-01' }] },
       { id: 'r_nc', licence: 'CC-BY-4.0', non_commercial: true, requested_by: { name: 'B' } },
       { id: 'free', licence: 'CC-BY-NC-4.0' },
-    ])).toEqual(['nc', 'c_x', 'r_nc']);
+    ])).toEqual(['nc', 'c_x']);
   });
 
   it('holds for every layer in the catalog', () => {
-    expect(creditedLayersThatAreNotOpen((catalog as { layers: object[] }).layers)).toEqual([]);
+    expect(supportedLayersThatAreNotOpen((catalog as { layers: object[] }).layers)).toEqual([]);
   });
 });
 

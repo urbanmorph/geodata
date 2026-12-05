@@ -7,7 +7,7 @@ Each Rs 1,000 supports one layer for a year, and any number of people can suppor
 year ends: until is its last day, an Indian date, by default a year from today. The credit drops off by itself
 after: at once on the map's About panel; on /layers at the next deploy; in the API within two days (its answers
 are cached a day, then served stale for up to a day). To end it everywhere at once, remove it here and deploy.
-Only an open, curated layer can be supported: never a non-commercial one (requested and supported layers are
+Only an open, curated layer can be supported: never a non-commercial one (a supported layer is
 open to everyone for any use) and never a community layer (it belongs to its author). Patches catalog.json
 in place; a rebuild of the layer keeps its supporters (pipeline.upsert_layer).
 
