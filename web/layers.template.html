@@ -266,7 +266,8 @@
       .link--large .large-icon { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; color: var(--warn); }
       .btn-primary.disabled { background: transparent; color: var(--muted); border: var(--border-dashed); cursor: not-allowed; }
 
-      .dl-inline { --dl-gap: var(--sp-4); display: inline-flex; gap: var(--dl-gap); align-items: center; font-size: var(--fs-sm); color: var(--muted); }
+      /* Wraps on a phone: three formats with sizes are wider than 360 px. */
+      .dl-inline { --dl-gap: var(--sp-4); display: inline-flex; flex-wrap: wrap; column-gap: var(--dl-gap); max-width: 100%; align-items: center; font-size: var(--fs-sm); color: var(--muted); }
       .dl-inline a { color: var(--fg); display: inline-flex; align-items: center; min-height: 44px; padding: var(--sp-2-5) var(--sp-1); }
       .dl-inline .size { color: var(--muted); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); margin-left: var(--sp-0-5); }
       /* The separator between formats, drawn here so no row carries it; the '' alt text keeps it out of the link's name. */
