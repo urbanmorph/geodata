@@ -33,6 +33,9 @@ export const TOKENS = `
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
   html, body { margin: 0; padding: 0; color: var(--fg); }
+  /* The notch or rounded corners in landscape (viewport-fit=cover): the page column and the header
+     keep at least this much in from each side. One value for both sides keeps the column centred. */
+  :root { --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
   /* Grid paper on the root, so it fills the window, not just body's column. */
   html {
     background: var(--bg);
@@ -67,7 +70,7 @@ export const TOKENS = `
     display: flex; align-items: center; justify-content: space-between;
     gap: var(--sp-4); flex-wrap: wrap;
     margin-inline: calc(50% - 50vw); margin-bottom: var(--sp-6);
-    padding: var(--sp-3) max(var(--sp-4), calc(50vw - var(--page-max) / 2 + var(--sp-6)));
+    padding: var(--sp-3) max(var(--sp-4), var(--safe-x), calc(50vw - var(--page-max) / 2 + var(--sp-6)));
     background: var(--bg-elevated); border-bottom: var(--border-edge);
   }
   ${WORDMARK_CSS}
@@ -168,7 +171,7 @@ export const TOKENS = `
   }
   /* Content pages: <body class="page">. One column and the survey-sheet details,
      so pages keep only what is theirs (tests/page-system.test.ts). */
-  body.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-6) 80px; line-height: 1.6; }
+  body.page { max-width: var(--page-max); margin: 0 auto; padding: 0 max(var(--sp-6), var(--safe-x)) 80px; line-height: 1.6; }
   .page main :is(p, ul, ol) { max-width: 720px; }
   /* :where() keeps these defaults below any page's own heading rules. */
   :where(.page main) h3 { margin: var(--sp-4) 0 var(--sp-1); font-size: var(--fs-md); font-weight: 750; }
@@ -211,7 +214,7 @@ export const TOKENS = `
     .install-app::before { content: ""; position: absolute; inset: -7px 0; }
   }
   @media (max-width: 640px) {
-    body.page { padding: 0 var(--sp-4) 60px; } /* = the header's 16px, so content lines up with the logo */
+    body.page { padding: 0 max(var(--sp-4), var(--safe-x)) 60px; } /* = the header's 16px, so content lines up with the logo */
     .page pre { font-size: var(--fs-xs); }
     .page th, .page td { padding: var(--sp-2) var(--sp-2-5); }
   }
@@ -250,6 +253,10 @@ export const TOKENS = `
   .prose .pairs > li:last-child { border-bottom: 0; }
   .prose .pairs > li::before { display: none; }
   .pairs .k { font-weight: 800; color: var(--fg); }
+  /* Phones: the page is the sheet; a box inside the page margin only narrows the text. */
+  @media (max-width: 640px) {
+    main.sheet { padding: 0; background: none; border: 0; }
+  }
   @media (max-width: 760px) {
     main.sheet > section { grid-template-columns: 1fr; }
     main.sheet > section > :not(h2) { grid-column: 1; }

@@ -14,6 +14,11 @@
       .answer { font-size: var(--fs-base); color: var(--muted); margin: 0 0 var(--sp-3); padding-left: var(--sp-4); border-left: 2px solid var(--line); }
       .install-box { margin: var(--sp-4) 0; }
       .install-box h3 { margin-top: 0; }
+      /* Phones: the code is its own box; the install steps drop the box around it (two boxes deep at 360 px). */
+      @media (max-width: 640px) {
+        .note.install-box { padding: 0; background: none; border: 0; }
+        .install-box + .install-box { padding-top: var(--sp-4); border-top: var(--border-line); }
+      }
     </style>
   </head>
   <body class="page">
