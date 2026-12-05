@@ -9,7 +9,7 @@ import {
 import { readFileSync, writeFileSync, existsSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { instructionsCore, readToolsFor, isReadTool, POINT_PROFILE_TOOLS, readToolRequest, shapeReadResult, toSearchParams, idSegment, pointProfilesOn, resultText, withRetry } from "./read-tools.js";
+import { instructionsCore, toolsFor, isReadTool, POINT_PROFILE_TOOLS, readToolRequest, shapeReadResult, toSearchParams, idSegment, pointProfilesOn, resultText, withRetry, FEEDBACK_TOOL, feedbackRequest } from "./read-tools.js";
 
 // The point lookups (ground_at, surface_at): offered unless BHARATLAS_POINT_PROFILES=off.
 const POINT_PROFILES = pointProfilesOn(process.env);
@@ -21,6 +21,8 @@ import { createMapBody } from "./create-map.js";
 const VERSION = "1.8.0";
 
 const API = process.env.BHARATLAS_API || "https://bharatlas.com/api/v1";
+/** The site the API belongs to: layer_feedback posts to its /api/layer-feedback. */
+const SITE = API.replace(/\/api\/v1\/?$/, "");
 
 // collect (write side): authoring over the collect REST API. The read tools
 // need no auth; the collect tools act only on maps whose share link the user
@@ -43,10 +45,10 @@ Collect (author your own map): this server also drives collect.bharatlas.com, th
 - publish submits a collect map's approved points to the bharatlas catalog FOR REVIEW; nothing is auto-approved. A bharatlas maintainer approves the submission before it goes live; the response's status is "pending" until then. Once approved it is queryable through the read tools above (list_submissions, query_layer, locate).
 - No accounts: the link is the credential. A tool that needs more than your link allows will say which link you need. create_map is optional and needs COLLECT_API_KEY (request-only); prefer creating online.`;
 
-// The ten read tools live in read-tools.js (shared with bharatlas.com/mcp);
+// The read tools and layer_feedback live in read-tools.js (shared with bharatlas.com/mcp);
 // the collect tools need the local credential store, so they are npm-only.
 const TOOLS = [
-  ...readToolsFor(POINT_PROFILES),
+  ...toolsFor(POINT_PROFILES),
   // --- collect (authoring): act only on maps whose share link you registered ---
   {
     name: "register_map",
@@ -240,6 +242,12 @@ async function handleTool(name, args) {
     return shapeReadResult(name, await callApi(req.path, req.params), args);
   }
   switch (name) {
+    // --- the user's feedback on a layer, at their word ---
+    case FEEDBACK_TOOL.name: {
+      const { path, body } = feedbackRequest(args);
+      return request("POST", SITE + path, { body });
+    }
+
     // --- collect (authoring) ---
     case "register_map": {
       const { id, token, scope, link } = parseShareLink(args.link);

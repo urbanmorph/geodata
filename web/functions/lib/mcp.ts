@@ -1,7 +1,7 @@
 // bharatlas's hosted MCP server at https://bharatlas.com/mcp: a stateless JSON-RPC
 // 2.0 endpoint over Streamable HTTP (MCP 2025-06-18), JSON responses, no sessions.
-// It offers the read tools only (mcp/read-tools.js, shared with the npm
-// package). Map authoring (collect) needs the share links the npm package keeps on
+// It offers the read tools and layer_feedback (the user's own feedback on a layer, at
+// their word) from mcp/read-tools.js, shared with the npm package. Map authoring (collect) needs the share links the npm package keeps on
 // the user's machine, so it stays there and no share token ever reaches this server.
 //
 // Tool calls run the /api/v1 handlers in-process (no fetch back to bharatlas.com)
@@ -9,8 +9,10 @@
 
 import type { Env } from '../api/_middleware';
 import {
-  instructionsCore, readToolsFor, readToolRequest, resultText, shapeReadResult, toSearchParams, POINT_PROFILE_TOOLS,
+  instructionsCore, toolsFor, readToolRequest, resultText, shapeReadResult, toSearchParams, POINT_PROFILE_TOOLS,
+  FEEDBACK_TOOL, feedbackRequest,
 } from '../../../mcp/read-tools.js';
+import { onRequestPost as layerFeedbackPost } from '../api/layer-feedback/[id]';
 import { apiLimitFor } from './api-ratelimit';
 import { json } from './http';
 import { onRequestGet as layersIndex } from '../api/v1/layers/index';
@@ -31,7 +33,7 @@ const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const SERVER_INFO = { name: 'bharatlas', title: "bharatlas: India's open geo data", version: '1.8.0' };
 const MAX_BODY = 64 * 1024;
 
-export const instructions = (pointProfiles: boolean) => `bharatlas MCP server (hosted, read-only). India's open geo data: curated layers (state to village boundaries, city wards, forests, hospitals, highways, rivers, canals, groundwater, agro-climatic zones, floods, seismic zones) plus community submissions.
+export const instructions = (pointProfiles: boolean) => `bharatlas MCP server (hosted; it reads, and sends nothing but feedback the user asks for). India's open geo data: curated layers (state to village boundaries, city wards, forests, hospitals, highways, rivers, canals, groundwater, agro-climatic zones, floods, seismic zones) plus community submissions.
 
 ${instructionsCore(pointProfiles)}
 
@@ -57,8 +59,12 @@ type Handler = (ctx: { request: Request; env: Env; params: Record<string, string
 /** An /api/v1 path pattern (one capture = the layer id) and its handler. */
 export type ApiRoute = [RegExp, Handler];
 type RateLimit = (req: Request, tool: string) => Promise<{ ok: true } | { ok: false; retryAfter: number }>;
-/** pointProfiles: offer ground_at and surface_at (lib/point-profiles.ts; on in production since MCP 1.8.0). */
-export interface McpDeps { routes: ApiRoute[]; rateLimit: RateLimit; waitUntil: WaitUntil; pointProfiles?: boolean }
+/** pointProfiles: offer ground_at and surface_at (lib/point-profiles.ts; on in production since MCP 1.8.0).
+ *  feedback: the /api/layer-feedback/<layer> POST handler (the real one unless a test stubs it). */
+export interface McpDeps {
+  routes: ApiRoute[]; rateLimit: RateLimit; waitUntil: WaitUntil; pointProfiles?: boolean;
+  feedback?: (request: Request, env: Env, layerId: string) => Promise<Response>;
+}
 
 const asHandler = (h: unknown) => h as Handler;
 export const API_ROUTES: ApiRoute[] = [
@@ -140,12 +146,13 @@ export async function handleMcp(req: Request, env: Env, deps: McpDeps): Promise<
       case 'ping':
         return ok(id, {});
       case 'tools/list':
-        return ok(id, { tools: readToolsFor(!!deps.pointProfiles) });
+        return ok(id, { tools: toolsFor(!!deps.pointProfiles) });
       case 'tools/call': {
         const name = typeof params.name === 'string' ? params.name : '';
         const args = (params.arguments ?? {}) as Record<string, unknown>;
-        if (!readToolsFor(!!deps.pointProfiles).some((t) => t.name === name)) return err(id, INVALID_PARAMS, `Unknown tool: ${name}`);
+        if (!toolsFor(!!deps.pointProfiles).some((t) => t.name === name)) return err(id, INVALID_PARAMS, `Unknown tool: ${name}`);
         if (typeof args !== 'object' || Array.isArray(args)) return err(id, INVALID_PARAMS, 'arguments must be an object');
+        if (name === FEEDBACK_TOOL.name) return ok(id, await sendFeedback(req, env, deps, args));
         return ok(id, await callTool(req, env, deps, name, args));
       }
       default:
@@ -185,6 +192,35 @@ async function callTool(req: Request, env: Env, deps: McpDeps, name: string, arg
   } catch (e) {
     console.error(`mcp tool ${name} failed:`, e instanceof Error ? e.stack || e.message : e);
     return toolText({ error: `The ${name} tool failed. Please try again.` }, true);
+  }
+}
+
+/** layer_feedback: the endpoint's POST, run in-process with the caller's address (its per-client limit is the
+ *  real client's) and the API's own limit first, as for every tool. */
+async function sendFeedback(req: Request, env: Env, deps: McpDeps, args: Record<string, unknown>) {
+  let call: ReturnType<typeof feedbackRequest>;
+  try {
+    call = feedbackRequest(args);
+  } catch (e) {
+    return toolText({ error: (e as Error).message }, true);
+  }
+  const limit = await deps.rateLimit(req, FEEDBACK_TOOL.name);
+  if (!limit.ok) return toolText({ error: `Rate limit exceeded. Try again in ${limit.retryAfter} s.` }, true);
+  const layerId = call.path.split('/').pop()!;
+  const request = new Request(new URL(call.path, req.url), {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'user-agent': HOSTED_UA, 'cf-connecting-ip': req.headers.get('cf-connecting-ip') ?? '' },
+    body: JSON.stringify(call.body),
+  });
+  try {
+    const run = deps.feedback ??
+      ((r: Request, e: Env, id: string) => layerFeedbackPost({ request: r, env: e, params: { id }, waitUntil: deps.waitUntil } as never));
+    const res = await run(request, env, layerId);
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    return res.ok ? toolText(body) : toolText({ error: body.error || `API ${res.status}` }, true);
+  } catch (e) {
+    console.error('mcp layer_feedback failed:', e instanceof Error ? e.stack || e.message : e);
+    return toolText({ error: 'The layer_feedback tool failed. Please try again.' }, true);
   }
 }
 

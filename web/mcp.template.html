@@ -92,9 +92,13 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
         <li><strong>surface_at</strong> -- what is on the ground at a point, in one call: place, land, water, hazards, protected areas, access, services</li>
 <!-- /point-profiles -->
       </ul>
+      <h2>Feedback</h2>
+      <ul>
+        <li><strong>layer_feedback</strong> -- the user's own feedback on a layer: useful, or a problem with an optional point. The assistant may ask once after answering from a layer and sends only what the user says, in their words. It reaches the same queue as the Report a problem form on each map.</li>
+      </ul>
 
       <h2 id="collect">Author your own maps (collect)</h2>
-      <p>The npm package <code>bharatlas-mcp</code> (not the hosted URL, which is read-only) also drives <a href="https://collect.bharatlas.com">collect</a>, the crowd map-capture tool. Read stays the default; authoring is opt-in per map. You <strong>create maps online</strong> at collect.bharatlas.com (no account, no key), then paste a share link into the MCP with <code>register_map</code>. The link's token scope sets what you can do:</p>
+      <p>The npm package <code>bharatlas-mcp</code> (not the hosted URL, which reads and sends only feedback the user asks for) also drives <a href="https://collect.bharatlas.com">collect</a>, the crowd map-capture tool. Read stays the default; authoring is opt-in per map. You <strong>create maps online</strong> at collect.bharatlas.com (no account, no key), then paste a share link into the MCP with <code>register_map</code>. The link's token scope sets what you can do:</p>
       <ul>
         <li><strong>view link</strong> &rarr; read / query / export that map's published points (<code>get_map</code>, <code>get_records</code>)</li>
         <li><strong>collect link</strong> &rarr; the above; field capture itself is a tap in the browser on a phone</li>

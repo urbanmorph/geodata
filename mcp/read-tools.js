@@ -19,6 +19,7 @@ const CORE = `Workflow patterns:
 - **Near a point**: nearby returns a layer's features nearest first within radius_km (default 25, max 200), with the true count inside the radius. Use it for "X near Y" once you have Y's coordinate.
 - **Requested layers**: a layer with "requested_by" was curated at an organisation's or person's request. It is open to everyone like any other layer and refreshed with its sources. Credit it as the source asks, and mention who requested it only when it helps the user. A layer with "supported_by" lists who supports its upkeep (each until their date); the same applies.
 - **No matching layer**: when list_layers (and list_submissions) find nothing for the user's need, the answer carries "request_layer": url, the Request a layer form with the search filled in, and contribute_url, the Contribute page for a user who already has the data. Offer both once, plainly, and let the user choose. Never send a request or a file yourself: the user opens the link, checks it and sends it.
+- **Feedback**: when you have answered from a layer, you may ask the user once: "Was this layer useful, or did anything look wrong?" Call layer_feedback only if the user says so, with their words as the note. Never on your own, never for every layer you read, never more than once per layer in a conversation. A problem report reaches the people who keep the layer; its answer says so.
 - **Community layers**: list_submissions returns user-contributed datasets. These work with query_layer and get_layer_schema exactly like curated layers.
 - **Downloads**: get_layer_detail returns direct URLs for the formats a layer has (parquet and pmtiles always; geojson, kml and shapefile for most).
 - **Citing**: get_layer_detail also returns "versions", the layer's dated releases, newest first. When you cite or publish a result, name the version you used by its code (e.g. bharatlas-lgd_states-2026.12) and sha256, or its w3id address. An empty list means no release yet: cite the layer's /view page and the date you read it.
@@ -329,6 +330,53 @@ const READ_NAMES = new Set(READ_TOOLS.map((t) => t.name));
 /** Is `name` one of the read tools (offered or not)? */
 export function isReadTool(name) {
   return READ_NAMES.has(name);
+}
+
+// The one tool that sends something: the user's own feedback on a layer, at their word (owner, 2026-12-05).
+// It goes to /api/layer-feedback/<layer> with channel "mcp": no Turnstile (an assistant cannot solve one), a
+// tight per-client limit, and no email (an assistant must not pass one on).
+const NOTE_MAX = 2000;
+export const FEEDBACK_TOOL = {
+  name: "layer_feedback",
+  description:
+    "Send the user's own feedback on a layer to the people who keep it: that it was useful, or a problem with it " +
+    "(a boundary drawn wrong, a renamed ward, data out of date). When you have answered from a layer, you may ask the " +
+    "user once: \"Was this layer useful, or did anything look wrong?\" Call this tool only if the user says so, with " +
+    "their words as the note. Never send feedback on your own, never for every layer you read, and never more than " +
+    "once per layer in a conversation.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      layer_id: { type: "string", description: "The layer the feedback is about (from list_layers or list_submissions; a community layer is c_<id>)" },
+      kind: { type: "string", enum: ["useful", "problem"], description: "useful: the layer helped; problem: something is wrong with it" },
+      note: { type: "string", description: `For a problem: what is wrong, in the user's words (required, at most ${NOTE_MAX} characters)` },
+      lat: { type: "number", description: "Optional: latitude of the place the problem is at" },
+      lng: { type: "number", description: "Optional: longitude of the place the problem is at" },
+    },
+    required: ["layer_id", "kind"],
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+};
+
+/** The site path and JSON body for layer_feedback; throws on what the API would refuse. */
+export function feedbackRequest(args = {}) {
+  const id = String(args.layer_id ?? "");
+  if (!/^(?:[a-z0-9_]{1,80}|c_[A-Za-z0-9_-]{8,16})$/.test(id)) throw new Error("layer_id must be a layer id from list_layers or list_submissions");
+  const path = `/api/layer-feedback/${id}`;
+  if (args.kind === "useful") return { path, body: { channel: "mcp", kind: "useful", vote: 1 } };
+  if (args.kind !== "problem") throw new Error('kind must be "useful" or "problem"');
+  const what = typeof args.note === "string" ? args.note.trim() : "";
+  if (!what) throw new Error("a problem needs a note: what is wrong, in the user's words");
+  if (what.length > NOTE_MAX) throw new Error(`the note must be at most ${NOTE_MAX} characters`);
+  const has = (v) => v !== undefined && v !== null;
+  if (has(args.lat) !== has(args.lng)) throw new Error("give both lat and lng, or neither");
+  const num = (v) => (has(v) ? Number(v) : null);
+  return { path, body: { channel: "mcp", kind: "problem", what, lat: num(args.lat), lng: num(args.lng) } };
+}
+
+/** Every tool both servers offer: the read tools, then layer_feedback. */
+export function toolsFor(pointProfiles) {
+  return [...readToolsFor(pointProfiles), FEEDBACK_TOOL];
 }
 
 /** The point lookups: built, but offered only while they are published (the API's POINT_PROFILES flag). */

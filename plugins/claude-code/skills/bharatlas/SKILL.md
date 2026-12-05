@@ -65,5 +65,6 @@ The link is the credential; a tool that needs more than your scope will tell you
 ## Tool reference
 
 **Read:** list_layers, list_categories, get_layer_schema, query_layer, locate, nearby, get_layer_detail, list_submissions.
+**Feedback:** layer_feedback, only when the user says a layer was useful or wrong, in their words; ask at most once per layer.
 
 **Author:** register_map, list_my_maps, get_map, get_records, moderate_record, import_points, edit_map, publish, create_map.

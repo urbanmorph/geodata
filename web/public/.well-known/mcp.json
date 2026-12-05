@@ -6,7 +6,7 @@
   "remote": {
     "url": "https://bharatlas.com/mcp",
     "transport": "streamable-http",
-    "tools": "read-only (the ten read tools)"
+    "tools": "the ten read tools and layer_feedback"
   },
   "server": {
     "command": "npx",
@@ -24,6 +24,7 @@
     "list_submissions",
     "ground_at",
     "surface_at",
+    "layer_feedback",
     "register_map",
     "list_my_maps",
     "get_map",

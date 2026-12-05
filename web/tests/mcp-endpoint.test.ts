@@ -72,15 +72,15 @@ describe('/mcp protocol', () => {
     expect(json.result.protocolVersion).toBe('2025-06-18');
   });
 
-  it('tools/list offers exactly the eight read tools, all marked read-only, while the point lookups are switched off', async () => {
+  it('tools/list offers the eight read tools, marked read-only, and layer_feedback, while the point lookups are switched off', async () => {
     const { json } = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const names = json.result.tools.map((t: { name: string }) => t.name);
     expect(names).toEqual([
       'list_layers', 'get_layer_schema', 'query_layer', 'locate',
-      'nearby', 'list_categories', 'get_layer_detail', 'list_submissions',
+      'nearby', 'list_categories', 'get_layer_detail', 'list_submissions', 'layer_feedback',
     ]);
     for (const t of json.result.tools) {
-      expect(t.annotations.readOnlyHint).toBe(true);
+      expect(t.annotations.readOnlyHint).toBe(t.name !== 'layer_feedback');
       expect(t.description.length).toBeGreaterThan(20);
       for (const p of Object.values(t.inputSchema.properties ?? {}) as { description?: string }[]) {
         expect(p.description, `${t.name} argument description`).toBeTruthy();
@@ -248,6 +248,40 @@ describe('/mcp tools/call', () => {
     const limit = apiRateLimit({ DB: hanging, IP_SALT: 's' } as never, (p) => { waited.push(p); });
     expect(await limit(post({}), 'locate')).toEqual({ ok: true });
     expect(waited).toHaveLength(1);
+  });
+});
+
+// layer_feedback: the user's own feedback, sent at their word to /api/layer-feedback/<layer> as channel mcp.
+// The hosted server runs that handler in-process and passes on the caller's address, so the endpoint's per-client
+// limit applies to the real client, not to the server itself.
+describe('/mcp layer_feedback', () => {
+  async function feedbackCall(args: Record<string, unknown>, answer = new Response(JSON.stringify({ reference: 'req_abcdefghij', message: 'Thanks.' }), { status: 201 })) {
+    const got: { url: string; ip: string | null; body: unknown }[] = [];
+    const feedback = async (r: Request) => { got.push({ url: r.url, ip: r.headers.get('cf-connecting-ip'), body: await r.json() }); return answer; };
+    const res = await handleMcp(post(call('layer_feedback', args)), {} as never, { routes: stubRoutes().routes, rateLimit: allow, waitUntil: () => {}, feedback });
+    return { got, json: await res.json() as Json };
+  }
+
+  it('posts a problem in the user\'s words, with the caller\'s address, and passes the answer on', async () => {
+    const { got, json } = await feedbackCall({ layer_id: 'wards_patna', kind: 'problem', note: 'Ward 59 is drawn wrong', lat: 25.61, lng: 85.14 });
+    expect(got).toEqual([{ url: `${ORIGIN}/api/layer-feedback/wards_patna`, ip: '203.0.113.9',
+      body: { channel: 'mcp', kind: 'problem', what: 'Ward 59 is drawn wrong', lat: 25.61, lng: 85.14 } }]);
+    expect(json.result.isError).toBeUndefined();
+    expect(JSON.parse(json.result.content[0].text)).toEqual({ reference: 'req_abcdefghij', message: 'Thanks.' });
+  });
+
+  it('refuses bad arguments before sending, and reports the endpoint\'s refusal as a tool error', async () => {
+    const bad = await feedbackCall({ layer_id: 'a', kind: 'problem' });
+    expect(bad.got).toEqual([]);
+    expect(bad.json.result.isError).toBe(true);
+    const limited = await feedbackCall({ layer_id: 'a', kind: 'useful' }, new Response(JSON.stringify({ error: 'too many from here; try again later' }), { status: 429 }));
+    expect(limited.json.result.isError).toBe(true);
+    expect(limited.json.result.content[0].text).toContain('too many');
+  });
+
+  it('the instructions say when to ask', async () => {
+    const { json } = await rpc({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+    expect(json.result.instructions).toContain('layer_feedback');
   });
 });
 

@@ -44,6 +44,7 @@ Add to your MCP client config:
 | **get_layer_detail** | Download URLs for the formats a layer has (parquet and pmtiles always; geojson, kml and shapefile for most), its attribution, licence and dated versions to cite |
 | **list_categories** | Browse themes with layer counts |
 | **list_submissions** | Community-contributed layers under open licenses |
+| **layer_feedback** | The user's own feedback on a layer: useful, or a problem with an optional point. The assistant may ask once after answering from a layer, and sends only what the user says |
 
 ### Point profiles
 
