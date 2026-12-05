@@ -129,8 +129,13 @@ describe('FOOTER', () => {
 });
 
 describe('a11y names', () => {
-  it('the phone menu checkbox carries its own name (a label holding only an icon gives it none)', () => {
-    expect(renderNav('home')).toMatch(/<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu"/);
+  it('the phone menu is a real button named Menu that says whether the menu is open', () => {
+    const nav = renderNav('home');
+    expect(nav).toMatch(/<button type="button" class="nav-burger" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">/);
+    expect(nav).not.toContain('type="checkbox"');
+    expect(nav).toContain('<script src="/nav-menu.js" defer></script>');
+    // and on edge-rendered pages, which skip the /src install script
+    expect(renderNav('community', { installScript: false })).toContain('<script src="/nav-menu.js" defer></script>');
   });
 
   it('the home code sample can be scrolled from the keyboard', () => {

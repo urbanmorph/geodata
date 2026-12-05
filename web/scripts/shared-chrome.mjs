@@ -91,19 +91,18 @@ export const TOKENS = `
   }
   .site-nav a.nav-cta:hover, .site-nav a.nav-cta[aria-current] { background: var(--accent-fill); color: var(--on-accent-fill); text-decoration: none; }
   .site-nav a[aria-current]:not(.nav-cta) { box-shadow: inset 0 -3px 0 var(--accent-fill); }
-  /* mobile hamburger (CSS-only, checkbox toggle) */
-  .nav-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  /* Phone menu button (public/nav-menu.js sets aria-expanded): ☰ closed, ✕ open. */
   .nav-burger {
     display: none; align-items: center; justify-content: center;
-    min-width: 44px; min-height: 44px; font-size: var(--fs-xl); line-height: 1;
-    color: var(--fg); cursor: pointer; border: var(--border-line); border-radius: var(--radius-md);
+    min-width: 44px; min-height: 44px; padding: 0; font: inherit; font-size: var(--fs-xl); line-height: 1;
+    color: var(--fg); background: none; cursor: pointer; border: var(--border-line); border-radius: var(--radius-md);
   }
-  .nav-toggle:focus-visible ~ .nav-burger { outline: var(--border-focus); outline-offset: 2px; }
+  .nav-burger[aria-expanded="true"] .nav-burger__open, .nav-burger:not([aria-expanded="true"]) .nav-burger__close { display: none; }
   @media (max-width: 640px) {
     .site-header { gap: var(--sp-2); margin-bottom: var(--sp-4); }
     .nav-burger { display: inline-flex; }
     .site-nav { display: none; flex-direction: column; align-items: stretch; gap: 0; width: 100%; margin-top: var(--sp-2); }
-    .nav-toggle:checked ~ .site-nav { display: flex; }
+    .nav-burger[aria-expanded="true"] ~ .site-nav { display: flex; }
     .site-nav a { width: 100%; padding: var(--sp-3) var(--sp-1); min-height: 48px; border-top: var(--border-line); }
     .site-nav a.nav-cta { border-radius: 0; border-width: 1px 0 0; padding: var(--sp-3) var(--sp-1); }
   }
@@ -335,8 +334,7 @@ export function renderNav(activeKey, { installScript = true, trail = [] } = {}) 
   return `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       ${wordmarkHtml({ tagline: "India's open atlas" })}
-      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu" />
-      <label for="nav-toggle" class="nav-burger" aria-hidden="true">☰</label>
+      <button type="button" class="nav-burger" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span class="nav-burger__open" aria-hidden="true">☰</span><span class="nav-burger__close" aria-hidden="true">✕</span></button>
       <nav class="site-nav" id="site-nav" aria-label="Primary">
         ${NAV_LINKS.map(
           (l) =>
@@ -345,7 +343,8 @@ export function renderNav(activeKey, { installScript = true, trail = [] } = {}) 
         <a class="nav-cta" href="/preview"${current(['preview'], activeKey)}>Add a map</a>
       </nav>
       <button type="button" id="install-app" class="install-app" hidden>Install app</button>
-    </header>${trail.length ? `\n    ${breadcrumbsHtml(trail)}` : ''}${installScript ? '\n    <script type="module" src="/src/install.ts"></script>' : ''}`;
+    </header>${trail.length ? `\n    ${breadcrumbsHtml(trail)}` : ''}
+    <script src="/nav-menu.js" defer></script>${installScript ? '\n    <script type="module" src="/src/install.ts"></script>' : ''}`;
 }
 
 // One footer for every surface (shared/footer.mjs).
