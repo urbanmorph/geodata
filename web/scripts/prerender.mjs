@@ -29,7 +29,7 @@ import { ogImage } from './og-image-url.mjs';
 import { seoHead, crumbs, HEAD_ICONS } from './seo-head.mjs';
 import { fetchUsageTotals, usageBlockHtml, homeUsageSuffix } from './usage-totals.mjs';
 import { docsStats, layerTotal } from './docs-stats.mjs';
-import { renderCommunityActions, channelOf, CHANNEL_LABEL } from './community-card.mjs';
+import { renderCommunityActions, channelOf, CHANNEL_LABEL, communityStripHtml } from './community-card.mjs';
 import { expandAliases, buildBodyHaystack } from '../src/search-aliases.mjs';
 import { publicCatalogJson } from './public-catalog.mjs';
 import { availableDownloads } from '../src/format-hints.ts';
@@ -783,6 +783,7 @@ await writeFile(
     THEME_TOTAL: String(sectionCats.length),
     USAGE_BLOCK: usageBlockHtml(siteUse),
     REQUESTED: requestedStripHtml([...curatedById.values()], (l) => LEVEL_META[l.level]?.label || l.id),
+    COMMUNITY_STRIP: communityStripHtml(community),
   }))),
 );
 await writeFile(resolve(WEB, 'public', 'layer-index.json'), JSON.stringify(layerIndex));

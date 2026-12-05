@@ -156,6 +156,19 @@ describe('/layers puts requested layers first', () => {
   });
 });
 
+describe('/layers shows what the community added', () => {
+  it('lists the newest community layers under the requested ones, with an "Add your map" card', () => {
+    const at = layers.indexOf('id="community"');
+    expect(at).toBeGreaterThan(layers.indexOf('id="requested"'));
+    expect(at).toBeLessThan(layers.indexOf('id="catalog-grid"'));
+    const strip = layers.slice(at, layers.indexOf('</section>', at));
+    // the test build's community fixture (tests/fixtures/community.json): newest first
+    expect(strip.indexOf('href="/c/fixtureUnb1"')).toBeLessThan(strip.indexOf('href="/c/nL7zNStsW3"'));
+    expect(strip).toContain('Contributed by Sample ward office · Nov 2026');
+    expect(strip).toContain('href="/preview"><span class="req-strip__name">Add your map</span>');
+  });
+});
+
 describe('/layers weight', () => {
   it('filters from /layer-index.json: rows carry no search haystacks or unused data-*', () => {
     expect(read('src/layers.ts')).toContain('fetchLayerIndex(');
