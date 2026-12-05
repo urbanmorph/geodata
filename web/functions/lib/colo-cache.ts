@@ -11,6 +11,7 @@
 // is a miss: the cache can make an answer faster, never later.
 import { defaultCache, matchWithin, type EdgeCache } from './edge-cache';
 import { noteCall } from './api-calls';
+import { cdnReads, cdnReadsOn, withCdn } from './cdn-reads';
 
 const KEY_ORIGIN = 'https://bharatlas.com/__colo/';
 const META = 'x-colo-';
@@ -162,20 +163,24 @@ export function countingBucket(r2: R2Bucket): { bucket: R2Bucket; reads: () => n
 }
 
 /** `fn` with `ctx.env.R2` read through the colo (coloBucket, keyed by the data
- *  `version`), noting on the call (api-calls.ts) how many reads went to R2 and how
- *  many the colo answered. The puts go out once `fn` is done. */
+ *  `version`) and, with CDN_READS on, its parquet row reads hedged through the CDN
+ *  (cdn-reads.ts), noting on the call (api-calls.ts) how many reads went to R2, how
+ *  many the colo answered and how many the CDN did. The puts go out once `fn` is done. */
 export async function withColoReads<T>(
-  ctx: { request: Request; env: { R2: R2Bucket }; waitUntil(p: Promise<unknown>): void },
+  ctx: { request: Request; env: { R2: R2Bucket; CDN_READS?: string }; waitUntil(p: Promise<unknown>): void },
   version: string,
   fn: (r2: R2Bucket) => Promise<T>,
   cache: EdgeCache | null = defaultCache(),
+  fetcher: typeof fetch = (input, init) => fetch(input, init),
 ): Promise<T> {
   const { bucket, reads } = countingBucket(ctx.env.R2);
   const colo = coloCache(cache, (p) => ctx.waitUntil(p));
+  const cdn = cdnReadsOn(ctx.env) ? cdnReads(fetcher) : null;
+  const viaColo = coloBucket(bucket, colo, version);
   try {
-    return await fn(coloBucket(bucket, colo, version));
+    return await fn(cdn ? withCdn(viaColo, cdn) : viaColo);
   } finally {
     colo.startPuts();
-    noteCall(ctx.request, { reads: reads(), coloHits: colo.hits() });
+    noteCall(ctx.request, { reads: reads(), coloHits: colo.hits(), cdnHits: cdn?.hits() ?? 0 });
   }
 }

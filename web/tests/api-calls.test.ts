@@ -64,18 +64,18 @@ describe('filterUsed', () => {
 describe('callDataPoint', () => {
   it('lays a point lookup out in fixed positions', () => {
     const r = req('https://bharatlas.com/api/v1/ground?lat=28.5123&lng=77.1456&sections=soil', 'bharatlas-mcp/1.7.0', { colo: 'SIN' });
-    const p = callDataPoint(r, { subject: 'endpoint:ground', channel: 'mcp', reads: 12, coloHits: 30, partial: 1 }, 200, 840.4, 'MISS');
+    const p = callDataPoint(r, { subject: 'endpoint:ground', channel: 'mcp', reads: 12, coloHits: 30, partial: 1, cdnHits: 7 }, 200, 840.4, 'MISS');
     expect(p).toEqual({
       indexes: ['endpoint:ground'],
       blobs: ['endpoint:ground', 'mcp', '1.7.0', 'SIN', 'miss', 'sections', 'ground'],
-      doubles: [840, 200, 12, 30, 1],
+      doubles: [840, 200, 12, 30, 1, 7],
     });
   });
   it('a layer call: cache hit, no lookup numbers, an odd colo left out', () => {
     const r = req('https://bharatlas.com/api/v1/layers/lgd_states/query?where=state:Goa', 'curl/8', { colo: 'not a colo' });
     const p = callDataPoint(r, { subject: 'lgd_states', channel: 'api' }, 200, 3, 'HIT');
     expect(p.blobs).toEqual(['lgd_states', 'api', '', '', 'hit', '', 'query']);
-    expect(p.doubles).toEqual([3, 200, 0, 0, 0]);
+    expect(p.doubles).toEqual([3, 200, 0, 0, 0, 0]);
   });
   it('a stale answer served while it refreshes (edge-cache.ts) is a hit: it came from the cache', () => {
     const p = callDataPoint(req('https://bharatlas.com/api/v1/layers/x/query'), { subject: 'x', channel: 'api' }, 200, 3, 'STALE');
@@ -173,8 +173,8 @@ describe('a point lookup records its reads, colo hits and partial layers', () =>
         ['endpoint:surface', 'mcp', 'hosted', 'SIN', 'miss', 'layers', 'surface'],
         ['endpoint:surface', 'mcp', 'hosted', 'SIN', 'hit', 'layers', 'surface'],
       ]);
-      expect(ds.points[0].doubles?.slice(2)).toEqual([1, 0, 0]); // one read, no colo hit, nothing missed by chance
-      expect(ds.points[1].doubles?.slice(2)).toEqual([0, 0, 0]);
+      expect(ds.points[0].doubles?.slice(2)).toEqual([1, 0, 0, 0]); // one read, no colo hit, nothing missed by chance, no CDN read
+      expect(ds.points[1].doubles?.slice(2)).toEqual([0, 0, 0, 0]);
     } finally {
       g.caches = before;
     }

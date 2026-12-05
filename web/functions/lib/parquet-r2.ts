@@ -8,6 +8,7 @@ import type { CatalogLayer } from './catalog-api';
 import { r2KeyFromUrl } from './r2-keys';
 import { ResolvedCache, READ_TIMEOUT_MS, withTimeout } from './isolate-cache';
 import { coloOf, type ColoCache } from './colo-cache';
+import { cdnOf } from './cdn-reads';
 
 export interface AsyncBuffer {
   byteLength: number;
@@ -170,6 +171,7 @@ export async function readWhole(file: AsyncBuffer): Promise<AsyncBuffer> {
 
 function bufferFor(r2: R2Bucket, key: string, head: Head): AsyncBuffer {
   const byteLength = head.size;
+  const cdn = cdnOf(r2); // hedged reads through the CDN (cdn-reads.ts), when the call has them
 
   return {
     byteLength,
@@ -178,8 +180,9 @@ function bufferFor(r2: R2Bucket, key: string, head: Head): AsyncBuffer {
     colo: coloOf(r2),
     async slice(start: number, end?: number): Promise<ArrayBuffer> {
       const length = (end ?? byteLength) - start;
-      const read = async () => (await pinnedGet(r2, key, head.etag, { offset: start, length })).arrayBuffer();
-      return withTimeout(read(), READ_TIMEOUT_MS, `R2 read ${key} [${start}:${start + length}]`);
+      const fromR2 = async () => (await pinnedGet(r2, key, head.etag, { offset: start, length })).arrayBuffer();
+      const read = cdn ? cdn.read({ key, size: byteLength, etag: head.etag }, start, length, fromR2) : fromR2();
+      return withTimeout(read, READ_TIMEOUT_MS, `R2 read ${key} [${start}:${start + length}]`);
     },
     async* stream(start: number, end: number): AsyncGenerator<Uint8Array> {
       const obj = await pinnedGet(r2, key, head.etag, { offset: start, length: end - start });

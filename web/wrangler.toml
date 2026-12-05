@@ -22,6 +22,9 @@ PUBLIC_TURNSTILE_SITEKEY = ""
 # The point lookups (/api/v1/ground, /surface, MCP ground_at/surface_at), released 2026-11-22.
 # "off" is the kill switch; keep it in step with POINT_PROFILES in ci.yml's build env.
 POINT_PROFILES = "on"
+# Parquet row reads for query, export, nearby and locate ask the CDN (data.bharatlas.com)
+# first and R2 after a short head start (lib/cdn-reads.ts). "off" (or unset) reads R2 only.
+CDN_READS = "on"
 
 # Analytics Engine: one data point per counted /api/v1 call, its speed and how it was
 # answered (lib/api-calls.ts), read back by the ops dashboard. Created on the first write.

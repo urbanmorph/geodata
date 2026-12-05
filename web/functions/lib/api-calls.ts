@@ -26,6 +26,7 @@ export type CallNote = {
   channel?: Channel;
   reads?: number;     // point lookups, computed answers only: R2 reads
   coloHits?: number;  // ... reads the colo's cache answered instead
+  cdnHits?: number;   // ... parquet row reads the CDN answered instead (cdn-reads.ts)
   partial?: number;   // ... layers missed by chance (a timeout or a failed read)
 };
 
@@ -65,7 +66,8 @@ const coloOf = (request: Request): string => {
 
 /** The data point, in fixed positions (the dashboard's SQL reads them by position):
  *  blobs: subject, channel, mcp version, colo, cache (hit, miss, none), filter, route;
- *  doubles: ms, status, reads, colo hits, partial layers. Indexed (sampled) by subject. */
+ *  doubles: ms, status, reads, colo hits, partial layers, CDN hits (appended: older points
+ *  have five). Indexed (sampled) by subject. */
 export function callDataPoint(request: Request, note: CallNote, status: number, ms: number, edgeCache: string | null): AnalyticsEngineDataPoint {
   const url = new URL(request.url);
   const subject = note.subject ?? '';
@@ -74,7 +76,7 @@ export function callDataPoint(request: Request, note: CallNote, status: number, 
   return {
     indexes: [subject],
     blobs: [subject, note.channel ?? '', mcpVersion(request.headers.get('user-agent')), coloOf(request), cache, filterUsed(url.searchParams), callRoute(url.pathname)],
-    doubles: [Math.round(ms), status, note.reads ?? 0, note.coloHits ?? 0, note.partial ?? 0],
+    doubles: [Math.round(ms), status, note.reads ?? 0, note.coloHits ?? 0, note.partial ?? 0, note.cdnHits ?? 0],
   };
 }
 
