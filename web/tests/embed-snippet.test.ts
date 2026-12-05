@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { embedIframeHtml, isEmbedPath, isViewPath, urlAfterCloseMap, titleAfterCloseMap, nextStateOnClose, catalogVisibleOnLoad } from '../src/embed-snippet';
+import { embedIframeHtml, isEmbedPath, isViewPath, urlAfterCloseMap, titleAfterCloseMap, nextStateOnClose, catalogVisibleOnLoad, closeGoesBack } from '../src/embed-snippet';
 
 describe('embed-snippet — embedIframeHtml', () => {
   it('emits a sane iframe snippet with the encoded layer id', () => {
@@ -152,5 +152,31 @@ describe('catalogVisibleOnLoad', () => {
     expect(catalogVisibleOnLoad('/')).toBe(true);
     expect(catalogVisibleOnLoad('/view/lgd_states')).toBe(false);
     expect(catalogVisibleOnLoad('/embed/lgd_states')).toBe(false);
+  });
+});
+
+// Audit B1: "← back" went home, losing the reader's place on /layers. It goes
+// back when this tab came from another bharatlas page, and home otherwise.
+describe('closeGoesBack', () => {
+  const origin = 'https://bharatlas.com';
+  const here = 'https://bharatlas.com/view/airports';
+  it('goes back to the bharatlas page this tab came from', () => {
+    expect(closeGoesBack('https://bharatlas.com/layers', origin, here, 3)).toBe(true);
+    expect(closeGoesBack('https://bharatlas.com/', origin, here, 2)).toBe(true);
+    expect(closeGoesBack('https://bharatlas.com/view/lgd_states', origin, here, 2)).toBe(true);
+  });
+  it('goes home from a shared link, another site, or a new tab', () => {
+    expect(closeGoesBack('', origin, here, 1)).toBe(false);
+    expect(closeGoesBack('', origin, here, 4)).toBe(false);
+    expect(closeGoesBack('https://www.google.com/', origin, here, 3)).toBe(false);
+    // opened in a new tab: the referrer is ours but there is nothing to go back to
+    expect(closeGoesBack('https://bharatlas.com/layers', origin, here, 1)).toBe(false);
+  });
+  it('goes home when the referrer is this same map (back would land on it again)', () => {
+    expect(closeGoesBack(here, origin, here, 2)).toBe(false);
+    expect(closeGoesBack(here, origin, here + '#x', 2)).toBe(false);
+  });
+  it('survives a referrer that is not a URL', () => {
+    expect(closeGoesBack('not a url', origin, here, 2)).toBe(false);
   });
 });

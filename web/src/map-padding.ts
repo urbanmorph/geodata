@@ -21,6 +21,20 @@ export function basePadding(mobile: boolean): Padding {
   return mobile ? { top: 20, bottom: 20, left: 20, right: 20 } : { top: 60, bottom: 20, left: 20, right: 20 };
 }
 
+/** The least height of map kept clear above a phone sheet, so a fit always has room. */
+const MIN_CLEAR_MAP = 120;
+
+/** The map's own (camera) padding while a phone sheet is open: the strip of the
+ *  map the sheet covers, so fits and the centre sit above the sheet. None when
+ *  no sheet is open or it starts below the map. */
+export function sheetCameraPadding(
+  mapRect: { top: number; bottom: number; height: number },
+  sheetRect: { top: number } | null,
+): Padding {
+  const covered = sheetRect ? Math.max(0, mapRect.bottom - Math.max(sheetRect.top, mapRect.top)) : 0;
+  return { top: 0, bottom: Math.min(covered, Math.max(0, mapRect.height - MIN_CLEAR_MAP)), left: 0, right: 0 };
+}
+
 export function paddingForPanelRect(
   r: { width: number; height: number },
   vw: number,

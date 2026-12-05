@@ -246,6 +246,20 @@ export type WardIndex = {
   areasSource?: { name: string; licence: string; fetched?: string | null };
 };
 
+/** The ward list's source line: the snapshot date and, when the rows carry OpenStreetMap areas, their credit.
+ *  Shared by the page's table and the map's folded ward list (src/ward-list.ts). Starts with a space. */
+export function wardSourceHtml(idx: Pick<WardIndex, 'updated' | 'areasSource'> & { rows: { areas?: string[] }[] }): string {
+  const updated = idx.updated ? ` <span class="ward-index__src">Source snapshot: ${esc(idx.updated)}.</span>` : '';
+  // OSM's places are placed in the ward that contains their point; they are a guide for readers, credited to OSM,
+  // and kept out of the layer: its downloads carry only what the source published.
+  const src = idx.areasSource;
+  const osm = idx.rows.some((r) => r.areas?.length)
+    ? ` <span class="ward-index__src">Areas: places from ${esc(src?.name ?? 'OpenStreetMap contributors')} (${esc(src?.licence ?? 'ODbL-1.0')}), ` +
+      `placed in the ward that contains them${src?.fetched ? `, ${esc(src.fetched)}` : ''}; not part of the ward layer or its downloads.</span>`
+    : '';
+  return updated + osm;
+}
+
 // The crawlable ward#→area answer table. This is the payload for the loudest
 // 0-click GSC cluster ("ward 22 ahmedabad area name", "vmc ward list area wise
 // vadodara") that a map page can't satisfy in the SERP. Renders ONLY the columns
@@ -279,16 +293,8 @@ function wardTable(idx: WardIndex | null | undefined): {
         `</tr>`,
     )
     .join('');
-  const updated = idx.updated ? ` <span class="ward-index__src">Source snapshot: ${esc(idx.updated)}.</span>` : '';
-  // OSM's places are placed in the ward that contains their point; they are a guide for readers, credited to OSM,
-  // and kept out of the layer: its downloads carry only what the source published.
-  const src = idx.areasSource;
-  const osm = hasAreas
-    ? ` <span class="ward-index__src">Areas: places from ${esc(src?.name ?? 'OpenStreetMap contributors')} (${esc(src?.licence ?? 'ODbL-1.0')}), ` +
-      `placed in the ward that contains them${src?.fetched ? `, ${esc(src.fetched)}` : ''}; not part of the ward layer or its downloads.</span>`
-    : '';
   const html =
-    `<table class="ward-index"><caption>${esc(caption)}.${updated}${osm}</caption>` +
+    `<table class="ward-index"><caption>${esc(caption)}.${wardSourceHtml(idx)}</caption>` +
     `<thead>${head}</thead><tbody>${body}</tbody></table>`;
   const listed = idx.rows
     .map((r) => {

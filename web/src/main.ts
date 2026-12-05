@@ -1,6 +1,6 @@
 // Tiny entry: hash-based map routing + hover-prefetch of the map chunk.
 // Map code is in a separate chunk; only loaded when the user opens a map.
-import { isEmbedPath, isViewPath, nextStateOnClose, catalogVisibleOnLoad } from './embed-snippet';
+import { isEmbedPath, isViewPath, nextStateOnClose, catalogVisibleOnLoad, closeGoesBack } from './embed-snippet';
 import { fetchLayerIndex, filterCards, type CardLike } from './catalog-filter';
 import { openDialog, closeDialog } from '../../shared/modal';
 import { refreshLiveCounts } from './live-counts';
@@ -106,6 +106,24 @@ async function hideMap() {
   }
 }
 
+// Closing a /view/<id> map opened from another bharatlas page in this tab goes
+// back to it, so the reader keeps their place (a /layers scroll, the home
+// search); the browser restores it. Opened any other way (a shared link, a
+// search result, a new tab), there is nothing of ours to go back to: the
+// button says Home and closes to the home page as before (audit B1).
+const closeGoesToPrevious = viewProbe.view &&
+  closeGoesBack(document.referrer, location.origin, location.href, history.length);
+if (viewProbe.view && !closeGoesToPrevious) mapCloseBtn.textContent = 'Home';
+
+function closeMap() {
+  if (!closeGoesToPrevious || !isViewPath(location.pathname).view) { void hideMap(); return; }
+  history.back();
+  // Should back not leave the page after all, close to home as before. A page
+  // that does leave cancels this (pagehide), also when kept in the back-forward cache.
+  const fallback = setTimeout(() => { if (overlay.classList.contains('open')) void hideMap(); }, 2000);
+  addEventListener('pagehide', () => clearTimeout(fallback), { once: true });
+}
+
 function handleHash() {
   const m = location.hash.match(/^#view\/(.+)$/);
   if (m) {
@@ -115,11 +133,11 @@ function handleHash() {
   }
 }
 
-mapCloseBtn.addEventListener('click', hideMap);
+mapCloseBtn.addEventListener('click', closeMap);
 // Escape closes what is open on the map first, and the map only when nothing is.
 window.addEventListener('keydown', async (e) => {
   if (e.key !== 'Escape' || !overlay.classList.contains('open')) return;
-  if (!(await loadMap()).closeTopSurface()) hideMap();
+  if (!(await loadMap()).closeTopSurface()) closeMap();
 });
 window.addEventListener('hashchange', handleHash);
 handleHash();
