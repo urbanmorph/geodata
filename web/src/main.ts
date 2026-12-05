@@ -10,6 +10,7 @@ import { fitQuickSearch, wireOpenFile } from './home-hero';
 import { handOffFile, wireDropAnywhere } from './file-handoff';
 import { fetchWardIndex } from './ward-index';
 import { rankHits, hitsHtml, moveActive, allLayersUrl, focusOnSlash, matchSummaryHtml, type Hit } from './search-pop';
+import { liftOnFocus } from './search-lift';
 
 // The crawler-only `.view-seo` article that /view/<id>'s Pages Function
 // injects is NOT removed on hydrate — doing so shrank the body and was the
@@ -213,6 +214,9 @@ if (searchInput) {
   const warm = () => void loadIndex().catch(() => {});
   searchInput.addEventListener('focus', warm, { once: true });
   searchInput.closest('.search-wrap')?.addEventListener('pointerenter', warm, { once: true });
+  // Phones: lift the box under the header so the results stay above the keyboard.
+  const searchWrap = searchInput.closest<HTMLElement>('.search-wrap');
+  if (searchWrap) liftOnFocus(searchInput, searchWrap);
 
   let activeHit = -1;
   let query = '';
