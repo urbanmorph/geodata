@@ -20,8 +20,8 @@ describe("collect's header links back to bharatlas", () => {
   it("names the atlas's main places in a labelled nav", () => {
     const nav = html.match(/<nav class="atlas-nav" aria-label="bharatlas">([\s\S]*?)<\/nav>/)?.[1] ?? '';
     expect([...nav.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => [m[2], m[1]])).toEqual([
+      // Take part holds Add a map, as in the atlas's own header (owner, 2026-12-05).
       ['All layers', 'https://bharatlas.com/layers'],
-      ['Add a map', 'https://bharatlas.com/preview'],
       ['Take part', 'https://bharatlas.com/take-part'],
     ]);
   });

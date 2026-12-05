@@ -6,7 +6,6 @@ import { wordmarkHtml, SITE_ORIGIN } from '../../shared/brand.mjs';
 
 const ATLAS_LINKS: Array<[string, string]> = [
   ['All layers', '/layers'],
-  ['Add a map', '/preview'],
   ['Take part', '/take-part'],
 ];
 

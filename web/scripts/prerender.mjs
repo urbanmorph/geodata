@@ -977,7 +977,7 @@ await renderPage(
     structuredData: {
       '@context': 'https://schema.org',
       '@graph': [
-        crumbs(['Add a map', '/preview']),
+        crumbs(['Take part', '/take-part'], ['Add a map', '/preview']),
         {
           '@type': 'WebApplication',
           name: 'bharatlas · preview',

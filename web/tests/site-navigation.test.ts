@@ -168,6 +168,12 @@ describe('breadcrumbs', () => {
     expect(html).toContain('<footer class="site-footer">');
   });
 
+  // Owner, 2026-12-05: Add a map is one of the ways to take part, as the header button says.
+  it('/preview sits under Take part', () => {
+    if (!existsSync(resolve(web, 'preview.html'))) return;
+    expect(ldTrail(read('preview.html'))).toEqual([['Home', '/'], ['Take part', '/take-part'], ['Add a map', '/preview']]);
+  });
+
   it('the home page has neither trail nor BreadcrumbList', () => {
     if (!existsSync(resolve(web, 'index.html'))) return;
     expect(visibleTrail(read('index.html'))).toEqual([]);
