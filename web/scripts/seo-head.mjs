@@ -2,7 +2,7 @@
 // prerendered pages (prerender.mjs) and the release pages (releases-page.mjs).
 // /view pages rewrite theirs at the edge (functions/view).
 import { escapeHtml as esc, ldJsonScript } from '../../shared/format.mjs';
-import { SITE_ORIGIN } from '../../shared/brand.mjs';
+import { breadcrumbList } from '../../shared/breadcrumbs.mjs';
 import { COLORS } from '../../shared/tokens.mjs';
 import { ogImage } from './og-image-url.mjs';
 
@@ -18,13 +18,9 @@ export const HEAD_ICONS = [
   ...['light', 'dark'].map((mode) => `<meta name="theme-color" content="${COLORS[mode]['--bg']}" media="(prefers-color-scheme: ${mode})" />`),
 ].join('\n    ');
 
-/** BreadcrumbList from [name, path] pairs, Home first. */
-export function crumbs(...trail) {
-  return {
-    '@type': 'BreadcrumbList',
-    itemListElement: [['Home', '/'], ...trail].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE_ORIGIN + path })),
-  };
-}
+/** BreadcrumbList from [name, path] pairs, Home first (the visible trail is
+ *  built from the same list: shared/breadcrumbs.mjs). */
+export const crumbs = (...trail) => breadcrumbList(trail);
 
 /**
  * `brief` leaves out og:locale and the Twitter title and description: the release

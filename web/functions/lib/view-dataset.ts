@@ -4,6 +4,7 @@ import { licenceUrl, licenceBadgeHtml, layerIsNonCommercial } from '../../../sha
 import { LEVEL_META, pickPrimary, type LevelMeta } from '../../../shared/level-meta.mjs';
 import { PUBLISHER_LD } from '../../../shared/brand.mjs';
 import { mimeFor } from '../../../shared/mime.mjs';
+import { breadcrumbList, breadcrumbsHtml, layerTrail } from '../../../shared/breadcrumbs.mjs';
 import type { CatalogLayer as ApiCatalogLayer } from './catalog-api';
 // Pure builder for the /view/<id> page's per-layer meta + Dataset JSON-LD.
 // Extracted from functions/view/[id].ts so the description-length rule
@@ -360,6 +361,8 @@ export function buildViewDataset(
   levelMeta: LevelMeta | undefined,
   origin: string,
   wardIndex?: WardIndex | null,
+  /** The catalogue's theme names (catalog.categories), for the theme step of the trail. */
+  categories?: Record<string, string>,
 ): ViewDataset {
   const title = viewTitle(layer, levelMeta);
   const unit = levelMeta?.unit || 'features';
@@ -430,15 +433,8 @@ export function buildViewDataset(
     // ld+json"> blocks on one page and de-dupes by @type. Surfaces breadcrumb
     // trail under the URL in SERPs without coupling Dataset payload tests to
     // a wrapping @graph.
-    breadcrumbJsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
-        { '@type': 'ListItem', position: 2, name: 'All layers', item: `${origin}/layers` },
-        { '@type': 'ListItem', position: 3, name: title, item: canonical },
-      ],
-    },
+    // Home / All layers / <theme> / <layer>, the same trail the article shows.
+    breadcrumbJsonLd: { '@context': 'https://schema.org', ...breadcrumbList(layerTrail(layer, title, categories)) },
     ...(ward ? { howToJsonLd: ward.howTo } : {}),
     ...(wardListJsonLd ? { wardListJsonLd } : {}),
   };
@@ -481,6 +477,7 @@ export function buildViewContent(
   levelMeta: LevelMeta | undefined,
   origin: string,
   wardIndex?: WardIndex | null,
+  categories?: Record<string, string>,
 ): string {
   // H1 uses the SEO title (keyword-aligned with the <title>); the body
   // paragraph keeps the richer `description` (official corp name + zones).
@@ -509,7 +506,7 @@ export function buildViewContent(
   // via tokens) — NOT inline hex, which fails contrast in dark mode and gives
   // no-JS readers low-contrast text. Links are underlined there too.
   return `<article class="view-seo">
-  <p class="view-seo__crumb"><a href="/">bharatlas</a> / <a href="/layers">all layers</a> / ${esc(title)}</p>
+  ${breadcrumbsHtml(layerTrail(layer, title, categories), { className: 'crumbs view-seo__crumb' })}
   <h1>${esc(title)}</h1>
   <p>${count ? `<strong>${count}</strong> ${esc(unit)}` : ''} ${layer.source ? `· Source: ${esc(layer.source)}` : ''} ${layer.licence ? `· Licence: ${licenceBadgeHtml(layer.licence, layerIsNonCommercial(layer))}` : ''}</p>
   ${desc ? `<p>${esc(desc)}</p>` : ''}

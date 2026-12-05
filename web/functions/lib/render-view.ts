@@ -18,6 +18,7 @@ import { MAP_TOKENS, renderNav } from '../../scripts/shared-chrome.mjs';
 import { escapeHtml as esc, fmtBytes, ldJsonScript } from '../../../shared/format.mjs';
 import { licenceUrl } from '../../../shared/licences.mjs';
 import { footerHtml } from '../../../shared/footer.mjs';
+import { breadcrumbList, type Trail } from '../../../shared/breadcrumbs.mjs';
 import { SITE_ORIGIN } from '../../../shared/brand.mjs';
 import { mimeFor } from '../../../shared/mime.mjs';
 
@@ -90,8 +91,10 @@ export function renderViewPage(opts: RenderOpts): string {
     spatialCoverage: { '@type': 'Place', name: 'India' },
   };
 
-  // The site's own header (shared-chrome), minus the /src install script.
-  const header = embed ? '' : renderNav('community', { installScript: false });
+  // Home / All layers / Community / this layer: the trail under the header and its JSON-LD.
+  const trail: Trail = [['All layers', '/layers'], ['Community', '/layers#community'], [s.name, `/c/${s.id}`]];
+  // The site's own header (shared-chrome) and the trail, minus the /src install script.
+  const header = embed ? '' : renderNav('community', { installScript: false, trail });
 
   return `<!doctype html>
 <html lang="en">
@@ -118,6 +121,7 @@ export function renderViewPage(opts: RenderOpts): string {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     ${ldJsonScript(ld)}
+    ${ldJsonScript({ '@context': 'https://schema.org', ...breadcrumbList(trail) })}
     <style>
       /* Edge-rendered with the site's shared tokens, header and page classes
          (scripts/shared-chrome.mjs); only this page's own pieces are below. */

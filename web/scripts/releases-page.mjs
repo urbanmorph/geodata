@@ -47,7 +47,7 @@ function head({ title, description, path, trail }) {
 
 function page(seo, main) {
   return fillTemplate(readFileSync(TEMPLATE, 'utf8'), {
-    SEO_HEAD: head(seo), HEAD_ICONS, TOKENS, NAV: renderNav('', { installScript: false }), FOOTER, MAIN: main,
+    SEO_HEAD: head(seo), HEAD_ICONS, TOKENS, NAV: renderNav('', { installScript: false, trail: seo.trail }), FOOTER, MAIN: main,
   });
 }
 
@@ -121,8 +121,7 @@ export function renderReleaseDataset(index, dataset, layerIds = new Set()) {
     pair('Newest', `<a href="/releases/${esc(dataset)}/latest">bharatlas.com/releases/${esc(dataset)}/latest</a> always leads to the newest release`),
     layerIds.has(dataset) ? pair('Layer', `<a href="/view/${esc(dataset)}">See it on the map</a>, always the latest data`) : '',
   ].filter(Boolean).join('\n          ');
-  const main = `      <p class="crumbs"><a href="/releases">Releases</a> / ${esc(dataset)}</p>
-      <h1 class="page-title">${esc(title)}</h1>
+  const main = `      <h1 class="page-title">${esc(title)}</h1>
       <p class="page-lead">Every release of <code>${esc(dataset)}</code>, newest first: ${plural(list.length, 'release')}. A release never changes; a correction goes in the next month's release.</p>
       <ul class="pairs">
           ${facts}

@@ -356,9 +356,9 @@ describe('SEO — BreadcrumbList on every prerendered page', () => {
   const PAGES = [
     { file: 'layers.html', last: 'All layers' },
     { file: 'about.html', last: 'About' },
-    { file: 'preview.html', last: 'Preview' },
-    { file: 'docs.html', last: 'API v1' },
-    { file: 'mcp.html', last: 'MCP Server' },
+    { file: 'preview.html', last: 'Add a map' },
+    { file: 'docs.html', last: 'API docs' },
+    { file: 'mcp.html', last: 'MCP server' },
     { file: 'privacy.html', last: 'Privacy' },
     { file: 'terms.html', last: 'Terms' },
   ];

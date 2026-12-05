@@ -120,7 +120,7 @@ describe('FOOTER', () => {
   });
 
   it('links the public status page, so it can be found from every page', () => {
-    expect(FOOTER).toContain('<a href="https://status.bharatlas.com/">status</a>');
+    expect(FOOTER).toContain('<a href="https://status.bharatlas.com/">Status</a>');
   });
 
   it('mentions the open-licences policy', () => {

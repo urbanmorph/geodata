@@ -27,6 +27,7 @@ import { designPageBody } from './design-page.mjs';
 import { gatePointProfiles, POINT_PROFILE_ATTRIBUTION, POINT_PROFILE_FAQ, POINT_PROFILE_CREDITS } from './point-profiles.mjs';
 import { ogImage } from './og-image-url.mjs';
 import { seoHead, crumbs, HEAD_ICONS } from './seo-head.mjs';
+import { trailOf } from '../../shared/breadcrumbs.mjs';
 import { fetchUsageTotals, usageBlockHtml, homeUsageSuffix } from './usage-totals.mjs';
 import { docsStats, layerTotal } from './docs-stats.mjs';
 import { renderCommunityActions, channelOf, CHANNEL_LABEL, communityStripHtml } from './community-card.mjs';
@@ -761,11 +762,12 @@ const out = fillTemplate(tmpl, {
 
 await writeFile(resolve(WEB, 'index.html'), await minifyInlineStyles(out));
 
+const LAYERS_TRAIL = [['All layers', '/layers']];
 const layersSeo = seoHead({
   title: 'All layers',
   description: `All ${totalLayers} of India's open map layers by theme: boundaries, city wards, water, environment and more. View any of them on a map or download it.`,
   url: ORIGIN + '/layers',
-  structuredData: { '@context': 'https://schema.org', ...crumbs(['All layers', '/layers']) },
+  structuredData: { '@context': 'https://schema.org', ...crumbs(...LAYERS_TRAIL) },
 });
 const layersTmpl = await readFile(resolve(WEB, 'layers.template.html'), 'utf8');
 // Source indentation is about 1 KB gzipped on /layers (its 50 KB budget). A
@@ -778,7 +780,7 @@ await writeFile(
     SEO_HEAD: layersSeo,
     HEAD_ICONS,
     TOKENS,
-    NAV: renderNav('layers'),
+    NAV: renderNav('layers', { trail: LAYERS_TRAIL }),
     FOOTER,
     THEME_INDEX: themeIndexHtml,
     CATEGORY_SECTIONS: categorySections,
@@ -819,7 +821,8 @@ async function renderPage(name, seoOpts, extra = {}, navKey = name) {
     SEO_HEAD: seoHead(seoOpts),
     HEAD_ICONS,
     TOKENS,
-    NAV: renderNav(navKey),
+    // The trail under the header is the one the page's JSON-LD declares.
+    NAV: renderNav(navKey, { trail: trailOf(seoOpts.structuredData) }),
     FOOTER,
     ...extra,
   });
@@ -938,7 +941,7 @@ await renderPage(
     structuredData: {
       '@context': 'https://schema.org',
       '@graph': [
-        crumbs(['Preview', '/preview']),
+        crumbs(['Add a map', '/preview']),
         {
           '@type': 'WebApplication',
           name: 'bharatlas · preview',
@@ -1067,7 +1070,7 @@ await renderPage('docs', {
   structuredData: {
     '@context': 'https://schema.org',
     '@graph': [
-      crumbs(['API v1', '/docs']),
+      crumbs(['API docs', '/docs']),
       {
         '@type': 'WebAPI',
         name: 'bharatlas API v1',
@@ -1153,7 +1156,7 @@ await renderPage('mcp', {
   structuredData: {
     '@context': 'https://schema.org',
     '@graph': [
-      crumbs(['MCP Server', '/mcp']),
+      crumbs(['MCP server', '/mcp']),
       {
         '@type': 'SoftwareApplication',
         name: 'bharatlas-mcp',

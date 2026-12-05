@@ -34,6 +34,7 @@ import { askAfterDownload, closeReportForm, onPin, wireFeedback, type FeedbackLa
 import { usageLine, type Usage } from '../functions/lib/usage';
 import { confirmLargeLoad, clearLargeLoad } from './large-load';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
+import { breadcrumbsHtml, layerTrail } from '../../shared/breadcrumbs.mjs';
 import { usesServerFilter } from '../../shared/large-load.mjs';
 import { fetchWardIndex } from './ward-index';
 import { buildFeatureFilter, parseAtParam } from './locate-actions';
@@ -1190,7 +1191,9 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
     const cat = await catalogHolding(layerId);
     if (!live()) return;
     const layer = cat.layers?.find((l) => l.id === layerId);
+    const crumbs = document.getElementById('map-crumbs');
     if (!layer) {
+      crumbs?.replaceChildren();
       opts.titleEl.textContent = `unknown layer: ${layerId}`;
       loader.dismiss();
       return;
@@ -1203,6 +1206,8 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
     const levelMeta = cat.level_meta?.[layerId];
     const heading = layerHeading(layer, cat.level_meta, cat.layers ?? []);
     setMapTitle(opts.titleEl, heading);
+    // Home / All layers / <theme> above the title, the page's own trail (functions/view).
+    if (crumbs) crumbs.innerHTML = breadcrumbsHtml(layerTrail(layer, heading.title, cat.categories), { className: 'crumbs map-crumbs' });
 
     wireFilterButton(layer).catch((e) => console.warn('wireFilterButton failed', e));
     wireDownloadButton(layer, heading);

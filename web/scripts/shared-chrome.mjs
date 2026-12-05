@@ -7,6 +7,7 @@
 import { wordmarkHtml, WORDMARK_CSS, PALETTE } from '../../shared/brand.mjs';
 import { tokensCss } from '../../shared/tokens.mjs';
 import { footerHtml } from '../../shared/footer.mjs';
+import { breadcrumbsHtml } from '../../shared/breadcrumbs.mjs';
 
 // Pages with a map (the layer map, the contribute preview) use MAP_TOKENS, which
 // adds MapLibre's controls in dark mode; the rest skip those bytes.
@@ -250,14 +251,41 @@ export const TOKENS = `
     main.sheet > section > :not(h2) { grid-column: 1; }
     .prose .pairs > li { grid-template-columns: 1fr; }
   }
+  /* The footer (shared/footer.mjs): every page in four groups, a note, the credit.
+     Four columns, two on phones; the bottom padding clears the home indicator
+     in the installed app, which has no browser bar below the page. */
   .site-footer {
-    margin-top: var(--sp-8); padding-top: var(--sp-5);
+    margin-top: var(--sp-8); padding: var(--sp-6) 0 env(safe-area-inset-bottom);
     border-top: var(--border-edge);
     color: var(--muted); font-size: var(--fs-sm); line-height: 1.6;
   }
+  .site-footer__nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-6); margin-bottom: var(--sp-5); }
+  .site-footer__h { margin: 0 0 var(--sp-1); font: 600 var(--fs-xs) var(--font-mono); letter-spacing: 0; color: var(--brand-green); }
+  .site-footer ul { list-style: none; margin: 0; padding: 0; }
+  .site-footer li a { display: inline-flex; align-items: center; min-height: 32px; color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
+  .site-footer li a:hover { text-decoration: underline; text-underline-offset: 2px; }
   .site-footer p { margin: 0 0 var(--sp-2); }
-  .site-footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
-  .site-footer a:hover { color: var(--fg); }
+  .site-footer p a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  .site-footer p a:hover { color: var(--fg); }
+  @media (max-width: 760px) { .site-footer__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-4); } }
+  @media (max-width: 640px), (pointer: coarse) { .site-footer li a { min-height: 44px; } }
+  /* Breadcrumbs (shared/breadcrumbs.mjs), under the header on every page but home:
+     one line; a long step is cut with an ellipsis, never wrapped into a block. */
+  .crumbs { margin: calc(var(--sp-3) * -1) 0 var(--sp-3); min-width: 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--muted); }
+  .crumbs ol { display: flex; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+  .crumbs li { display: flex; align-items: center; min-width: 0; }
+  /* The steps above keep their width (a long one cut at 16em); the current page gives way first. */
+  .crumbs li:not(:last-child) { flex: none; max-width: 16em; }
+  .crumbs li + li::before { content: "/" / ""; flex: none; padding: 0 var(--sp-1-5); color: var(--muted); }
+  .crumbs :is(a, span) { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: var(--sp-1-5) 0; }
+  .crumbs a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+  .crumbs a:hover { color: var(--fg); text-decoration-color: currentColor; }
+  .crumbs [aria-current] { color: var(--fg); font-weight: 600; }
+  @media (max-width: 640px) {
+    .crumbs { margin-top: calc(var(--sp-2) * -1); }
+    .crumbs li:not(:first-child):not(:last-child) { max-width: 8em; }
+  }
+  @media (pointer: coarse) { .crumbs :is(a, span) { padding: var(--sp-3) 0; } }
 `;
 
 /** TOKENS plus MapLibre's controls in dark mode, for pages with a map. */
@@ -278,8 +306,12 @@ export const NAV_LINKS = [
 const current = (keys, activeKey) =>
   keys[0] === activeKey ? ' aria-current="page"' : keys.includes(activeKey) ? ' aria-current="true"' : '';
 
-/** The site header. Edge-rendered pages pass installScript: false (no /src there). */
-export function renderNav(activeKey, { installScript = true } = {}) {
+/** The site header, and under it the page's breadcrumb trail ([name, path] pairs
+ *  below Home; none on the home page). Edge-rendered pages pass installScript: false
+ *  (no /src there).
+ *  @param {string} activeKey
+ *  @param {{ installScript?: boolean, trail?: Array<[string, string]> }} [opts] */
+export function renderNav(activeKey, { installScript = true, trail = [] } = {}) {
   return `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       ${wordmarkHtml({ tagline: "India's open atlas" })}
@@ -293,7 +325,7 @@ export function renderNav(activeKey, { installScript = true } = {}) {
         <a class="nav-cta" href="/preview"${current(['preview'], activeKey)}>Add a map</a>
       </nav>
       <button type="button" id="install-app" class="install-app" hidden>Install app</button>
-    </header>${installScript ? '\n    <script type="module" src="/src/install.ts"></script>' : ''}`;
+    </header>${trail.length ? `\n    ${breadcrumbsHtml(trail)}` : ''}${installScript ? '\n    <script type="module" src="/src/install.ts"></script>' : ''}`;
 }
 
 // One footer for every surface (shared/footer.mjs).

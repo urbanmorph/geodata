@@ -74,8 +74,9 @@ async function renderPage(ctx: AssetCtx, layer: CatalogLayer, catalog: CatalogDa
     levelMeta,
     SITE_ORIGIN,
     wardIndex,
+    catalog.categories,
   );
-  const contentHtml = buildViewContent(layer, levelMeta, SITE_ORIGIN, wardIndex);
+  const contentHtml = buildViewContent(layer, levelMeta, SITE_ORIGIN, wardIndex, catalog.categories);
 
   // [selector, attribute, value] for every head tag the page rewrites.
   const attrs: Array<[string, string, string]> = [
