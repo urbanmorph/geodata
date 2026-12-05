@@ -70,6 +70,14 @@ describe('non-commercial layers', () => {
     expect(licenceBadgeHtml('CC0-1.0', false)).not.toContain('Non-commercial');
     expect(licenceBadgeHtml('<x>', false)).not.toContain('<x>');
   });
+  it('a badge with two licences links each one (audit polish 7)', () => {
+    const two = licenceBadgeHtml('CC0-1.0 / CC-BY-4.0', false);
+    expect(two).toBe('<span class="badge lic-badge lic-badge--multi">' +
+      '<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0-1.0</a> / ' +
+      '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY-4.0</a></span>');
+    // an unknown part stays as text
+    expect(licenceBadgeHtml('CC0-1.0 / Mystery', false)).toContain('/ Mystery</span>');
+  });
   it('the notice programs get says what it means in plain words', () => {
     expect(NC_NOTICE).toMatch(/^Non-commercial use only/);
     expect(NC_NOTICE).not.toMatch(/—/);
