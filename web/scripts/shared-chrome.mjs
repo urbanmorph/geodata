@@ -212,7 +212,8 @@ export const TOKENS = `
   /* Touch screens and phones: the licence links and Install app keep their look, with a 44 px hit area. */
   @media (pointer: coarse), (max-width: 640px) {
     a.lic-badge, .lic-badge--multi a, .install-app { position: relative; }
-    a.lic-badge::before, .lic-badge--multi a::before { content: ""; position: absolute; inset: -13px 0; }
+    /* 44 px tall whatever the badge's own height (it is smaller in a phone's 12 px rows). */
+    a.lic-badge::before, .lic-badge--multi a::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
     .install-app::before { content: ""; position: absolute; inset: -7px 0; }
   }
   @media (max-width: 640px) {

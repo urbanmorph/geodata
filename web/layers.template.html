@@ -80,7 +80,7 @@
       .category-section__count { color: var(--muted); font: 600 var(--fs-sm) var(--font-mono); font-variant-numeric: tabular-nums; }
       .category-section__body { display: flex; flex-direction: column; }
       .category-cta {
-        display: inline-block; margin-top: var(--sp-3-5);
+        display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--sp-3-5);
         padding: var(--sp-1-5) var(--sp-3-5);
         color: var(--muted); font-size: var(--fs-xs);
         text-decoration: none;
@@ -211,7 +211,9 @@
         .row--compact .row__head > .row__actions { position: absolute; top: 0; right: 0; padding: var(--sp-2) 0; }
         /* Downloads wrap as a list with a gap: no "·" left leading a line. */
         .row--compact .row__expand .row__downloads { column-gap: var(--sp-4); }
-        .dl-item + .dl-item::before { content: none; }
+        .row__downloads .dl-item + .dl-item::before, .alt__row .links .dot { display: none; }
+        .alt__row .links { display: flex; flex-wrap: wrap; column-gap: var(--sp-3); }
+        details.alt > summary { display: flex; align-items: center; min-height: 44px; }
         /* Compare sources: each part wraps inside its row. */
         .alt__list { padding-left: 0; }
         .alt__row > * { min-width: 0; overflow-wrap: anywhere; }
@@ -232,6 +234,7 @@
       .show-more {
         display: block;
         width: 100%;
+        min-height: 44px;
         margin: var(--sp-2-5) 0 0;
         padding: var(--sp-2) var(--sp-3);
         background: transparent;

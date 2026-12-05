@@ -151,7 +151,7 @@ describe('H4. map tap targets are 44 px on touch screens', () => {
   });
   it('licence badge links and the header Install app have a 44 px hit area', () => {
     const shared = coarse(TOKENS);
-    expect(shared).toMatch(/a\.lic-badge::before, \.lic-badge--multi a::before \{[^}]*inset: -13px 0/);
+    expect(shared).toMatch(/a\.lic-badge::before, \.lic-badge--multi a::before \{[^}]*top: 50%; height: 44px; transform: translateY\(-50%\)/);
     expect(shared).toMatch(/\.install-app::before \{[^}]*inset: -7px 0/);
   });
 });
