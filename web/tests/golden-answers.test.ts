@@ -126,6 +126,14 @@ describe('golden answers (a changed answer needs its ANSWER_V bumped)', () => {
       await call(categories, '/api/v1/categories'), await call(levels, '/api/v1/levels'),
     ]);
   });
+  it('a search that finds nothing offers to add the data, then to request the layer', async () => {
+    const { body: b } = await call(layersIndex, '/api/v1/layers?q=bus%20depots');
+    const r = b as { contribute?: { url: string; note: string }; request?: { url: string } };
+    expect(r.contribute?.url).toBe('https://bharatlas.com/preview?name=bus%20depots');
+    expect(r.contribute?.note).toMatch(/credited/);
+    expect(r.request?.url).toBe('https://bharatlas.com/docs?q=bus%20depots#request');
+    expect(Object.keys(b as object).indexOf('contribute')).toBeLessThan(Object.keys(b as object).indexOf('request'));
+  });
   it('detail', async () => {
     expectGolden('detail', [...await both(layerDetail, '/api/v1/layers/dist', { id: 'dist' }), ...await both(layerDetail, '/api/v1/layers/types', { id: 'types' }),
       await call(layerDetail, '/api/v1/layers/lines', { id: 'lines' })]);

@@ -67,8 +67,8 @@ describe('/layers filter', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it('hides the requested layers at the top while a search is active', async () => {
-    document.body.insertAdjacentHTML('afterbegin', '<section id="requested"></section>');
+  it('hides the requested and community layers at the top while a search is active', async () => {
+    document.body.insertAdjacentHTML('afterbegin', '<section id="requested"></section><section id="community"></section>');
     history.replaceState(null, '', '/layers');
     await import('../src/layers');
     release();
@@ -77,10 +77,11 @@ describe('/layers filter', () => {
     input.value = 'forest';
     input.dispatchEvent(new Event('input'));
     await flush(); await flush();
-    expect(strip.hidden).toBe(true);
+    const community = document.getElementById('community')!;
+    expect([strip.hidden, community.hidden]).toEqual([true, true]);
     input.value = '';
     input.dispatchEvent(new Event('input'));
-    expect(strip.hidden).toBe(false);
+    expect([strip.hidden, community.hidden]).toEqual([false, false]);
   });
 });
 
@@ -130,6 +131,10 @@ describe('/layers filter: counts and the empty state', () => {
     expect(empty.hidden).toBe(false);
     expect(empty.textContent).toContain('No layers match "zzqxv"');
     expect(empty.querySelector('a[href="/docs?q=zzqxv#request"]')?.textContent).toBe('Request this layer');
+    // someone who has the data can add it instead, offered first
+    const add = empty.querySelector('a[href="/preview?name=zzqxv"]')!;
+    expect(add.textContent).toBe('Have this data? Add it');
+    expect(empty.innerHTML.indexOf('Have this data?')).toBeLessThan(empty.innerHTML.indexOf('Request this layer'));
     const clear = empty.querySelector<HTMLButtonElement>('[data-clear-search]')!;
     expect(clear.textContent).toBe('clear the search');
     clear.click();

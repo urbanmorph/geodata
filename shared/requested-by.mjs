@@ -22,6 +22,27 @@ export function requestLayerUrl(q) {
   return t ? `/docs?q=${encodeURIComponent(t)}#request` : REQUEST_URL;
 }
 
+/** The Contribute page, with a search that found nothing as the layer's name (its name field holds 120). */
+export const CONTRIBUTE_URL = '/preview';
+const CONTRIBUTE_NAME_MAX = 120;
+export function contributeUrl(q) {
+  const t = String(q ?? '').trim().slice(0, CONTRIBUTE_NAME_MAX);
+  return t ? `${CONTRIBUTE_URL}?name=${encodeURIComponent(t)}` : CONTRIBUTE_URL;
+}
+
+/** The name contributeUrl put in a page's query string (location.search), or ''. */
+export function contributeNameFrom(search) {
+  return (new URLSearchParams(search).get('name') ?? '').trim().slice(0, CONTRIBUTE_NAME_MAX);
+}
+
+/** What a search that finds nothing offers, in order: add the data (for someone who has it), or request it. */
+export function noMatchOffers(q) {
+  return [
+    { href: contributeUrl(q), label: 'Have this data? Add it', hint: "Share your file, it's credited to you" },
+    { href: requestLayerUrl(q), label: 'Request this layer', hint: 'Free; we check it can be built' },
+  ];
+}
+
 // An organisation may add a link (https only) and a logo. The logo is an SVG we host in
 // web/public/requesters/, never loaded from the requester's site, and it sets its own dark-mode fill.
 const LOGO = /^\/requesters\/[a-z0-9-]+\.svg$/;

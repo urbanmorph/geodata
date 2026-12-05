@@ -77,8 +77,8 @@ async function run() {
       proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: listId, method: "tools/list" }) + "\n");
     });
     const tools = listResult.result.tools;
-    // 8 query tools + 9 collect authoring tools (merged in 1.1.0) + ground_at, surface_at (1.8.0).
-    assert(tools.length === 19, "19 tools available");
+    // 8 query tools + 9 collect authoring tools (merged in 1.1.0) + ground_at, surface_at (1.8.0) + layer_feedback (next release).
+    assert(tools.length === 20, "20 tools available");
     assert(tools.some((t) => t.name === "ground_at") && tools.some((t) => t.name === "surface_at"), "point lookups offered by default (1.8.0)");
     assert(tools.some((t) => t.name === "nearby"), "has nearby tool");
     const ql = tools.find((t) => t.name === "query_layer");

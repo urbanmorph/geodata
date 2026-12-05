@@ -156,6 +156,7 @@ From [`mcp/read-tools.js`](./mcp/read-tools.js) (read) and [`mcp/index.js`](./mc
 | `list_categories` | Themes with layer counts |
 | `get_layer_detail` | Download URLs, attribution, licence, feature count and dated versions to cite for one layer |
 | `list_submissions` | Community-submitted layers under open licences |
+| `layer_feedback` | The user's own feedback on a layer, sent only when they say so: useful, or a problem (with an optional point) |
 | `ground_at` | What is below a point in one call: seismic zone, faults, rock, aquifer, groundwater, soil, subsidence |
 | `surface_at` | What is on the ground at a point in one call: place, land, water, hazards, protected areas, access, services |
 | `register_map` | Register a collect share link; its token sets your scope (view, collect, admin) |

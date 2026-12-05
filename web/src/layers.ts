@@ -3,7 +3,7 @@
 // across every theme with the same matcher as the home search (catalog-filter),
 // over the same /layer-index.json (the rows carry no search text of their own);
 // "show all N" opens a long section; ?q= pre-fills the box.
-import { requestLayerUrl } from '../../shared/requested-by.mjs';
+import { noMatchOffers } from '../../shared/requested-by.mjs';
 import { fetchLayerIndex, filterCards, layersPerGroup, matchLine, type CardLike } from './catalog-filter';
 import { escapeHtml } from './util';
 import { refreshLiveCounts } from './live-counts';
@@ -18,7 +18,8 @@ const input = document.getElementById('catalog-search') as HTMLInputElement | nu
 const grid = document.getElementById('catalog-grid');
 const empty = document.getElementById('catalog-empty');
 const meta = document.getElementById('search-meta');
-const strip = document.getElementById('requested');
+// The requested layers and the community's newest open the page: a starting point that a search hides.
+const strips = Array.from(document.querySelectorAll<HTMLElement>('#requested, #community'));
 // Each row's download links load when it opens (layer-downloads.ts).
 if (grid) wireLazyDownloads(grid);
 
@@ -78,8 +79,9 @@ if (input && grid) {
     empty.hidden = query == null;
     if (query == null) return;
     empty.innerHTML = `No layers match "${escapeHtml(query)}". Try a place or theme, or ` +
-      `<button type="button" class="link-btn" data-clear-search>clear the search</button>. ` +
-      `<a href="/preview">Contribute a layer</a> or <a href="${escapeHtml(requestLayerUrl(query))}">Request this layer</a>`;
+      `<button type="button" class="link-btn" data-clear-search>clear the search</button>.` +
+      noMatchOffers(query).map((o) => `<span class="catalog-empty__offer"><a href="${escapeHtml(o.href)}">${escapeHtml(o.label)}</a> ` +
+        `<small>${escapeHtml(o.hint)}</small></span>`).join('');
     empty.querySelector('[data-clear-search]')?.addEventListener('click', () => {
       input.value = '';
       apply();
@@ -125,8 +127,7 @@ if (input && grid) {
       if (realm) perSection.set(realm, (perSection.get(realm) ?? 0) + (perSection.get(sec) ?? 0));
     }
     for (const realm of realms) realm.hidden = !perSection.get(realm);
-    // The requested layers at the top are a starting point: a search shows only its matches.
-    if (strip) strip.hidden = !!query;
+    for (const s of strips) s.hidden = !!query;
     showCounts(result ? perSection : null);
     showEmpty(result && result.totalMatches === 0 ? query : null);
     if (meta) meta.textContent = result ? matchLine(result.totalLayers, query) : '';

@@ -40,3 +40,23 @@ def test_a_grant_shows_the_organisation_and_what_it_would_fund():
 
 def test_answered_is_a_status():
     assert 'answered' in lr.STATUSES
+
+
+def test_a_problem_report_shows_the_layer_the_pin_and_how_it_came():
+    rows = [{'id': 'req_problem001', 'created_at': '2026-12-05T09:00:00Z', 'status': 'new', 'kind': 'problem',
+             'email': '', 'credit_name': '', 'what': 'Ward 59 boundary cuts through the old city', 'place': '',
+             'source': '', 'query': '', 'support_layer': '', 'layer_id': 'wards_patna', 'lat': 25.61, 'lng': 85.14,
+             'channel': 'mcp'}]
+    out = lr.table(rows)
+    assert '[new] problem' in out and '(no email)' in out and '(anonymous)' not in out
+    assert 'layer: wards_patna  via mcp' in out
+    assert 'point: 25.61,85.14  https://bharatlas.com/view/wards_patna?at=25.61,85.14' in out
+    assert 'what: Ward 59 boundary' in out
+
+
+def test_a_problem_without_a_pin_shows_no_point():
+    rows = [{'id': 'req_problem002', 'created_at': '2026-12-05T09:00:00Z', 'status': 'new', 'kind': 'problem',
+             'email': 'person@example.org', 'credit_name': '', 'what': 'Out of date', 'place': '', 'source': '',
+             'query': '', 'support_layer': '', 'layer_id': 'lgd_villages', 'lat': None, 'lng': None, 'channel': 'web'}]
+    out = lr.table(rows)
+    assert 'layer: lgd_villages  via web' in out and 'point:' not in out

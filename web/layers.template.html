@@ -58,7 +58,9 @@
       .sister-card p { margin: 0; max-width: 520px; }
 
       .catalog-empty { color: var(--muted); font-size: var(--fs-base); text-align: center; padding: var(--sp-7) 0; }
-      .catalog-empty a { margin-left: var(--sp-1); }
+      .catalog-empty__offer { display: block; margin-top: var(--sp-2); }
+      .catalog-empty__offer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; color: var(--fg); }
+      .catalog-empty__offer small { display: block; font-size: var(--fs-xs); }
       /* "clear the search": a button that reads as a link, with a 44 px hit area. */
       .link-btn { font: inherit; color: var(--accent); background: none; border: 0; padding: 11px 0; margin: -11px 0; text-decoration: underline; cursor: pointer; }
 
@@ -336,6 +338,7 @@
         </label>
         <p class="search-meta" id="search-meta" aria-live="polite"></p>
         <!-- REQUESTED -->
+        <!-- COMMUNITY_STRIP -->
       </div>
       <div class="layers-body">
         <nav class="theme-index" aria-label="Themes">

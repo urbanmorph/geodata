@@ -61,7 +61,12 @@ def main():
         ("submissions gained collection_version", "collection_version" in s),
         ("submissions gained contact_email (0022)", "contact_email" in s),
     ]
-    checks.append(("layer_requests gained kind (0023)", "kind" in cols(conn, "layer_requests")))
+    lr = cols(conn, "layer_requests")
+    checks.append(("layer_requests gained kind (0023)", "kind" in lr))
+    checks += [(f"layer_requests gained {c} (0024)", c in lr) for c in ("layer_id", "lat", "lng", "channel")]
+    checks.append(("table layer_votes exists (0024)", "layer_votes" in tl))
+    pk = [r[1] for r in sorted(conn.execute("PRAGMA table_info(layer_votes)"), key=lambda r: r[5]) if r[5]]
+    checks.append(("layer_votes: one vote per person per layer", pk == ["layer_id", "ip_hash"]))
 
     r = cols(conn, "records")
     checks += [

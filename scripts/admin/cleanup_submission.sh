@@ -77,10 +77,11 @@ node -e '
   npx --yes wrangler r2 object delete "geodata-data/$KEY" "$MODE" 2>&1 | tail -1 || true
 done
 
-# Delete D1 rows — FKs cascade to submission_tokens + submission_ratings
+# Delete D1 rows — FKs cascade to submission_tokens + submission_ratings; the
+# layer's useful votes (layer_votes, layer id c_<id>, no FK) go first.
 echo ""
 echo "deleting D1 rows…"
 npx --yes wrangler d1 execute geodata-submissions "$MODE" \
-  --command "DELETE FROM submissions WHERE name LIKE '$PATTERN'" 2>&1 | tail -3
+  --command "DELETE FROM layer_votes WHERE layer_id IN (SELECT 'c_' || id FROM submissions WHERE name LIKE '$PATTERN'); DELETE FROM submissions WHERE name LIKE '$PATTERN'" 2>&1 | tail -3
 
 echo "done."

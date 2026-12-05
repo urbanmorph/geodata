@@ -132,7 +132,7 @@ test("the npm server offers the point lookups unless BHARATLAS_POINT_PROFILES=of
   const { readFileSync } = await import("node:fs");
   const src = readFileSync(new URL("./index.js", import.meta.url), "utf8");
   assert.match(src, /const POINT_PROFILES = pointProfilesOn\(process\.env\)/);
-  assert.match(src, /readToolsFor\(POINT_PROFILES\)/);
+  assert.match(src, /toolsFor\(POINT_PROFILES\)/);   // the read tools (point lookups as published) and layer_feedback
   assert.match(src, /instructionsCore\(POINT_PROFILES\)/);
 });
 
@@ -244,6 +244,16 @@ test("a search that finds nothing offers a filled-in request link", () => {
   assert.equal("request_layer" in shapeReadResult("list_layers", { data: [] }, {}), false);
 });
 
+test("a search that finds nothing also offers the Contribute page, for a user who has the data", () => {
+  const out = shapeReadResult("list_layers", { data: [] }, { q: "bus depots kerala" });
+  assert.equal(out.request_layer.contribute_url, "https://bharatlas.com/preview?name=bus+depots+kerala");
+  assert.match(out.request_layer.note, /contribute_url/);
+  assert.match(out.request_layer.note, /choose/i);
+  assert.match(out.request_layer.note, /never send/i);
+  const long = shapeReadResult("list_layers", { data: [] }, { q: "b".repeat(300) });
+  assert.equal(new URL(long.request_layer.contribute_url).searchParams.get("name").length, 120);
+});
+
 test("the request link carries only the search, capped like the form", () => {
   const out = shapeReadResult("list_layers", { data: [] }, { q: "  " + "a".repeat(300) + " " });
   assert.equal(new URL(out.request_layer.url).searchParams.get("q").length, 200);
@@ -252,6 +262,7 @@ test("the request link carries only the search, capped like the form", () => {
 test("the instructions say how to use requested layers and the request link", () => {
   assert.match(INSTRUCTIONS_CORE, /requested_by/);
   assert.match(INSTRUCTIONS_CORE, /request_layer/);
+  assert.match(INSTRUCTIONS_CORE, /contribute_url/);
   assert.match(INSTRUCTIONS_CORE, /never (send|submit)/i);
 });
 
@@ -262,4 +273,46 @@ test("list_layers keeps a supported layer's credit", () => {
   assert.deepEqual(out.data[0].supported_by, by);
   assert.equal("supported_by" in out.data[1], false);
   assert.match(INSTRUCTIONS_CORE, /supported_by/);
+});
+
+// layer_feedback (owner, 2026-12-05): users judge the layers, through their assistant too. The model may ask
+// once after answering from a layer, and sends only what the user says, in their words; never on its own.
+test("layer_feedback is offered beside the read tools, and says when (not) to call it", async () => {
+  const { toolsFor, FEEDBACK_TOOL } = await import("./read-tools.js");
+  assert.deepEqual(toolsFor(false).map((t) => t.name).slice(-1), ["layer_feedback"]);
+  assert.equal(FEEDBACK_TOOL.annotations.readOnlyHint, false);
+  const d = FEEDBACK_TOOL.description;
+  assert.match(d, /Was this layer useful, or did anything look wrong\?/);
+  assert.match(d, /only if the user says so/i);
+  assert.match(d, /their words as the note/i);
+  assert.match(d, /never send feedback on your own/i);
+  assert.match(d, /never for every layer/i);
+  assert.match(d, /more than once per layer/i);
+  assert.deepEqual(FEEDBACK_TOOL.inputSchema.required, ["layer_id", "kind"]);
+  assert.deepEqual(FEEDBACK_TOOL.inputSchema.properties.kind.enum, ["useful", "problem"]);
+  for (const p of Object.values(FEEDBACK_TOOL.inputSchema.properties)) assert.ok(p.description);
+});
+
+test("layer_feedback sends a useful vote or a problem, marked as coming through the MCP", async () => {
+  const { feedbackRequest } = await import("./read-tools.js");
+  assert.deepEqual(feedbackRequest({ layer_id: "lgd_villages", kind: "useful" }),
+    { path: "/api/layer-feedback/lgd_villages", body: { channel: "mcp", kind: "useful", vote: 1 } });
+  assert.deepEqual(feedbackRequest({ layer_id: "wards_patna", kind: "problem", note: " Ward 59 is drawn wrong ", lat: 25.61, lng: 85.14 }),
+    { path: "/api/layer-feedback/wards_patna", body: { channel: "mcp", kind: "problem", what: "Ward 59 is drawn wrong", lat: 25.61, lng: 85.14 } });
+  assert.deepEqual(feedbackRequest({ layer_id: "c_abcdefgh12", kind: "problem", note: "x" }).body,
+    { channel: "mcp", kind: "problem", what: "x", lat: null, lng: null });
+});
+
+test("layer_feedback refuses what the API would", async () => {
+  const { feedbackRequest } = await import("./read-tools.js");
+  assert.throws(() => feedbackRequest({ layer_id: "../x", kind: "useful" }), /layer_id/);
+  assert.throws(() => feedbackRequest({ layer_id: "a", kind: "bad" }), /kind/);
+  assert.throws(() => feedbackRequest({ layer_id: "a", kind: "problem" }), /note/);
+  assert.throws(() => feedbackRequest({ layer_id: "a", kind: "problem", note: "x".repeat(2001) }), /2000/);
+  assert.throws(() => feedbackRequest({ layer_id: "a", kind: "problem", note: "x", lat: 12 }), /lat and lng/);
+});
+
+test("the instructions say when to ask for feedback", () => {
+  assert.match(INSTRUCTIONS_CORE, /layer_feedback/);
+  assert.match(INSTRUCTIONS_CORE, /once/);
 });

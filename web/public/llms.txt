@@ -6,13 +6,13 @@ bharatlas is an atlas, REST API, and MCP server for India's geospatial data. Ope
 
 ## MCP server
 
-Hosted (no install, the 10 read tools, read-only): https://bharatlas.com/mcp (Streamable HTTP). Claude Code: `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`
+Hosted (no install, the 10 read tools and layer_feedback): https://bharatlas.com/mcp (Streamable HTTP). Claude Code: `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`
 
 Install (all 19 tools, including collect authoring): `npx bharatlas-mcp@latest`
 
 We count MCP calls per layer, and keep nothing about the caller.
 
-19 tools. Read (10): list_layers, get_layer_schema, query_layer, locate, nearby, get_layer_detail, list_categories, list_submissions, ground_at (what is below a point: seismic zone, faults, rock, aquifer, groundwater, soil, subsidence), surface_at (what is on the ground at a point: place, land, water, hazards, protected areas, access, services). Authoring collect maps (9): register_map, list_my_maps, get_map, get_records, edit_map, moderate_record, import_points, publish, create_map (optional).
+19 tools. Read (10): list_layers, get_layer_schema, query_layer, locate, nearby, get_layer_detail, list_categories, list_submissions, ground_at (what is below a point: seismic zone, faults, rock, aquifer, groundwater, soil, subsidence), surface_at (what is on the ground at a point: place, land, water, hazards, protected areas, access, services). Authoring collect maps (9): register_map, list_my_maps, get_map, get_records, edit_map, moderate_record, import_points, publish, create_map (optional). The hosted server also offers layer_feedback: the user's own feedback on a layer (useful, or a problem), sent only when they say so; the npm package gets it in its next release.
 
 Configuration:
 ```json

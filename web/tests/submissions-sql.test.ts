@@ -15,10 +15,11 @@ beforeAll(() => {
     VALUES (?, ?, 'accepted', ?, 'environment', 'CC0-1.0', 'x', 'https://x', 'geojson', 10, 'h', 'k', ?, 'mapper@example.org')`);
   ins.run('aaa', '2026-01-01', 'Older, liked', 2019);
   ins.run('bbb', '2026-02-01', 'Newer, unliked', null);
-  const vote = db.prepare(`INSERT INTO submission_ratings (submission_id, ip_hash, created_at, vote) VALUES (?, ?, '2026-03-01', ?)`);
-  vote.run('aaa', 'v1', 1);
-  vote.run('aaa', 'v2', 1);
-  vote.run('bbb', 'v3', -1);
+  // useful votes are the layer's (layer_votes, layer id c_<submission id>; migration 0024)
+  const vote = db.prepare(`INSERT INTO layer_votes (layer_id, ip_hash, created_at) VALUES (?, ?, '2026-03-01')`);
+  vote.run('c_aaa', 'v1');
+  vote.run('c_aaa', 'v2');
+  vote.run('aaa', 'v3'); // a curated layer that happens to share the id is not this submission
 });
 
 describe('submissions SQL', () => {
