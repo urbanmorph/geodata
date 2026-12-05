@@ -10,7 +10,7 @@
       <!-- TOKENS -->
       <!-- DROP_OVERLAY -->
       p, li { overflow-wrap: anywhere; }
-      /* Four cards: what you have or need. "Add your map" opens the file picker (src/take-part.ts); the other
+      /* Four cards: what you have or need. "Add a map" opens the file picker (src/take-part.ts); the other
          three are pressed buttons that switch the panel below (src/request-layer.ts). */
       .tp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-3-5); margin: 0 0 var(--sp-7); }
       .tp-add { display: flex; flex-direction: column; gap: var(--sp-1); }
@@ -82,7 +82,7 @@
         <div class="tp-add">
           <a class="tp-card" id="tp-add" href="/preview" aria-describedby="tp-add-hint">
             <span class="tp-card__who">You have data</span>
-            <span class="tp-card__title">Add your map</span>
+            <span class="tp-card__title">Add a map</span>
             <span class="tp-card__desc">Upload a file under an open licence. It’s reviewed, then published with your name on it.</span>
             <span class="tp-card__go"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg>Choose your file</span>
           </a>

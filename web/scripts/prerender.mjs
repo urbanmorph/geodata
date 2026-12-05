@@ -648,7 +648,7 @@ function renderCategorySection(realm, cat, { levelsInCat, commInCat, total }, pl
         ${commHtml}
         ${showMore}
       </div>
-      <a href="/preview?category=${esc(cat)}" class="category-cta">Contribute ${/^[aeiou]/i.test(catLabel) ? 'an' : 'a'} ${esc(catLabel.toLowerCase())} layer</a>
+      <a href="/preview?category=${esc(cat)}" class="category-cta">Add a map to ${esc(catLabel)}</a>
     </section>`;
   return { html, total, label: catLabel };
 }
@@ -934,7 +934,7 @@ await renderPage('about', {
 await renderPage(
   'preview',
   {
-    title: 'Preview · view, verify, or publish a geo file',
+    title: 'Add a map, or view and verify a geo file',
     description:
       "Drop a GeoJSON, KML, KMZ or Parquet file to see it on a map and validate it in your browser. Optionally publish to bharatlas under an open licence.",
     url: ORIGIN + '/preview',
@@ -959,7 +959,7 @@ await renderPage(
 // Shared minimal WebSite ref for isPartOf (legal pages, /take-part).
 const WEBSITE_REF = { '@type': 'WebSite', name: 'bharatlas', url: ORIGIN + '/' };
 
-// /take-part: every way to take part. Add your map hands a file to /preview; request, support and grants
+// /take-part: every way to take part. Add a map hands a file to /preview; request, support and grants
 // share the one form (src/request-layer.ts) that posts to /api/request-layer.
 await renderPage('take-part', {
   title: 'Take part',
