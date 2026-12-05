@@ -4,15 +4,9 @@
 import type { WardSidecar } from './locate-format';
 import { WARD_PLACES } from '../functions/lib/ward-places';
 import { escapeHtml } from './util';
+import { CITY_ALIASES } from './ward-names';
 
 export type WardQuery = { layerId: string; place: string; number: string };
-
-// Older and common spellings people still search with.
-const CITY_ALIASES: Record<string, string> = {
-  bangalore: 'bengaluru', bombay: 'mumbai', gurgaon: 'gurugram', calcutta: 'kolkata',
-  madras: 'chennai', baroda: 'vadodara', vizag: 'visakhapatnam', cochin: 'kochi', mysore: 'mysuru',
-  bhubaneshwar: 'bhubaneswar',
-};
 
 const norm = (s: string) => ` ${s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
 

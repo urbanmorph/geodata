@@ -33,6 +33,7 @@ import { renderCommunityActions, channelOf, CHANNEL_LABEL } from './community-ca
 import { expandAliases, buildBodyHaystack } from '../src/search-aliases.mjs';
 import { publicCatalogJson } from './public-catalog.mjs';
 import { availableDownloads } from '../src/format-hints.ts';
+import { buildWardNames } from '../src/ward-names.ts';
 import { turnstileSiteKey } from './turnstile-key.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -785,12 +786,24 @@ await writeFile(
   }))),
 );
 await writeFile(resolve(WEB, 'public', 'layer-index.json'), JSON.stringify(layerIndex));
+// Ward names for the home search (src/ward-names.ts): one map per city (ward-places order: current first),
+// from the ward-index sidecars.
+const WARD_INDEX = resolve(WEB, 'public', 'ward-index');
+const wardSidecars = existsSync(WARD_INDEX)
+  ? readdirSync(WARD_INDEX).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => JSON.parse(readFileSync(resolve(WARD_INDEX, f), 'utf8')))
+  : [];
+const wardNames = buildWardNames(wardSidecars, [...Object.keys(WARD_PLACES), ...wardSidecars.map((s) => s.id)],
+  Object.fromEntries(Object.entries(WARD_PLACES).map(([id, p]) => [id, p.city])),
+  Object.fromEntries([...curatedById.values()].map((l) => [l.id, LEVEL_META[l.level]?.label || l.id])));
+await writeFile(resolve(WEB, 'public', 'ward-names.json'), JSON.stringify(wardNames));
 // Each row's downloads, fetched when the row opens; rebuilt whole so a retired row leaves no file.
 const LAYER_DL = resolve(WEB, 'public', 'layer-dl');
 await rm(LAYER_DL, { recursive: true, force: true });
 await mkdir(LAYER_DL);
 await Promise.all([...rowDownloads].map(([row, dl]) => writeFile(resolve(LAYER_DL, `${row}.json`), JSON.stringify(dl))));
-console.log(`prerendered /layers: ${sectionCats.length} themes, ${layerIndex.length} rows in the search index`);
+console.log(`prerendered /layers: ${sectionCats.length} themes, ${layerIndex.length} rows in the search index, ` +
+  `${wardNames.wards.length} ward names from ${wardNames.layers.length} cities`);
 console.log(`prerendered home: ${sortedCats.length} categories, ${LEVEL_ORDER.filter((l) => byLevel[l]?.length).length} curated levels, ${community.length} community`);
 
 // Helper: prerender a page that just needs an SEO head.

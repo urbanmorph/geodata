@@ -163,9 +163,14 @@ if (openFile && openFileInput) wireOpenFile(openFile, openFileInput, (file) => v
 // Answer-first search: "ward 9 ahmedabad" shows "Ward 9, Ahmedabad is
 // Naranpura" above the results. The parser and city list load only once a
 // query has "ward" and a number; each city's ward index is fetched once
-// (ward-index.ts).
+// (ward-index.ts). A ward or area by name ("Husainabad") is answered from
+// /ward-names.json (ward-names.ts), before "Request this layer" is offered.
 const wardBox = document.getElementById('ward-answer');
 let wardSeq = 0;
+let wardNamesP: Promise<import('./ward-names').WardNames | null> | null = null;
+const fetchWardNames = () => (wardNamesP ??= fetch('/ward-names.json')
+  .then((r) => (r.ok ? (r.json() as Promise<import('./ward-names').WardNames>) : null))
+  .catch(() => { wardNamesP = null; return null; }));
 async function showWardAnswer(raw: string): Promise<void> {
   if (!wardBox) return;
   const seq = ++wardSeq;
@@ -178,6 +183,9 @@ async function showWardAnswer(raw: string): Promise<void> {
       const a = idx && m.wardAnswer(idx, q.number);
       if (a) html = m.wardAnswerHtml(q, a);
     }
+  } else if ((raw.match(/[a-z]/gi) || []).length >= 4) {
+    const [m, names] = await Promise.all([import('./ward-names'), fetchWardNames()]);
+    if (names) html = m.wardNamesHtml(m.findWards(names, raw));
   }
   if (seq !== wardSeq) return; // a newer keystroke owns the box
   wardBox.innerHTML = html;
