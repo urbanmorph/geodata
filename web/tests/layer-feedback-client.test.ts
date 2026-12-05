@@ -3,7 +3,7 @@
 // pin), and the one-time question after a download (owner, 2026-12-05).
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
-  problemsLine, feedbackHtml, wireFeedback, openReportForm, closeReportForm, askAfterDownload, problemBody, onPin,
+  problemsLine, feedbackHtml, wireFeedback, openReportForm, closeReportForm, askAfterDownload, problemBody, onPin, onReportOpen,
 } from '../src/layer-feedback';
 
 type Sent = { url: string; body: Record<string, unknown> | null; method: string };
@@ -146,6 +146,14 @@ describe('the report form', () => {
     closeReportForm();
     expect(drawn.at(-1)).toBeNull();
     onPin(() => {});
+  });
+
+  it('lets the map clear the way first (a phone sheet\'s scrim would take the taps meant for the pin)', () => {
+    const ran: string[] = [];
+    onReportOpen(() => ran.push(document.querySelector('.report-form') ? 'after' : 'before'));
+    openReportForm(layer, () => null);
+    expect(ran).toEqual(['before']);
+    onReportOpen(() => {});
   });
 
   it('stops listening to the map once closed', () => {

@@ -11,15 +11,16 @@
 import { escapeHtml as esc } from './format.mjs';
 import { layerIsNonCommercial } from './licences.mjs';
 
-export const REQUEST_URL = '/docs#request';
-export const SUPPORT_URL = '/docs#support';
+// The form lives on /take-part, one card per kind; the hash picks the card.
+export const REQUEST_URL = '/take-part#request';
+export const SUPPORT_URL = '/take-part#support';
 /** What keeping one layer current costs a year (Rs): the docs, the About panel and one support pick. */
 export const SUPPORT_COST = 1000;
 
 /** The request form, with a search that found nothing filled in. */
 export function requestLayerUrl(q) {
   const t = String(q ?? '').trim();
-  return t ? `/docs?q=${encodeURIComponent(t)}#request` : REQUEST_URL;
+  return t ? `/take-part?q=${encodeURIComponent(t)}#request` : REQUEST_URL;
 }
 
 /** The Contribute page, with a search that found nothing as the layer's name (its name field holds 120). */
@@ -114,7 +115,7 @@ export function supportedByAboutHtml(layer, now = new Date()) {
 export function supportLinkHtml(layer) {
   if (!layer?.id || layerIsNonCommercial(layer) || layer.provenance === 'community') return '';
   return `<p class="about-panel__support">Keeping this layer current costs about Rs ${SUPPORT_COST.toLocaleString('en-IN')} a year. ` +
-    `<a href="/docs?support=${encodeURIComponent(layer.id)}#support">Support this layer</a></p>`;
+    `<a href="/take-part?support=${encodeURIComponent(layer.id)}#support">Support this layer</a></p>`;
 }
 
 /** /layers opens with the requested layers: each opens its map, with who asked. '' when none.

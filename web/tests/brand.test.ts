@@ -167,7 +167,7 @@ describe('wordmark weight', () => {
 });
 
 describe('content pages share one type scale (shared-chrome page classes)', () => {
-  for (const page of ['about', 'docs', 'mcp', 'privacy', 'terms', 'preview']) {
+  for (const page of ['about', 'docs', 'mcp', 'privacy', 'terms', 'preview', 'take-part']) {
     it(`${page}: a .page-title heading and no page-local title or uppercase-h2 styles`, () => {
       const t = read(`web/${page}.template.html`);
       expect(t).toMatch(/<h1 class="page-title"/);

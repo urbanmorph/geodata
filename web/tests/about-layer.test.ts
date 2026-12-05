@@ -29,6 +29,13 @@ describe('aboutLayerHtml', () => {
     expect(html).toContain('<time datetime="2026-05-26">26 May 2026</time>');
   });
 
+  it('keeps the count and the date whole on one line (audit: "Updated 26 / Apr 2026")', () => {
+    expect(html).toContain('<span class="about-panel__nowrap"><strong>48</strong> wards</span>');
+    expect(html).toContain('<span class="about-panel__nowrap">Updated <time datetime="2026-05-26">26 May 2026</time></span>');
+    const css = readFileSync(resolve(__dirname, '../index.template.html'), 'utf8');
+    expect(css).toMatch(/\.about-panel__nowrap \{[^}]*white-space: nowrap/);
+  });
+
   it('shows the licence as a badge linked to its terms', () => {
     expect(html).toMatch(/<a class="badge lic-badge" href="https:\/\/creativecommons.org\/publicdomain\/zero\/1.0\/"[^>]*>CC0-1.0<\/a>/);
   });
@@ -51,16 +58,17 @@ describe('aboutLayerHtml', () => {
     expect(html).toMatch(/Parquet[\s\S]*77 KB/);
   });
 
-  it('adds the ward list when the ward index is known', () => {
-    expect(html).not.toContain('<table');
+  it('adds the ward list, folded, when the ward index is known (the full table is the page article\'s)', () => {
+    expect(html).not.toContain('ward-list');
     const withWards = aboutLayerHtml({ layer, meta, heading, wardIndex });
-    expect(withWards).toContain('<table class="ward-index">');
+    expect(withWards).toContain('<details class="ward-list">');
+    expect(withWards).not.toContain('<table');
     expect(withWards).toContain('Naranpura');
   });
 
   it('keeps the ward list in its own slot, so it can arrive later without re-rendering the panel', () => {
     expect(html).toContain('<div data-ward-slot></div>');
-    expect(wardTableHtml(wardIndex)).toContain('<table class="ward-index">');
+    expect(wardTableHtml(wardIndex)).toContain('<details class="ward-list">');
     expect(aboutLayerHtml({ layer, meta, heading, wardIndex })).toContain(`<div data-ward-slot>${wardTableHtml(wardIndex)}</div>`);
   });
 

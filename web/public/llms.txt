@@ -2,7 +2,7 @@
 
 > India's open atlas. View, query, and download open geo data from state to village.
 
-bharatlas is an atlas, REST API, and MCP server for India's geospatial data. Open-licensed layers covering admin boundaries (state, district, subdistrict, block, gram panchayat, village), city wards for 30+ cities, forests, wildlife sanctuaries, groundwater, rivers, canals, reservoirs, dams, water bodies, eco-sensitive zones, geology, seismic zones, flood history, highways, railways, metro and suburban rail stations and lines, bus stops, airports, hospitals, schools, pincodes, electoral constituencies, police jurisdictions, public finance, and community submissions. A layer total counts the curated layers plus the approved community submissions (one that has been baked into a curated layer counts once).
+bharatlas is an atlas, REST API, and MCP server for India's geospatial data. Open data, credited to its source. A few layers are for non-commercial use only and say so. Layers cover admin boundaries (state, district, subdistrict, block, gram panchayat, village), city wards for 30+ cities, forests, wildlife sanctuaries, groundwater, rivers, canals, reservoirs, dams, water bodies, eco-sensitive zones, geology, seismic zones, flood history, highways, railways, metro and suburban rail stations and lines, bus stops, airports, hospitals, schools, pincodes, electoral constituencies, police jurisdictions, public finance, and community submissions. A layer total counts the curated layers plus the approved community submissions (one that has been baked into a curated layer counts once).
 
 ## MCP server
 
@@ -75,7 +75,7 @@ Persistent addresses (w3id): https://w3id.org/bharatlas lists the releases; http
 
 LGD (Local Government Directory), SOI (Survey of India), Bhuvan and NDEM (NRSC/ISRO), OpenCity/Oorvani Foundation, DataMeet, PMGSY, PM GatiShakti, Bharatmaps (NIC), NIC HealthGIS, Forest Survey of India, Geological Survey of India, CGWB, CWC (India-WRIS), Ministry of Jal Shakti (Minor Irrigation and Water Bodies Census), SLUSI, ISRO VEDAS, Swachh Bharat Mission (Urban), UDISE, CityFinance, CoRE Stack, ramSeraph/indianopenmaps, OpenStreetMap contributors, Overture Maps Foundation, bharatviz, geoBoundaries, data.gov.in.
 
-Each layer keeps its own open licence: CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-SA-2.5-IN, ODbL-1.0, GODL-India, MIT, CDLA-Permissive-2.0 / Apache-2.0 (some layers are dual-licensed, e.g. CC0-1.0 / CC-BY-4.0). Layers marked non_commercial are for non-commercial use only. Credit the source when you use a layer: each /view page's Dataset JSON-LD carries a creditText to reproduce.
+Open data, credited to its source. A few layers are for non-commercial use only and say so. Each layer names its licence: CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-SA-2.5-IN, ODbL-1.0, GODL-India, MIT, CDLA-Permissive-2.0 / Apache-2.0 (some layers are dual-licensed, e.g. CC0-1.0 / CC-BY-4.0). Layers marked non_commercial are for non-commercial use only. Credit the source when you use a layer: each /view page's Dataset JSON-LD carries a creditText to reproduce.
 
 ## Downloads
 

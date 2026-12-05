@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- SEO_HEAD -->
+    <!-- HEAD_ICONS -->
+    <style>
+      <!-- TOKENS -->
+      <!-- DROP_OVERLAY -->
+      p, li { overflow-wrap: anywhere; }
+      /* Four cards: what you have or need. "Add a map" opens the file picker (src/take-part.ts); the other
+         three are pressed buttons that switch the panel below (src/request-layer.ts). */
+      .tp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-3-5); margin: 0 0 var(--sp-7); }
+      .tp-add { display: flex; flex-direction: column; gap: var(--sp-1); }
+      .tp-card {
+        display: flex; flex: 1; flex-direction: column; gap: var(--sp-1-5); min-height: 44px; padding: var(--sp-4-5);
+        font: inherit; text-align: left; color: var(--fg); text-decoration: none !important; cursor: pointer;
+        background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm);
+        transition: box-shadow var(--dur-fast), background var(--dur-fast);
+      }
+      .tp-card:hover { box-shadow: var(--shadow-sm); }
+      .tp-card[aria-pressed=true] { background: var(--accent-tint); box-shadow: var(--shadow); }
+      .tp-card__who { font: 600 var(--fs-xs) var(--font-mono); color: var(--brand-green); }
+      .tp-card__title { font-size: var(--fs-xl); font-weight: 850; line-height: 1.2; letter-spacing: -.01em; }
+      .tp-card__desc { color: var(--muted); font-size: var(--fs-base); line-height: 1.5; }
+      .tp-card__go { display: inline-flex; align-items: center; gap: var(--sp-1-5); margin-top: auto; padding-top: var(--sp-2); font-weight: 750; }
+      .tp-card[aria-pressed=true] .tp-card__go::after { content: "✓" / ""; color: var(--brand-green); }
+      /* The one card that acts at once: its action looks like the site's primary button. */
+      #tp-add .tp-card__go {
+        align-self: flex-start; min-height: 44px; margin-top: auto; padding: 0 var(--sp-4);
+        color: var(--on-accent-fill); background: var(--accent-fill); border: var(--border-edge); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+      }
+      #tp-add:hover .tp-card__go { background: var(--accent-fill-hover); }
+      .tp-add__alt { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+      .tp-add__alt a { display: flex; align-items: center; width: fit-content; min-height: 44px; }
+      @media (forced-colors: active) {
+        .tp-card[aria-pressed=true] { border-color: Highlight; }
+      }
+
+      /* The chosen card's explanation beside its form; one column on phones and tablets. */
+      .tp-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--sp-6); align-items: start; scroll-margin-top: calc(var(--header-h) + var(--sp-3)); }
+      .tp-box { padding: var(--sp-5); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); }
+      .tp-box [hidden] { display: none; }
+      .tp-box section > h2 { margin: 0 0 var(--sp-3); }
+      .tp-box p, .tp-box li { color: var(--muted-strong); }
+      .tp-box p { margin: 0 0 var(--sp-3); }
+      .tp-box > section > :last-child { margin-bottom: 0; }
+      .req-list, .req-steps { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
+      .req-list li, .req-steps li { margin: 0 0 var(--sp-1-5); }
+      .tp-more summary { display: flex; align-items: center; min-height: 44px; font-weight: 650; color: var(--accent); cursor: pointer; }
+      .tp-lic { margin: var(--sp-6) 0 0; }
+      @media (max-width: 860px) { .tp-panel { grid-template-columns: minmax(0, 1fr); } }
+      @media (max-width: 640px) { .tp-box { padding: var(--sp-4); } .tp-cards { margin-bottom: var(--sp-6); } }
+
+      /* The form posts to /api/request-layer (src/request-layer.ts). */
+      .req-form { display: grid; gap: var(--sp-3-5); }
+      .req-form label { display: grid; gap: var(--sp-1); font-weight: 600; font-size: var(--fs-sm); color: var(--fg); }
+      .req-form input, .req-form textarea { width: 100%; font: inherit; font-size: var(--fs-md); font-weight: 400; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--fg); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); }
+      .req-form textarea { min-height: 6rem; resize: vertical; }
+      .req-hint { font-weight: 400; color: var(--muted); }
+      .req-form .btn { justify-self: start; }
+      .req-layers { display: grid; gap: var(--sp-2); }
+      .req-picks { margin: 0; padding: var(--sp-1) var(--sp-3); max-height: 16rem; overflow-y: auto; border: var(--border-edge); border-radius: var(--radius-sm); background: var(--bg-elevated); }
+      .req-form .req-picks label { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-weight: 400; font-size: var(--fs-md); }
+      .req-form .req-picks input { min-height: 0; width: 1.15rem; height: 1.15rem; padding: 0; flex: none; accent-color: var(--accent-fill); }
+      .req-total { margin: 0; font-weight: 600; color: var(--fg); }
+      .req-status { margin: 0; font-size: var(--fs-sm); }
+      .req-status:empty { display: none; }
+      .req-status[data-state=error] { color: var(--err); }
+    </style>
+  </head>
+  <body class="page">
+    <!-- NAV -->
+
+    <main id="main">
+      <h1 class="page-title">Take part in India’s open atlas</h1>
+      <p class="page-lead">Everything on bharatlas is open to everyone. Add a map you have, ask for one you need, or help keep the layers current.</p>
+
+      <div class="tp-cards" role="group" aria-label="What would you like to do?">
+        <div class="tp-add">
+          <a class="tp-card" id="tp-add" href="/preview" aria-describedby="tp-add-hint">
+            <span class="tp-card__who">You have data</span>
+            <span class="tp-card__title">Add a map</span>
+            <span class="tp-card__desc">Upload a file under an open licence. It’s reviewed, then published with your name on it.</span>
+            <span class="tp-card__go"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg>Choose your file</span>
+          </a>
+          <input type="file" id="tp-file" accept=".geojson,.json,.kml,.kmz,.gpx,.tcx,.parquet" hidden />
+          <p class="tp-add__alt"><span id="tp-add-hint">GeoJSON, KML, KMZ, GPX, TCX or Parquet. Or drop it anywhere on this page.</span> <a href="/preview">or open the upload page</a></p>
+        </div>
+        <button class="tp-card" type="button" data-kind="new" aria-pressed="true" aria-controls="tp-panel">
+          <span class="tp-card__who">You need data</span>
+          <span class="tp-card__title">Request a layer</span>
+          <span class="tp-card__desc">Tell us what and where. Free: we check an open source exists and build it.</span>
+          <span class="tp-card__go">Request a layer</span>
+        </button>
+        <button class="tp-card" type="button" data-kind="support" aria-pressed="false" aria-controls="tp-panel">
+          <span class="tp-card__who">You rely on a layer</span>
+          <span class="tp-card__title">Support layers</span>
+          <span class="tp-card__desc">Rs 1,000 keeps one layer current for a year. Pick as many as you like.</span>
+          <span class="tp-card__go">Support layers</span>
+        </button>
+        <button class="tp-card" type="button" data-kind="grant" aria-pressed="false" aria-controls="tp-panel">
+          <span class="tp-card__who">An organisation</span>
+          <span class="tp-card__title">Grants and partnerships</span>
+          <span class="tp-card__desc">Fund maintainership, new development or a whole sector’s layers.</span>
+          <span class="tp-card__go">Write to us</span>
+        </button>
+      </div>
+
+      <div class="tp-panel" id="tp-panel">
+        <div class="tp-box">
+          <section id="request" data-kind="new" aria-labelledby="request-h">
+            <h2 id="request-h">Request a layer</h2>
+            <p>Need a layer that isn’t here? Tell us what and where. We find the sources, match them to official boundaries, keep it current and publish it openly for everyone, with “Requested by” and your name on it. It’s free.</p>
+            <ol class="req-steps">
+              <li><strong>You request it.</strong> What, where, and a source if you know one.</li>
+              <li><strong>We check it can be done.</strong> Within 7 days: an open source exists, its licence allows republishing for any use, and the work fits a request. Sources licensed for non-commercial use only can’t be used for a requested layer.</li>
+              <li><strong>We curate and publish it.</strong> Open to everyone, with “Requested by” your name. We send you the link.</li>
+            </ol>
+            <p>A requested layer stays open and is refreshed with its sources like every other layer. Extending it later (new cities, new sources) is a new request.</p>
+            <details class="tp-more">
+              <summary>What counts as a layer</summary>
+              <ul class="req-list">
+                <li>One kind of feature: points, lines or areas (schools, roads, ward boundaries).</li>
+                <li>From one source, or a few that describe the same thing (one ministry’s list, a state’s notifications).</li>
+                <li>One extent: all of India, a state or a city.</li>
+                <li>The source’s columns as published, with LGD codes added where they can be matched.</li>
+                <li>On the map, the API and the MCP, and downloadable as Parquet, map tiles, GeoJSON, KML and shapefile.</li>
+                <li>Kept current when the source updates.</li>
+              </ul>
+              <p>Not a single layer: analysis or derived indicators, joining unrelated sources, private or personal data, or sources that need heavy cleaning. For those, tell us about a <a href="#grants">grant or partnership</a>.</p>
+            </details>
+          </section>
+          <section id="support" data-kind="support" aria-labelledby="support-h" hidden>
+            <h2 id="support-h">Support layers</h2>
+            <p>Keeping a layer current costs us about Rs 1,000 a year: checking its sources, refreshing it when they change and fixing it when something breaks.</p>
+            <ul class="req-list">
+              <li>For each Rs 1,000 you give by UPI, pick a layer you rely on.</li>
+              <li>It shows “Supported by” your name, with a link if you like, for a year.</li>
+              <li>Any number of people can support the same layer.</li>
+              <li>Support doesn’t change a layer’s data, its licence or when we get to it. Every layer stays open to everyone, and its sources keep their credit.</li>
+              <li>A layer with any part licensed for non-commercial use only can’t be supported, nor can a layer contributed by the community.</li>
+              <li>Smaller amounts go to general upkeep, and we’re grateful for them.</li>
+            </ul>
+          </section>
+          <section id="grants" data-kind="grant" aria-labelledby="grants-h" hidden>
+            <h2 id="grants-h">Grants and partnerships</h2>
+            <p>Funding maintainership, new development or a whole sector’s layers? Tell us what you have in mind and we’ll write back to agree the scope and the credit together.</p>
+          </section>
+        </div>
+
+        <form class="tp-box req-form" id="request-form" novalidate>
+          <div class="req-layers" data-kind="support" hidden>
+            <label for="rq-find">Layers to support <span class="req-hint">Rs 1,000 a year each</span>
+              <input id="rq-find" type="search" placeholder="Find a layer" autocomplete="off"></label>
+            <div class="req-picks" id="rq-layers" role="group" aria-label="Layers to support"></div>
+            <p class="req-total" id="rq-total" aria-live="polite">Choose the layers to support</p>
+          </div>
+          <label for="rq-what" data-kind="new">What layer do you need?
+            <textarea id="rq-what" name="what" required maxlength="2000" placeholder="e.g. Anganwadi centres in Pune with their ward"></textarea></label>
+          <label for="rq-place" data-kind="new">Where
+            <input id="rq-place" name="place" maxlength="200" placeholder="State, district or city"></label>
+          <label for="rq-source" data-kind="new">Source, if you know one <span class="req-hint">A link to the data or the notification</span>
+            <input id="rq-source" name="source" maxlength="500" placeholder="https://"></label>
+          <label for="rq-fund" data-kind="grant" hidden>What would you like to fund? <span class="req-hint">The work, its rough size and timing</span>
+            <textarea id="rq-fund" name="fund" maxlength="2000"></textarea></label>
+          <label for="rq-name"><span id="rq-name-label">Your name for the “Requested by” credit</span> <span class="req-hint" id="rq-name-hint">Shown on the layer once it’s published. Leave blank to stay anonymous.</span>
+            <input id="rq-name" name="name" maxlength="80" autocomplete="name"></label>
+          <label for="rq-email">Email <span class="req-hint" id="rq-email-hint">For our reply. Never shown, and deleted 12 months after you send this.</span>
+            <input id="rq-email" name="email" type="email" required maxlength="200" autocomplete="email"></label>
+          <div id="rq-captcha" data-sitekey="<!-- TURNSTILE_SITEKEY -->"></div>
+          <button class="btn btn--fill" type="submit" id="rq-send">Send request</button>
+          <p class="req-status" id="rq-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="note tp-lic">
+        <p><strong>Licences on every curated layer.</strong> Each layer keeps its sources’ licences, stated on the layer and credited as the source asks. Where bharatlas compiles public records or adds its own work (codes, matching, fixes), we release that part as CC0. Requested and supported layers are open to everyone for any use, so they never use sources licensed for non-commercial use only, and the site checks this before one is published. A request or support can’t make a layer private, exclusive or non-commercial, or change what the sources say.</p>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <script type="module" src="/src/take-part.ts"></script>
+  </body>
+</html>

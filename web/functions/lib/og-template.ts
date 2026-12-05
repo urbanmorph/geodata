@@ -102,7 +102,7 @@ const svgDoc = (body: string) => `<?xml version="1.0" encoding="UTF-8"?>
 export function renderOgSvg(meta: OgMetadata): string {
   const { size, lines } = fitLines(meta.title || 'bharatlas', [62, 54, 46], TITLE_MAX_W, 2);
   const subtitle = meta.subtitle ? clipToWidth(meta.subtitle, 28, TITLE_MAX_W) : '';
-  const footerL = meta.footerLeft ? clip(meta.footerLeft, 48) : 'open licences · attribution per card';
+  const footerL = meta.footerLeft ? clip(meta.footerLeft, 48) : 'open data · credited to its source';
   const footerR = meta.footerRight ? clip(meta.footerRight, 32) : 'bharatlas.com';
   const tag = meta.tag ? clip(meta.tag, 18).toUpperCase() : '';
   const lead = Math.round(size * 1.12);

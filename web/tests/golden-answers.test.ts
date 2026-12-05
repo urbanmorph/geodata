@@ -131,7 +131,7 @@ describe('golden answers (a changed answer needs its ANSWER_V bumped)', () => {
     const r = b as { contribute?: { url: string; note: string }; request?: { url: string } };
     expect(r.contribute?.url).toBe('https://bharatlas.com/preview?name=bus%20depots');
     expect(r.contribute?.note).toMatch(/credited/);
-    expect(r.request?.url).toBe('https://bharatlas.com/docs?q=bus%20depots#request');
+    expect(r.request?.url).toBe('https://bharatlas.com/take-part?q=bus%20depots#request');
     expect(Object.keys(b as object).indexOf('contribute')).toBeLessThan(Object.keys(b as object).indexOf('request'));
   });
   it('detail', async () => {

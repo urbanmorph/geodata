@@ -34,6 +34,7 @@ it('table cells wrap long paths, so tables fit a phone', () => {
 });
 
 it('on phones every page keeps 16px sides, the same as the header logo', () => {
-  expect(chrome).toMatch(/body\.page \{ padding: 0 var\(--sp-4\) 60px; \}/);
-  expect(readFileSync(resolve(web, 'index.template.html'), 'utf8')).toMatch(/@media \(max-width: 640px\) \{\s*body \{ padding: 0 var\(--sp-4\) 60px; \}/);
+  // 16px, or the notch's inset in landscape when that is wider (audit P9)
+  expect(chrome).toContain('body.page { padding: 0 max(var(--sp-4), ${SAFE_X}) 60px; }');
+  expect(readFileSync(resolve(web, 'index.template.html'), 'utf8')).toContain('body { padding: 0 max(var(--sp-4), max(env(safe-area-inset-left), env(safe-area-inset-right))) 60px; }');
 });

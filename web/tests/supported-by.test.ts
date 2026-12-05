@@ -36,7 +36,7 @@ describe('the credit', () => {
   it('says on the About panel who supports it, with their marked link, apart from the sources', () => {
     const html = supportedByAboutHtml(wards, day);
     expect(html).toContain('Supported by <span class="about-panel__req-name"><a href="https://a.example" target="_blank" rel="sponsored noopener">Org A</a>, Org B</span>');
-    expect(html).not.toContain('/docs#support');   // the panel's one support link is supportLinkHtml
+    expect(html).not.toContain('/take-part#support');   // the panel's one support link is supportLinkHtml
     expect(html).not.toMatch(/curated|request of/i);
     expect(supportedByAboutHtml({ id: 'x' }, day)).toBe('');
     expect(supportedByAboutHtml(wards, new Date('2028-01-01'))).toBe('');
@@ -69,7 +69,7 @@ describe('only open, curated layers can be credited', () => {
 
 describe('a way to support a layer from its About panel', () => {
   const link = (id: string) => '<p class="about-panel__support">Keeping this layer current costs about Rs 1,000 a year. ' +
-    `<a href="/docs?support=${id}#support">Support this layer</a></p>`;
+    `<a href="/take-part?support=${id}#support">Support this layer</a></p>`;
   it('says what upkeep costs and links to the form with the layer picked, on any open, curated layer', () => {
     expect(supportLinkHtml({ id: 'lgd_states', licence: 'CC0-1.0', provenance: 'curated' })).toBe(link('lgd_states'));
     // supported or requested already: anyone else can still support it

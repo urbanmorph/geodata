@@ -43,6 +43,8 @@ export type LevelMeta = EdgeLevelMeta & { locate_label?: string; locate_mode?: s
 export type Catalog = {
   layers?: Layer[];
   level_meta?: Record<string, LevelMeta>;
+  /** Theme id to its name ("agriculture": "Agriculture & land use"). */
+  categories?: Record<string, string>;
   states?: Array<{ code: number; name: string }>;
   state_counts?: Record<string, Record<string, number>>;
   state_bounds?: Record<string, [number, number, number, number]>;

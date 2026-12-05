@@ -4,6 +4,7 @@ import { licenceUrl, licenceBadgeHtml, layerIsNonCommercial } from '../../../sha
 import { LEVEL_META, pickPrimary, type LevelMeta } from '../../../shared/level-meta.mjs';
 import { PUBLISHER_LD } from '../../../shared/brand.mjs';
 import { mimeFor } from '../../../shared/mime.mjs';
+import { breadcrumbList, breadcrumbsHtml, layerTrail } from '../../../shared/breadcrumbs.mjs';
 import type { CatalogLayer as ApiCatalogLayer } from './catalog-api';
 // Pure builder for the /view/<id> page's per-layer meta + Dataset JSON-LD.
 // Extracted from functions/view/[id].ts so the description-length rule
@@ -245,6 +246,20 @@ export type WardIndex = {
   areasSource?: { name: string; licence: string; fetched?: string | null };
 };
 
+/** The ward list's source line: the snapshot date and, when the rows carry OpenStreetMap areas, their credit.
+ *  Shared by the page's table and the map's folded ward list (src/ward-list.ts). Starts with a space. */
+export function wardSourceHtml(idx: Pick<WardIndex, 'updated' | 'areasSource'> & { rows: { areas?: string[] }[] }): string {
+  const updated = idx.updated ? ` <span class="ward-index__src">Source snapshot: ${esc(idx.updated)}.</span>` : '';
+  // OSM's places are placed in the ward that contains their point; they are a guide for readers, credited to OSM,
+  // and kept out of the layer: its downloads carry only what the source published.
+  const src = idx.areasSource;
+  const osm = idx.rows.some((r) => r.areas?.length)
+    ? ` <span class="ward-index__src">Areas: places from ${esc(src?.name ?? 'OpenStreetMap contributors')} (${esc(src?.licence ?? 'ODbL-1.0')}), ` +
+      `placed in the ward that contains them${src?.fetched ? `, ${esc(src.fetched)}` : ''}; not part of the ward layer or its downloads.</span>`
+    : '';
+  return updated + osm;
+}
+
 // The crawlable ward#→area answer table. This is the payload for the loudest
 // 0-click GSC cluster ("ward 22 ahmedabad area name", "vmc ward list area wise
 // vadodara") that a map page can't satisfy in the SERP. Renders ONLY the columns
@@ -278,16 +293,8 @@ function wardTable(idx: WardIndex | null | undefined): {
         `</tr>`,
     )
     .join('');
-  const updated = idx.updated ? ` <span class="ward-index__src">Source snapshot: ${esc(idx.updated)}.</span>` : '';
-  // OSM's places are placed in the ward that contains their point; they are a guide for readers, credited to OSM,
-  // and kept out of the layer: its downloads carry only what the source published.
-  const src = idx.areasSource;
-  const osm = hasAreas
-    ? ` <span class="ward-index__src">Areas: places from ${esc(src?.name ?? 'OpenStreetMap contributors')} (${esc(src?.licence ?? 'ODbL-1.0')}), ` +
-      `placed in the ward that contains them${src?.fetched ? `, ${esc(src.fetched)}` : ''}; not part of the ward layer or its downloads.</span>`
-    : '';
   const html =
-    `<table class="ward-index"><caption>${esc(caption)}.${updated}${osm}</caption>` +
+    `<table class="ward-index"><caption>${esc(caption)}.${wardSourceHtml(idx)}</caption>` +
     `<thead>${head}</thead><tbody>${body}</tbody></table>`;
   const listed = idx.rows
     .map((r) => {
@@ -360,6 +367,8 @@ export function buildViewDataset(
   levelMeta: LevelMeta | undefined,
   origin: string,
   wardIndex?: WardIndex | null,
+  /** The catalogue's theme names (catalog.categories), for the theme step of the trail. */
+  categories?: Record<string, string>,
 ): ViewDataset {
   const title = viewTitle(layer, levelMeta);
   const unit = levelMeta?.unit || 'features';
@@ -430,15 +439,8 @@ export function buildViewDataset(
     // ld+json"> blocks on one page and de-dupes by @type. Surfaces breadcrumb
     // trail under the URL in SERPs without coupling Dataset payload tests to
     // a wrapping @graph.
-    breadcrumbJsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/` },
-        { '@type': 'ListItem', position: 2, name: 'All layers', item: `${origin}/layers` },
-        { '@type': 'ListItem', position: 3, name: title, item: canonical },
-      ],
-    },
+    // Home / All layers / <theme> / <layer>, the same trail the article shows.
+    breadcrumbJsonLd: { '@context': 'https://schema.org', ...breadcrumbList(layerTrail(layer, title, categories)) },
     ...(ward ? { howToJsonLd: ward.howTo } : {}),
     ...(wardListJsonLd ? { wardListJsonLd } : {}),
   };
@@ -481,6 +483,7 @@ export function buildViewContent(
   levelMeta: LevelMeta | undefined,
   origin: string,
   wardIndex?: WardIndex | null,
+  categories?: Record<string, string>,
 ): string {
   // H1 uses the SEO title (keyword-aligned with the <title>); the body
   // paragraph keeps the richer `description` (official corp name + zones).
@@ -509,7 +512,7 @@ export function buildViewContent(
   // via tokens) — NOT inline hex, which fails contrast in dark mode and gives
   // no-JS readers low-contrast text. Links are underlined there too.
   return `<article class="view-seo">
-  <p class="view-seo__crumb"><a href="/">bharatlas</a> / <a href="/layers">all layers</a> / ${esc(title)}</p>
+  ${breadcrumbsHtml(layerTrail(layer, title, categories), { className: 'crumbs view-seo__crumb' })}
   <h1>${esc(title)}</h1>
   <p>${count ? `<strong>${count}</strong> ${esc(unit)}` : ''} ${layer.source ? `· Source: ${esc(layer.source)}` : ''} ${layer.licence ? `· Licence: ${licenceBadgeHtml(layer.licence, layerIsNonCommercial(layer))}` : ''}</p>
   ${desc ? `<p>${esc(desc)}</p>` : ''}

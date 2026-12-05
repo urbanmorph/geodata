@@ -31,9 +31,10 @@ function byDataset(index) {
   return new Map([...out].sort(([a, x], [b, y]) => y[0].released.localeCompare(x[0].released) || a.localeCompare(b)));
 }
 
-/** A release title as pages show it: an arrow in an immutable title reads as words. */
+/** A release title as pages show it: an arrow in an immutable title reads as words, and the site's
+ *  word for the record of every layer is "layer", never "catalogue" (the release files keep theirs). */
 export function displayTitle(title) {
-  return String(title).replace(/\s*<->\s*/g, ' to ');
+  return String(title).replace(/\s*<->\s*/g, ' to ').replace(/\bcatalogue\b/gi, 'layer');
 }
 
 function head({ title, description, path, trail }) {
@@ -47,7 +48,7 @@ function head({ title, description, path, trail }) {
 
 function page(seo, main) {
   return fillTemplate(readFileSync(TEMPLATE, 'utf8'), {
-    SEO_HEAD: head(seo), HEAD_ICONS, TOKENS, NAV: renderNav('', { installScript: false }), FOOTER, MAIN: main,
+    SEO_HEAD: head(seo), HEAD_ICONS, TOKENS, NAV: renderNav('', { installScript: false, trail: seo.trail }), FOOTER, MAIN: main,
   });
 }
 
@@ -121,8 +122,7 @@ export function renderReleaseDataset(index, dataset, layerIds = new Set()) {
     pair('Newest', `<a href="/releases/${esc(dataset)}/latest">bharatlas.com/releases/${esc(dataset)}/latest</a> always leads to the newest release`),
     layerIds.has(dataset) ? pair('Layer', `<a href="/view/${esc(dataset)}">See it on the map</a>, always the latest data`) : '',
   ].filter(Boolean).join('\n          ');
-  const main = `      <p class="crumbs"><a href="/releases">Releases</a> / ${esc(dataset)}</p>
-      <h1 class="page-title">${esc(title)}</h1>
+  const main = `      <h1 class="page-title">${esc(title)}</h1>
       <p class="page-lead">Every release of <code>${esc(dataset)}</code>, newest first: ${plural(list.length, 'release')}. A release never changes; a correction goes in the next month's release.</p>
       <ul class="pairs">
           ${facts}

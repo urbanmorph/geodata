@@ -22,7 +22,7 @@ import { filterColumnsInTiles, filterSummary, matchCountText, type ActiveFilter,
 import { featureCollectionBounds, INDIA_BBOX, type FC } from './validate';
 import { reduceOverlay, initialOverlayState, type OverlayState, type OverlayAction, type Surface } from './view-overlays';
 import { layerHeading, type LayerHeading } from './layer-display';
-import { basePadding, paddingForPanelRect, type Padding } from './map-padding';
+import { basePadding, paddingForPanelRect, sheetCameraPadding, type Padding } from './map-padding';
 import { arrivalZoom, resolveLocateConfig } from './locate-config';
 // Static (not dynamic) import: geolocation must be requested synchronously
 // inside the tap handler. A dynamic import() pushes getCurrentPosition past the
@@ -30,12 +30,15 @@ import { arrivalZoom, resolveLocateConfig } from './locate-config';
 // locate is tiny and folds into this already-lazy map chunk.
 import { openLocate, closeLocate } from './locate';
 import { aboutLayerHtml, downloadListHtml, wardTableHtml, type AboutMeta } from './about-layer';
-import { askAfterDownload, closeReportForm, onPin, wireFeedback, type FeedbackLayer } from './layer-feedback';
+import { askAfterDownload, closeReportForm, onPin, onReportOpen, wireFeedback, type FeedbackLayer } from './layer-feedback';
 import { usageLine, type Usage } from '../functions/lib/usage';
 import { confirmLargeLoad, clearLargeLoad } from './large-load';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
+import { breadcrumbsHtml, layerTrail } from '../../shared/breadcrumbs.mjs';
 import { usesServerFilter } from '../../shared/large-load.mjs';
-import { fetchWardIndex } from './ward-index';
+import { fetchWardIndex, type WardIndexFile } from './ward-index';
+import { wireWardList } from './ward-list';
+import { wardRowFor } from './locate-format';
 import { buildFeatureFilter, parseAtParam } from './locate-actions';
 import {
   fillColorExpr, noDataFilter, hatchPixels, legendHtml, combineFilters, type ChoroplethSpec,
@@ -107,6 +110,31 @@ function applyOverlay(prevActive: Surface | null): void {
     surfaceHandles[name]?.btn?.setAttribute('aria-expanded', String(name === active));
   }
   map?.resize();
+  syncSheetPadding();
+}
+
+// Phone sheets (About, Download, Base map, Filter) cover the lower half of the
+// map. While one is open the map's camera padding reserves that strip, so the
+// layer is framed above the sheet; closing gives the map back (audit P6). The
+// locate sheet is left out: it opens with a fly of its own to the found ward.
+const PHONE_SHEETS = '.about-panel:not([hidden]), .filter-panel:not([hidden]), .map-popover.open';
+
+function syncSheetPadding(): void {
+  if (!map) return;
+  const m = map;
+  const sheet = isMobileViewport() ? document.querySelector<HTMLElement>(PHONE_SHEETS) : null;
+  const next = sheetCameraPadding(m.getContainer().getBoundingClientRect(), sheet?.getBoundingClientRect() ?? null);
+  if (m.getPadding().bottom === next.bottom) return;
+  // The whole layer in view stays whole (above the sheet, or back on the full
+  // map); a reader's own spot stays centred in the part of the map left clear.
+  const v = m.getBounds();
+  const whole = v.getWest() <= layerBounds[0] && v.getSouth() <= layerBounds[1] && v.getEast() >= layerBounds[2] && v.getNorth() >= layerBounds[3];
+  if (whole) {
+    m.setPadding(next);
+    flyTo(layerBounds, { duration: 300 });
+  } else {
+    m.easeTo({ padding: next, duration: 300 });
+  }
 }
 
 function dispatchOverlay(action: OverlayAction): void {
@@ -134,6 +162,7 @@ function notifyOverlayClosed(name: Surface): void {
   document.getElementById('map-scrim')?.classList.remove('open');
   document.getElementById('map-overlay')?.classList.remove('sheet-open');
   surfaceHandles[name]?.btn?.setAttribute('aria-expanded', 'false');
+  syncSheetPadding();
 }
 
 // Outside-click dismisses the transient menus (basemap / download). Buttons and
@@ -252,6 +281,8 @@ function arrivalPadding(): Padding {
 
 function panelAwarePadding(): Padding {
   const base = 20;
+  // A phone's sheet is already reserved by the map's camera padding (syncSheetPadding).
+  if (isMobileViewport()) return { top: base, bottom: base, left: base, right: base };
   const filter = document.querySelector<HTMLElement>('.filter-panel:not([hidden])');
   const about = document.querySelector<HTMLElement>('.about-panel:not([hidden])');
   const panel = filter ?? about;
@@ -445,6 +476,28 @@ function highlightAndZoom(props: Record<string, unknown>, lng: number, lat: numb
   };
   zoomFitOnIdle = fit;
   map.once('idle', fit); // off() removes a once() listener too (MapLibre Evented)
+}
+
+// The ward list's "fly to this ward": the ward's features on the map (matched
+// to its sidecar row the way locate reads them), highlighted and framed. Tiles
+// hold only what is near the view, so when none is loaded the map first shows
+// the whole layer and looks again. False when the ward isn't on the map.
+async function flyToWard(idx: WardIndexFile, row: number): Promise<boolean> {
+  const find = (m: MlMap) => m.querySourceFeatures('layer', currentSourceLayer ? { sourceLayer: currentSourceLayer } : {})
+    .filter((f) => wardRowFor(f.properties, idx) === row);
+  const m = map;
+  if (!m) return false;
+  let feats = find(m);
+  if (!feats.length) {
+    flyTo(layerBounds, { duration: 0 });
+    await new Promise<void>((r) => m.once('idle', () => r()));
+    if (map !== m) return false;
+    feats = find(m);
+  }
+  const b = feats.length ? featureCollectionBounds({ type: 'FeatureCollection', features: feats } as unknown as FC) : null;
+  if (!b) return false;
+  highlightAndZoom(feats[0].properties, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2);
+  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -994,7 +1047,8 @@ async function wireFilterButton(layer: Layer) {
       focusFilterPanel();
       if (map) {
         requestAnimationFrame(() => {
-          flyTo(layerBounds, { padding: panelAwarePadding(), duration: 300 });
+          if (isMobileViewport()) syncSheetPadding();
+          else flyTo(layerBounds, { padding: panelAwarePadding(), duration: 300 });
         });
       }
     } catch (e) {
@@ -1069,6 +1123,11 @@ function wireLocateButton(
   };
 }
 
+// The report form takes the bottom of a phone screen and a tap on the map places
+// its pin: an open sheet (and the scrim over the map behind it) goes first, or
+// the scrim takes the tap (audit P4).
+onReportOpen(() => { if (isMobileViewport()) dispatchOverlay({ type: 'close' }); });
+
 // The problem report's pin, while its form is open (layer-feedback.ts).
 let pinMarker: maplibregl.Marker | null = null;
 onPin((p) => {
@@ -1125,7 +1184,16 @@ function wireAboutButton(layer: Layer, levelMeta: AboutMeta, heading: LayerHeadi
       // Fills only the ward slot: re-rendering the panel would drop the reader's focus.
       fetchWardIndex(layer.id).then((idx) => {
         const slot = panel.querySelector<HTMLElement>('[data-ward-slot]');
-        if (idx && slot && panel.isConnected) slot.innerHTML = wardTableHtml(idx);
+        if (!idx || !slot || !panel.isConnected) return;
+        slot.innerHTML = wardTableHtml(idx);
+        wireWardList(slot, idx.rows, (row) => {
+          // On a phone the sheet goes, so the ward shows on the whole map; About reopens as it was.
+          if (isMobileViewport()) dispatchOverlay({ type: 'close' });
+          void flyToWard(idx, row).then((found) => {
+            const say = slot.querySelector<HTMLElement>('[data-ward-count]');
+            if (!found && say) say.textContent = `Ward ${idx.rows[row].no} is not on the map here.`;
+          });
+        });
       });
     },
     hide: () => { panel.hidden = true; },
@@ -1190,7 +1258,9 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
     const cat = await catalogHolding(layerId);
     if (!live()) return;
     const layer = cat.layers?.find((l) => l.id === layerId);
+    const crumbs = document.getElementById('map-crumbs');
     if (!layer) {
+      crumbs?.replaceChildren();
       opts.titleEl.textContent = `unknown layer: ${layerId}`;
       loader.dismiss();
       return;
@@ -1203,6 +1273,8 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
     const levelMeta = cat.level_meta?.[layerId];
     const heading = layerHeading(layer, cat.level_meta, cat.layers ?? []);
     setMapTitle(opts.titleEl, heading);
+    // Home / All layers / <theme> above the title, the page's own trail (functions/view).
+    if (crumbs) crumbs.innerHTML = breadcrumbsHtml(layerTrail(layer, heading.title, cat.categories), { className: 'crumbs map-crumbs' });
 
     wireFilterButton(layer).catch((e) => console.warn('wireFilterButton failed', e));
     wireDownloadButton(layer, heading);

@@ -28,7 +28,8 @@ describe('preview.template.html — form gating', () => {
     // Avoid making /preview read as a submit-only surface. "Contribute a
     // layer" implies one path; the page actually does view + verify +
     // optional publish. Keep the title view-first.
-    expect(html).toContain('View, verify, or publish a geo file');
+    // "Add a map" is the one name for contributing (owner, 2026-12-05); the H1 leads with it.
+    expect(html).toContain('<h1 class="page-title">Add a map, or view and verify a geo file</h1>');
     expect(html).not.toContain('<h1 class="page-title">Contribute a layer</h1>');
   });
 

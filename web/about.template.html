@@ -33,6 +33,7 @@
       .built-by img { border-radius: 50%; flex-shrink: 0; }
       .built-by__text p { margin: 0 0 var(--sp-1); }
       .built-by__text p:last-child { margin-bottom: 0; }
+      .about-updated { font-size: var(--fs-sm); color: var(--muted); }
       @media (max-width: 760px) {
         .prose :is(.compare, .cards, .pairs--verbs), .faq.wide { grid-template-columns: 1fr; }
         .prose .pairs--verbs > li { grid-template-columns: 1fr; }
@@ -52,8 +53,9 @@
     <main id="main" class="prose sheet">
     <h1 class="page-title">India's open atlas.</h1>
     <p class="page-lead">
-      Show your data on a map of India, or browse, slice and download India's open
-      map layers. No signup, no API key, no SQL.
+      Every boundary, one search away. Find your ward, district or village, or any of
+      India's <!-- ABOUT_LAYERS --> open map layers. See them on a map, ask about them, or
+      download them. Free, with no sign-up and no API key.
     </p>
     <p style="margin:0 0 var(--sp-6)">
       <a href="/layers" class="btn btn--fill">Browse all layers</a>
@@ -64,17 +66,17 @@
     <p>Three different tools, three different jobs:</p>
     <ul class="compare wide">
       <li><strong>Google Maps</strong> For finding a coffee shop, getting directions, seeing what's around you.</li>
-      <li><strong>OpenStreetMap</strong> For adding a road, a building or a shop to the world's map. That's where Google and bharatlas both source the base map.</li>
-      <li><strong>bharatlas</strong> For taking data you already have, a list of districts you cover, the forests in your project area, the rivers in your watershed, the wards your NGO works in, and showing it on a map of India. Drop a GeoJSON, KML or Parquet file, see it rendered, share the link or download in another format. Don't have the data yet? Gather it from the field with a shared form anyone can fill on their phone.</li>
+      <li><strong>OpenStreetMap</strong> For adding a road, a building or a shop to the world's map. The Streets base map on bharatlas is drawn from it.</li>
+      <li><strong>bharatlas</strong> For the official and open layers about a place: which ward, district or seismic zone it is in, the forests in your project area, the rivers in your watershed, the aquifer under your village. See them on a map of India, slice them and download them. Have data of your own? Add it as a map. Don't have it yet? Gather it from the field with a shared form anyone can fill on their phone.</li>
     </ul>
-    <p class="wide">Concretely, this gets used by:</p>
+    <p class="wide">It gets used by:</p>
     <ul class="cards wide">
-      <li><strong>Journalists + researchers</strong> Pull a state's districts, villages or constituencies in ten seconds; download as GeoJSON or Parquet.</li>
-      <li><strong>Civic technologists</strong> Share city-scale layers (wards, bike lanes, polling booths) with attribution baked in.</li>
-      <li><strong>App developers</strong> <a href="/docs">REST API</a>, direct PMTiles URLs, no rate limits, no API key.</li>
-      <li><strong>AI agents</strong> The <a href="/mcp">MCP server</a> (<code>npx bharatlas-mcp@latest</code>) connects Claude, GPT, or any LLM to all layers.</li>
+      <li><strong>Journalists and researchers</strong> Pull a state's districts, villages or constituencies in seconds, and cite a dated release of the data you used.</li>
+      <li><strong>Residents and civic groups</strong> Find the ward you live in, then see its boundary and the layers around it. City layers carry their source and credit with them.</li>
+      <li><strong>App developers</strong> A <a href="/docs">REST API</a> with no key (120 requests a minute per IP) and whole-layer files to download.</li>
+      <li><strong>AI agents</strong> The <a href="/mcp">MCP server</a> at <code>https://bharatlas.com/mcp</code>, nothing to install, connects Claude, ChatGPT or any MCP client to every layer.</li>
     </ul>
-    <p class="wide">If you came looking for places to visit, you want Google. If you want to fix the base map itself, you want OSM.</p>
+    <p class="wide">If you came looking for places to visit, you want Google. If you want to fix the base map itself, you want OpenStreetMap.</p>
     </section>
 
     <section>
@@ -86,10 +88,36 @@
     </p>
     <p>
       <a href="https://www.sathyasankaran.com" target="_blank" rel="noopener">Sathya</a> kept hitting the same wall, and built bharatlas (read aloud as "bharat atlas"), a portmanteau of Bharat and atlas. It flattens all of that.
-      <strong>The wiki for India's maps.</strong> View any layer in your browser. Filter
-      what you need. Download in whatever format your tool reads. Liked it? Upvote so
-      others find it. Have a map worth sharing? Drag and drop it onto the page. Every
-      layer carries its source, licence and freshness on the same card.
+      <strong>The wiki for India's maps.</strong> See any layer in your browser. Filter
+      what you need. Download it in open formats. Tell us if it was useful, or report a
+      problem. Have a map worth sharing? Add it. Every layer carries its source, licence
+      and the date it was last fetched.
+    </p>
+    </section>
+
+    <section>
+    <h2>What you can do today</h2>
+    <ul class="pairs pairs--verbs wide">
+      <li><span class="k">View</span> <span>Any layer on a map, with its source, licence and date beside it. The base map is <strong>bharatlas Minimal</strong> (India's outline from LGD boundaries, no third-party labels); switch to <strong>Streets</strong> (OpenStreetMap), <strong>OpenTopoMap</strong> or <strong>Esri Imagery</strong>.</span></li>
+      <li><span class="k">Search</span> <span>For a place, a ward or a kind of layer. <strong>Find my ward</strong> on the home page names the municipal ward you are standing in, in <!-- ABOUT_WARD_CITIES --> cities.</span></li>
+      <li><span class="k">Download</span> <span>Every layer as <strong>Parquet</strong>; nearly all as map tiles (<strong>PMTiles</strong>); most also as <strong>GeoJSON</strong>, <strong>KML</strong> and <strong>Shapefile</strong>, from the layer's map page. Or filter by what the columns contain (state, zone, area) and export just that slice.</span></li>
+      <li><span class="k">Compare</span> <span>Where more than one source maps the same thing (LGD, Survey of India, Bhuvan and geoBoundaries for several admin levels), open "compare sources" on its row in <a href="/layers">All layers</a>.</span></li>
+      <li><span class="k">Add a map</span> <span><a href="/preview">See your file on a map</a> and check it: GeoJSON, KML, KMZ, GPX, TCX or Parquet, up to 500 MB. Publish it under an open licence if you like; a curator reviews it first. No sign-up; you get an admin token to keep.</span></li>
+      <li><span class="k">Collect</span> <span>Points in the field with <a href="https://collect.bharatlas.com">collect</a>: design a small form, share the link, and anyone who has it adds points on their phone, no accounts. Review what comes in, then download it or publish it to bharatlas.</span></li>
+      <li><span class="k">Ask</span> <span>Connect your AI assistant to the <a href="/mcp">bharatlas MCP server</a> and ask: "How many villages in my district?", "Which hospitals are near me?", "What is under the ground here?"</span></li>
+      <li><span class="k">Query</span> <span>Any layer through the <a href="/docs">REST API</a>: filter, group, locate a point, find what is nearby<!-- point-profiles -->, and in one call each, what is below a point (<code>/api/v1/ground</code>) and on the ground there (<code>/api/v1/surface</code>)<!-- /point-profiles -->. Or embed any map in a page (iframe snippet and PNG export).</span></li>
+    </ul>
+    </section>
+
+    <section>
+    <h2>What's in it</h2>
+    <p><!-- ABOUT_LAYERS --> layers in <!-- ABOUT_THEMES --> themes, grouped by where they sit:</p>
+    <ul class="pairs pairs--realms">
+<!-- ABOUT_REALMS -->
+    </ul>
+    <p>
+      The total counts every layer: where two sources map the same thing (LGD and Survey
+      of India districts, say), each is its own layer.<!-- ABOUT_COMMUNITY -->
     </p>
     </section>
 
@@ -106,25 +134,48 @@
     </section>
 
     <section>
-    <h2>What you can do today</h2>
-    <ul class="pairs pairs--verbs wide">
-      <li><span class="k">View</span> <span><strong>India's national boundary</strong>, every admin level from <strong>state</strong> to <strong>village</strong>, plus city wards across Indian cities, constituencies, wildlife sanctuaries, forests, rivers, reservoirs, dams, hospitals, highways, airports, flood zones, seismic zones, eco-sensitive areas, and pincode polygons.</span></li>
-      <li><span class="k">Compare</span> <span>What each authoritative source (LGD vs SOI vs Bhuvan vs geoBoundaries) says about the same admin level, by clicking the alternate-source links on any card.</span></li>
-      <li><span class="k">Download</span> <span>Any layer whole as <strong>Parquet</strong>, <strong>PMTiles</strong>, <strong>GeoJSON</strong>, <strong>KML</strong> or <strong>Shapefile</strong> direct from the card. Or filter by what the columns actually contain (state, zone, area) and export just the slice.</span></li>
-      <li><span class="k">Drop a file</span> <span><a href="/preview">See it on a map</a> and validate it. Optionally publish under an open licence. No signup; you get an admin token to keep forever.</span></li>
-      <li><span class="k">Collect</span> <span>Points in the field with <a href="https://collect.bharatlas.com">collect</a>: design a small form, share the link, and anyone who has it adds points on their phone, no accounts. Review what comes in, then download it or publish to bharatlas.</span></li>
-      <li><span class="k">Embed</span> <span>Any map in a blog post or report (iframe snippet + PNG export, one click each).</span></li>
-      <li><span class="k">Ask</span> <span>Questions instead of downloading maps. Connect your AI assistant to the <a href="/mcp">bharatlas MCP server</a> and ask: "How many villages in my district?", "Which hospitals are near me?", "What flood zone is this area in?"</span></li>
-      <li><span class="k">Query</span> <span>Any layer programmatically via the <a href="/docs">REST API</a>: filter, group, locate a point, find nearby features.</span></li>
+    <h2 id="take-part">Take part</h2>
+    <p>Everything here is open to everyone. You can help keep it that way:</p>
+    <ul class="pairs">
+      <li><span class="k">Add a map</span> <span>Upload a file under an open licence. It's reviewed, then published with your name on it.</span></li>
+      <li><span class="k">Request a layer</span> <span>Tell us what you need and where. It's free: we check that an open source exists, build the layer, keep it current and publish it for everyone, with "Requested by" and your name on it.</span></li>
+      <li><span class="k">Support layers</span> <span>Rs 1,000 keeps one layer current for a year. Pick the layers you rely on; any number of people can support the same layer, and each supporter is shown as "Supported by" for a year. Support never changes a layer's data or licence.</span></li>
+      <li><span class="k">Grants</span> <span>Organisations can fund maintainership, new development or a whole sector's layers through grants and partnerships.</span></li>
+      <li><span class="k">Feedback</span> <span>Every layer's map page has <strong>Useful</strong> and <strong>Report a problem</strong> (with an optional pin on the map), and after a download we ask once whether it was useful. Users, not bharatlas, judge the layers.</span></li>
+    </ul>
+    <p>The forms for all of these are on <a href="/take-part">Take part</a>.</p>
+    </section>
+
+    <section>
+    <h2 id="licences">Licences and credit</h2>
+    <p><strong>Open data, credited to its source. A few layers are for non-commercial use only and say so.</strong></p>
+    <p>
+      Each layer names its licence and its source on its map page, in the API and in the MCP
+      server. Across all layers today: <!-- ABOUT_LICENCES -->.
+      <!-- ABOUT_NC -->
+    </p>
+    <p>
+      Where bharatlas compiles public records or adds its own work (codes, matching, fixes),
+      that part is released as CC0. Requested and supported layers never use non-commercial
+      sources. The code is open source under MIT:
+      <a href="https://github.com/urbanmorph/geodata">github.com/urbanmorph/geodata</a>.
+    </p>
+    </section>
+
+    <section>
+    <h2 id="api">API and MCP</h2>
+    <ul class="leads">
+      <li><strong>No key, no account.</strong> Read endpoints allow 120 requests a minute per IP; locating a point<!-- point-profiles -->, <code>/ground</code> and <code>/surface</code><!-- /point-profiles --> 60 a minute; submissions 5 an hour and 20 a day. Over a limit you get <code>429</code> with a <code>retry-after</code> header. For bulk work, download the layer. See <a href="/docs#limits">Limits and promises</a>.</li>
+      <li><strong>The MCP server is hosted.</strong> Add <code>https://bharatlas.com/mcp</code> as a connector in Claude or ChatGPT, nothing to install. The npm package (<code>npx bharatlas-mcp@latest</code>) has the same tools plus authoring for collect maps. See <a href="/mcp">MCP server</a>.</li>
     </ul>
     </section>
 
     <section>
-    <h2>Open source</h2>
+    <h2 id="cite">Citing the data</h2>
     <p>
-      Code: <a href="https://github.com/urbanmorph/geodata">github.com/urbanmorph/geodata</a> · MIT.<br />
-      Data: each layer carries its own open licence; see the line on each layer's card on
-      <a href="/layers">All layers</a>.
+      <a href="/releases">Releases</a> are dated copies of bharatlas data that never change.
+      Each has a code, a SHA-256 pin of its files and a permanent w3id.org address, so a
+      paper, notebook or app can cite exactly the data it used.
     </p>
     </section>
 
@@ -137,8 +188,8 @@
     <h2 id="use-of-data">Use of data</h2>
     <ul class="leads">
       <li><strong>Curated layers reflect the upstream source at fetch time.</strong> See the Updated date on each layer. Upstream sources change; bharatlas can lag.</li>
-      <li><strong>Community submissions are reviewed by a curator before they appear.</strong> Licence, format and basic geometry validity are checked automatically, and a curator approves each submission before it goes live; accuracy and authorship are not independently verified. Verify via the source link on each card before relying on community data.</li>
-      <li><strong>Boundaries and place names render exactly as the upstream source publishes them.</strong> bharatlas does not edit, correct or editorialize. Where you disagree with a depiction (including for J&amp;K, the Line of Actual Control or any disputed territory), raise it with the source; each layer's card lists alternative sources so you can compare. See <a href="/terms#liability">Limitation of liability</a> for the warranty disclaimer, damages cap and full terms.</li>
+      <li><strong>Community layers are reviewed by a curator before they appear.</strong> Licence, format and basic geometry validity are checked automatically, and a curator approves each submission before it goes live; accuracy and authorship are not independently verified. Check the source link on each layer before relying on community data.</li>
+      <li><strong>Boundaries and place names render exactly as the upstream source publishes them.</strong> bharatlas does not edit, correct or editorialize. Where you disagree with a depiction (including for J&amp;K, the Line of Actual Control or any disputed territory), raise it with the source; where another source maps the same boundary, you can compare the two. See <a href="/terms#liability">Limitation of liability</a> for the warranty disclaimer, damages cap and full terms.</li>
     </ul>
 
     </section>
@@ -148,11 +199,11 @@
     <ul class="leads">
       <li><strong>Cross-source name spellings drift.</strong> "Odisha" (LGD) vs "Orissa" (Bhuvan); "Durgukondal" vs "Durgkondal". Always join on LGD codes, never on names.</li>
       <li><strong>Bhuvan under-counts blocks in several states vs LGD.</strong> Gujarat 181 vs 251, Karnataka 173 vs 234, Telangana 443 vs 588, Assam 185 vs 232. Bhuvan predates recent re-divisions. Prefer LGD as the modern authority.</li>
-      <li><strong>SOI village-point coverage is uneven.</strong> Dense in southern + western states (Maharashtra 54k, Rajasthan 52k); sparse in UP (7.5k, ~7% of actual villages), Bihar (7.7k), Jharkhand (7.1k). Visible as the east-central blank on /view/soi_village_points.</li>
+      <li><strong>SOI village-point coverage is uneven.</strong> Dense in southern and western states (Maharashtra 54k, Rajasthan 52k); sparse in UP (7.5k, about 7% of actual villages), Bihar (7.7k), Jharkhand (7.1k). Visible as the east-central blank on <a href="/view/soi_village_points">the SOI village points map</a>.</li>
       <li><strong>2011 Census codes vs current LGD codes.</strong> Both are present in LGD layers. They diverge after every reorganisation. LGD is current; Census 2011 is stable but stale.</li>
       <li><strong>Polygon precision varies.</strong> LGD polygons are simplified (MaxSimpTol field present). For precise area work prefer SOI; for joins-and-display LGD is sufficient.</li>
       <li><strong>Pincode boundaries are Voronoi approximations.</strong> No official service-area polygons exist. Both bharatviz (63,864 polygons) and data.gov.in (19,312) are derived from post office point locations, not surveyed.</li>
-      <li><strong>Panchayats + villages are too large for single-file download.</strong> Use the in-viewer state filter to slice by state, or download the parquet directly for programmatic work.</li>
+      <li><strong>Villages and panchayats are big files.</strong> They download whole as Parquet, map tiles and Shapefile, but not as GeoJSON or KML. For a smaller file, filter by state on the map and export that slice.</li>
     </ul>
 
     </section>
@@ -168,11 +219,19 @@
         <p style="color:var(--muted)">Source on <a href="https://github.com/urbanmorph/geodata" target="_blank" rel="noopener">GitHub</a>. Drop a ⭐ if you find it useful.</p>
       </div>
     </div>
+    <p>
+      bharatlas is made by <a href="https://urbanmorph.com">Urban Morph</a> as a digital commons,
+      on the principles of People's Digital Goods and Infrastructure (<a href="https://pdgi.org/">pdgi.org</a>):
+      people before digital, rights-centric, commons-oriented and transparent. A public
+      <a href="https://github.com/urbanmorph/geodata/blob/main/PDGI.md">scorecard</a> says how each
+      principle is met and where it still falls short.
+    </p>
+    <p class="about-updated">Last updated <time datetime="2026-12-05">5 December 2026</time>. Newest layer data: <!-- ABOUT_UPDATED -->.</p>
     </section>
     </main>
-    <!-- FOOTER -->
     <div class="attr-block" style="margin-top:var(--sp-5);color:var(--muted);font-size:var(--fs-xs);line-height:1.6">
       <strong>Data sources:</strong> <!-- ATTR_LINKS -->
     </div>
+    <!-- FOOTER -->
   </body>
 </html>

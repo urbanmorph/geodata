@@ -7,7 +7,7 @@ India's open geo data in one place: browse, filter and download curated layers, 
 [![Lighthouse: 98+](https://img.shields.io/badge/Lighthouse-98%2B-brightgreen?logo=lighthouse)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fbharatlas.com)
 [![hosted on Cloudflare](https://img.shields.io/badge/hosted%20on-Cloudflare-F38020?logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![code licence: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](./LICENSE)
-[![data: per-layer open licences](https://img.shields.io/badge/data-per--layer%20open%20licences-2ea44f)](#data-principles-and-attribution)
+[![data: credited to its source](https://img.shields.io/badge/data-credited%20to%20its%20source-2ea44f)](#data-principles-and-attribution)
 [![w3id: persistent identifiers](https://img.shields.io/badge/w3id-bharatlas-0B1B3F)](https://w3id.org/bharatlas)
 [![latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fbharatlas.com%2Freleases%2Findex.json&query=%24.latest.catalog&label=release&color=12804A)](https://w3id.org/bharatlas/catalog/latest)
 <br>
@@ -230,7 +230,7 @@ python3 -u scripts/release.py --layer <id> --upload  # cut a layer's release and
 - **Downloads are the source layer as published.** A layer's files keep the attributes its source published. bharatlas does not edit, correct or rename boundaries or place names.
 - **View-only enrichment lives in sidecars.** Extras that help people read a map, such as the OpenStreetMap area names shown on number-only ward maps, are kept in separate sidecar files (`web/public/ward-index/<layer>.json`), credited to their own source, and are not in the downloads.
 - **How sources are chosen.** Curated layers come from Indian government bodies, public institutions, open-data communities (DataMeet, OpenCity) and openly licensed research and industry datasets, favouring data a map app doesn't have: official jurisdictions, regulatory zones, measured records. Publicly funded government geodata is republished with full credit to the publishing department (National Geospatial Guidelines 2021, National Geospatial Policy 2022), including where a portal's general website terms ask for permission. Layers under a non-commercial licence are marked **Non-commercial only** on their card, on their map page and in every API and MCP answer (`non_commercial: true` plus a `licence_notice`); check before using them commercially. Privately owned data without an open licence, and personal data, are left out. Where the publisher states an open licence (GODL-India, CC BY) the layer carries it; where it states none, the layer carries the republisher's licence (for example CC0 from indianopenmaps) and credits both. Publishers can ask for a correction, different credit or removal: [/about#sources-and-licensing](https://bharatlas.com/about#sources-and-licensing).
-- **Each layer keeps its own source and licence.** Curated layers carry CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-SA-2.5-IN, ODbL-1.0, GODL-India, MIT, or CDLA-Permissive-2.0 / Apache-2.0, depending on the upstream source; some carry two (for example CC0-1.0 / CC-BY-4.0, where a republisher's licence sits beside the source's). Community submissions choose from an open-licence allowlist (CC0, CC-BY, CC-BY-SA, ODbL, ODC-PDDL, GODL-India, CDLA Permissive 2.0).
+- **Each layer keeps its own source and licence.** Curated layers carry CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-SA-2.5-IN, ODbL-1.0, GODL-India, MIT, or CDLA-Permissive-2.0 / Apache-2.0, depending on the upstream source, and a few carry publisher terms that allow non-commercial use only (NRSC terms), marked "Non-commercial only"; some carry two (for example CC0-1.0 / CC-BY-4.0, where a republisher's licence sits beside the source's). Community submissions choose from an open-licence allowlist (CC0, CC-BY, CC-BY-SA, ODbL, ODC-PDDL, GODL-India, CDLA Permissive 2.0).
 - **Credit the source when you use a layer.** Every card and view page names the layer's source and licence. `GET /api/v1/layers/<id>` and the MCP `get_layer_detail` tool return the same attribution and licence, and each `/view` page's Dataset JSON-LD carries a `creditText` to reproduce. Follow that licence's terms (for example, attribution for CC-BY, share-alike for ODbL and CC-BY-SA).
 - **Provided as-is.** Curated layers reflect the upstream source at fetch time and can lag. For legal or administrative use, go to the upstream source. Full terms: [/about#use-of-data](https://bharatlas.com/about#use-of-data).
 
@@ -323,7 +323,7 @@ Report vulnerabilities to **[sathya@urbanmorph.com](mailto:sathya@urbanmorph.com
 ## Licence
 
 - **Code:** [MIT](./LICENSE). The MCP server is also MIT ([mcp/LICENSE](./mcp/LICENSE)).
-- **Data:** each layer carries its own open licence, named on its card and returned by the API. See [Data principles and attribution](#data-principles-and-attribution).
+- **Data:** Open data, credited to its source. A few layers are for non-commercial use only and say so. Each layer names its licence on its card, and the API returns it. See [Data principles and attribution](#data-principles-and-attribution).
 
 ## Credits
 

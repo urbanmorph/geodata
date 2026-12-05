@@ -44,6 +44,8 @@
         /* A realm reads as a label before its themes' chips. */
         .theme-index a.theme-index__realm { border-color: transparent; background: none; padding-left: var(--sp-1); }
         .theme-index__group + .theme-index__group .theme-index__realm { margin-left: var(--sp-3); }
+        /* The row scrolls: its right edge fades until the end is reached (layers.ts sets .is-end). */
+        .theme-index:not(.is-end) { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
       }
       /* Realms: below ground, on the ground, in the air. A realm heading sits a level above its themes. */
       .realm { padding: 0 0 36px; scroll-margin-top: 16px; }
@@ -78,7 +80,7 @@
       .category-section__count { color: var(--muted); font: 600 var(--fs-sm) var(--font-mono); font-variant-numeric: tabular-nums; }
       .category-section__body { display: flex; flex-direction: column; }
       .category-cta {
-        display: inline-block; margin-top: var(--sp-3-5);
+        display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--sp-3-5);
         padding: var(--sp-1-5) var(--sp-3-5);
         color: var(--muted); font-size: var(--fs-xs);
         text-decoration: none;
@@ -89,12 +91,10 @@
 
       .comm-card { background: var(--bg-elevated); border: var(--border-edge); border-left-width: 4px; border-left-color: var(--accent-fill); padding: var(--sp-3-5) var(--sp-4); border-radius: var(--radius-sm); margin: var(--sp-2-5) 0; }
       .comm-card.hidden { display: none; }
-      .comm-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2-5); flex-wrap: wrap; }
+      .comm-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2-5); flex-wrap: wrap; }
       .comm-card__title { font-weight: 600; font-size: var(--fs-base); }
       .comm-card__title a { color: inherit; text-decoration: none; }
       .comm-card__title a:hover { color: var(--accent); }
-      .comm-card__score { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); font-size: var(--fs-sm); }
-      .comm-card__score .useful { color: var(--accent-strong); }
       .comm-card__desc { color: var(--muted); font-size: var(--fs-sm); margin: var(--sp-1-5) 0 var(--sp-2); }
       .comm-card__meta { color: var(--muted); font-size: var(--fs-xs); }
       .comm-card__actions { display: flex; gap: var(--sp-4); margin-top: var(--sp-2-5); flex-wrap: wrap; align-items: center; }
@@ -201,6 +201,24 @@
         .row--compact .row__head { gap: var(--sp-2); }
       }
 
+      /* Phones: View map sits at the summary's right, out of the flow, so an opened row's
+         description, downloads and compare sources get the full width (not a column beside
+         the button for the row's whole height). The summary keeps room for the button. */
+      @media (max-width: 640px) {
+        .row--compact .row__head { display: block; position: relative; }
+        .row--compact .row__summary { min-height: 60px; padding-right: calc(var(--sp-8) * 2 + var(--sp-4)); }
+        .row--compact .row__head:has(.btn-primary--large) .row__summary { padding-right: calc(var(--sp-8) * 3 + var(--sp-6)); }
+        .row--compact .row__head > .row__actions { position: absolute; top: 0; right: 0; padding: var(--sp-2) 0; }
+        /* Downloads wrap as a list with a gap: no "·" left leading a line. */
+        .row--compact .row__expand .row__downloads { column-gap: var(--sp-4); }
+        .row__downloads .dl-item + .dl-item::before, .alt__row .links .dot { display: none; }
+        .alt__row .links { display: flex; flex-wrap: wrap; column-gap: var(--sp-3); }
+        details.alt > summary { display: flex; align-items: center; min-height: 44px; }
+        /* Compare sources: each part wraps inside its row. */
+        .alt__list { padding-left: 0; }
+        .alt__row > * { min-width: 0; overflow-wrap: anywhere; }
+      }
+
       /* Very narrow: count drops to its own row so View map keeps room */
       @media (max-width: 420px) {
         .row--compact .row__summary {
@@ -216,6 +234,7 @@
       .show-more {
         display: block;
         width: 100%;
+        min-height: 44px;
         margin: var(--sp-2-5) 0 0;
         padding: var(--sp-2) var(--sp-3);
         background: transparent;
@@ -266,8 +285,9 @@
       .link--large .large-icon { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; color: var(--warn); }
       .btn-primary.disabled { background: transparent; color: var(--muted); border: var(--border-dashed); cursor: not-allowed; }
 
-      .dl-inline { --dl-gap: var(--sp-4); display: inline-flex; gap: var(--dl-gap); align-items: center; font-size: var(--fs-sm); color: var(--muted); }
-      .dl-inline a { color: var(--fg); display: inline-flex; align-items: center; min-height: 44px; padding: var(--sp-2-5) var(--sp-1); }
+      /* Wraps on a phone: three formats with sizes are wider than 360 px. */
+      .dl-inline { --dl-gap: var(--sp-4); display: inline-flex; flex-wrap: wrap; column-gap: var(--dl-gap); max-width: 100%; align-items: center; font-size: var(--fs-sm); color: var(--muted); }
+      .dl-inline a { color: var(--fg); display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: var(--sp-2-5) var(--sp-1); }
       .dl-inline .size { color: var(--muted); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); margin-left: var(--sp-0-5); }
       /* The separator between formats, drawn here so no row carries it; the '' alt text keeps it out of the link's name. */
       .dl-inline > a:not(:first-child)::before, .dl-item + .dl-item::before { content: '·' / ''; display: inline-block; color: var(--line); margin-right: var(--dl-gap); }
@@ -307,7 +327,7 @@
       .alt__row { display: flex; gap: var(--sp-2-5); flex-wrap: wrap; align-items: baseline; }
       .alt__row .src { font-weight: 500; color: var(--fg); min-width: 80px; }
       .alt__row .meta, .alt__row .links { color: var(--muted); }
-      .alt__row .links a { color: var(--fg); }
+      .alt__row .links a { color: var(--fg); display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
       .alt__row .links .dot { color: var(--line); margin: 0 var(--sp-1); }
       .alt__row--primary { padding-bottom: var(--sp-1-5); border-bottom: var(--border-dashed); margin-bottom: var(--sp-1); }
       .alt__row .tag { font-size: var(--fs-xs); padding: 1px var(--sp-1-5); background: var(--accent-fill); color: var(--on-accent-fill); border-radius: var(--radius-pill); margin-left: var(--sp-1); vertical-align: middle; letter-spacing: .04em; }
@@ -316,7 +336,7 @@
       .req-strip { margin: var(--sp-3-5) 0 0; padding: var(--sp-1) 0 0 var(--sp-3); border-left: var(--border-strong); border-left-color: var(--accent-fill); }
       .req-strip__title { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
       .req-strip__list { display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); }
-      .req-strip__item { display: inline-flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 var(--sp-1-5); min-height: 44px; color: var(--fg); font-weight: 600; }
+      .req-strip__item { display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; padding: var(--sp-1) 0; color: var(--fg); font-weight: 600; }
       .req-strip__by { font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
       .usage-block { list-style: none; margin: 0 0 var(--sp-3-5); padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1-5) 22px; }
       .usage-block__item { display: flex; align-items: baseline; gap: var(--sp-1-5); color: var(--muted); font-size: var(--fs-sm); }
@@ -351,8 +371,10 @@
           </div>
         </div>
       </div>
+      <p class="back-to-top"><a href="#main">Back to top</a></p>
     </main>
     <!-- FOOTER -->
     <script type="module" src="/src/layers.ts"></script>
+    <script src="/c-vote.js" defer></script>
   </body>
 </html>

@@ -8,7 +8,7 @@ const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('isKnownRoute', () => {
   it('passes the prerendered single-page routes', () => {
-    for (const p of ['/', '/about', '/docs', '/mcp', '/preview', '/privacy', '/terms']) {
+    for (const p of ['/', '/about', '/docs', '/mcp', '/preview', '/privacy', '/terms', '/take-part']) {
       expect(isKnownRoute(p), p).toBe(true);
     }
   });

@@ -18,7 +18,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_ORIGIN } from '../../shared/brand.mjs';
 
-const PAGES = ['/', '/index.html', '/layers', '/about', '/docs', '/preview', '/mcp', '/privacy', '/terms', '/design'];
+const PAGES = ['/', '/index.html', '/layers', '/about', '/docs', '/preview', '/mcp', '/privacy', '/terms', '/design', '/take-part'];
 const FILES = ['/catalog.json', '/sitemap.xml', '/llms.txt', '/layer-index.json', '/og-default.png', '/og-about.png', '/og-preview.png'];
 
 /** Every URL a deploy can change: pages, layer pages (built from index.html), share images, data files. */

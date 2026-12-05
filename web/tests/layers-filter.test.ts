@@ -130,7 +130,7 @@ describe('/layers filter: counts and the empty state', () => {
     const empty = document.getElementById('catalog-empty')!;
     expect(empty.hidden).toBe(false);
     expect(empty.textContent).toContain('No layers match "zzqxv"');
-    expect(empty.querySelector('a[href="/docs?q=zzqxv#request"]')?.textContent).toBe('Request this layer');
+    expect(empty.querySelector('a[href="/take-part?q=zzqxv#request"]')?.textContent).toBe('Request this layer');
     // someone who has the data can add it instead, offered first
     const add = empty.querySelector('a[href="/preview?name=zzqxv"]')!;
     expect(add.textContent).toBe('Have this data? Add it');

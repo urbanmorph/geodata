@@ -18,8 +18,8 @@
   </g>
   <g font-family="DM Sans, ui-sans-serif, system-ui, sans-serif">
     <text x="596" y="300" font-size="118" font-weight="800" letter-spacing="-3" fill="#FFFFFF">bharatlas</text>
-    <text class="tagline" x="600" y="360" font-size="36" font-weight="600" fill="#FFFFFF">View, verify, or publish</text>
-    <text class="tagline" x="600" y="403" font-size="36" font-weight="600" fill="#FFFFFF">a geo file</text>
+    <text class="tagline" x="600" y="360" font-size="36" font-weight="600" fill="#FFFFFF">Add a map, or view</text>
+    <text class="tagline" x="600" y="403" font-size="36" font-weight="600" fill="#FFFFFF">and verify a geo file</text>
     <text x="600" y="449" font-size="24" font-weight="400" fill="#C8D0E3">Nothing uploads until you click Publish</text>
     <text x="600" y="530" font-size="20" font-weight="400" fill="#C8D0E3" opacity="0.8">GeoJSON · KML · GPX · Parquet</text>
     <text x="600" y="560" font-size="20" font-weight="400" fill="#C8D0E3" opacity="0.8">bharatlas.com/preview</text>

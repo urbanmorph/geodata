@@ -2,7 +2,7 @@
   "id": "/",
   "name": "bharatlas · India's open atlas",
   "short_name": "bharatlas",
-  "description": "India's open geo data: boundaries, wards, forests, rivers, hospitals and more, to browse, map and download under open licences.",
+  "description": "India's open geo data: boundaries, wards, forests, rivers, hospitals and more, to browse, map and download. Open data, credited to its source. A few layers are for non-commercial use only and say so.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",

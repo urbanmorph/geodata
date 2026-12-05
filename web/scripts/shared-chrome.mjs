@@ -7,6 +7,7 @@
 import { wordmarkHtml, WORDMARK_CSS, PALETTE } from '../../shared/brand.mjs';
 import { tokensCss } from '../../shared/tokens.mjs';
 import { footerHtml } from '../../shared/footer.mjs';
+import { breadcrumbsHtml } from '../../shared/breadcrumbs.mjs';
 
 // Pages with a map (the layer map, the contribute preview) use MAP_TOKENS, which
 // adds MapLibre's controls in dark mode; the rest skip those bytes.
@@ -23,6 +24,10 @@ const MAP_CONTROLS_DARK = `
     :root .maplibregl-ctrl-attrib a { color: var(--muted-strong); }
     :root .maplibregl-ctrl-attrib-button { background-color: transparent; filter: invert(1); }
   }`;
+
+// The notch or rounded corners in landscape (viewport-fit=cover): the page column and the header keep at
+// least this much in from each side. One value for both sides keeps the column centred.
+export const SAFE_X = 'max(env(safe-area-inset-left), env(safe-area-inset-right))';
 
 export const TOKENS = `
   ${tokensCss()}
@@ -66,7 +71,7 @@ export const TOKENS = `
     display: flex; align-items: center; justify-content: space-between;
     gap: var(--sp-4); flex-wrap: wrap;
     margin-inline: calc(50% - 50vw); margin-bottom: var(--sp-6);
-    padding: var(--sp-3) max(var(--sp-4), calc(50vw - var(--page-max) / 2 + var(--sp-6)));
+    padding: var(--sp-3) max(var(--sp-4), ${SAFE_X}, calc(50vw - var(--page-max) / 2 + var(--sp-6)));
     background: var(--bg-elevated); border-bottom: var(--border-edge);
   }
   ${WORDMARK_CSS}
@@ -90,19 +95,18 @@ export const TOKENS = `
   }
   .site-nav a.nav-cta:hover, .site-nav a.nav-cta[aria-current] { background: var(--accent-fill); color: var(--on-accent-fill); text-decoration: none; }
   .site-nav a[aria-current]:not(.nav-cta) { box-shadow: inset 0 -3px 0 var(--accent-fill); }
-  /* mobile hamburger (CSS-only, checkbox toggle) */
-  .nav-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  /* Phone menu button (public/nav-menu.js sets aria-expanded): ☰ closed, ✕ open. */
   .nav-burger {
     display: none; align-items: center; justify-content: center;
-    min-width: 44px; min-height: 44px; font-size: var(--fs-xl); line-height: 1;
-    color: var(--fg); cursor: pointer; border: var(--border-line); border-radius: var(--radius-md);
+    min-width: 44px; min-height: 44px; padding: 0; font: inherit; font-size: var(--fs-xl); line-height: 1;
+    color: var(--fg); background: none; cursor: pointer; border: var(--border-line); border-radius: var(--radius-md);
   }
-  .nav-toggle:focus-visible ~ .nav-burger { outline: var(--border-focus); outline-offset: 2px; }
+  .nav-burger[aria-expanded="true"] .nav-burger__open, .nav-burger:not([aria-expanded="true"]) .nav-burger__close { display: none; }
   @media (max-width: 640px) {
     .site-header { gap: var(--sp-2); margin-bottom: var(--sp-4); }
     .nav-burger { display: inline-flex; }
     .site-nav { display: none; flex-direction: column; align-items: stretch; gap: 0; width: 100%; margin-top: var(--sp-2); }
-    .nav-toggle:checked ~ .site-nav { display: flex; }
+    .nav-burger[aria-expanded="true"] ~ .site-nav { display: flex; }
     .site-nav a { width: 100%; padding: var(--sp-3) var(--sp-1); min-height: 48px; border-top: var(--border-line); }
     .site-nav a.nav-cta { border-radius: 0; border-width: 1px 0 0; padding: var(--sp-3) var(--sp-1); }
   }
@@ -168,7 +172,7 @@ export const TOKENS = `
   }
   /* Content pages: <body class="page">. One column and the survey-sheet details,
      so pages keep only what is theirs (tests/page-system.test.ts). */
-  body.page { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-6) 80px; line-height: 1.6; }
+  body.page { max-width: var(--page-max); margin: 0 auto; padding: 0 max(var(--sp-6), ${SAFE_X}) 80px; line-height: 1.6; }
   .page main :is(p, ul, ol) { max-width: 720px; }
   /* :where() keeps these defaults below any page's own heading rules. */
   :where(.page main) h3 { margin: var(--sp-4) 0 var(--sp-1); font-size: var(--fs-md); font-weight: 750; }
@@ -195,18 +199,25 @@ export const TOKENS = `
   .badge--soon { color: var(--muted); }
   /* Licence badge (shared/licences.mjs licenceBadgeHtml): green for open, red tint + "Non-commercial only" for NC. */
   .lic-badge { background: color-mix(in srgb, var(--brand-green) 18%, var(--bg-elevated)); text-decoration: none; }
-  a.lic-badge:hover { text-decoration: underline; }
+  a.lic-badge:hover, .lic-badge--multi a:hover { text-decoration: underline; }
+  .lic-badge--multi a { color: inherit; text-decoration: none; }
   .lic-badge--nc { background: color-mix(in srgb, var(--err) 16%, var(--bg-elevated)); }
+  /* "Useful" on community layers (shared/useful.mjs), the look of the About panel's Useful button. */
+  .useful-toggle { min-height: 44px; padding: 0 var(--sp-4); font-size: var(--fs-base); gap: var(--sp-1-5); }
+  .useful-toggle[aria-pressed="true"] { background: var(--land); border-color: var(--brand-green); }
+  .useful-toggle__count { font-variant-numeric: tabular-nums; }
+  .useful-toggle__count:empty { display: none; }
   /* "Requested by <name>" on a requested layer's row (shared/requested-by.mjs requestedByTagHtml). */
   .req-badge { background: var(--accent-tint); border-color: var(--accent-fill); }
-  /* Touch screens: the licence link and Install app keep their look, with a 44 px hit area. */
-  @media (pointer: coarse) {
-    a.lic-badge, .install-app { position: relative; }
-    a.lic-badge::before { content: ""; position: absolute; inset: -13px 0; }
+  /* Touch screens and phones: the licence links and Install app keep their look, with a 44 px hit area. */
+  @media (pointer: coarse), (max-width: 640px) {
+    a.lic-badge, .lic-badge--multi a, .install-app { position: relative; }
+    /* 44 px tall whatever the badge's own height (it is smaller in a phone's 12 px rows). */
+    a.lic-badge::before, .lic-badge--multi a::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
     .install-app::before { content: ""; position: absolute; inset: -7px 0; }
   }
   @media (max-width: 640px) {
-    body.page { padding: 0 var(--sp-4) 60px; } /* = the header's 16px, so content lines up with the logo */
+    body.page { padding: 0 max(var(--sp-4), ${SAFE_X}) 60px; } /* = the header's 16px, so content lines up with the logo */
     .page pre { font-size: var(--fs-xs); }
     .page th, .page td { padding: var(--sp-2) var(--sp-2-5); }
   }
@@ -245,20 +256,69 @@ export const TOKENS = `
   .prose .pairs > li:last-child { border-bottom: 0; }
   .prose .pairs > li::before { display: none; }
   .pairs .k { font-weight: 800; color: var(--fg); }
+  /* Phones: the page is the sheet; a box inside the page margin only narrows the text. */
+  @media (max-width: 640px) {
+    main.sheet { padding: 0; background: none; border: 0; }
+  }
   @media (max-width: 760px) {
     main.sheet > section { grid-template-columns: 1fr; }
     main.sheet > section > :not(h2) { grid-column: 1; }
     .prose .pairs > li { grid-template-columns: 1fr; }
   }
+  /* The footer (shared/footer.mjs): every page in four groups, a note, the credit.
+     Four columns, two on phones; the bottom padding clears the home indicator
+     in the installed app, which has no browser bar below the page. */
   .site-footer {
-    margin-top: var(--sp-8); padding-top: var(--sp-5);
+    margin-top: var(--sp-8); padding: var(--sp-6) 0 env(safe-area-inset-bottom);
     border-top: var(--border-edge);
     color: var(--muted); font-size: var(--fs-sm); line-height: 1.6;
   }
+  .site-footer__nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-6); margin-bottom: var(--sp-5); }
+  .site-footer__h { margin: 0 0 var(--sp-1); font: 600 var(--fs-xs) var(--font-mono); letter-spacing: 0; color: var(--brand-green); }
+  .site-footer ul { list-style: none; margin: 0; padding: 0; }
+  .site-footer li a { display: inline-flex; align-items: center; min-height: 32px; color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
+  .site-footer li a:hover { text-decoration: underline; text-underline-offset: 2px; }
   .site-footer p { margin: 0 0 var(--sp-2); }
-  .site-footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
-  .site-footer a:hover { color: var(--fg); }
+  .site-footer p a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  .site-footer p a:hover { color: var(--fg); }
+  @media (max-width: 760px) { .site-footer__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-4); } }
+  @media (max-width: 640px), (pointer: coarse) { .site-footer li a { min-height: 44px; } }
+  /* "Back to top" / "Back to contents" at the end of a long page. */
+  .back-to-top { margin: var(--sp-6) 0 0; font-size: var(--fs-sm); }
+  .back-to-top a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* Breadcrumbs (shared/breadcrumbs.mjs), under the header on every page but home:
+     one line; a long step is cut with an ellipsis, never wrapped into a block. */
+  .crumbs { margin: calc(var(--sp-3) * -1) 0 var(--sp-3); min-width: 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--muted); }
+  .crumbs ol { display: flex; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+  .crumbs li { display: flex; align-items: center; min-width: 0; }
+  /* The steps above keep their width (a long one cut at 16em); the current page gives way first. */
+  .crumbs li:not(:last-child) { flex: none; max-width: 16em; }
+  .crumbs li + li::before { content: "/" / ""; flex: none; padding: 0 var(--sp-1-5); color: var(--muted); }
+  .crumbs :is(a, span) { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: var(--sp-1-5) 0; }
+  .crumbs a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+  .crumbs a:hover { color: var(--fg); text-decoration-color: currentColor; }
+  .crumbs [aria-current] { color: var(--fg); font-weight: 600; }
+  @media (max-width: 640px) {
+    .crumbs { margin-top: calc(var(--sp-2) * -1); }
+    .crumbs li:not(:first-child):not(:last-child) { max-width: 8em; }
+  }
+  @media (pointer: coarse) { .crumbs :is(a, span) { padding: var(--sp-3) 0; } }
 `;
+
+/** The drag-anywhere overlay (src/file-handoff.ts wireDropAnywhere sets body.is-dragging), on the pages
+ *  that take a dropped file and hand it to /preview: the home page and /take-part. */
+export const DROP_OVERLAY_CSS = `
+      body.is-dragging::after {
+        content: 'Drop to verify and share →';
+        position: fixed; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        font: 600 var(--fs-xl)/1.2 var(--font-sans);
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+        border: 4px dashed var(--accent);
+        pointer-events: none;
+        z-index: calc(var(--z-skip) + 1);
+      }`;
 
 /** TOKENS plus MapLibre's controls in dark mode, for pages with a map. */
 export const MAP_TOKENS = TOKENS + MAP_CONTROLS_DARK;
@@ -278,22 +338,26 @@ export const NAV_LINKS = [
 const current = (keys, activeKey) =>
   keys[0] === activeKey ? ' aria-current="page"' : keys.includes(activeKey) ? ' aria-current="true"' : '';
 
-/** The site header. Edge-rendered pages pass installScript: false (no /src there). */
-export function renderNav(activeKey, { installScript = true } = {}) {
+/** The site header, and under it the page's breadcrumb trail ([name, path] pairs
+ *  below Home; none on the home page). Edge-rendered pages pass installScript: false
+ *  (no /src there).
+ *  @param {string} activeKey
+ *  @param {{ installScript?: boolean, trail?: Array<[string, string]> }} [opts] */
+export function renderNav(activeKey, { installScript = true, trail = [] } = {}) {
   return `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       ${wordmarkHtml({ tagline: "India's open atlas" })}
-      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Menu" />
-      <label for="nav-toggle" class="nav-burger" aria-hidden="true">☰</label>
+      <button type="button" class="nav-burger" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span class="nav-burger__open" aria-hidden="true">☰</span><span class="nav-burger__close" aria-hidden="true">✕</span></button>
       <nav class="site-nav" id="site-nav" aria-label="Primary">
         ${NAV_LINKS.map(
           (l) =>
-            `<a href="${l.href}"${current(l.keys, activeKey)}${l.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a>`,
+            `<a href="${l.href}"${current(l.keys, activeKey)}>${l.label}</a>`,
         ).join('\n        ')}
         <a class="nav-cta" href="/preview"${current(['preview'], activeKey)}>Add a map</a>
       </nav>
       <button type="button" id="install-app" class="install-app" hidden>Install app</button>
-    </header>${installScript ? '\n    <script type="module" src="/src/install.ts"></script>' : ''}`;
+    </header>${trail.length ? `\n    ${breadcrumbsHtml(trail)}` : ''}
+    <script src="/nav-menu.js" defer></script>${installScript ? '\n    <script type="module" src="/src/install.ts"></script>' : ''}`;
 }
 
 // One footer for every surface (shared/footer.mjs).

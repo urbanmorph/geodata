@@ -1,14 +1,16 @@
 // Tiny entry: hash-based map routing + hover-prefetch of the map chunk.
 // Map code is in a separate chunk; only loaded when the user opens a map.
-import { isEmbedPath, isViewPath, nextStateOnClose, catalogVisibleOnLoad } from './embed-snippet';
+import { isEmbedPath, isViewPath, nextStateOnClose, catalogVisibleOnLoad, closeGoesBack } from './embed-snippet';
 import { fetchLayerIndex, filterCards, type CardLike } from './catalog-filter';
 import { openDialog, closeDialog } from '../../shared/modal';
 import { refreshLiveCounts } from './live-counts';
 import { showLayerError } from './layer-errors';
 import { wireFindMyWard } from './find-my-ward';
 import { fitQuickSearch, wireOpenFile } from './home-hero';
+import { handOffFile, wireDropAnywhere } from './file-handoff';
 import { fetchWardIndex } from './ward-index';
 import { rankHits, hitsHtml, moveActive, allLayersUrl, focusOnSlash, matchSummaryHtml, type Hit } from './search-pop';
+import { liftOnFocus } from './search-lift';
 
 // The crawler-only `.view-seo` article that /view/<id>'s Pages Function
 // injects is NOT removed on hydrate — doing so shrank the body and was the
@@ -105,6 +107,24 @@ async function hideMap() {
   }
 }
 
+// Closing a /view/<id> map opened from another bharatlas page in this tab goes
+// back to it, so the reader keeps their place (a /layers scroll, the home
+// search); the browser restores it. Opened any other way (a shared link, a
+// search result, a new tab), there is nothing of ours to go back to: the
+// button says Home and closes to the home page as before (audit B1).
+const closeGoesToPrevious = viewProbe.view &&
+  closeGoesBack(document.referrer, location.origin, location.href, history.length);
+if (viewProbe.view && !closeGoesToPrevious) mapCloseBtn.textContent = 'Home';
+
+function closeMap() {
+  if (!closeGoesToPrevious || !isViewPath(location.pathname).view) { void hideMap(); return; }
+  history.back();
+  // Should back not leave the page after all, close to home as before. A page
+  // that does leave cancels this (pagehide), also when kept in the back-forward cache.
+  const fallback = setTimeout(() => { if (overlay.classList.contains('open')) void hideMap(); }, 2000);
+  addEventListener('pagehide', () => clearTimeout(fallback), { once: true });
+}
+
 function handleHash() {
   const m = location.hash.match(/^#view\/(.+)$/);
   if (m) {
@@ -114,11 +134,11 @@ function handleHash() {
   }
 }
 
-mapCloseBtn.addEventListener('click', hideMap);
+mapCloseBtn.addEventListener('click', closeMap);
 // Escape closes what is open on the map first, and the map only when nothing is.
 window.addEventListener('keydown', async (e) => {
   if (e.key !== 'Escape' || !overlay.classList.contains('open')) return;
-  if (!(await loadMap()).closeTopSurface()) hideMap();
+  if (!(await loadMap()).closeTopSurface()) closeMap();
 });
 window.addEventListener('hashchange', handleHash);
 handleHash();
@@ -212,6 +232,9 @@ if (searchInput) {
   const warm = () => void loadIndex().catch(() => {});
   searchInput.addEventListener('focus', warm, { once: true });
   searchInput.closest('.search-wrap')?.addEventListener('pointerenter', warm, { once: true });
+  // Phones: lift the box under the header so the results stay above the keyboard.
+  const searchWrap = searchInput.closest<HTMLElement>('.search-wrap');
+  if (searchWrap) liftOnFocus(searchInput, searchWrap);
 
   let activeHit = -1;
   let query = '';
@@ -308,57 +331,8 @@ if (searchInput) {
   }
 }
 
-// A file picked or dropped on the home page: stash it via the handoff and
-// open /preview, which picks it up.
-async function handOffFile(file: File): Promise<void> {
-  console.log('[home] file:', file.name, file.size, file.type);
-  try {
-    const { stashForSubmit } = await import('./handoff');
-    await stashForSubmit(file);
-    console.log('[home] stashed · sessionStorage:', sessionStorage.getItem('geodata:handoff'));
-  } catch (err) {
-    console.error('[home] handoff stash failed', err);
-  }
-  console.log('[home] → /preview');
-  location.assign('/preview');
-}
-
-// Drag-anywhere on the home page → handOffFile. "Open a file" (an anchor to
-// /preview) is the click route for the same flow.
-{
-  let dragDepth = 0;
-  const hasFiles = (dt: DataTransfer | null) =>
-    !!dt && Array.from(dt.types || []).includes('Files');
-
-  window.addEventListener('dragenter', (e) => {
-    if (!hasFiles(e.dataTransfer)) return;
-    e.preventDefault();
-    dragDepth++;
-    document.body.classList.add('is-dragging');
-  });
-  window.addEventListener('dragover', (e) => {
-    if (hasFiles(e.dataTransfer)) e.preventDefault();
-  });
-  window.addEventListener('dragleave', () => {
-    dragDepth--;
-    if (dragDepth <= 0) {
-      dragDepth = 0;
-      document.body.classList.remove('is-dragging');
-    }
-  });
-  window.addEventListener('drop', async (e) => {
-    const dt = e.dataTransfer;
-    // Diagnostic breadcrumbs are deliberate. Removing them has historically
-    // re-introduced an intermittent home→verify handoff bug in real browsers
-    // (works in headless e2e, breaks in actual Chrome). Don't strip without
-    // a replacement diagnostic and a soak test against the real flow.
-    console.log('[home] drop fired · files:', dt?.files?.length, '· types:', dt && Array.from(dt.types));
-    if (!dt?.files.length) return;
-    e.preventDefault();
-    document.body.classList.remove('is-dragging');
-    dragDepth = 0;
-    await handOffFile(dt.files[0]);
-  });
-}
+// Drag-anywhere on the home page → handOffFile (file-handoff.ts, shared with
+// /take-part). "Open a file" (an anchor to /preview) is the click route for the same flow.
+wireDropAnywhere();
 
 if (catalogVisibleOnLoad(location.pathname)) refreshLiveCounts();

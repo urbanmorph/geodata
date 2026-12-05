@@ -1,27 +1,74 @@
 // The site footer, one definition for every surface: the prerendered pages
 // (via web/scripts/shared-chrome.mjs), the community layer pages (/c/<id>)
-// and collect's home (absolute links). Add a link here once.
+// and collect's home (its links line, absolute). Add a link here once.
+//
+// The header nav keeps the five main places; the footer carries every page, in
+// groups, so in the installed app (no browser back button or address bar) any
+// page is reachable from any page (tests/site-navigation.test.ts checks each
+// link and #anchor exists).
 import { escapeHtml as esc } from './format.mjs';
 import { SITE_ORIGIN } from './brand.mjs';
+import { OPEN_DATA_NOTE } from './licences.mjs';
 
 // [label, href]; a leading "/" is a bharatlas.com page.
-const LINKS = [
-  ['privacy', '/privacy'],
-  ['terms', '/terms'],
-  ['design', '/design'],
-  ['status', 'https://status.bharatlas.com/'],
-  ['code', 'https://github.com/urbanmorph/geodata'],
+export const FOOTER_GROUPS = [
+  {
+    title: 'Explore',
+    links: [
+      ['Home', '/'],
+      ['All layers', '/layers'],
+      ['Find my ward', '/#find-my-ward'],
+      ['Releases', '/releases'],
+      ['Collect', 'https://collect.bharatlas.com'],
+    ],
+  },
+  {
+    title: 'Build',
+    links: [
+      ['API docs', '/docs'],
+      ['API reference', '/docs#reference'],
+      ['MCP server', '/mcp'],
+      ['Licences', '/docs#licences'],
+    ],
+  },
+  {
+    title: 'Take part',
+    links: [
+      ['Add a map', '/preview'],
+      ['Request a layer', '/take-part#request'],
+      ['Support layers', '/take-part#support'],
+      ['Grants', '/take-part#grants'],
+    ],
+  },
+  {
+    title: 'About',
+    links: [
+      ['About', '/about'],
+      ['Privacy', '/privacy'],
+      ['Terms', '/terms'],
+      ['Design', '/design'],
+      ['Status', 'https://status.bharatlas.com/'],
+      ['Code on GitHub', 'https://github.com/urbanmorph/geodata'],
+    ],
+  },
 ];
 
-const DEFAULT_NOTE = 'Open licences only. Each layer carries its source link on the card.';
+const ABOUT = FOOTER_GROUPS.at(-1).links;
+const CREDIT = 'made by <a href="https://urbanmorph.com">urbanmorph</a> · a digital commons · <a href="https://pdgi.org">pdgi.org</a>';
+const DEFAULT_NOTE = OPEN_DATA_NOTE;
 
-/** The links line. `absolute` for pages on another host (collect). */
+const link = ([label, href], absolute = false) =>
+  `<a href="${absolute && href.startsWith('/') ? SITE_ORIGIN + href : href}">${esc(label)}</a>`;
+
+/** One line: the About group's links and the credit. For collect's home, on another host (`absolute`). */
 export function footerLinksHtml({ absolute = false } = {}) {
-  const link = ([label, href]) => `<a href="${absolute && href.startsWith('/') ? SITE_ORIGIN + href : href}">${label}</a>`;
-  return `${LINKS.map(link).join(' · ')} · made by <a href="https://urbanmorph.com">urbanmorph</a> · a digital commons · <a href="https://pdgi.org">pdgi.org</a>`;
+  return `${ABOUT.map((l) => link(l, absolute)).join(' · ')} · ${CREDIT}`;
 }
 
-/** The whole footer: a note (page-specific, or the default) above the links. */
+/** The whole footer: every page in its group, a note (page-specific, or the default), the credit. */
 export function footerHtml({ note = DEFAULT_NOTE } = {}) {
-  return `<footer class="site-footer"><p>${esc(note)}</p><p>${footerLinksHtml()}</p></footer>`;
+  const groups = FOOTER_GROUPS.map(({ title, links }) =>
+    `<div class="site-footer__group"><h2 class="site-footer__h">${esc(title)}</h2><ul>${links.map((l) => `<li>${link(l)}</li>`).join('')}</ul></div>`);
+  return `<footer class="site-footer"><nav class="site-footer__nav" aria-label="Site">${groups.join('')}</nav>` +
+    `<p>${esc(note)}</p><p>${CREDIT}</p></footer>`;
 }

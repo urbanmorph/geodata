@@ -3,7 +3,7 @@
 // change. Bump an endpoint's number when a change alters its answers: golden-answers.test.ts
 // fails until you do (its snapshots are named by these versions).
 export const ANSWER_V = {
-  layers: 6,   // v6: a search that finds nothing also offers the Contribute page, before the request form (5 Dec 2026). v5: supported_by is a list of supporters, each for their year; a request is free (4 Dec 2026). v4: supported_by on a supported layer, while its support lasts (30 Nov 2026). v3: requested_by may carry url and logo (28 Nov 2026). v2: requested_by on a requested layer; a search that finds nothing says how to request one (28 Nov 2026)
+  layers: 7,   // v7: the request link goes to /take-part, where the form moved from /docs (5 Dec 2026). v6: a search that finds nothing also offers the Contribute page, before the request form (5 Dec 2026). v5: supported_by is a list of supporters, each for their year; a request is free (4 Dec 2026). v4: supported_by on a supported layer, while its support lasts (30 Nov 2026). v3: requested_by may carry url and logo (28 Nov 2026). v2: requested_by on a requested layer; a search that finds nothing says how to request one (28 Nov 2026)
   detail: 5,   // v5: supported_by is a list of supporters, each for their year (4 Dec 2026). v4: supported_by on a supported layer, while its support lasts (30 Nov 2026). v3: requested_by may carry url and logo (28 Nov 2026). v2: requested_by on a requested layer (28 Nov 2026)
   schema: 1,
   query: 2,    // v2: the __mlocate fields of a converted file left out of the default columns (25 Nov 2026)

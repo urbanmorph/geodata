@@ -142,9 +142,9 @@ describe('communityStripHtml, "Added by the community" on /layers', () => {
     expect(html).toContain('Oct 2026');
   });
 
-  it('ends with an "Add your map" card that opens the Contribute page', () => {
+  it('ends with an "Add a map" card that opens the Contribute page', () => {
     const html = communityStripHtml([sub('aaaaaaaa', '2026-10-03T00:00:00Z')]);
-    expect(html).toMatch(/<a class="req-strip__item" href="\/preview"><span class="req-strip__name">Add your map<\/span><span class="req-strip__by">Share a map you made or found, under an open licence<\/span><\/a><\/div><\/section>$/);
+    expect(html).toMatch(/<a class="req-strip__item" href="\/preview"><span class="req-strip__name">Add a map<\/span><span class="req-strip__by">Share a map you made or found, under an open licence<\/span><\/a><\/div><\/section>$/);
   });
 
   it('shows at most six, and escapes names', () => {
@@ -160,7 +160,7 @@ describe('communityStripHtml, "Added by the community" on /layers', () => {
 
   it('still invites a contribution when none is accepted yet', () => {
     const html = communityStripHtml([]);
-    expect(html).toContain('Add your map');
+    expect(html).toContain('Add a map');
     expect(html).not.toContain('/c/');
   });
 });

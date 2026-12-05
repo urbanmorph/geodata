@@ -106,7 +106,7 @@ describe('reading width on docs and MCP', () => {
 // ── Design audit 2026-11-18 (fix 1): high-impact items and quick wins ──
 const tmplHome = read('index.template.html');
 const tmplLayers = read('layers.template.html');
-const coarse = (css: string) => [...css.matchAll(/@media \((?:any-)?pointer: coarse\) \{([\s\S]*?)\n\s*\}\n/g)].map((m) => m[1]).join('\n');
+const coarse = (css: string) => [...css.matchAll(/@media \((?:any-)?pointer: coarse\)(?:, \([^)]*\))? \{([\s\S]*?)\n\s*\}\n/g)].map((m) => m[1]).join('\n');
 
 describe('H3. an active filter shows when the Filter panel is closed', () => {
   const map = read('src/map.ts');
@@ -151,7 +151,7 @@ describe('H4. map tap targets are 44 px on touch screens', () => {
   });
   it('licence badge links and the header Install app have a 44 px hit area', () => {
     const shared = coarse(TOKENS);
-    expect(shared).toMatch(/a\.lic-badge::before \{[^}]*inset: -13px 0/);
+    expect(shared).toMatch(/a\.lic-badge::before, \.lic-badge--multi a::before \{[^}]*top: 50%; height: 44px; transform: translateY\(-50%\)/);
     expect(shared).toMatch(/\.install-app::before \{[^}]*inset: -7px 0/);
   });
 });

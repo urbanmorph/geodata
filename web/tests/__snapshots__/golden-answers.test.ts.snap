@@ -953,7 +953,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > ground > 
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: the list, categories and levels > layers@v6 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: the list, categories and levels > layers@v7 1`] = `
 [
   {
     "body": {
@@ -1182,7 +1182,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: t
       "offset": 0,
       "request": {
         "note": "No layer matches. Anyone can request one, free: bharatlas checks it can be built from an open source.",
-        "url": "https://bharatlas.com/docs?q=anganwadi#request",
+        "url": "https://bharatlas.com/take-part?q=anganwadi#request",
       },
       "total": 0,
     },

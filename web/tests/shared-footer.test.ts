@@ -22,10 +22,10 @@ describe('footer links', () => {
     expect(footerLinksHtml({ absolute: true })).toContain('href="https://bharatlas.com/privacy"');
   });
 
-  it('takes a page-specific note above the links, escaped', () => {
+  it('takes a page-specific note, escaped, with the same links as the links line', () => {
     const html = footerHtml({ note: 'Community <layers>' });
     expect(html).toContain('<p>Community &lt;layers&gt;</p>');
-    expect(html).toContain(footerLinksHtml());
+    for (const href of footerLinksHtml().match(/href="[^"]+"/g)!) expect(html).toContain(href);
   });
 });
 
@@ -41,7 +41,8 @@ describe('every surface uses the shared footer', () => {
       data_year: null, format: 'geojson', bytes: 10, feature_count: 1, geometry_types: 'Point', r2_key: 'community/x/x.geojson',
     };
     const html = renderViewPage({ submission: submission as never, ratingsCount: 0 });
-    expect(html).toContain(footerLinksHtml());
+    expect(html).toContain('<nav class="site-footer__nav" aria-label="Site">');
+    expect(html).toMatch(/<footer class="site-footer">[\s\S]*A community layer/);
   });
 
   it('collect home', () => {

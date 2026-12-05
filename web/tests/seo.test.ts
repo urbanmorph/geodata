@@ -356,11 +356,12 @@ describe('SEO — BreadcrumbList on every prerendered page', () => {
   const PAGES = [
     { file: 'layers.html', last: 'All layers' },
     { file: 'about.html', last: 'About' },
-    { file: 'preview.html', last: 'Preview' },
-    { file: 'docs.html', last: 'API v1' },
-    { file: 'mcp.html', last: 'MCP Server' },
+    { file: 'preview.html', last: 'Add a map' },
+    { file: 'docs.html', last: 'API docs' },
+    { file: 'mcp.html', last: 'MCP server' },
     { file: 'privacy.html', last: 'Privacy' },
     { file: 'terms.html', last: 'Terms' },
+    { file: 'take-part.html', last: 'Take part' },
   ];
 
   for (const { file, last } of PAGES) {
@@ -417,7 +418,7 @@ describe('SEO — OG image dimensions on prerendered pages', () => {
   // Twitter/Slack/iMessage cards render correctly without dims, but Facebook
   // and LinkedIn need explicit width/height to skip a re-fetch + show the
   // card on first scrape. All bharatlas OG cards are 1200×630.
-  const PAGES = ['index.html', 'about.html', 'preview.html', 'docs.html', 'mcp.html', 'privacy.html', 'terms.html'];
+  const PAGES = ['index.html', 'about.html', 'preview.html', 'docs.html', 'mcp.html', 'privacy.html', 'terms.html', 'take-part.html'];
 
   for (const page of PAGES) {
     it(`${page} declares og:image:width=1200 and og:image:height=630`, () => {

@@ -10,7 +10,7 @@
     <style>
       <!-- TOKENS -->
       :root { --card-bg: var(--bg-card); --row-hover: var(--bg-card); }
-      body { max-width: var(--page-max); margin: 0 auto; padding: 0 var(--sp-6) 64px; }
+      body { max-width: var(--page-max); margin: 0 auto; padding: 0 max(var(--sp-6), max(env(safe-area-inset-left), env(safe-area-inset-right))) 64px; }
 
       /* Hero band: full width; text and search on the left, the India map on the right. */
       .home-hero {
@@ -166,18 +166,7 @@
       .ask-ai__code code { background: none; padding: 0; color: inherit; font: inherit; }
       .ask-ai__code { flex: 1 1 320px; margin: 0; padding: var(--sp-4); border-radius: var(--radius-xl); background: #13265A; color: #E6EAF4; font: var(--fs-sm)/1.6 var(--font-mono); overflow-x: auto; }
 
-      /* Drag-anywhere overlay */
-      body.is-dragging::after {
-        content: 'Drop to verify and share →';
-        position: fixed; inset: 0;
-        display: flex; align-items: center; justify-content: center;
-        font: 600 var(--fs-xl)/1.2 var(--font-sans);
-        color: var(--accent);
-        background: color-mix(in srgb, var(--accent) 8%, var(--bg));
-        border: 4px dashed var(--accent);
-        pointer-events: none;
-        z-index: calc(var(--z-skip) + 1);
-      }
+      <!-- DROP_OVERLAY -->
 
       footer { margin-top: 56px; color: var(--muted); font-size: var(--fs-xs); line-height: 1.7; }
       footer p { margin: var(--sp-1-5) 0; }
@@ -190,7 +179,7 @@
       }
 
       @media (max-width: 640px) {
-        body { padding: 0 var(--sp-4) 60px; }
+        body { padding: 0 max(var(--sp-4), max(env(safe-area-inset-left), env(safe-area-inset-right))) 60px; }
         h1 { font-size: var(--fs-lg); }
         .card { padding: var(--sp-5); border-radius: var(--radius-xl); }
 
@@ -220,7 +209,6 @@
         font: var(--fs-base)/1.6 var(--font-sans); color: var(--fg); }
       .view-seo h1 { font-size: var(--fs-2xl); font-weight: 600; margin: var(--sp-2) 0; }
       .view-seo p { margin: var(--sp-2) 0; }
-      .view-seo__crumb { font-size: var(--fs-sm); color: var(--muted); }
       .view-seo a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
       /* Ward#→area answer table + city cross-links (theme-aware via tokens). */
       .view-seo .ward-index { width: 100%; border-collapse: collapse; margin: var(--sp-4) 0;
@@ -251,7 +239,13 @@
       #map-overlay.open { display: flex; }
       #map-overlay:focus { outline: none; } /* focused on open so readers announce the layer; the controls keep their rings */
       #map-overlay header.map-bar { padding: var(--sp-2-5) var(--sp-4); background: var(--bg-elevated); border-bottom: var(--border-edge); margin: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
-      #map-overlay .map-title { flex: 1; font-size: var(--fs-md); font-weight: 800; letter-spacing: -.01em; }
+      /* The layer's trail (Home / All layers / its theme) over its title; the title is the current step. */
+      .map-heading { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+      #map-overlay .map-title { font-size: var(--fs-md); font-weight: 800; letter-spacing: -.01em; }
+      #map-overlay .map-crumbs { margin: 0; font-size: var(--fs-xs); }
+      #map-overlay .map-crumbs :is(a, span) { padding: 0; line-height: 24px; }
+      #map-overlay .map-crumbs li:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .view-seo .crumbs { margin: 0; }
       .map-title__meta { margin-left: var(--sp-2-5); font: 500 var(--fs-sm) var(--font-mono); letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; }
       .map-title__meta:empty { display: none; }
       /* The brand stays on the map screen: the logo, linking home. */
@@ -471,9 +465,33 @@
       .fb-toast__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
       .fb-toast__actions .btn { min-height: 44px; padding: 0 var(--sp-4); font-size: var(--fs-base); }
       .fb-toast__close { margin-left: auto; min-height: 44px; min-width: 44px; padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-sm); text-decoration: underline; cursor: pointer; }
-      .about-panel .ward-index { width: 100%; margin-top: var(--sp-4); border-collapse: collapse; font-size: var(--fs-sm); }
-      .about-panel .ward-index caption { text-align: left; font-size: var(--fs-xs); color: var(--muted); padding-bottom: var(--sp-1-5); }
-      .about-panel .ward-index th, .about-panel .ward-index td { text-align: left; padding: var(--sp-1-5) var(--sp-2); border-top: var(--border-line); vertical-align: top; }
+      .about-panel__nowrap { white-space: nowrap; }
+      /* A ward map's wards, folded (ward-list.ts): a filter box, and each ward a 44px row that flies the map to it. */
+      .ward-list { margin-top: var(--sp-4); border-top: var(--border-line); }
+      .ward-list__sum { display: flex; align-items: center; min-height: 44px; font-size: var(--fs-md); font-weight: 850; cursor: pointer; }
+      .ward-list__find { display: block; margin: var(--sp-1) 0 var(--sp-2); font-size: var(--fs-sm); font-weight: 650; }
+      .ward-list__input {
+        display: block; width: 100%; box-sizing: border-box; margin-top: var(--sp-1); min-height: 44px; padding: var(--sp-2) var(--sp-3);
+        font: inherit; font-weight: 400; font-size: var(--fs-md); color: var(--fg); background: var(--bg); border: var(--border-strong); border-radius: var(--radius-sm);
+      }
+      .ward-list__count { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); color: var(--muted); }
+      .ward-list__count:empty { display: none; }
+      .ward-list__rows { list-style: none; margin: 0 calc(var(--sp-2-5) * -1); padding: 0; }
+      .ward-list__rows li[hidden] { display: none; }
+      .ward-list__row {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); width: 100%; min-height: 44px; padding: var(--sp-2) var(--sp-2-5);
+        border: 0; border-radius: var(--radius-md); background: transparent; color: var(--fg); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer;
+      }
+      .ward-list__row:hover { background: var(--card-bg); }
+      .ward-list__no { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .ward-list__name { flex: 1 1 0; min-width: 8em; }
+      .ward-list__group { font-size: var(--fs-xs); color: var(--muted); }
+      .ward-list__src { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); color: var(--muted); }
+      /* MapLibre's scale bar (wider screens): readable, in the page's colours in light and dark. */
+      #map .maplibregl-ctrl-scale {
+        font-size: var(--fs-xs); line-height: 1.5; color: var(--fg); border-color: var(--fg);
+        background-color: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      }
       .filter-panel {
         position: absolute;
         top: 0; right: 0; bottom: 0;
@@ -694,7 +712,7 @@
           gap: var(--sp-2-5);
         }
         #map-overlay .map-title {
-          flex: 1; min-width: 0;
+          min-width: 0;
           font-size: var(--fs-base);
           overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
@@ -908,7 +926,7 @@
       <h2 class="section-title" id="themes-title">Browse by theme</h2>
       <!-- REALM_GROUPS -->
       <p class="see-all"><a class="btn btn--line" href="/layers">See all <!-- LAYER_TOTAL --> layers</a></p>
-      <p class="see-all__req">Need a layer that isn’t here? <a href="/docs#request">Request one</a></p>
+      <p class="see-all__req">Need a layer that isn’t here? <a href="/take-part#request">Request one</a></p>
     </section>
 
     <!-- POPULAR -->
@@ -930,7 +948,10 @@
     <div id="map-overlay" role="dialog" aria-modal="true" aria-labelledby="map-title" tabindex="-1" aria-hidden="true" data-turnstile-sitekey="<!-- TURNSTILE_SITEKEY -->">
       <header class="map-bar">
         <!-- MAP_BRAND -->
-        <span class="map-title" id="map-title">map</span>
+        <div class="map-heading">
+          <div id="map-crumbs"></div>
+          <span class="map-title" id="map-title">map</span>
+        </div>
         <div class="map-actions">
           <button class="filter-toggle tbtn" id="map-about" aria-label="About this layer" aria-expanded="false" aria-controls="map-about-panel"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="tb-label">About</span></button>
           <div class="map-pop-wrap">

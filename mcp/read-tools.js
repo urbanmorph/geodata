@@ -24,7 +24,7 @@ const CORE = `Workflow patterns:
 - **Downloads**: get_layer_detail returns direct URLs for the formats a layer has (parquet and pmtiles always; geojson, kml and shapefile for most).
 - **Citing**: get_layer_detail also returns "versions", the layer's dated releases, newest first. When you cite or publish a result, name the version you used by its code (e.g. bharatlas-lgd_states-2026.12) and sha256, or its w3id address. An empty list means no release yet: cite the layer's /view page and the date you read it.
 - **Large layers**: overture_places_india has 4.8M places. Always narrow it: where on basic_category (e.g. "hospital", "restaurant") or name, group_by, or nearby for places around a point. Whole-table filters and group_by take several seconds; nearby is the fast path for "near me".
-- **Honor the terms**: every layer and community submission carries its own source and open licence. When you use, quote, or publish results from a layer, credit its source and respect that licence; get_layer_detail returns the attribution and licence, and each /view page's Dataset JSON-LD carries a creditText to reproduce. A layer whose answer has "non_commercial": true is for non-commercial use only: say so whenever you use or recommend it, quote its "licence_notice", and never suggest it for a product, a client or paid work.
+- **Honor the terms**: every layer and community submission carries its own source and licence (most are open; a few are non-commercial only). When you use, quote, or publish results from a layer, credit its source and respect that licence; get_layer_detail returns the attribution and licence, and each /view page's Dataset JSON-LD carries a creditText to reproduce. A layer whose answer has "non_commercial": true is for non-commercial use only: say so whenever you use or recommend it, quote its "licence_notice", and never suggest it for a product, a client or paid work.
 
 Source preference (multiple layers often cover the same level):
 - **Admin boundaries** (state, district, subdistrict, block, village): prefer LGD (lgd_*) as the authoritative source. SOI, Bhuvan, and geoBoundaries are cross-reference alternates with slightly different counts/boundaries. Mention alternates if the user asks about discrepancies.
@@ -553,7 +553,7 @@ const withoutTimings = (r) => {
   return out;
 };
 
-/** The /docs request form (reads ?q=, capped at 200) and the Contribute page (reads ?name=, its name field
+/** The /take-part request form (reads ?q=, capped at 200) and the Contribute page (reads ?name=, its name field
  *  holds 120), each filled with a search that found nothing. Only the search goes in the links, never anything
  *  about the user. */
 const REQUEST_Q_MAX = 200;
@@ -562,7 +562,7 @@ export function requestLayerLink(q) {
   const what = String(q || "").trim();
   if (!what) return null;
   return {
-    url: `https://bharatlas.com/docs?${new URLSearchParams({ q: what.slice(0, REQUEST_Q_MAX) })}#request`,
+    url: `https://bharatlas.com/take-part?${new URLSearchParams({ q: what.slice(0, REQUEST_Q_MAX) })}#request`,
     contribute_url: `https://bharatlas.com/preview?${new URLSearchParams({ name: what.slice(0, CONTRIBUTE_NAME_MAX).trim() })}`,
     note: "No layer matched. If the user needs one, offer both links once and let them choose. url opens the Request a layer form with the search filled in: requests are free, and bharatlas replies within 7 days to say whether it can be built. contribute_url opens the Contribute page, for a user who already has the data: their file is checked, credited to them, and published after review. Never send anything yourself: the user opens a link, checks it and sends it.",
   };

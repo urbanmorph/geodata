@@ -58,6 +58,22 @@ export type WardSidecar = {
  *  (view-only; never part of the layer). null when there is no sidecar or the ward's number is not found in it, so
  *  the caller falls back to pickFeatureName. */
 export function wardTitle(props: Record<string, unknown>, idx: WardSidecar | null | undefined): { title: string; sub: string } | null {
+  const w = readWard(props, idx);
+  if (!idx || !w || w.row < 0) return null;
+  const { no, parsedName, group } = w;
+  const row = idx.rows[w.row];
+  const named = row.name || parsedName || (row.areas?.length ? `Areas (OpenStreetMap): ${row.areas.join(', ')}` : '');
+  const sub = group ? [`${group} ${idx.groupLabel ?? ''}`.trim(), named].filter(Boolean).join(' · ') : named;
+  return { title: /^ward\b/i.test(no) ? no : `Ward ${no}`, sub };
+}
+
+/** Which sidecar row a map feature is (its index), or -1: the ward list's "fly to this ward" matches features by it. */
+export function wardRowFor(props: Record<string, unknown>, idx: WardSidecar | null | undefined): number {
+  return readWard(props, idx)?.row ?? -1;
+}
+
+/** A feature's ward number (read the way the sidecar was built), its group, and its row in the sidecar (-1 if none). */
+function readWard(props: Record<string, unknown>, idx: WardSidecar | null | undefined) {
   if (!idx?.numberCol || !(idx.numberCol in props)) return null;
   let no = clean(props[idx.numberCol]).replace(/^(-?\d+)\.0+$/, '$1');
   let parsedName = '';
@@ -68,9 +84,6 @@ export function wardTitle(props: Record<string, unknown>, idx: WardSidecar | nul
     parsedName = clean(m[2]);
   }
   const group = idx.groupCol ? clean(props[idx.groupCol]) : '';
-  const row = idx.rows.find((r) => r.no === no && (!idx.groupCol || r.group === group));
-  if (!row) return null;
-  const named = row.name || parsedName || (row.areas?.length ? `Areas (OpenStreetMap): ${row.areas.join(', ')}` : '');
-  const sub = group ? [`${group} ${idx.groupLabel ?? ''}`.trim(), named].filter(Boolean).join(' · ') : named;
-  return { title: /^ward\b/i.test(no) ? no : `Ward ${no}`, sub };
+  const row = idx.rows.findIndex((r) => r.no === no && (!idx.groupCol || r.group === group));
+  return { no, parsedName, group, row };
 }

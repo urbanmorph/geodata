@@ -22,7 +22,7 @@ const visible = page
 describe('/design is a first-class page', () => {
   it('is in the footer (not the main nav), the sitemap, the cache headers, the cache purge and the build', () => {
     expect(footerLinksHtml()).toContain('href="/design"');
-    expect(page).not.toMatch(/<nav class="site-nav"[\s\S]*href="\/design"[\s\S]*<\/nav>/);
+    expect(page.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)![0]).not.toContain('href="/design"');
     expect(read('public/sitemap.xml')).toContain('<loc>https://bharatlas.com/design</loc>');
     expect(read('public/_headers')).toMatch(/^\/design\n\s+Cache-Control:/m);
     expect(read('scripts/purge-cache.mjs')).toContain("'/design'");
