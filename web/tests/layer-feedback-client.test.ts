@@ -84,6 +84,13 @@ describe('the About panel buttons', () => {
     expect([p.hidden, p.textContent]).toEqual([false, '1 problem reported and being looked at']);
   });
 
+  it('shows no count until the first vote (a bare "Useful", not "Useful 0")', async () => {
+    state = { useful: 0, myVote: 0, problems_open: 0 };
+    const el = panel();
+    await wireFeedback(el, layer, () => null);
+    expect(el.querySelector('[data-useful-count]')!.textContent).toBe('');
+  });
+
   it('toggles the vote and keeps the count the server sends', async () => {
     const el = panel();
     await wireFeedback(el, layer, () => null);

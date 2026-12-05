@@ -45,7 +45,7 @@ export async function wireFeedback(panel: HTMLElement, layer: FeedbackLayer, map
   const problems = panel.querySelector<HTMLElement>('[data-problems]');
   if (!useful || !count || !problems) return;
   const show = (f: Feedback) => {
-    count.textContent = String(f.useful);
+    count.textContent = f.useful ? String(f.useful) : '';   // a bare "Useful" until the first vote
     useful.setAttribute('aria-pressed', f.myVote === 1 ? 'true' : 'false');
     problems.textContent = problemsLine(f.problems_open);
     problems.hidden = !f.problems_open;
