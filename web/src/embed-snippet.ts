@@ -20,6 +20,23 @@ export function catalogVisibleOnLoad(pathname: string): boolean {
   return !isViewPath(pathname).view && !isEmbedPath(pathname).embed;
 }
 
+/** Whether closing the map should go back (history.back) rather than home: this
+ *  tab came here from another bharatlas page, so back returns the reader to
+ *  their place on it (a /layers scroll, the home search). A shared link, another
+ *  site, a new tab (nothing to go back to) or a reload of this same map go home. */
+export function closeGoesBack(referrer: string, origin: string, href: string, historyLength: number): boolean {
+  if (!referrer || historyLength < 2) return false;
+  let from: URL;
+  let here: URL;
+  try {
+    from = new URL(referrer);
+    here = new URL(href);
+  } catch {
+    return false;
+  }
+  return from.origin === origin && from.pathname + from.search !== here.pathname + here.search;
+}
+
 // What the browser tab title should become after the user closes the map
 // overlay. Paired with urlAfterCloseMap — when the URL flips back to /, the
 // tab title also has to flip back from the per-layer "lgd states · bharatlas"
