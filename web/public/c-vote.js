@@ -10,7 +10,7 @@
 
   for (const btn of document.querySelectorAll('button[data-vote-id]')) {
     const id = btn.dataset.voteId;
-    const count = btn.querySelector('.useful-btn__count');
+    const count = btn.querySelector('.useful-toggle__count');
     let myVote = null; // unknown until the server says
 
     const apply = (s) => {

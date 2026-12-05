@@ -90,7 +90,7 @@ describe('renderViewPage', () => {
   it('renders a single Useful button with the current count', () => {
     // v4.x (task #61): single-direction "Useful" vote replaced ▲/▼.
     const html = renderViewPage({ submission: row(), ratingsCount: 42 });
-    expect(html).toMatch(/<button type="button" class="btn btn--line useful-btn" data-vote-id="rT0I6Kgo9X" aria-pressed="false">Useful <span class="useful-btn__count">42<\/span><\/button>/);
+    expect(html).toMatch(/<button type="button" class="btn btn--line useful-toggle" data-vote-id="rT0I6Kgo9X" aria-pressed="false">Useful <span class="useful-toggle__count">42<\/span><\/button>/);
     expect(html).not.toMatch(/id="vote-down"/);
     expect(html).not.toMatch(/aria-label="downvote"/);
   });

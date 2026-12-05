@@ -206,8 +206,8 @@
          the button for the row's whole height). The summary keeps room for the button. */
       @media (max-width: 640px) {
         .row--compact .row__head { display: block; position: relative; }
-        .row--compact .row__summary { min-height: 60px; padding-right: 112px; }
-        .row--compact .row__head:has(.btn-primary--large) .row__summary { padding-right: 168px; }
+        .row--compact .row__summary { min-height: 60px; padding-right: calc(var(--sp-8) * 2 + var(--sp-4)); }
+        .row--compact .row__head:has(.btn-primary--large) .row__summary { padding-right: calc(var(--sp-8) * 3 + var(--sp-6)); }
         .row--compact .row__head > .row__actions { position: absolute; top: 0; right: 0; padding: var(--sp-2) 0; }
         /* Downloads wrap as a list with a gap: no "·" left leading a line. */
         .row--compact .row__expand .row__downloads { column-gap: var(--sp-4); }

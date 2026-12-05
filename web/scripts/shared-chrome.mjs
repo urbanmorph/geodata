@@ -25,6 +25,10 @@ const MAP_CONTROLS_DARK = `
     :root .maplibregl-ctrl-attrib-button { background-color: transparent; filter: invert(1); }
   }`;
 
+// The notch or rounded corners in landscape (viewport-fit=cover): the page column and the header keep at
+// least this much in from each side. One value for both sides keeps the column centred.
+export const SAFE_X = 'max(env(safe-area-inset-left), env(safe-area-inset-right))';
+
 export const TOKENS = `
   ${tokensCss()}
   *, *::before, *::after { box-sizing: border-box; }
@@ -33,9 +37,6 @@ export const TOKENS = `
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
   html, body { margin: 0; padding: 0; color: var(--fg); }
-  /* The notch or rounded corners in landscape (viewport-fit=cover): the page column and the header
-     keep at least this much in from each side. One value for both sides keeps the column centred. */
-  :root { --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
   /* Grid paper on the root, so it fills the window, not just body's column. */
   html {
     background: var(--bg);
@@ -70,7 +71,7 @@ export const TOKENS = `
     display: flex; align-items: center; justify-content: space-between;
     gap: var(--sp-4); flex-wrap: wrap;
     margin-inline: calc(50% - 50vw); margin-bottom: var(--sp-6);
-    padding: var(--sp-3) max(var(--sp-4), var(--safe-x), calc(50vw - var(--page-max) / 2 + var(--sp-6)));
+    padding: var(--sp-3) max(var(--sp-4), ${SAFE_X}, calc(50vw - var(--page-max) / 2 + var(--sp-6)));
     background: var(--bg-elevated); border-bottom: var(--border-edge);
   }
   ${WORDMARK_CSS}
@@ -171,7 +172,7 @@ export const TOKENS = `
   }
   /* Content pages: <body class="page">. One column and the survey-sheet details,
      so pages keep only what is theirs (tests/page-system.test.ts). */
-  body.page { max-width: var(--page-max); margin: 0 auto; padding: 0 max(var(--sp-6), var(--safe-x)) 80px; line-height: 1.6; }
+  body.page { max-width: var(--page-max); margin: 0 auto; padding: 0 max(var(--sp-6), ${SAFE_X}) 80px; line-height: 1.6; }
   .page main :is(p, ul, ol) { max-width: 720px; }
   /* :where() keeps these defaults below any page's own heading rules. */
   :where(.page main) h3 { margin: var(--sp-4) 0 var(--sp-1); font-size: var(--fs-md); font-weight: 750; }
@@ -202,10 +203,10 @@ export const TOKENS = `
   .lic-badge--multi a { color: inherit; text-decoration: none; }
   .lic-badge--nc { background: color-mix(in srgb, var(--err) 16%, var(--bg-elevated)); }
   /* "Useful" on community layers (shared/useful.mjs), the look of the About panel's Useful button. */
-  .useful-btn { min-height: 44px; padding: 0 var(--sp-4); font-size: var(--fs-base); gap: var(--sp-1-5); }
-  .useful-btn[aria-pressed="true"] { background: var(--land); border-color: var(--brand-green); }
-  .useful-btn__count { font-variant-numeric: tabular-nums; }
-  .useful-btn__count:empty { display: none; }
+  .useful-toggle { min-height: 44px; padding: 0 var(--sp-4); font-size: var(--fs-base); gap: var(--sp-1-5); }
+  .useful-toggle[aria-pressed="true"] { background: var(--land); border-color: var(--brand-green); }
+  .useful-toggle__count { font-variant-numeric: tabular-nums; }
+  .useful-toggle__count:empty { display: none; }
   /* "Requested by <name>" on a requested layer's row (shared/requested-by.mjs requestedByTagHtml). */
   .req-badge { background: var(--accent-tint); border-color: var(--accent-fill); }
   /* Touch screens and phones: the licence links and Install app keep their look, with a 44 px hit area. */
@@ -215,7 +216,7 @@ export const TOKENS = `
     .install-app::before { content: ""; position: absolute; inset: -7px 0; }
   }
   @media (max-width: 640px) {
-    body.page { padding: 0 max(var(--sp-4), var(--safe-x)) 60px; } /* = the header's 16px, so content lines up with the logo */
+    body.page { padding: 0 max(var(--sp-4), ${SAFE_X}) 60px; } /* = the header's 16px, so content lines up with the logo */
     .page pre { font-size: var(--fs-xs); }
     .page th, .page td { padding: var(--sp-2) var(--sp-2-5); }
   }

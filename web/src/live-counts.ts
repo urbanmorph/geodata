@@ -81,7 +81,7 @@ export function refreshLiveCounts(): void {
         const n = counts[id];
         if (n == null) continue;
         card.dataset.useful = String(n);
-        const span = card.querySelector<HTMLElement>('.useful-btn__count');
+        const span = card.querySelector<HTMLElement>('.useful-toggle__count');
         if (span) span.textContent = usefulCount(n);
       }
     })

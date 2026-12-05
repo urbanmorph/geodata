@@ -18,8 +18,8 @@ describe('usefulButtonHtml', () => {
     expect(usefulCount(0)).toBe('');
     expect(usefulCount(3)).toBe('3');
     const zero = usefulButtonHtml('abc', 0);
-    expect(zero).toBe('<button type="button" class="btn btn--line useful-btn" data-vote-id="abc" aria-pressed="false">Useful <span class="useful-btn__count"></span></button>');
-    expect(usefulButtonHtml('abc', 12)).toContain('<span class="useful-btn__count">12</span>');
+    expect(zero).toBe('<button type="button" class="btn btn--line useful-toggle" data-vote-id="abc" aria-pressed="false">Useful <span class="useful-toggle__count"></span></button>');
+    expect(usefulButtonHtml('abc', 12)).toContain('<span class="useful-toggle__count">12</span>');
   });
 
   it('escapes the id', () => {
@@ -39,7 +39,7 @@ describe('/c/<id> page', () => {
     const html = renderViewPage({ submission: sub, ratingsCount: 0 });
     expect(html).toContain(usefulButtonHtml('rT0I6Kgo9X', 0));
     expect(html).not.toContain('👍');
-    expect(renderViewPage({ submission: sub, ratingsCount: 42 })).toContain('<span class="useful-btn__count">42</span>');
+    expect(renderViewPage({ submission: sub, ratingsCount: 42 })).toContain('<span class="useful-toggle__count">42</span>');
   });
 });
 
