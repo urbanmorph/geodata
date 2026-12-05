@@ -114,6 +114,11 @@ describe('displayTitle', () => {
     expect(displayTitle('Census 2011 <-> LGD crosswalk')).toBe('Census 2011 to LGD crosswalk');
     expect(displayTitle('bharatlas record')).toBe('bharatlas record');
   });
+
+  it('never says catalogue on the page (the visible word is layer)', () => {
+    expect(displayTitle('bharatlas catalogue record')).toBe('bharatlas layer record');
+    expect(renderReleasesIndex({ releases: [{ dataset: 'bharatlas-catalog', code: 'bharatlas-catalog-2026.11', title: 'bharatlas catalogue record', released: '2026-11-15', w3id_proposed: 'https://w3id.org/bharatlas/catalog/2026.11', files: [] }] })).not.toMatch(/catalogue/i);
+  });
 });
 
 describe('release pages: share card and structured data', () => {
