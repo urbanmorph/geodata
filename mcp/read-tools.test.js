@@ -244,6 +244,16 @@ test("a search that finds nothing offers a filled-in request link", () => {
   assert.equal("request_layer" in shapeReadResult("list_layers", { data: [] }, {}), false);
 });
 
+test("a search that finds nothing also offers the Contribute page, for a user who has the data", () => {
+  const out = shapeReadResult("list_layers", { data: [] }, { q: "bus depots kerala" });
+  assert.equal(out.request_layer.contribute_url, "https://bharatlas.com/preview?name=bus+depots+kerala");
+  assert.match(out.request_layer.note, /contribute_url/);
+  assert.match(out.request_layer.note, /choose/i);
+  assert.match(out.request_layer.note, /never send/i);
+  const long = shapeReadResult("list_layers", { data: [] }, { q: "b".repeat(300) });
+  assert.equal(new URL(long.request_layer.contribute_url).searchParams.get("name").length, 120);
+});
+
 test("the request link carries only the search, capped like the form", () => {
   const out = shapeReadResult("list_layers", { data: [] }, { q: "  " + "a".repeat(300) + " " });
   assert.equal(new URL(out.request_layer.url).searchParams.get("q").length, 200);
@@ -252,6 +262,7 @@ test("the request link carries only the search, capped like the form", () => {
 test("the instructions say how to use requested layers and the request link", () => {
   assert.match(INSTRUCTIONS_CORE, /requested_by/);
   assert.match(INSTRUCTIONS_CORE, /request_layer/);
+  assert.match(INSTRUCTIONS_CORE, /contribute_url/);
   assert.match(INSTRUCTIONS_CORE, /never (send|submit)/i);
 });
 

@@ -953,7 +953,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > ground > 
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: the list, categories and levels > layers@v5 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: the list, categories and levels > layers@v6 1`] = `
 [
   {
     "body": {
@@ -1173,6 +1173,10 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > layers: t
   },
   {
     "body": {
+      "contribute": {
+        "note": "Have this data? Anyone can add it on the Contribute page: the file is checked, credited to whoever shares it, and published after review.",
+        "url": "https://bharatlas.com/preview?name=anganwadi",
+      },
       "data": [],
       "limit": 100,
       "offset": 0,

@@ -32,6 +32,7 @@ import {
   type StoredSubmission,
 } from './my-submissions';
 import { parseAdminUrl } from './paste-back';
+import { contributeNameFrom } from '../../shared/requested-by.mjs';
 
 type SuccessPayload = {
   id: string;
@@ -235,6 +236,10 @@ async function maybeFetchUrlParam(): Promise<void> {
     const select = document.getElementById('f-cat') as HTMLSelectElement | null;
     if (select && [...select.options].some((o) => o.value === cat)) select.value = cat;
   }
+  // ?name= : a search that found nothing ("Have this data? Add it") names the layer.
+  const name = contributeNameFrom(location.search);
+  const nameInput = document.getElementById('f-name') as HTMLInputElement | null;
+  if (name && nameInput && !nameInput.value) nameInput.value = name;
 }
 
 // ---------- Validate + render --------------------------------------------

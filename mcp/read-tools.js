@@ -18,7 +18,7 @@ const CORE = `Workflow patterns:
   3. For precise spatial containment, test individual points via locate against the target layer
 - **Near a point**: nearby returns a layer's features nearest first within radius_km (default 25, max 200), with the true count inside the radius. Use it for "X near Y" once you have Y's coordinate.
 - **Requested layers**: a layer with "requested_by" was curated at an organisation's or person's request. It is open to everyone like any other layer and refreshed with its sources. Credit it as the source asks, and mention who requested it only when it helps the user. A layer with "supported_by" lists who supports its upkeep (each until their date); the same applies.
-- **No matching layer**: when list_layers (and list_submissions) find nothing for the user's need, the answer carries "request_layer", a link to the Request a layer form with the search filled in. Offer it once, plainly. Never send a request yourself: the user opens the link, checks it and sends it.
+- **No matching layer**: when list_layers (and list_submissions) find nothing for the user's need, the answer carries "request_layer": url, the Request a layer form with the search filled in, and contribute_url, the Contribute page for a user who already has the data. Offer both once, plainly, and let the user choose. Never send a request or a file yourself: the user opens the link, checks it and sends it.
 - **Community layers**: list_submissions returns user-contributed datasets. These work with query_layer and get_layer_schema exactly like curated layers.
 - **Downloads**: get_layer_detail returns direct URLs for the formats a layer has (parquet and pmtiles always; geojson, kml and shapefile for most).
 - **Citing**: get_layer_detail also returns "versions", the layer's dated releases, newest first. When you cite or publish a result, name the version you used by its code (e.g. bharatlas-lgd_states-2026.12) and sha256, or its w3id address. An empty list means no release yet: cite the layer's /view page and the date you read it.
@@ -505,15 +505,18 @@ const withoutTimings = (r) => {
   return out;
 };
 
-/** The /docs request form, filled with a search that found nothing (the form reads ?q=, capped at 200).
- *  Only the search goes in the link, never anything about the user. */
+/** The /docs request form (reads ?q=, capped at 200) and the Contribute page (reads ?name=, its name field
+ *  holds 120), each filled with a search that found nothing. Only the search goes in the links, never anything
+ *  about the user. */
 const REQUEST_Q_MAX = 200;
+const CONTRIBUTE_NAME_MAX = 120;
 export function requestLayerLink(q) {
-  const what = String(q || "").trim().slice(0, REQUEST_Q_MAX);
+  const what = String(q || "").trim();
   if (!what) return null;
   return {
-    url: `https://bharatlas.com/docs?${new URLSearchParams({ q: what })}#request`,
-    note: "No layer matched. If the user needs one, offer this link: it opens the Request a layer form with the search filled in, for them to check and send. Requests are free; bharatlas replies within 7 days to say whether it can be built.",
+    url: `https://bharatlas.com/docs?${new URLSearchParams({ q: what.slice(0, REQUEST_Q_MAX) })}#request`,
+    contribute_url: `https://bharatlas.com/preview?${new URLSearchParams({ name: what.slice(0, CONTRIBUTE_NAME_MAX).trim() })}`,
+    note: "No layer matched. If the user needs one, offer both links once and let them choose. url opens the Request a layer form with the search filled in: requests are free, and bharatlas replies within 7 days to say whether it can be built. contribute_url opens the Contribute page, for a user who already has the data: their file is checked, credited to them, and published after review. Never send anything yourself: the user opens a link, checks it and sends it.",
   };
 }
 

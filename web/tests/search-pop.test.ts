@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { rankHits, hitsHtml, moveActive, type Hit } from '../src/search-pop';
-import { requestLayerUrl } from '../../shared/requested-by.mjs';
+import { requestLayerUrl, contributeUrl, contributeNameFrom } from '../../shared/requested-by.mjs';
 
 const hits: Hit[] = [
   { title: 'Districts (2024)', sub: '785 districts · LGD', href: '/view/lgd_districts' },
@@ -37,6 +37,14 @@ describe('hitsHtml', () => {
     expect(html).toContain('href="/docs?q=anganwadi%20pune#request"');
     expect(html).toContain('Request this layer');
   });
+
+  it('first offers to add the data, for someone who has it, with the search as its name', () => {
+    const html = hitsHtml([], { rows: 0, layers: 0 }, 'bus depots kerala');
+    expect(html).toContain('<a class="search-pop__all" href="/preview?name=bus%20depots%20kerala">Have this data? Add it' +
+      '<small class="search-pop__hint">Share your file, it&#39;s credited to you</small></a>');
+    expect(html).toContain('Request this layer<small class="search-pop__hint">Free; we check it can be built</small>');
+    expect(html.indexOf('Have this data?')).toBeLessThan(html.indexOf('Request this layer'));
+  });
 });
 
 describe('moveActive', () => {
@@ -47,6 +55,20 @@ describe('moveActive', () => {
     expect(moveActive(-1, 'ArrowUp', 3)).toBe(2);
     expect(moveActive(1, 'Tab', 3)).toBe(1);
     expect(moveActive(-1, 'ArrowDown', 0)).toBe(-1);
+  });
+});
+
+describe('contributeUrl', () => {
+  it('opens the Contribute page with the search as the layer name (capped like the name field)', () => {
+    expect(contributeUrl('a&b')).toBe('/preview?name=a%26b');
+    expect(contributeUrl('  ')).toBe('/preview');
+    expect(decodeURIComponent(contributeUrl('x'.repeat(300)).split('=')[1])).toHaveLength(120);
+  });
+
+  it('the Contribute page reads the name back, trimmed and capped', () => {
+    expect(contributeNameFrom(new URL('https://x' + contributeUrl('bus depots & stands')).search)).toBe('bus depots & stands');
+    expect(contributeNameFrom('?name=' + 'y'.repeat(300))).toHaveLength(120);
+    expect(contributeNameFrom('?category=water')).toBe('');
   });
 });
 

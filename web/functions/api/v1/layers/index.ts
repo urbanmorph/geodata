@@ -6,7 +6,7 @@ import { apiError, json } from '../../../lib/http';
 import { withLookups } from '../../../lib/lookups';
 import { pointProfilesOn } from '../../../lib/point-profiles';
 import { REALM_IDS } from '../../../../../shared/realms.mjs';
-import { requestLayerUrl } from '../../../../../shared/requested-by.mjs';
+import { contributeUrl, requestLayerUrl } from '../../../../../shared/requested-by.mjs';
 
 export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const url = new URL(ctx.request.url);
@@ -34,12 +34,17 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
       },
     );
 
-    // A search that finds nothing says how to ask for the layer (an agent can pass it on).
+    // A search that finds nothing says how to add the data (for someone who has it) or ask for the layer
+    // (an agent can pass both on; the person chooses).
     const q = url.searchParams.get('q')?.trim();
-    const request = q && filtered.length === 0
-      ? { request: { url: `${url.origin}${requestLayerUrl(q)}`,
-        note: 'No layer matches. Anyone can request one, free: bharatlas checks it can be built from an open source.' } }
+    const offers = q && filtered.length === 0
+      ? {
+        contribute: { url: `${url.origin}${contributeUrl(q)}`,
+          note: 'Have this data? Anyone can add it on the Contribute page: the file is checked, credited to whoever shares it, and published after review.' },
+        request: { url: `${url.origin}${requestLayerUrl(q)}`,
+          note: 'No layer matches. Anyone can request one, free: bharatlas checks it can be built from an open source.' },
+      }
       : {};
-    return json(200, { ...page, ...request }, { 'cache-control': CACHE_CONTROL.catalog });
+    return json(200, { ...page, ...offers }, { 'cache-control': CACHE_CONTROL.catalog });
   });
 };
