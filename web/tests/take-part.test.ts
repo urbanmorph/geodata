@@ -169,3 +169,15 @@ describe('the file hand-off is shared with the home page, not copied', () => {
     expect(read('src/take-part.ts')).toContain("from './file-handoff'");
   });
 });
+
+describe('panel layout on wide screens', () => {
+  // Owner, 2026-12-05: Grants' short explanation left a tall empty column beside the form. The licence note now
+  // sits in that column, under the explanation; on phones it drops below the form.
+  it('the licence note is in the panel, placed beside the form, and follows the form on phones', () => {
+    const html = read('take-part.template.html');
+    const panel = html.slice(html.indexOf('id="tp-panel"'), html.indexOf('</main>'));
+    expect(panel).toMatch(/class="note tp-lic"/);
+    expect(html).toMatch(/grid-template-areas:\s*"box form"\s*"lic form"/);
+    expect(html).toMatch(/max-width: 860px\)[^}]*grid-template-areas:\s*"box"\s*"form"\s*"lic"/);
+  });
+});
