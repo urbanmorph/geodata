@@ -857,15 +857,24 @@ const faqPage = (items) => ({
 const ABOUT_FAQ = [
   {
     q: `Do I need to sign up?`,
-    a: `No. Viewing, slicing, downloading and contributing all work without an account. When you publish a layer you receive a one-time admin token (also downloadable as a <code>.txt</code> backup) to keep: it proves you made it. To change or remove that submission, <a href="/terms#contact">contact us</a> with the token.`,
+    a: `No. Viewing, searching, downloading, asking and adding a map all work without an account. When you publish a layer you receive a one-time admin token (also downloadable as a <code>.txt</code> backup) to keep: it proves you made it. To change or remove that submission, <a href="/terms#contact">contact us</a> with the token.`,
   },
   {
     q: `What data sources does bharatlas use?`,
-    a: `Curated layers come from the Local Government Directory (LGD), Survey of India (SOI), NRSC/ISRO Bhuvan, OpenCity / Oorvani Foundation, PMGSY (Rural Roads), PM GatiShakti, Bharatmaps (NIC), bharatviz (pincode polygons), geoBoundaries and data.gov.in. Water, groundwater and agro-zone layers (CGWB aquifers and groundwater extraction, WRIS canals, ICAR-NBSS agro-ecological zones, Planning Commission agro-climatic zones, Wildlife Institute of India biogeographic zones) are republished via CoRE Stack (core-stack.org). Most admin levels carry several source variants you can compare on the same map; the layer's card shows "Per LGD · also: SOI, Bhuvan" with clickable alternates. Community submissions credit their own source on every card. Points of interest come from the Overture Maps Foundation, and district well counts from the Minor Irrigation Census (Ministry of Jal Shakti).`,
+    a: `
+        <p>Each layer names its source and links to it. Grouped by what they cover:</p>
+        <p><strong>Boundaries.</strong> Local Government Directory (LGD), Survey of India, NRSC/ISRO Bhuvan, geoBoundaries, PMGSY (Ministry of Rural Development), Swachh Bharat Mission (Urban), and DataMeet and other open-data republishers. Scheduled Areas are compiled by bharatlas from the Presidential orders and state lists.</p>
+        <p><strong>City wards.</strong> OpenCity (Oorvani Foundation), DataMeet, city corporations and smart-city portals, state GIS agencies (TNGIS, APSAC, TGRAC, i-Bhugoal Bihar, Geospatial Delhi), West Bengal AMRUT, and OpenStreetMap.</p>
+        <p><strong>Below ground and water.</strong> Geological Survey of India (NGDR, Bhukosh), Central Water Commission and India-WRIS, Central Ground Water Board, Soil and Land Use Survey of India, the Minor Irrigation Census and Atal Bhujal Yojana (Ministry of Jal Shakti), CoRE Stack, the GEM Global Active Faults database, GLHYMPS 2.0, and city subsidence data from Ohenhen et al. 2025.</p>
+        <p><strong>Environment and hazards.</strong> Forest Survey of India, PARIVESH and the National Centre for Sustainable Coastal Management (MoEFCC), Wildlife Institute of India, ICAR-NBSS&amp;LUP, NRSC (NDEM and the Landslide Atlas), and the India Flood Inventory.</p>
+        <p><strong>Transport, infrastructure and services.</strong> PM GatiShakti, Bharatmaps (NIC), ISRO VEDAS, Indian Railways (CRIS), OpenStreetMap and city transit feeds, OurAirports, Overture Maps Foundation, NIC HealthGIS, the National Health Portal, UDISE+ mapped by BISAG-N, Jal Jeevan Mission and Mission Amrit Sarovar.</p>
+        <p><strong>Lists mapped to places.</strong> Ministry and scheme lists (NITI Aayog, the Ministries of Home Affairs, Rural Development, Tribal Affairs, Minority Affairs, Women and Child Development, Housing and Urban Affairs, the National Centre for Vector Borne Diseases Control and others), many via data.gov.in, matched to LGD boundaries. Pincodes come from bharatviz and data.gov.in; city finances from CityFinance.</p>
+        <p>Community layers credit their own source. The full list of sources is at the foot of this page.</p>
+      `,
   },
   {
     q: `What licences apply?`,
-    a: `Curated layers carry CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, ODbL-1.0, GODL-India, MIT, or CDLA-Permissive-2.0 / Apache-2.0 depending on the source (each card names its licence). Layers under a non-commercial licence are marked <strong>Non-commercial only</strong>. Community submissions choose from an open-licence allowlist: CC0, CC-BY, CC-BY-SA, ODbL, ODC-PDDL, GODL-India or CDLA Permissive 2.0. Proprietary or "all rights reserved" content is rejected at submit.`,
+    a: `Open data, credited to its source. A few layers are for non-commercial use only and say so: they are marked <strong>Non-commercial only</strong> on the layer, on its map page and in every API and MCP answer. Each layer names its own licence. Community layers choose from an open-licence list: CC0, CC-BY, CC-BY-SA, ODbL, ODC-PDDL, GODL-India or CDLA Permissive 2.0. Proprietary or "all rights reserved" content is refused.`,
   },
   {
     q: `How do you choose sources?`,
@@ -883,25 +892,41 @@ ${POINT_PROFILES ? POINT_PROFILE_CREDITS : ''}
     a: `No, not until you click <strong>Publish</strong>. Parsing, validation and the map render all happen in your browser. Only Publish sends the file to bharatlas, where it waits for a maintainer to review it.`,
   },
   {
-    q: `What's the difference between dropping a file and collect?`,
-    a: `Dropping a file (<a href="/preview">/preview</a>) is for data you already have as one complete file: validate it, then publish it. <a href="https://collect.bharatlas.com">collect</a> is for data you don't have yet: make a form, many people add points from the field over time, then you review and publish the result. One publishes; the other gathers.`,
+    q: `What's the difference between adding a map and collect?`,
+    a: `Adding a map (<a href="/preview">/preview</a>) is for data you already have as one complete file: check it, then publish it. <a href="https://collect.bharatlas.com">collect</a> is for data you don't have yet: make a form, many people add points from the field over time, then you review and publish the result. One publishes; the other gathers.`,
   },
   {
-    q: `How can I trust community submissions?`,
-    a: `Each carries a source URL, attribution and an open licence on the card and the view page. Automated checks validate licence, attribution and basic geometry, then a curator reviews each submission before it appears; neither step verifies accuracy beyond the contributor's self-attestation. For sensitive use, follow the source link on the card to confirm provenance.`,
+    q: `How can I trust community layers?`,
+    a: `Each carries a source URL, attribution and an open licence on the layer and its map page. Automated checks validate licence, attribution and basic geometry, then a curator reviews each submission before it appears; neither step verifies accuracy beyond the contributor's self-attestation. Every layer also has <strong>Useful</strong> and <strong>Report a problem</strong>, so others can say what they found. For sensitive use, follow the source link to confirm provenance.`,
   },
   {
     q: `Can AI assistants read and recommend bharatlas?`,
-    a: `Yes. The robots.txt explicitly allows GPTBot, ClaudeBot, PerplexityBot, Google-Extended and other major AI crawlers. Every layer page and every <code>/c/&lt;id&gt;</code> view page are server-rendered as plain HTML with JSON-LD <code>Dataset</code> structured data, easy for LLMs to ingest.`,
+    a: `Yes. The hosted MCP server at <code>https://bharatlas.com/mcp</code> lets an assistant query every layer directly. The robots.txt allows GPTBot, ClaudeBot, PerplexityBot, Google-Extended and other major AI crawlers, and every layer's map page and every <code>/c/&lt;id&gt;</code> view page is server-rendered as plain HTML with JSON-LD <code>Dataset</code> structured data.`,
   },
 ];
+// /about's counts and licence list, from the same figures /layers and /docs print.
+const ABOUT_REALM_TEXT = {
+  below: 'Geology and rock types, active faults and past earthquakes, minerals and coal blocks, aquifers, groundwater levels and quality, land subsidence in big cities, tunnels and buried utilities.',
+  ground: 'Every admin level from state to village, Fifth and Sixth Schedule Areas, constituencies, pincodes, municipal wards, forests and wildlife areas, rivers, wetlands and dams, floods and landslides, highways, railways, metro, bus and ferry stops, hospitals, schools, power plants, and scheme lists mapped to districts and villages.',
+  air: 'The tracks of past cyclones. For live air quality, heat and rain over any place, see <a href="https://mugilu.live" target="_blank" rel="noopener">mugilu</a>, our sister site.',
+};
+const aboutRealmsHtml = realmBlocks
+  .map((r) => `      <li><span class="k">${esc(r.name)} (${r.total})</span> <span>${ABOUT_REALM_TEXT[r.id] ?? esc(r.desc)}</span></li>`)
+  .join('\n');
+const ncLayers = catalog.layers.filter(layerIsNonCommercial);
+const ncLicences = [...new Set(ncLayers.map((l) => l.licence).filter(Boolean))];
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const aboutLicences = docsStats(catalog, 0, community).licences.map(([lic, n]) => `${esc(lic)} (${n})`).join(', ');
+const aboutNc = ncLayers.length
+  ? `The ${plural(ncLayers.length, 'layer')} under ${ncLicences.map(esc).join(', ')}${ncLicences.includes('NRSC terms') ? ' (data from ISRO\'s National Remote Sensing Centre, through Bhuvan and NDEM)' : ''} ${ncLayers.length === 1 ? 'is' : 'are'} for non-commercial use only, marked <strong>${NC_LABEL}</strong> wherever they appear.`
+  : '';
 const aboutFaqHtml = `<dl class="faq wide">\n${ABOUT_FAQ.map(({ q, a, id }) =>
   `      <dt${id ? ` id="${id}"` : ''}>${q}</dt>\n      <dd>${a}</dd>\n`).join('\n')}    </dl>`;
 
 await renderPage('about', {
   title: 'About',
   description:
-    "Show your data on a map of India: districts, forests, rivers, wards. Or browse, slice and download India's open map layers. No signup, no API key.",
+    `India's open atlas: ${totalLayers} map layers, from rocks and aquifers to wards and cyclone tracks. View, search, ask by API or MCP, or download. Free, no sign-up.`,
   url: ORIGIN + '/about',
   image: ogImage('og-about'),
   structuredData: {
@@ -929,7 +954,18 @@ await renderPage('about', {
       faqPage(ABOUT_FAQ.map(({ q, a }) => ({ q: htmlToText(q), text: htmlToText(a) }))),
     ],
   },
-}, { ATTR_LINKS: attrLinks, ABOUT_FAQ: aboutFaqHtml });
+}, {
+  ATTR_LINKS: attrLinks,
+  ABOUT_FAQ: aboutFaqHtml,
+  ABOUT_LAYERS: String(totalLayers),
+  ABOUT_THEMES: String(sectionCats.length),
+  ABOUT_REALMS: aboutRealmsHtml,
+  ABOUT_COMMUNITY: community.length ? ` It includes ${plural(community.length, 'layer')} added by the community and approved by a curator.` : '',
+  ABOUT_WARD_CITIES: String(WARD_CITY_COUNT),
+  ABOUT_LICENCES: aboutLicences,
+  ABOUT_NC: aboutNc,
+  ABOUT_UPDATED: updatedHtml || 'not dated',
+});
 
 await renderPage(
   'preview',
