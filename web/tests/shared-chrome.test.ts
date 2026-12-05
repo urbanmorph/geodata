@@ -51,8 +51,8 @@ describe('renderNav', () => {
   });
 
   it('marks the current page for assistive tech (aria-current), which the active style keys on', () => {
-    const html = renderNav('preview');
-    expect(html).toMatch(/href="\/preview" aria-current="page"/);
+    const html = renderNav('take-part');
+    expect(html).toMatch(/href="\/take-part" aria-current="page"/);
     expect(html).not.toMatch(/href="\/about"[^>]*aria-current/);
     expect(TOKENS).toContain('.site-nav a[aria-current]');
     expect(html).not.toContain('data-active');
@@ -83,10 +83,11 @@ describe('renderNav', () => {
     expect(renderNav('catalog')).toMatch(/<a href="https:\/\/collect\.bharatlas\.com">Collect<\/a>/);
   });
 
-  it('follows the mockup: Layers, Collect, API & MCP, About, then an "Add a map" button', () => {
+  // Owner, 2026-12-05: the button leads to Take part (add, request, support, grants), not straight to Add a map.
+  it('follows the mockup: Layers, Collect, API & MCP, About, then a "Take part" button', () => {
     const html = renderNav('layers');
     expect(NAV_LINKS.map((l: { label: string }) => l.label)).toEqual(['Home', 'Layers', 'Collect', 'API &amp; MCP', 'About']);
-    expect(html).toMatch(/<a class="nav-cta" href="\/preview"[^>]*>Add a map<\/a>/);
+    expect(html).toMatch(/<a class="nav-cta" href="\/take-part"[^>]*>Take part<\/a>/);
     expect(html).toMatch(/href="\/layers" aria-current="page">Layers</);
   });
 
@@ -103,8 +104,9 @@ describe('renderNav', () => {
     expect(renderNav('docs')).toMatch(/href="\/docs" aria-current="page"/);
   });
 
-  it('marks Add a map active on the contribute page', () => {
-    expect(renderNav('preview')).toMatch(/class="nav-cta" href="\/preview" aria-current="page"/);
+  it('marks Take part active on its page, and on Add a map (one of its parts)', () => {
+    expect(renderNav('take-part')).toMatch(/class="nav-cta" href="\/take-part" aria-current="page"/);
+    expect(renderNav('preview')).toMatch(/class="nav-cta" href="\/take-part" aria-current="true"/);
   });
 
   it('can leave out the install-button script (edge-rendered pages have no /src)', () => {

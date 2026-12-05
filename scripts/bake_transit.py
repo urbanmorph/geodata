@@ -902,15 +902,12 @@ def transit_rows(rail: list[dict], stations: list[dict], feed_rows: list[dict], 
 
 
 def refuse_non_commercial_sources(lid: str, rows: list[dict]) -> None:
-    """A requested layer is paid work: none of its rows may come from a
-    non-commercial source (pipeline.refuse_non_commercial_request checks the
-    layer's own licence at register)."""
-    if lid not in REQUESTED_BY:
-        return
+    """The stop layers carry one fixed open licence (OSM_LICENCE), so a row from a non-commercial source would be
+    mislabelled: stop. (Before 2026-12-05 this applied only to the requested layer; requests are free now and may
+    be non-commercial, but the label must still be true.)"""
     bad = sorted({r['source'] for r in rows if pipeline.is_non_commercial({'licence': r['source_licence']})})
     if bad:
-        raise pipeline.RequestedLayerNotOpen(f'{lid}: requested by {REQUESTED_BY[lid]["name"]} but has rows from '
-                                             f'non-commercial sources {bad}')
+        raise ValueError(f'{lid}: rows from non-commercial sources {bad}, but the layer is labelled {OSM_LICENCE}')
 
 
 def audit_stops(rows: list[dict]) -> dict:

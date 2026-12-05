@@ -1,8 +1,9 @@
 // A requested layer's credit ("Requested by" on the list, "Curated by bharatlas at the request of"
-// on the About panel) and the rule that a requested (paid) layer never uses non-commercial sources.
+// on the About panel) (a requested layer may be non-commercial, labelled like any other; owner 2026-12-05).
 import { describe, expect, it } from 'vitest';
 import {
-  requestedBy, requestedByTagHtml, requestedByAboutHtml, requestedLayersThatAreNonCommercial, requestedStripHtml, requestedFirst,
+  requestedBy, requestedByTagHtml, requestedByAboutHtml, requestedStripHtml, requestedFirst,
+  supportedLayersThatAreNotOpen,
 } from '../../shared/requested-by.mjs';
 import catalog from '../../catalog.json';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -114,17 +115,10 @@ describe('requested layers come first on /layers', () => {
   });
 });
 
-describe('a requested layer is never non-commercial', () => {
-  it('flags a requested layer whose licence or source is non-commercial', () => {
-    expect(requestedLayersThatAreNonCommercial([
-      pesa,
-      { id: 'nc', licence: 'CC-BY-NC-4.0', requested_by: { name: 'A' } },
-      { id: 'nc2', licence: 'CC-BY-4.0', non_commercial: true, requested_by: { name: 'B' } },
-      { id: 'free', licence: 'CC-BY-NC-4.0' },
-    ])).toEqual(['nc', 'nc2']);
-  });
-
-  it('holds for every layer in the catalog', () => {
-    expect(requestedLayersThatAreNonCommercial((catalog as { layers: object[] }).layers)).toEqual([]);
+describe('a requested layer may be non-commercial', () => {
+  // Owner, 2026-12-05: requests are free, so a requested layer follows the same licence policy as any other
+  // layer (non-commercial allowed, labelled). Only support keeps the any-use rule (supported-by.test.ts).
+  it('a requested non-commercial layer is not flagged by the support check', () => {
+    expect(supportedLayersThatAreNotOpen([{ id: 'nc', licence: 'CC-BY-NC-4.0', requested_by: { name: 'A' } }])).toEqual([]);
   });
 });

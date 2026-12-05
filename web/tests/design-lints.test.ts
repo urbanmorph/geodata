@@ -56,7 +56,7 @@ describe('fonts come from --font-sans and --font-mono', () => {
 describe('buttons use the button classes', () => {
   // The system: .btn (+ --fill primary, --line secondary), .btn-sm (compact),
   // .tbtn (map toolbar), .link-btn (a button that reads as a link), .nav-cta
-  // (Add a map), and layout wrappers named cta-*.
+  // (Take part), and layout wrappers named cta-*.
   const SYSTEM = new Set(['btn', 'btn--fill', 'btn--line', 'btn-sm', 'tbtn', 'link-btn', 'nav-cta', 'cta-row', 'cta-line', 'cta-hint']);
   // Phase 2 folds these into .btn / chips. Shrink only.
   const LEGACY = new Set([
