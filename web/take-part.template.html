@@ -39,8 +39,11 @@
         .tp-card[aria-pressed=true] { border-color: Highlight; }
       }
 
-      /* The chosen card's explanation beside its form; one column on phones and tablets. */
-      .tp-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--sp-6); align-items: start; scroll-margin-top: calc(var(--header-h) + var(--sp-3)); }
+      /* The chosen card's explanation, then the licence note, beside its form (so a short explanation such as
+         Grants' leaves no empty column); one column on phones and tablets, the note after the form. */
+      .tp-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); grid-template-areas: "box form" "lic form"; grid-template-rows: auto 1fr; gap: var(--sp-6); align-items: start; scroll-margin-top: calc(var(--header-h) + var(--sp-3)); }
+      .tp-panel > .tp-box:first-child { grid-area: box; }
+      .tp-panel > .req-form { grid-area: form; }
       .tp-box { padding: var(--sp-5); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); }
       .tp-box [hidden] { display: none; }
       .tp-box section > h2 { margin: 0 0 var(--sp-3); }
@@ -50,8 +53,8 @@
       .req-list, .req-steps { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); }
       .req-list li, .req-steps li { margin: 0 0 var(--sp-1-5); }
       .tp-more summary { display: flex; align-items: center; min-height: 44px; font-weight: 650; color: var(--accent); cursor: pointer; }
-      .tp-lic { margin: var(--sp-6) 0 0; }
-      @media (max-width: 860px) { .tp-panel { grid-template-columns: minmax(0, 1fr); } }
+      .tp-lic { grid-area: lic; margin: 0; }
+      @media (max-width: 860px) { .tp-panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "box" "form" "lic"; grid-template-rows: auto; } }
       @media (max-width: 640px) { .tp-box { padding: var(--sp-4); } .tp-cards { margin-bottom: var(--sp-6); } }
 
       /* The form posts to /api/request-layer (src/request-layer.ts). */
@@ -174,10 +177,10 @@
           <button class="btn btn--fill" type="submit" id="rq-send">Send request</button>
           <p class="req-status" id="rq-status" role="status" aria-live="polite"></p>
         </form>
-      </div>
 
-      <div class="note tp-lic">
-        <p><strong>Licences on every curated layer.</strong> Each layer keeps its sources’ licences, stated on the layer and credited as the source asks. Where bharatlas compiles public records or adds its own work (codes, matching, fixes), we release that part as CC0. Requested and supported layers are open to everyone for any use, so they never use sources licensed for non-commercial use only, and the site checks this before one is published. A request or support can’t make a layer private, exclusive or non-commercial, or change what the sources say.</p>
+        <div class="note tp-lic">
+          <p><strong>Licences on every curated layer.</strong> Each layer keeps its sources’ licences, stated on the layer and credited as the source asks. Where bharatlas compiles public records or adds its own work (codes, matching, fixes), we release that part as CC0. Requested and supported layers are open to everyone for any use, so they never use sources licensed for non-commercial use only, and the site checks this before one is published. A request or support can’t make a layer private, exclusive or non-commercial, or change what the sources say.</p>
+        </div>
       </div>
     </main>
 
