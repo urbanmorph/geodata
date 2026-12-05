@@ -2,10 +2,12 @@
 // is, how many, who published it, under which licence, when), then every
 // download with its size and, for ward maps, the ward list. Pure HTML from the
 // inlined catalog entry, so it works on a direct /view load and when a layer
-// is opened from the home page. Reuses the server's ward table builder.
+// is opened from the home page. The ward list is folded (ward-list.ts); the
+// full table is the page's server-rendered article.
 import { availableDownloads, fmtBytes } from './format-hints';
 import { escapeHtml as esc, fmtDate } from '../../shared/format.mjs';
-import { buildWardTable, type WardIndex } from '../functions/lib/view-dataset';
+import type { WardIndex } from '../functions/lib/view-dataset';
+import { wardListHtml } from './ward-list';
 import { licenceBadgeHtml, layerIsNonCommercial } from '../../shared/licences.mjs';
 import { requestedByAboutHtml, supportedByAboutHtml, supportLinkHtml } from '../../shared/requested-by.mjs';
 import { feedbackHtml } from './layer-feedback';
@@ -37,9 +39,10 @@ export function aboutLayerHtml({ layer, meta, heading, wardIndex }: {
   layer: AboutLayer; meta: AboutMeta; heading: { title: string; unit: string }; wardIndex?: WardIndex | null;
 }): string {
   const facts = [
-    layer.rows != null ? `<strong>${layer.rows.toLocaleString('en-IN')}</strong> ${esc(heading.unit)}` : '',
+    // The count and the date stay whole on one line ("Updated 26 Apr 2026", not "26 / Apr 2026").
+    layer.rows != null ? `<span class="about-panel__nowrap"><strong>${layer.rows.toLocaleString('en-IN')}</strong> ${esc(heading.unit)}</span>` : '',
     layer.source ? `Source: ${esc(layer.source)}` : '',
-    layer.fetched_at ? `Updated <time datetime="${esc(layer.fetched_at.slice(0, 10))}">${fmtDate(layer.fetched_at)}</time>` : '',
+    layer.fetched_at ? `<span class="about-panel__nowrap">Updated <time datetime="${esc(layer.fetched_at.slice(0, 10))}">${fmtDate(layer.fetched_at)}</time></span>` : '',
   ].filter(Boolean).join(' · ');
   const desc = meta?.description || layer.description || layer.notes || '';
   const downloads = downloadListHtml(layer);
@@ -59,7 +62,7 @@ export function aboutLayerHtml({ layer, meta, heading, wardIndex }: {
     `<div data-ward-slot>${wardTableHtml(wardIndex)}</div>`;
 }
 
-/** The ward list (a ward map's index), or '' when there is none. */
+/** The ward list (a ward map's index, folded), or '' when there is none. */
 export function wardTableHtml(wardIndex?: WardIndex | null): string {
-  return buildWardTable(wardIndex).html;
+  return wardListHtml(wardIndex);
 }

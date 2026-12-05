@@ -465,9 +465,33 @@
       .fb-toast__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
       .fb-toast__actions .btn { min-height: 44px; padding: 0 var(--sp-4); font-size: var(--fs-base); }
       .fb-toast__close { margin-left: auto; min-height: 44px; min-width: 44px; padding: 0 var(--sp-2); border: 0; background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-sm); text-decoration: underline; cursor: pointer; }
-      .about-panel .ward-index { width: 100%; margin-top: var(--sp-4); border-collapse: collapse; font-size: var(--fs-sm); }
-      .about-panel .ward-index caption { text-align: left; font-size: var(--fs-xs); color: var(--muted); padding-bottom: var(--sp-1-5); }
-      .about-panel .ward-index th, .about-panel .ward-index td { text-align: left; padding: var(--sp-1-5) var(--sp-2); border-top: var(--border-line); vertical-align: top; }
+      .about-panel__nowrap { white-space: nowrap; }
+      /* A ward map's wards, folded (ward-list.ts): a filter box, and each ward a 44px row that flies the map to it. */
+      .ward-list { margin-top: var(--sp-4); border-top: var(--border-line); }
+      .ward-list__sum { display: flex; align-items: center; min-height: 44px; font-size: var(--fs-md); font-weight: 850; cursor: pointer; }
+      .ward-list__find { display: block; margin: var(--sp-1) 0 var(--sp-2); font-size: var(--fs-sm); font-weight: 650; }
+      .ward-list__input {
+        display: block; width: 100%; box-sizing: border-box; margin-top: var(--sp-1); min-height: 44px; padding: var(--sp-2) var(--sp-3);
+        font: inherit; font-weight: 400; font-size: var(--fs-md); color: var(--fg); background: var(--bg); border: var(--border-strong); border-radius: var(--radius-sm);
+      }
+      .ward-list__count { margin: 0 0 var(--sp-1); font-size: var(--fs-sm); color: var(--muted); }
+      .ward-list__count:empty { display: none; }
+      .ward-list__rows { list-style: none; margin: 0 calc(var(--sp-2-5) * -1); padding: 0; }
+      .ward-list__rows li[hidden] { display: none; }
+      .ward-list__row {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); width: 100%; min-height: 44px; padding: var(--sp-2) var(--sp-2-5);
+        border: 0; border-radius: var(--radius-md); background: transparent; color: var(--fg); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer;
+      }
+      .ward-list__row:hover { background: var(--card-bg); }
+      .ward-list__no { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .ward-list__name { flex: 1 1 0; min-width: 8em; }
+      .ward-list__group { font-size: var(--fs-xs); color: var(--muted); }
+      .ward-list__src { margin: var(--sp-2) 0 0; font-size: var(--fs-xs); color: var(--muted); }
+      /* MapLibre's scale bar (wider screens): readable, in the page's colours in light and dark. */
+      #map .maplibregl-ctrl-scale {
+        font-size: var(--fs-xs); line-height: 1.5; color: var(--fg); border-color: var(--fg);
+        background-color: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      }
       .filter-panel {
         position: absolute;
         top: 0; right: 0; bottom: 0;

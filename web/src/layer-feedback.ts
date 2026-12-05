@@ -83,6 +83,9 @@ let openForm: { close(): void } | null = null;
 /** Draws the pin on the map (map.ts sets it: a MapLibre marker); null takes it away. */
 let drawPin: (p: Pin) => void = () => {};
 export function onPin(draw: (p: Pin) => void): void { drawPin = draw; }
+/** Run as the report form opens (map.ts sets it: closes a phone sheet, whose scrim would take the map's taps). */
+let beforeOpen: () => void = () => {};
+export function onReportOpen(run: () => void): void { beforeOpen = run; }
 
 /** Closes the report form; false when none was open (Escape then closes the map instead). */
 export function closeReportForm(): boolean {
@@ -94,6 +97,8 @@ export function closeReportForm(): boolean {
 /** Opens the report form over the map. While it is open, a tap on the map places the pin. */
 export function openReportForm(layer: FeedbackLayer, mapOf: MapOf, captcha?: Captcha): void {
   closeReportForm();
+  const opener = document.activeElement as HTMLElement | null;   // before beforeOpen may hide it
+  beforeOpen();
   const host = document.getElementById('map') ?? document.body;
   const form = document.createElement('form');
   form.className = 'report-form';
@@ -145,7 +150,6 @@ export function openReportForm(layer: FeedbackLayer, mapOf: MapOf, captcha?: Cap
   });
   clear.addEventListener('click', () => setPin(null));
 
-  const opener = document.activeElement as HTMLElement | null;
   const close = () => {
     map?.off('click', onTap as never);
     drawPin(null);

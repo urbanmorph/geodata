@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { paddingForPanelRect } from '../src/map-padding';
+import { paddingForPanelRect, sheetCameraPadding } from '../src/map-padding';
 
 // The viewer re-frames the map when the Filter & export panel is open, padding
 // the side the panel occupies. The mobile bottom sheet is full-width; the
@@ -50,5 +50,22 @@ describe('paddingForPanelRect: a left drawer (About this layer)', () => {
 
   it('is still a bottom sheet on a phone', () => {
     expect(paddingForPanelRect({ width: 390, height: 400 }, 390, 20, 'left')).toEqual({ top: 20, bottom: 420, left: 20, right: 20 });
+  });
+});
+
+// Audit P6: on a phone the About, Download and Filter sheets cover the lower
+// half of the map. The map's own (camera) padding reserves that strip so the
+// layer is framed above the sheet, and goes back to none when it closes.
+describe('sheetCameraPadding', () => {
+  const map = { top: 60, bottom: 784, height: 724 };
+  it('pads the bottom by the part of the map the sheet covers', () => {
+    expect(sheetCameraPadding(map, { top: 400 })).toEqual({ top: 0, bottom: 384, left: 0, right: 0 });
+  });
+  it('no sheet, or one below the map, pads nothing', () => {
+    expect(sheetCameraPadding(map, null)).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
+    expect(sheetCameraPadding(map, { top: 900 })).toEqual({ top: 0, bottom: 0, left: 0, right: 0 });
+  });
+  it('leaves at least a band of map to frame into, however tall the sheet', () => {
+    expect(sheetCameraPadding(map, { top: 0 }).bottom).toBe(724 - 120);
   });
 });
