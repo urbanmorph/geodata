@@ -9,6 +9,7 @@ import { execSync, execFileSync } from 'node:child_process';
 import { TOKENS, MAP_TOKENS, renderNav, FOOTER, DROP_OVERLAY_CSS } from './shared-chrome.mjs';
 import { escapeHtml as esc, fmtCount, fmtDate, fmtInt } from '../../shared/format.mjs';
 import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL, OPEN_DATA_NOTE } from '../../shared/licences.mjs';
+import { usefulButtonHtml } from '../../shared/useful.mjs';
 import { requestedByTagHtml, requestedFirst, requestedStripHtml } from '../../shared/requested-by.mjs';
 import { viewMapLink, wholeFileBytes, inlineMapLink } from '../../shared/large-load.mjs';
 import { brandMarkSvg, PUBLISHER_LD } from '../../shared/brand.mjs';
@@ -483,9 +484,7 @@ function renderCommunityCard(s, opts = {}) {
   return `<article class="comm-card${collapsed}${baked ? ' comm-card--baked' : ''}" ${dataAttrs}>
     <div class="comm-card__head">
       <div class="comm-card__title"><a href="/c/${esc(s.id)}">${esc(s.name)}</a><span class="badge badge--community">community</span></div>
-      <div class="comm-card__score" title="${useful} found this useful">
-        <span class="useful">👍 ${useful}</span>
-      </div>
+      ${usefulButtonHtml(s.id, useful)}
     </div>
     ${s.description ? `<p class="comm-card__desc">${esc(s.description)}</p>` : ''}
     <div class="comm-card__meta">${esc(s.format)} · ${s.feature_count != null ? fmtInt(s.feature_count) + ' features · ' : ''}${credit} · <span class="comm-card__via">${esc(CHANNEL_LABEL[channelOf(s)])}</span></div>

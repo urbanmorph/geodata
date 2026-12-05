@@ -198,6 +198,11 @@ export const TOKENS = `
   .lic-badge { background: color-mix(in srgb, var(--brand-green) 18%, var(--bg-elevated)); text-decoration: none; }
   a.lic-badge:hover { text-decoration: underline; }
   .lic-badge--nc { background: color-mix(in srgb, var(--err) 16%, var(--bg-elevated)); }
+  /* "Useful" on community layers (shared/useful.mjs), the look of the About panel's Useful button. */
+  .useful-btn { min-height: 44px; padding: 0 var(--sp-4); font-size: var(--fs-base); gap: var(--sp-1-5); }
+  .useful-btn[aria-pressed="true"] { background: var(--land); border-color: var(--brand-green); }
+  .useful-btn__count { font-variant-numeric: tabular-nums; }
+  .useful-btn__count:empty { display: none; }
   /* "Requested by <name>" on a requested layer's row (shared/requested-by.mjs requestedByTagHtml). */
   .req-badge { background: var(--accent-tint); border-color: var(--accent-fill); }
   /* Touch screens: the licence link and Install app keep their look, with a 44 px hit area. */
