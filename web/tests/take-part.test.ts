@@ -1,4 +1,4 @@
-// /take-part: one page for every way to take part (owner, 2026-12-05). Four cards: "Add your map" opens the file
+// /take-part: one page for every way to take part (owner, 2026-12-05). Four cards: "Add a map" opens the file
 // picker at once and hands the file to /preview (the home page's own hand-off, shared, not copied); the other three
 // switch the form below in place, with the URL hash (#request, #support, #grants) naming the choice. The form and
 // its endpoint moved here from /docs unchanged; /docs#request and friends land on the right card.
@@ -133,11 +133,11 @@ describe('the page', () => {
     expect(t).toContain('Everything on bharatlas is open to everyone. Add a map you have, ask for one you need, or help keep the layers current.');
   });
 
-  it('has four cards: Add your map is a link to /preview with a file picker; the rest are pressed buttons', () => {
+  it('has four cards: Add a map is a link to /preview with a file picker; the rest are pressed buttons', () => {
     expect(t).toMatch(/<a class="tp-card" id="tp-add" href="\/preview"/);
     expect(t).toMatch(/<input type="file" id="tp-file"[^>]* hidden/);
     for (const k of ['new', 'support', 'grant']) expect(t).toMatch(new RegExp(`<button class="tp-card" type="button" data-kind="${k}" aria-pressed="(true|false)"`));
-    for (const label of ['Add your map', 'Request a layer', 'Support layers', 'Grants and partnerships']) expect(t).toContain(label);
+    for (const label of ['Add a map', 'Request a layer', 'Support layers', 'Grants and partnerships']) expect(t).toContain(`<span class="tp-card__title">${label}</span>`);
     expect(t).toContain('<a href="/preview">or open the upload page</a>');
   });
 

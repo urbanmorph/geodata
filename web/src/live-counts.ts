@@ -2,6 +2,7 @@
 // shows: per-format counts on /layers rows, the home page's total, votes on
 // community cards. Baked values stay if a fetch fails. Once per page load.
 import { fmtCount } from './format-hints';
+import { usefulCount } from '../../shared/useful.mjs';
 
 type Counts = Record<string, Record<string, number> | number>;
 
@@ -68,7 +69,7 @@ export function refreshLiveCounts(): void {
   }).catch(() => {});
 
   // Useful votes on community cards (only where there are any): patches each
-  // .comm-card's 👍 N span so new votes show without a rebuild. Missing entries
+  // .comm-card's Useful count so new votes show without a rebuild. Missing entries
   // mean 0 votes; leave the baked default alone.
   if (!document.querySelector('.comm-card[data-id]')) return;
   fetch('/api/c/useful-counts')
@@ -80,10 +81,8 @@ export function refreshLiveCounts(): void {
         const n = counts[id];
         if (n == null) continue;
         card.dataset.useful = String(n);
-        const span = card.querySelector<HTMLElement>('.useful');
-        if (span) span.textContent = `👍 ${n}`;
-        const score = card.querySelector<HTMLElement>('.comm-card__score');
-        if (score) score.title = `${n} found this useful`;
+        const span = card.querySelector<HTMLElement>('.useful-toggle__count');
+        if (span) span.textContent = usefulCount(n);
       }
     })
     .catch(() => {});

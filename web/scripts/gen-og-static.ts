@@ -17,7 +17,7 @@ export const HEROES: Record<string, OgHero> = {
     footer: ['Free and open data. No sign-up.', 'bharatlas.com'],
   },
   'og-preview': {
-    tagline: 'View, verify, or publish\na geo file',
+    tagline: 'Add a map, or view\nand verify a geo file',
     sub: 'Nothing uploads until you click Publish',
     footer: ['GeoJSON · KML · GPX · Parquet', 'bharatlas.com/preview'],
   },

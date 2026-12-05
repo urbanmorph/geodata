@@ -156,8 +156,15 @@ describe('/layers puts requested layers first', () => {
   });
 });
 
+describe('/layers names contributing one way: Add a map', () => {
+  it('each theme ends with "Add a map to <theme>", not "Contribute a … layer"', () => {
+    expect(layers).not.toMatch(/Contribute an? [a-z]/);
+    expect(layers).toMatch(/<a href="\/preview\?category=[a-z-]+" class="category-cta">Add a map to [A-Z]/);
+  });
+});
+
 describe('/layers shows what the community added', () => {
-  it('lists the newest community layers under the requested ones, with an "Add your map" card', () => {
+  it('lists the newest community layers under the requested ones, with an "Add a map" card', () => {
     const at = layers.indexOf('id="community"');
     expect(at).toBeGreaterThan(layers.indexOf('id="requested"'));
     expect(at).toBeLessThan(layers.indexOf('id="catalog-grid"'));
@@ -166,7 +173,7 @@ describe('/layers shows what the community added', () => {
     const items = [...strip.matchAll(/<a class="req-strip__item" href="([^"]+)">.*?<span class="req-strip__by">([^<]*)<\/span><\/a>/g)];
     expect(items.length).toBeLessThanOrEqual(7);
     expect(items.at(-1)![1]).toBe('/preview');
-    expect(strip).toContain('<span class="req-strip__name">Add your map</span>');
+    expect(strip).toContain('<span class="req-strip__name">Add a map</span>');
     for (const [, href, by] of items.slice(0, -1)) {
       expect(href).toMatch(/^\/c\/[A-Za-z0-9_-]+$/);
       expect(by).toMatch(/^Contributed by .+ · [A-Z][a-z]{2} \d{4}$/);

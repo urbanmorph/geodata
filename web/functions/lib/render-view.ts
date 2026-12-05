@@ -1,7 +1,7 @@
 // Edge-rendered HTML for /c/[id] community submission view pages.
 // Pure function so it unit-tests without a Pages Functions runtime.
 // Stays light on purpose: no MapLibre, no Vite assets — just metadata,
-// downloads, thumbs-up, and a "View map" link that punts to /preview.
+// downloads, the Useful toggle, and a "View map" link that punts to /preview.
 //
 // Origin handling: in production the request origin is bharatlas.com and
 // everything's fine. In dev, vite forwards /c/* to wrangler on :8788 — so
@@ -18,6 +18,7 @@ import { MAP_TOKENS, renderNav } from '../../scripts/shared-chrome.mjs';
 import { escapeHtml as esc, fmtBytes, ldJsonScript } from '../../../shared/format.mjs';
 import { licenceUrl } from '../../../shared/licences.mjs';
 import { footerHtml } from '../../../shared/footer.mjs';
+import { usefulButtonHtml } from '../../../shared/useful.mjs';
 import { breadcrumbList, type Trail } from '../../../shared/breadcrumbs.mjs';
 import { SITE_ORIGIN } from '../../../shared/brand.mjs';
 import { mimeFor } from '../../../shared/mime.mjs';
@@ -131,8 +132,6 @@ export function renderViewPage(opts: RenderOpts): string {
       .kv dt { color: var(--muted); font: var(--fs-sm) var(--font-mono); }
       .kv dd { margin: 0; overflow-wrap: anywhere; }
       .actions { display: flex; gap: var(--sp-2-5); flex-wrap: wrap; align-items: center; margin: var(--sp-6) 0; }
-      .vote-useful[aria-pressed=true] { background: color-mix(in srgb, var(--accent-fill) 22%, var(--bg-elevated)); }
-      .vote-useful .vote-count { font-weight: 650; font-variant-numeric: tabular-nums; }
       @media (max-width: 640px) { .kv { grid-template-columns: 1fr; gap: var(--sp-0-5); } .kv dd { margin-bottom: var(--sp-2); } }
     </style>
   </head>
@@ -166,11 +165,7 @@ export function renderViewPage(opts: RenderOpts): string {
     <div class="actions">
       <a class="btn btn--fill" href="${esc(verifyUrl)}">View map</a>
       <a class="btn btn--line" href="${esc(r2Path)}" download="${esc(filename)}">Download .${esc(s.format)}</a>
-      <button class="btn btn--line vote-useful" id="vote-useful" type="button" aria-pressed="false">
-        <span aria-hidden="true">👍</span>
-        <span class="vote-count" id="vote-count">${ratingsCount}</span>
-        <span class="vote-label">useful</span>
-      </button>
+      ${usefulButtonHtml(s.id, ratingsCount)}
     </div>
 
     </main>

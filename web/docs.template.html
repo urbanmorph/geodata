@@ -21,6 +21,7 @@
       .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin: var(--sp-3) 0; border-top: var(--border-edge); border-left: var(--border-edge); }
       .card { padding: var(--sp-4); background: var(--bg-elevated); border-right: var(--border-edge); border-bottom: var(--border-edge); }
       .card h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-md); }
+      .card h3 a { display: inline-flex; align-items: center; min-height: 44px; }
       .card p { margin: 0 0 var(--sp-2); font-size: var(--fs-base); }
       .card p:last-child { margin-bottom: 0; }
       .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-2); margin: var(--sp-3) 0; padding: 0; list-style: none; }
@@ -35,7 +36,7 @@
     <main id="main">
       <h1 class="page-title">Build on India’s geography</h1>
       <p class="lead page-lead">Turn any point into its state, district, sub-district, block, constituency and city ward, with the government’s LGD codes to join your data on. Query <!-- DOCS_LAYERS --> open layers, or download them whole.</p>
-      <p class="hero-meta">Free. No key, no sign-up. CORS on. Every layer keeps its source’s open licence. <span class="badge badge--stable">API v1 stable</span></p>
+      <p class="hero-meta">Free. No key, no sign-up. CORS on. Open data, credited to its source. A few layers are for non-commercial use only and say so. <span class="badge badge--stable">API v1 stable</span></p>
       <pre><code># Where is MG Road, Bengaluru? (the JSON answer, trimmed to names and codes)
 curl "https://bharatlas.com/api/v1/locate?lat=12.9716&amp;lng=77.5946"
 
@@ -52,7 +53,7 @@ seismic zone  Zone II</code></pre>
         <a class="btn btn--line" href="/api/v1/openapi.json">OpenAPI description</a>
       </div>
 
-      <nav class="toc" aria-label="On this page">
+      <nav class="toc" id="contents" aria-label="On this page">
         <a href="#ways">Ways to connect</a>
         <a href="#start">Quick start</a>
         <a href="#codes">Codes to join on</a>
@@ -205,6 +206,8 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
         </div>
       </div>
 
+
+      <p class="back-to-top"><a href="#contents">Back to contents</a></p>
 
       <h2 id="reference">API reference</h2>
       <p>Every endpoint and parameter. Base URL: <code>https://bharatlas.com/api/v1</code>. The same in machine-readable form: <a href="/api/v1/openapi.json"><code>/api/v1/openapi.json</code></a>.</p>
@@ -522,6 +525,7 @@ curl -X POST https://collect.bharatlas.com/api/collect/v1/collections/ID/publish
 <!-- DOCS_FAQ_HTML -->
       <h2>For LLMs</h2>
       <p>Use the <a href="/mcp">bharatlas MCP server</a> (<code>npx bharatlas-mcp@latest</code>) to connect Claude, GPT, Gemini, or any MCP-compatible LLM directly to this API. Its tools come with built-in instructions: read tools (schema-first querying, spatial joins, multi-source awareness<!-- point-profiles -->, and point lookups: what is below and on the ground at a point<!-- /point-profiles -->) plus 9 for authoring collect maps.</p>
+      <p class="back-to-top"><a href="#contents">Back to contents</a></p>
     </main>
 
     <!-- FOOTER -->

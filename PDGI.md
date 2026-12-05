@@ -21,7 +21,7 @@ No account, no signup. Every layer downloads in full as open formats (Parquet, P
 Evidence: per-card downloads, the [MIT licence](./LICENSE), open formats.
 
 ### Free software and the digital commons: ✅
-MIT code. Open data under open licences only: the submission form rejects proprietary or "all rights reserved" content at the door. Each curated layer keeps its source's open licence: CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-SA-2.5-IN, ODbL-1.0, GODL-India, MIT, or CDLA-Permissive-2.0 / Apache-2.0.
+MIT code. Open data, credited to its source. A few layers are for non-commercial use only and say so. The submission form rejects proprietary or "all rights reserved" content at the door. Each curated layer keeps its source's licence: CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-SA-2.5-IN, ODbL-1.0, GODL-India, MIT, or CDLA-Permissive-2.0 / Apache-2.0, and a few publisher terms (NRSC) that allow non-commercial use only.
 Evidence: [LICENSE](./LICENSE), the open-licence allowlist in the submit flow.
 
 ### Privacy: ✅

@@ -54,7 +54,7 @@ describe('renderOgSvg — content', () => {
 
   it('emits the default footer when no override is given', () => {
     const svg = renderOgSvg({ title: 'X' });
-    expect(svg).toContain('open licences · attribution per card');
+    expect(svg).toContain('open data · credited to its source');
     expect(svg).toContain('bharatlas.com');
   });
 

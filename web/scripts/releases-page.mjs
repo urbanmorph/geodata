@@ -31,9 +31,10 @@ function byDataset(index) {
   return new Map([...out].sort(([a, x], [b, y]) => y[0].released.localeCompare(x[0].released) || a.localeCompare(b)));
 }
 
-/** A release title as pages show it: an arrow in an immutable title reads as words. */
+/** A release title as pages show it: an arrow in an immutable title reads as words, and the site's
+ *  word for the record of every layer is "layer", never "catalogue" (the release files keep theirs). */
 export function displayTitle(title) {
-  return String(title).replace(/\s*<->\s*/g, ' to ');
+  return String(title).replace(/\s*<->\s*/g, ' to ').replace(/\bcatalogue\b/gi, 'layer');
 }
 
 function head({ title, description, path, trail }) {

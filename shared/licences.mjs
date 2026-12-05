@@ -36,6 +36,8 @@ export function isNonCommercial(id) {
 }
 
 export const NC_LABEL = 'Non-commercial only';
+/** What every page says about the data (owner-approved, 2026-12-05): most layers are open, a few are NC. */
+export const OPEN_DATA_NOTE = 'Open data, credited to its source. A few layers are for non-commercial use only and say so.';
 /** What a program (API, MCP) is told about a non-commercial layer, in plain words. */
 export const NC_NOTICE =
   "Non-commercial use only: this layer's licence does not allow commercial use. " +
@@ -46,10 +48,21 @@ export function layerIsNonCommercial(layer) {
   return layer?.non_commercial === true || isNonCommercial(layer?.licence);
 }
 
-/** The licence badge (linked when the id is known), then "Non-commercial only" when NC. One builder for every page. */
+/** The licence badge (linked when the id is known; a dual licence links each), then "Non-commercial only"
+ *  when NC. One builder for every page. */
 export function licenceBadgeHtml(licence, nonCommercial = isNonCommercial(licence)) {
+  const nc = nonCommercial ? ' lic-badge--nc' : '';
+  const ncLabel = nonCommercial ? ` <span class="badge lic-badge lic-badge--nc">${NC_LABEL}</span>` : '';
+  const parts = String(licence).split('/').map((p) => p.trim()).filter(Boolean);
+  if (parts.length > 1) {
+    // A dual licence ("CC0-1.0 / CC-BY-4.0"): one badge, each licence its own link.
+    const each = parts.map((p) => {
+      const href = LICENCE_URLS[p];
+      return href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(p)}</a>` : escapeHtml(p);
+    });
+    return `<span class="badge lic-badge lic-badge--multi${nc}">${each.join(' / ')}</span>${ncLabel}`;
+  }
   const href = licenceUrl(licence);
   const link = href ? ` href="${escapeHtml(href)}" target="_blank" rel="noopener"` : '';
-  return `<a class="badge lic-badge${nonCommercial ? ' lic-badge--nc' : ''}"${link}>${escapeHtml(licence)}</a>` +
-    (nonCommercial ? ` <span class="badge lic-badge lic-badge--nc">${NC_LABEL}</span>` : '');
+  return `<a class="badge lic-badge${nc}"${link}>${escapeHtml(licence)}</a>${ncLabel}`;
 }

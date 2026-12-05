@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { execSync, execFileSync } from 'node:child_process';
 import { TOKENS, MAP_TOKENS, renderNav, FOOTER, DROP_OVERLAY_CSS } from './shared-chrome.mjs';
 import { escapeHtml as esc, fmtCount, fmtDate, fmtInt } from '../../shared/format.mjs';
-import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL } from '../../shared/licences.mjs';
+import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL, OPEN_DATA_NOTE } from '../../shared/licences.mjs';
+import { usefulButtonHtml } from '../../shared/useful.mjs';
 import { requestedByTagHtml, requestedFirst, requestedStripHtml } from '../../shared/requested-by.mjs';
 import { viewMapLink, wholeFileBytes, inlineMapLink } from '../../shared/large-load.mjs';
 import { brandMarkSvg, PUBLISHER_LD } from '../../shared/brand.mjs';
@@ -483,9 +484,7 @@ function renderCommunityCard(s, opts = {}) {
   return `<article class="comm-card${collapsed}${baked ? ' comm-card--baked' : ''}" ${dataAttrs}>
     <div class="comm-card__head">
       <div class="comm-card__title"><a href="/c/${esc(s.id)}">${esc(s.name)}</a><span class="badge badge--community">community</span></div>
-      <div class="comm-card__score" title="${useful} found this useful">
-        <span class="useful">👍 ${useful}</span>
-      </div>
+      ${usefulButtonHtml(s.id, useful)}
     </div>
     ${s.description ? `<p class="comm-card__desc">${esc(s.description)}</p>` : ''}
     <div class="comm-card__meta">${esc(s.format)} · ${s.feature_count != null ? fmtInt(s.feature_count) + ' features · ' : ''}${credit} · <span class="comm-card__via">${esc(CHANNEL_LABEL[channelOf(s)])}</span></div>
@@ -648,7 +647,7 @@ function renderCategorySection(realm, cat, { levelsInCat, commInCat, total }, pl
         ${commHtml}
         ${showMore}
       </div>
-      <a href="/preview?category=${esc(cat)}" class="category-cta">Contribute ${/^[aeiou]/i.test(catLabel) ? 'an' : 'a'} ${esc(catLabel.toLowerCase())} layer</a>
+      <a href="/preview?category=${esc(cat)}" class="category-cta">Add a map to ${esc(catLabel)}</a>
     </section>`;
   return { html, total, label: catLabel };
 }
@@ -874,7 +873,7 @@ const ABOUT_FAQ = [
   },
   {
     q: `What licences apply?`,
-    a: `Open data, credited to its source. A few layers are for non-commercial use only and say so: they are marked <strong>Non-commercial only</strong> on the layer, on its map page and in every API and MCP answer. Each layer names its own licence. Community layers choose from an open-licence list: CC0, CC-BY, CC-BY-SA, ODbL, ODC-PDDL, GODL-India or CDLA Permissive 2.0. Proprietary or "all rights reserved" content is refused.`,
+    a: `${OPEN_DATA_NOTE.replace(/\.$/, '')}: they are marked <strong>Non-commercial only</strong> on the layer, on its map page and in every API and MCP answer. Each layer names its own licence. Community layers choose from an open-licence list: CC0, CC-BY, CC-BY-SA, ODbL, ODC-PDDL, GODL-India or CDLA Permissive 2.0. Proprietary or "all rights reserved" content is refused.`,
   },
   {
     q: `How do you choose sources?`,
@@ -970,7 +969,7 @@ await renderPage('about', {
 await renderPage(
   'preview',
   {
-    title: 'Preview · view, verify, or publish a geo file',
+    title: 'Add a map, or view and verify a geo file',
     description:
       "Drop a GeoJSON, KML, KMZ or Parquet file to see it on a map and validate it in your browser. Optionally publish to bharatlas under an open licence.",
     url: ORIGIN + '/preview',
@@ -995,7 +994,7 @@ await renderPage(
 // Shared minimal WebSite ref for isPartOf (legal pages, /take-part).
 const WEBSITE_REF = { '@type': 'WebSite', name: 'bharatlas', url: ORIGIN + '/' };
 
-// /take-part: every way to take part. Add your map hands a file to /preview; request, support and grants
+// /take-part: every way to take part. Add a map hands a file to /preview; request, support and grants
 // share the one form (src/request-layer.ts) that posts to /api/request-layer.
 await renderPage('take-part', {
   title: 'Take part',
@@ -1034,7 +1033,7 @@ await renderPage('privacy', {
 await renderPage('terms', {
   title: 'Terms',
   description:
-    "Terms for using bharatlas: open-licence content only, no warranty of accuracy, contributor attests right to share. Short and plain-English.",
+    "Terms for using bharatlas: open data credited to its source (a few layers non-commercial only), no warranty of accuracy, contributor attests right to share. Short and plain-English.",
   url: ORIGIN + '/terms',
   structuredData: {
     '@context': 'https://schema.org',
@@ -1045,7 +1044,7 @@ await renderPage('terms', {
         name: 'Terms',
         url: ORIGIN + '/terms',
         isPartOf: WEBSITE_REF,
-        about: 'Terms of use for bharatlas: open-licence content only, no warranty of accuracy, contributor attests right to share.',
+        about: 'Terms of use for bharatlas: open data credited to its source (a few layers non-commercial only), no warranty of accuracy, contributor attests right to share.',
       },
     ],
   },

@@ -3,11 +3,11 @@
 [![npm](https://img.shields.io/npm/v/bharatlas-mcp)](https://www.npmjs.com/package/bharatlas-mcp)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-Ask questions about India's geo data in natural language. This MCP server connects any LLM to bharatlas: open-licensed layers covering admin boundaries (state to village), city wards, forests, wildlife sanctuaries, rivers, canals, reservoirs, dams, groundwater (aquifers, extraction), eco-sensitive zones, agro-climatic and biogeographic zones, seismic zones, flood history, highways, airports, health facilities, pincodes, electoral constituencies, and community submissions.
+Ask questions about India's geo data in natural language. This MCP server connects any LLM to bharatlas: layers covering admin boundaries (state to village), city wards, forests, wildlife sanctuaries, rivers, canals, reservoirs, dams, groundwater (aquifers, extraction), eco-sensitive zones, agro-climatic and biogeographic zones, seismic zones, flood history, highways, airports, health facilities, pincodes, electoral constituencies, and community submissions.
 
 ## Install
 
-No install needed for the ten read tools: they also run hosted at `https://bharatlas.com/mcp` (Streamable HTTP, read-only), e.g. `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`. Install this package for all 19 tools, including collect authoring.
+No install needed for the ten read tools: they also run hosted at `https://bharatlas.com/mcp` (Streamable HTTP, read-only), e.g. `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`, and the hosted server also has `layer_feedback`. Install this package for all 19 tools of version 1.8.0, including collect authoring; `layer_feedback` comes to the package in its next release.
 
 Add to your MCP client config:
 
@@ -44,7 +44,7 @@ Add to your MCP client config:
 | **get_layer_detail** | Download URLs for the formats a layer has (parquet and pmtiles always; geojson, kml and shapefile for most), its attribution, licence and dated versions to cite |
 | **list_categories** | Browse themes with layer counts |
 | **list_submissions** | Community-contributed layers under open licenses |
-| **layer_feedback** | The user's own feedback on a layer: useful, or a problem with an optional point. The assistant may ask once after answering from a layer, and sends only what the user says |
+| **layer_feedback** | Hosted server now; this package from its next release. The user's own feedback on a layer: useful, or a problem with an optional point. The assistant may ask once after answering from a layer, and sends only what the user says |
 
 ### Point profiles
 
@@ -97,4 +97,4 @@ The server sends instructions to the LLM at connection time that teach:
 
 ## License
 
-MIT. Data: each layer carries its own open license (CC0, CC-BY, CC-BY-SA, ODbL, GODL-India, MIT, CDLA-Permissive), named in `get_layer_detail`; credit its source when you use it.
+MIT. Data: Open data, credited to its source. A few layers are for non-commercial use only and say so. Each layer names its licence (CC0, CC-BY, CC-BY-SA, ODbL, GODL-India, MIT, CDLA-Permissive, or publisher terms such as NRSC's) in `get_layer_detail`; credit its source when you use it.

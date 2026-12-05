@@ -14,6 +14,11 @@
       .answer { font-size: var(--fs-base); color: var(--muted); margin: 0 0 var(--sp-3); padding-left: var(--sp-4); border-left: 2px solid var(--line); }
       .install-box { margin: var(--sp-4) 0; }
       .install-box h3 { margin-top: 0; }
+      /* Phones: the code is its own box; the install steps drop the box around it (two boxes deep at 360 px). */
+      @media (max-width: 640px) {
+        .note.install-box { padding: 0; background: none; border: 0; }
+        .install-box + .install-box { padding-top: var(--sp-4); border-top: var(--border-line); }
+      }
     </style>
   </head>
   <body class="page">
@@ -116,7 +121,7 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
       <p style="font-size:var(--fs-sm);color:var(--muted)">Authoring tools: register_map, list_my_maps, get_map, get_records, edit_map, moderate_record, import_points, publish (plus optional create_map). It is deliberately not a bulk-contribution surface: human field contributors are the source, and published maps show up here via <code>list_submissions</code> once a maintainer approves them.</p>
 
       <h2>How it works</h2>
-      <p>Both the hosted server and the npm package are thin wrappers over the <a href="/docs">bharatlas REST API</a>, sharing one set of tool definitions. It translates LLM tool calls into API requests and returns structured JSON. No API key needed. All data is read-only and openly licensed.</p>
+      <p>Both the hosted server and the npm package are thin wrappers over the <a href="/docs">bharatlas REST API</a>, sharing one set of tool definitions. It translates LLM tool calls into API requests and returns structured JSON. No API key needed. Everything is read-only. Open data, credited to its source. A few layers are for non-commercial use only and say so.</p>
       <p>The server sends instructions to the LLM at connection time that teach it:</p>
       <ul>
         <li>Schema-first pattern (check column names before querying)</li>

@@ -12,7 +12,9 @@
       .prose .rel-files { margin: var(--sp-2) 0 0; }
       .prose .rel-files > li { padding: var(--sp-2) 0 var(--sp-2) var(--sp-5); border-bottom: var(--border-line); }
       .prose .rel-files > li:last-child { border-bottom: 0; }
-      .rel-files .rel-name { font-weight: 700; overflow-wrap: anywhere; }
+      /* File links: a 44 px tall hit area (they sat 15 px tall in the list). */
+      .rel-files .rel-name { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; overflow-wrap: anywhere; }
+      .rel-links a, main h2 > a { display: inline-flex; align-items: center; min-height: 44px; }
       .rel-files .rel-sub { display: block; color: var(--muted); font-size: var(--fs-sm); }
       .rel-links { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font: var(--fs-sm) var(--font-mono); }
       .prose .pairs > li > span:not(.k) { min-width: 0; overflow-wrap: anywhere; }

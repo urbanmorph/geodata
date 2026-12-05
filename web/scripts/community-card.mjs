@@ -78,7 +78,7 @@ const STRIP_MAX = 6;
 
 /** /layers' "Added by the community": the newest accepted submissions (created_at is the only date a
  *  submission has; bake_community.py copies it to fetched_at), each with who contributed it and when, then a
- *  card that opens the Contribute page. Shown even with none accepted: the invitation is the point. */
+ *  card that opens Add a map (/preview). Shown even with none accepted: the invitation is the point. */
 export function communityStripHtml(community) {
   const newest = [...(community || [])]
     .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
@@ -90,6 +90,6 @@ export function communityStripHtml(community) {
     `<h2 class="req-strip__title" id="community-title">Added by the community</h2><div class="req-strip__list">` +
     newest.map((s) => item(`/c/${s.id}`, s.name || s.id,
       ['Contributed by ' + (s.attribution || 'a contributor'), monthYear(s.created_at)].filter(Boolean).join(' · '))).join('') +
-    item('/preview', 'Add your map', 'Share a map you made or found, under an open licence') +
+    item('/preview', 'Add a map', 'Share a map you made or found, under an open licence') +
     `</div></section>`;
 }
