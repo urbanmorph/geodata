@@ -281,6 +281,9 @@ export const TOKENS = `
   .site-footer p a:hover { color: var(--fg); }
   @media (max-width: 760px) { .site-footer__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-4); } }
   @media (max-width: 640px), (pointer: coarse) { .site-footer li a { min-height: 44px; } }
+  /* "Back to top" / "Back to contents" at the end of a long page. */
+  .back-to-top { margin: var(--sp-6) 0 0; font-size: var(--fs-sm); }
+  .back-to-top a { display: inline-flex; align-items: center; min-height: 44px; }
   /* Breadcrumbs (shared/breadcrumbs.mjs), under the header on every page but home:
      one line; a long step is cut with an ellipsis, never wrapped into a block. */
   .crumbs { margin: calc(var(--sp-3) * -1) 0 var(--sp-3); min-width: 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--muted); }

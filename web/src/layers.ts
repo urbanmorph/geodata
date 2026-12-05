@@ -10,6 +10,7 @@ import { refreshLiveCounts } from './live-counts';
 import { focusOnSlash } from './search-pop';
 import { markLargeViews } from './large-load';
 import { wireLazyDownloads } from './layer-downloads';
+import { markScrollEnd } from './scroll-end';
 
 refreshLiveCounts();
 markLargeViews(document);
@@ -22,6 +23,9 @@ const meta = document.getElementById('search-meta');
 const strips = Array.from(document.querySelectorAll<HTMLElement>('#requested, #community'));
 // Each row's download links load when it opens (layer-downloads.ts).
 if (grid) wireLazyDownloads(grid);
+// The theme chips scroll sideways on phones: fade the right edge until the end is in view.
+const themeIndex = document.querySelector<HTMLElement>('.theme-index');
+if (themeIndex) markScrollEnd(themeIndex);
 
 if (input && grid) {
   const sections = Array.from(grid.querySelectorAll<HTMLElement>('.category-section'));
