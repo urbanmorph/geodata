@@ -116,7 +116,7 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
       <p style="font-size:var(--fs-sm);color:var(--muted)">Authoring tools: register_map, list_my_maps, get_map, get_records, edit_map, moderate_record, import_points, publish (plus optional create_map). It is deliberately not a bulk-contribution surface: human field contributors are the source, and published maps show up here via <code>list_submissions</code> once a maintainer approves them.</p>
 
       <h2>How it works</h2>
-      <p>Both the hosted server and the npm package are thin wrappers over the <a href="/docs">bharatlas REST API</a>, sharing one set of tool definitions. It translates LLM tool calls into API requests and returns structured JSON. No API key needed. All data is read-only and openly licensed.</p>
+      <p>Both the hosted server and the npm package are thin wrappers over the <a href="/docs">bharatlas REST API</a>, sharing one set of tool definitions. It translates LLM tool calls into API requests and returns structured JSON. No API key needed. Everything is read-only. Open data, credited to its source. A few layers are for non-commercial use only and say so.</p>
       <p>The server sends instructions to the LLM at connection time that teach it:</p>
       <ul>
         <li>Schema-first pattern (check column names before querying)</li>

@@ -36,6 +36,8 @@ export function isNonCommercial(id) {
 }
 
 export const NC_LABEL = 'Non-commercial only';
+/** What every page says about the data (owner-approved, 2026-12-05): most layers are open, a few are NC. */
+export const OPEN_DATA_NOTE = 'Open data, credited to its source. A few layers are for non-commercial use only and say so.';
 /** What a program (API, MCP) is told about a non-commercial layer, in plain words. */
 export const NC_NOTICE =
   "Non-commercial use only: this layer's licence does not allow commercial use. " +

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { execSync, execFileSync } from 'node:child_process';
 import { TOKENS, MAP_TOKENS, renderNav, FOOTER, DROP_OVERLAY_CSS } from './shared-chrome.mjs';
 import { escapeHtml as esc, fmtCount, fmtDate, fmtInt } from '../../shared/format.mjs';
-import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL } from '../../shared/licences.mjs';
+import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL, OPEN_DATA_NOTE } from '../../shared/licences.mjs';
 import { requestedByTagHtml, requestedFirst, requestedStripHtml } from '../../shared/requested-by.mjs';
 import { viewMapLink, wholeFileBytes, inlineMapLink } from '../../shared/large-load.mjs';
 import { brandMarkSvg, PUBLISHER_LD } from '../../shared/brand.mjs';
@@ -865,7 +865,7 @@ const ABOUT_FAQ = [
   },
   {
     q: `What licences apply?`,
-    a: `Curated layers carry CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, ODbL-1.0, GODL-India, MIT, or CDLA-Permissive-2.0 / Apache-2.0 depending on the source (each card names its licence). Layers under a non-commercial licence are marked <strong>Non-commercial only</strong>. Community submissions choose from an open-licence allowlist: CC0, CC-BY, CC-BY-SA, ODbL, ODC-PDDL, GODL-India or CDLA Permissive 2.0. Proprietary or "all rights reserved" content is rejected at submit.`,
+    a: `${OPEN_DATA_NOTE} Curated layers carry CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, ODbL-1.0, GODL-India, MIT, or CDLA-Permissive-2.0 / Apache-2.0 depending on the source, or publisher terms such as NRSC's (each card names its licence). Layers under a non-commercial licence are marked <strong>Non-commercial only</strong>. Community submissions choose from an open-licence allowlist: CC0, CC-BY, CC-BY-SA, ODbL, ODC-PDDL, GODL-India or CDLA Permissive 2.0. Proprietary or "all rights reserved" content is rejected at submit.`,
   },
   {
     q: `How do you choose sources?`,
@@ -998,7 +998,7 @@ await renderPage('privacy', {
 await renderPage('terms', {
   title: 'Terms',
   description:
-    "Terms for using bharatlas: open-licence content only, no warranty of accuracy, contributor attests right to share. Short and plain-English.",
+    "Terms for using bharatlas: open data credited to its source (a few layers non-commercial only), no warranty of accuracy, contributor attests right to share. Short and plain-English.",
   url: ORIGIN + '/terms',
   structuredData: {
     '@context': 'https://schema.org',
@@ -1009,7 +1009,7 @@ await renderPage('terms', {
         name: 'Terms',
         url: ORIGIN + '/terms',
         isPartOf: WEBSITE_REF,
-        about: 'Terms of use for bharatlas: open-licence content only, no warranty of accuracy, contributor attests right to share.',
+        about: 'Terms of use for bharatlas: open data credited to its source (a few layers non-commercial only), no warranty of accuracy, contributor attests right to share.',
       },
     ],
   },

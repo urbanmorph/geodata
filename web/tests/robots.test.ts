@@ -18,7 +18,7 @@ describe('robots.txt', () => {
     for (const s of [ROBOTS, fallback]) {
       expect(s).not.toContain('—');
       expect(s).not.toMatch(/CC0\/CC-BY/);
-      expect(header(s)).toMatch(/each layer keeps its own open\s+(#\s+)?licence/i);
+      expect(header(s).replace(/\n#\s*/g, ' ')).toContain('Open data, credited to its source. A few layers are for non-commercial use only and say so.');
     }
     expect(header(ROBOTS)).toBe(header(fallback));
   });

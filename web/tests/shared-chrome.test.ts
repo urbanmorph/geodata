@@ -123,8 +123,8 @@ describe('FOOTER', () => {
     expect(FOOTER).toContain('<a href="https://status.bharatlas.com/">Status</a>');
   });
 
-  it('mentions the open-licences policy', () => {
-    expect(FOOTER).toMatch(/Open licences only/i);
+  it('says the data is open and credited, and that a few layers are non-commercial', () => {
+    expect(FOOTER).toContain('Open data, credited to its source. A few layers are for non-commercial use only and say so.');
   });
 });
 

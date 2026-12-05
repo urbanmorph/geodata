@@ -8,6 +8,7 @@
 // link and #anchor exists).
 import { escapeHtml as esc } from './format.mjs';
 import { SITE_ORIGIN } from './brand.mjs';
+import { OPEN_DATA_NOTE } from './licences.mjs';
 
 // [label, href]; a leading "/" is a bharatlas.com page.
 export const FOOTER_GROUPS = [
@@ -54,7 +55,7 @@ export const FOOTER_GROUPS = [
 
 const ABOUT = FOOTER_GROUPS.at(-1).links;
 const CREDIT = 'made by <a href="https://urbanmorph.com">urbanmorph</a> · a digital commons · <a href="https://pdgi.org">pdgi.org</a>';
-const DEFAULT_NOTE = 'Open licences only. Each layer carries its source link on the card.';
+const DEFAULT_NOTE = OPEN_DATA_NOTE;
 
 const link = ([label, href], absolute = false) =>
   `<a href="${absolute && href.startsWith('/') ? SITE_ORIGIN + href : href}">${esc(label)}</a>`;

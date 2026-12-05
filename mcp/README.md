@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/bharatlas-mcp)](https://www.npmjs.com/package/bharatlas-mcp)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-Ask questions about India's geo data in natural language. This MCP server connects any LLM to bharatlas: open-licensed layers covering admin boundaries (state to village), city wards, forests, wildlife sanctuaries, rivers, canals, reservoirs, dams, groundwater (aquifers, extraction), eco-sensitive zones, agro-climatic and biogeographic zones, seismic zones, flood history, highways, airports, health facilities, pincodes, electoral constituencies, and community submissions.
+Ask questions about India's geo data in natural language. This MCP server connects any LLM to bharatlas: layers covering admin boundaries (state to village), city wards, forests, wildlife sanctuaries, rivers, canals, reservoirs, dams, groundwater (aquifers, extraction), eco-sensitive zones, agro-climatic and biogeographic zones, seismic zones, flood history, highways, airports, health facilities, pincodes, electoral constituencies, and community submissions.
 
 ## Install
 
@@ -97,4 +97,4 @@ The server sends instructions to the LLM at connection time that teach:
 
 ## License
 
-MIT. Data: each layer carries its own open license (CC0, CC-BY, CC-BY-SA, ODbL, GODL-India, MIT, CDLA-Permissive), named in `get_layer_detail`; credit its source when you use it.
+MIT. Data: Open data, credited to its source. A few layers are for non-commercial use only and say so. Each layer names its licence (CC0, CC-BY, CC-BY-SA, ODbL, GODL-India, MIT, CDLA-Permissive, or publisher terms such as NRSC's) in `get_layer_detail`; credit its source when you use it.

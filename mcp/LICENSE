@@ -20,7 +20,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Note: this licence covers the code in this repository only. Each data layer
-in the catalog carries its own open licence (CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0,
-ODbL-1.0, ODC-PDDL-1.0, GODL-India). See the per-card line on the catalog at
-https://bharatlas.com/ for the licence applicable to a given layer.
+Note: this licence covers the code in this repository only. The data is open
+data, credited to its source; a few layers are for non-commercial use only and
+say so. Each layer names its own licence (for example CC0-1.0, CC-BY-4.0,
+ODbL-1.0, GODL-India): see the layer's page at https://bharatlas.com/layers.
