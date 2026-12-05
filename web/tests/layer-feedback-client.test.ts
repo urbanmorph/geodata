@@ -3,7 +3,7 @@
 // pin), and the one-time question after a download (owner, 2026-12-05).
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
-  problemsLine, feedbackHtml, wireFeedback, openReportForm, closeReportForm, askAfterDownload, problemBody,
+  problemsLine, feedbackHtml, wireFeedback, openReportForm, closeReportForm, askAfterDownload, problemBody, onPin,
 } from '../src/layer-feedback';
 
 type Sent = { url: string; body: Record<string, unknown> | null; method: string };
@@ -121,6 +121,8 @@ describe('the report form', () => {
   });
 
   it('places the pin where the map is tapped, or at the map centre, and can take it away', () => {
+    const drawn: unknown[] = [];
+    onPin((p) => drawn.push(p));
     const map = fakeMap();
     openReportForm(layer, () => map as never);
     const pin = () => document.querySelector('[data-pin-status]')!.textContent;
@@ -131,6 +133,12 @@ describe('the report form', () => {
     expect(pin()).toBe('Pin at 12.97160, 77.59457');
     document.querySelector<HTMLButtonElement>('[data-pin-clear]')!.click();
     expect(pin()).toBe('No pin');
+    // the map shows each pin, and none once it is taken away or the form closes
+    expect(drawn).toEqual([{ lat: 25.6123456, lng: 85.1376543 }, { lat: 12.971599, lng: 77.594566 }, null]);
+    map.tap(1, 2);
+    closeReportForm();
+    expect(drawn.at(-1)).toBeNull();
+    onPin(() => {});
   });
 
   it('stops listening to the map once closed', () => {
@@ -207,6 +215,29 @@ describe('the question after a download', () => {
     await flush(); await flush();
     expect(sent.at(-1)).toMatchObject({ url: '/api/layer-feedback/wards_pune', body: { kind: 'useful', vote: 1 } });
     expect(document.querySelector('.fb-toast')!.textContent).toContain('Thanks');
+  });
+
+  it('leaves soon after Yes, even when the answered button had focus', async () => {
+    vi.useFakeTimers();
+    askAfterDownload({ id: 'wards_agra', title: 'Agra Wards' }, () => null);
+    const toast = document.querySelector<HTMLElement>('.fb-toast')!;
+    toast.dispatchEvent(new Event('focusin'));
+    toast.querySelector<HTMLButtonElement>('[data-yes]')!.click();
+    toast.dispatchEvent(new Event('focusout'));   // the button that had focus is gone
+    vi.advanceTimersByTime(3000);
+    expect(document.querySelector('.fb-toast')).toBeNull();
+  });
+
+  it('Yes shows in the About panel straight away', async () => {
+    const el = document.createElement('div');
+    el.innerHTML = feedbackHtml();
+    document.body.appendChild(el);
+    await wireFeedback(el, { id: 'wards_kota', title: 'Kota Wards' }, () => null);
+    askAfterDownload({ id: 'wards_kota', title: 'Kota Wards' }, () => null);
+    document.querySelector<HTMLButtonElement>('.fb-toast [data-yes]')!.click();
+    await flush(); await flush(); await flush();
+    expect(el.querySelector('[data-useful]')!.getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('[data-useful-count]')!.textContent).toBe('15');
   });
 
   it("Something's wrong opens the report form", () => {

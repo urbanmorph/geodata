@@ -444,6 +444,7 @@
         width: min(380px, 92vw); overflow-y: auto; padding: var(--sp-4-5) var(--sp-5) var(--sp-6);
         background: var(--bg-elevated); border-right: var(--border-edge); color: var(--fg);
       }
+      .report-form [hidden] { display: none; }
       .report-form__title { margin: 0 var(--tap) var(--sp-1) 0; font-size: var(--fs-xl); font-weight: 850; line-height: 1.2; }
       .report-form__layer { margin: 0 0 var(--sp-4); font-size: var(--fs-sm); color: var(--muted); }
       .report-form__field { display: block; margin: 0 0 var(--sp-4); padding: 0; border: 0; font-weight: 650; font-size: var(--fs-base); }
@@ -462,7 +463,7 @@
       .report-form__status[data-state="ok"] { color: var(--brand-green); font-weight: 650; }
       /* Asked once per layer after a download: a small note over the map that never blocks it. */
       .fb-toast {
-        position: absolute; left: 50%; bottom: var(--sp-5); transform: translateX(-50%); z-index: calc(var(--z-map-ui) + 3);
+        position: absolute; left: 50%; bottom: var(--sp-5); transform: translateX(-50%); z-index: calc(var(--z-sheet) + 2);
         width: min(440px, calc(100% - 24px)); box-sizing: border-box; padding: var(--sp-3) var(--sp-4);
         background: var(--bg-elevated); color: var(--fg); border: var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow);
       }
@@ -636,7 +637,8 @@
           border-right: none; border-top: var(--border-line);
           border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,0.10); z-index: calc(var(--z-sheet) + 1);
         }
-        .fb-toast { bottom: var(--sp-3); }
+        /* the About sheet holds the bottom on phones: the question shows at the top of the map */
+        .fb-toast { top: var(--sp-3); bottom: auto; }
         .about-panel {
           top: auto; right: 0; width: 100%; height: 52vh;
           border-right: none; border-top: var(--border-line);

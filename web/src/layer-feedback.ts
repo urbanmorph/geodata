@@ -31,6 +31,9 @@ export function feedbackHtml(): string {
     `<p class="about-panel__problems" data-problems hidden></p></div>`;
 }
 
+/** Said on the document when the after-download question records a vote: { id, feedback }. */
+const VOTED = 'layer-feedback:voted';
+
 async function send(id: string, body: Record<string, unknown>): Promise<Response> {
   return fetch(url(id), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 }
@@ -47,6 +50,13 @@ export async function wireFeedback(panel: HTMLElement, layer: FeedbackLayer, map
     problems.textContent = problemsLine(f.problems_open);
     problems.hidden = !f.problems_open;
   };
+  // a Yes on the after-download question counts here too
+  const onVoted = (e: Event) => {
+    if (!panel.isConnected) { document.removeEventListener(VOTED, onVoted); return; }   // a closed layer's panel
+    const d = (e as CustomEvent<{ id: string; feedback: Feedback }>).detail;
+    if (d.id === layer.id) show(d.feedback);
+  };
+  document.addEventListener(VOTED, onVoted);
   useful.addEventListener('click', async () => {
     useful.disabled = true;
     try {
@@ -70,6 +80,9 @@ export function problemBody(what: string, email: string, pin: Pin, token: string
 }
 
 let openForm: { close(): void } | null = null;
+/** Draws the pin on the map (map.ts sets it: a MapLibre marker); null takes it away. */
+let drawPin: (p: Pin) => void = () => {};
+export function onPin(draw: (p: Pin) => void): void { drawPin = draw; }
 
 /** Closes the report form; false when none was open (Escape then closes the map instead). */
 export function closeReportForm(): boolean {
@@ -103,7 +116,7 @@ export function openReportForm(layer: FeedbackLayer, mapOf: MapOf, captcha?: Cap
     `placeholder="you@example.com"></label>` +
     `<div class="report-form__captcha" data-captcha></div>` +
     `<button type="submit" class="btn btn--fill">Send report</button>` +
-    `<p class="report-form__status" data-report-status role="status"></p>`;
+    `<p class="report-form__status" data-report-status role="status" tabindex="-1"></p>`;
   host.appendChild(form);
 
   const what = form.querySelector<HTMLTextAreaElement>('textarea')!;
@@ -121,6 +134,7 @@ export function openReportForm(layer: FeedbackLayer, mapOf: MapOf, captcha?: Cap
     pin = p;
     pinStatus.textContent = p ? `Pin at ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}` : 'No pin';
     clear.hidden = !p;
+    drawPin(p);
   };
   const map = mapOf();
   const onTap = (e: Pick<MapMouseEvent, 'lngLat'>) => setPin({ lat: e.lngLat.lat, lng: e.lngLat.lng });
@@ -134,6 +148,7 @@ export function openReportForm(layer: FeedbackLayer, mapOf: MapOf, captcha?: Cap
   const opener = document.activeElement as HTMLElement | null;
   const close = () => {
     map?.off('click', onTap as never);
+    drawPin(null);
     form.remove();
     openForm = null;
     if (opener?.isConnected) opener.focus();
@@ -170,6 +185,8 @@ export function openReportForm(layer: FeedbackLayer, mapOf: MapOf, captcha?: Cap
     }
     turnstile.reset();
     submit.disabled = false;
+    // the disabled button dropped focus: keep it in the form, on the answer
+    status.focus();
   });
   what.focus();
 }
@@ -206,8 +223,13 @@ export function askAfterDownload(layer: FeedbackLayer, mapOf: MapOf): boolean {
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   let busy = false;
+  let answered = false;   // after Yes it leaves in a moment, whatever focus does
   const dismiss = () => { clearTimeout(timer); toast.remove(); };
-  const later = (ms = TOAST_MS) => { clearTimeout(timer); timer = setTimeout(() => { if (!busy) dismiss(); }, ms); };
+  const later = (ms = TOAST_MS) => {
+    if (answered) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (!busy) dismiss(); }, ms);
+  };
   const hold = () => { busy = true; clearTimeout(timer); };
   const release = () => { busy = false; later(); };
   toast.addEventListener('focusin', hold);
@@ -219,9 +241,13 @@ export function askAfterDownload(layer: FeedbackLayer, mapOf: MapOf): boolean {
   toast.querySelector('[data-yes]')!.addEventListener('click', async () => {
     toast.querySelector('.fb-toast__actions')!.remove();
     toast.querySelector('[data-text]')!.textContent = 'Thanks for saying so.';
-    busy = false;
-    later(2500);
-    try { await send(layer.id, { kind: 'useful', vote: 1 }); } catch { /* a lost vote is not worth an error */ }
+    answered = true;
+    clearTimeout(timer);
+    timer = setTimeout(dismiss, 2500);
+    try {
+      const r = await send(layer.id, { kind: 'useful', vote: 1 });
+      if (r.ok) document.dispatchEvent(new CustomEvent(VOTED, { detail: { id: layer.id, feedback: await r.json() } }));
+    } catch { /* a lost vote is not worth an error */ }
   });
   later();
   return true;

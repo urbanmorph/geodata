@@ -30,7 +30,7 @@ import { arrivalZoom, resolveLocateConfig } from './locate-config';
 // locate is tiny and folds into this already-lazy map chunk.
 import { openLocate, closeLocate } from './locate';
 import { aboutLayerHtml, downloadListHtml, wardTableHtml, type AboutMeta } from './about-layer';
-import { askAfterDownload, closeReportForm, wireFeedback, type FeedbackLayer } from './layer-feedback';
+import { askAfterDownload, closeReportForm, onPin, wireFeedback, type FeedbackLayer } from './layer-feedback';
 import { usageLine, type Usage } from '../functions/lib/usage';
 import { confirmLargeLoad, clearLargeLoad } from './large-load';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
@@ -1068,6 +1068,13 @@ function wireLocateButton(
     dispatchOverlay({ type: 'toggle', surface: 'findward' });
   };
 }
+
+// The problem report's pin, while its form is open (layer-feedback.ts).
+let pinMarker: maplibregl.Marker | null = null;
+onPin((p) => {
+  if (!p || !map) { pinMarker?.remove(); pinMarker = null; return; }
+  (pinMarker ??= new maplibregl.Marker({ color: '#F28C28' })).setLngLat([p.lng, p.lat]).addTo(map);
+});
 
 /** After a download from `root` (the About panel or the Download menu), ask once whether the layer was useful.
  *  On the links themselves: the Download menu outlives a layer, its links do not. */
