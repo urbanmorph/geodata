@@ -18,9 +18,9 @@ export const LEVEL_META = Object.freeze({
     description: 'Pan-India state and Union Territory boundaries. The base layer for every drill-down. LGD snapshot 2024.',
   },
   district: {
-    label: 'Districts (2024)',
+    label: 'Districts (2026)',
     unit: 'districts',
-    description: 'Every district in India. Joins to states via the LGD code. LGD snapshot 2024.',
+    description: "Every district in India as NIC Bharatmaps draws it, the map LGD's own site shows. Joins to states via the LGD code.",
   },
   subdistrict: {
     label: 'Sub-districts (2024)',

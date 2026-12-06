@@ -22,6 +22,8 @@ export const LICENCE_URLS = Object.freeze({
   'NRSC terms': 'https://www.nrsc.gov.in/nrscnew/termsConditions.php',
   // No open licence: the 2013 policy lets anyone use downloaded India-WRIS data and asks for credit.
   'India-WRIS terms': 'https://cwc.gov.in/sites/default/files/hddp2013.pdf',
+  // LGD's copyright policy: reproduce free in any format for any use, accurately, not misleadingly, with credit.
+  'LGD terms': 'https://lgdirectory.gov.in/copyRightPolicy.do',
 });
 
 /** Terms URL for a licence id; a dual licence ("CC0-1.0 / CC-BY-4.0") uses the first. */

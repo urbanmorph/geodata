@@ -47,8 +47,8 @@ describe('layerHeading: title and a short meta line, from the catalog', () => {
 
   it('a built-in level gets its card label and count noun', () => {
     const h = heading('lgd_districts');
-    expect(h.title).toBe('Districts (2024)');
-    expect(h.meta).toBe('785 districts · LGD');
+    expect(h.title).toBe('Districts (2026)');
+    expect(h.meta).toBe('792 districts · LGD');
   });
 
   it('an alternate source of a level reads as that level, with its own source', () => {
@@ -86,7 +86,7 @@ describe('layerHeading: a year only when it belongs to the layer', () => {
 
   it('the LGD layer of a level keeps the level year', () => {
     expect(title(catalog.layers.find((l: { id: string }) => l.id === 'lgd_blocks'))).toBe('Blocks (2024)');
-    expect(title(catalog.layers.find((l: { id: string }) => l.id === 'lgd_districts'))).toBe('Districts (2024)');
+    expect(title(catalog.layers.find((l: { id: string }) => l.id === 'lgd_districts'))).toBe('Districts (2026)');
   });
 
   it('an alternate source does not borrow the LGD year', () => {

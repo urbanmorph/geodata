@@ -77,7 +77,6 @@
    "seen_at": "2026-11-20",
    "layers": [
     "lgd_states",
-    "lgd_districts",
     "lgd_subdistricts",
     "lgd_blocks",
     "lgd_panchayats",
@@ -90,6 +89,26 @@
     "nclt_benches"
    ],
    "sha256": "2fc6469293f0e146110cfe88a936196c09d7dd4b94ae5aeb783d097465739133"
+  },
+  {
+   "id": "lgd_nic_districts",
+   "publisher": "LGD (Local Government Directory, Ministry of Panchayati Raj); map from NIC Bharatmaps (Admin_Boundary_District), the map LGD's own GIS view draws",
+   "url": "https://lgdirectory.gov.in/copyRightPolicy.do",
+   "kind": "html",
+   "start": "Material featured on this site may be reproduced",
+   "end": "copyright holders concerned.",
+   "stated": "No open licence stated: LGD's copyright policy lets anyone reproduce its material free of charge in any format, accurately, not in a derogatory or misleading context, with the source prominently acknowledged",
+   "quote": "Material featured on this site may be reproduced free of charge in any format or media without requiring specific permission.",
+   "verdict": "ok",
+   "seen_at": "2026-12-06",
+   "layers": [
+    "lgd_districts"
+   ],
+   "labels": {
+    "licence": "LGD terms"
+   },
+   "sha256": "2fc6469293f0e146110cfe88a936196c09d7dd4b94ae5aeb783d097465739133",
+   "decided": "2026-12-06 (owner): label LGD terms; bharatlas's additions (rows NIC does not draw, notes) are CC0"
   },
   {
    "id": "survey_of_india",
