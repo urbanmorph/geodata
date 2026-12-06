@@ -571,14 +571,14 @@
       "seo_description": "Interactive map of all 47 wards in Thane (TMC). View ward boundaries and numbers, filter by ward, and download as GeoJSON, KML or Parquet."
     },
     "wards_delhi": {
-      "label": "Delhi Wards (MCD + NDMC + Cantonment)",
+      "label": "Delhi Wards (2022)",
       "unit": "wards",
-      "description": "Municipal Corporation of Delhi, NDMC, and Delhi Cantonment Board wards. 290 ward boundaries.",
-      "source_url": "https://github.com/datameet/Municipal_Spatial_Data/tree/master/Delhi",
-      "source_org": "DataMeet",
+      "description": "Municipal Corporation of Delhi: 250 wards from the 2022 delimitation, with NDMC and Delhi Cantonment as one area each.",
+      "source_url": "https://gsdl.org.in/arcgis/rest/services/MCD/MCD_data/MapServer/5",
+      "source_org": "Geospatial Delhi Ltd (GSDL), Govt of NCT of Delhi",
       "notes": "",
-      "seo_title": "Delhi Ward Map: 290 wards (MCD, NDMC, Cantt)",
-      "seo_description": "Interactive map of all 290 Delhi municipal wards (MCD, NDMC and Cantonment). View ward boundaries and names, and download as GeoJSON, KML or Parquet."
+      "seo_title": "Delhi Ward Map: 250 MCD wards (2022)",
+      "seo_description": "Map of all 250 Delhi MCD wards (2022 delimitation) with NDMC and Cantonment. View ward boundaries and names; download as GeoJSON, KML or Parquet."
     },
     "wards_indore": {
       "label": "Indore (IMC) Wards (2024)",
@@ -4534,49 +4534,8 @@
     {
       "id": "wards_delhi",
       "level": "wards_delhi",
-      "source": "DataMeet",
-      "rows": 290,
-      "parquet": {
-        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.89731047.parquet",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/wards-delhi/wards_delhi.parquet",
-        "bytes": 139552
-      },
-      "pmtiles": {
-        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.z12.pmtiles",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/wards-delhi/wards_delhi.pmtiles",
-        "bytes": 246099
-      },
-      "geojson": {
-        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.geojson",
-        "bytes": 737950
-      },
-      "kml": {
-        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.kml",
-        "bytes": 620275
-      },
-      "shapefile": {
-        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.shp.zip",
-        "bytes": 168691
-      },
-      "licence": "CC-BY-SA-2.5-IN",
-      "attribution": {
-        "primary": {
-          "name": "DataMeet India",
-          "url": "https://github.com/datameet/Municipal_Spatial_Data/tree/master/Delhi"
-        },
-        "publisher": null
-      },
       "category": "city-wards",
       "provenance": "curated",
-      "fetched_at": "2026-05-26T14:44:38+00:00",
-      "notes": "Municipal Corporation of Delhi, NDMC, and Delhi Cantonment Board wards. 290 ward boundaries.",
-      "source_check": {
-        "method": "github_commit",
-        "url": "https://github.com/datameet/Municipal_Spatial_Data/tree/master/Delhi",
-        "fingerprint": "commit=d6415b989e6501cf7447d71a59a6150f86f48c07",
-        "checked_at": "2026-11-19T01:39:28Z",
-        "changed_at": "2018-01-03T01:29:37Z"
-      },
       "refresh": {
         "class": "regular",
         "check": "weekly",
@@ -4585,6 +4544,43 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
+      },
+      "source": "GSDL",
+      "rows": 252,
+      "parquet": {
+        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.fc96ab80.parquet",
+        "bytes": 2884653
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.3d7daf2c.geojson",
+        "bytes": 14255743
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.32703eb7.kml",
+        "bytes": 11998324
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.c674e4fa.shp.zip",
+        "bytes": 3323662
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.3aecc355.pmtiles",
+        "bytes": 279909
+      },
+      "licence": "CC-BY-4.0",
+      "attribution": {
+        "primary": {
+          "name": "Geospatial Delhi Ltd (GSDL), Govt of NCT of Delhi",
+          "url": "https://gsdl.org.in/arcgis/rest/services/MCD/MCD_data/MapServer/5"
+        },
+        "publisher": null
+      },
+      "fetched_at": "2026-12-06T16:40:39+00:00",
+      "notes": "Delhi's 250 Municipal Corporation of Delhi wards from the 2022 delimitation (in force since the December 2022 MCD election), as Geospatial Delhi Ltd (GSDL, Govt of NCT of Delhi) publishes them: ward number and name, zone, assembly constituency, and the population GSDL gives. New Delhi Municipal Council (NDMC) and Delhi Cantonment Board are shown as one area each: GSDL publishes no current boundaries for NDMC's charges or the Cantonment's wards. Replaces the older layout (272 MCD wards before the 2022 delimitation). Delhi's 13 districts of December 2025 are defined twice, by revenue villages and by MCD wards; the districts layer shows NIC's lines, which do not always follow ward boundaries, so a ward can cross a district line there. Licence: CC BY 4.0, credit GSDL; local_body is added by bharatlas (CC0).",
+      "source_check": {
+        "method": "manual",
+        "url": "https://gsdl.org.in/arcgis/rest/services/MCD/MCD_data/MapServer/5",
+        "reason": "an ArcGIS map service with no change date; re-fetch and compare"
       }
     },
     {

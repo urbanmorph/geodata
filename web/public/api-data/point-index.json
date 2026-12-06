@@ -2,8 +2,8 @@
   "zoom": 12,
   "archives": {
     "place": {
-      "url": "https://data.bharatlas.com/point-index/place.9ee35ca2.pmtiles",
-      "bytes": 122848872
+      "url": "https://data.bharatlas.com/point-index/place.843e923b.pmtiles",
+      "bytes": 122930545
     },
     "zones": {
       "url": "https://data.bharatlas.com/point-index/zones.c6e5cbef.pmtiles",
@@ -109,6 +109,15 @@
       },
       "etag": "785888c75d924508ff358b3d534f323f",
       "pmtiles": "https://data.bharatlas.com/admin/wards-bhopal/wards_bhopal.pmtiles"
+    },
+    "wards_delhi": {
+      "archive": "place",
+      "parquet": {
+        "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.fc96ab80.parquet",
+        "bytes": 2884653
+      },
+      "etag": "fc96ab80e2f8c0ba942633ebc9651e9b",
+      "pmtiles": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.3aecc355.pmtiles"
     },
     "wards_gurugram": {
       "archive": "place",

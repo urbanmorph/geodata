@@ -374,22 +374,7 @@ DATASETS: list[Dataset] = [
         features=47,
     ),
 
-    # ──────── Delhi ────────
-    Dataset(
-        id='wards_delhi',
-        name='Delhi Wards (MCD + NDMC + Cantonment)',
-        src=str(HOME / 'GitHub/notf/supporting documents/delhi/delhi-wards.geojson'),
-        category='city-wards',
-        level='wards_delhi',
-        description='Municipal Corporation of Delhi, NDMC, and Delhi Cantonment Board wards. 290 ward boundaries.',
-        source_org='DataMeet',
-        source_url='https://github.com/datameet/Municipal_Spatial_Data/tree/master/Delhi',
-        license='CC-BY-SA-2.5-IN',
-        unit='wards',
-        r2_prefix='admin/wards-delhi',
-        features=290,
-        attr_key='DataMeet',
-    ),
+    # Delhi: wards_delhi is baked by bake_wards_delhi.py from GSDL (2022 delimitation), not from DataMeet.
 
     # ──────── Indore ────────
     Dataset(

@@ -121,12 +121,11 @@ def test_ingest_config_matches_ckan(manifest):
         assert d.description == manifest[layer_id]['description'], layer_id
 
 
-# Five layers were labelled OpenCity but are DataMeet's Municipal_Spatial_Data
-# files (feature counts match: 290, 100, 28, 112, 58). Folder readmes give
-# CC BY-SA 2.5 India for Delhi, Coimbatore and Chandigarh; Lucknow and Kanpur
+# Layers labelled OpenCity that are DataMeet's Municipal_Spatial_Data files
+# (feature counts match: 100, 28, 112, 58). Folder readmes give CC BY-SA 2.5
+# India for Coimbatore and Chandigarh; Lucknow and Kanpur
 # state none, so the repository default CC BY 4.0 applies.
 DATAMEET = {
-    'wards_delhi': ('Delhi', 'CC-BY-SA-2.5-IN'),
     'wards_coimbatore': ('Coimbatore', 'CC-BY-SA-2.5-IN'),
     'wards_chandigarh': ('Chandigarh', 'CC-BY-SA-2.5-IN'),
     'wards_lucknow': ('Lucknow', 'CC-BY-4.0'),
