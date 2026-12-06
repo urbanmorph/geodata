@@ -1815,7 +1815,7 @@
         "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.ee5572ac.pmtiles",
         "bytes": 10011891
       },
-      "licence": "LGD terms",
+      "licence": "CC-BY-4.0",
       "attribution": {
         "primary": {
           "name": "Local Government Directory (LGD) map, NIC Bharatmaps",
@@ -1824,7 +1824,7 @@
         "publisher": null
       },
       "fetched_at": "2026-12-06T12:19:02+00:00",
-      "notes": "Every district in India as NIC Bharatmaps draws it today, the map LGD's own website shows, with LGD codes. 786 districts drawn (fetched 2026-12-06), checked against LGD's list of 2026-12-06. Districts on LGD's list that NIC does not draw yet are listed without a shape, with a note saying why: Sham, Changthang, Nubra, Zanskar, Drass, Sankoo. Their area is still drawn inside the districts they came from. Fields as NIC publishes them; joins to states, subdistricts, blocks and villages by state_lgd and dist_lgd. Licence: LGD's copyright policy (reproduce free for any use, accurately and not misleadingly, crediting LGD and NIC); what bharatlas adds (the districts listed without a shape and their notes) is CC0.",
+      "notes": "Every district in India as NIC Bharatmaps draws it today, the map LGD's own website shows, with LGD codes. 786 districts drawn (fetched 2026-12-06), checked against LGD's list of 2026-12-06. Districts on LGD's list that NIC does not draw yet are listed without a shape, with a note saying why: Sham, Changthang, Nubra, Zanskar, Drass, Sankoo. Their area is still drawn inside the districts they came from. Fields as NIC publishes them; joins to states, subdistricts, blocks and villages by state_lgd and dist_lgd. Licence: CC BY 4.0; credit LGD and NIC Bharatmaps (LGD also asks that its material be reproduced accurately and not in a misleading context). What bharatlas adds (the districts listed without a shape and their notes) is CC0.",
       "source_check": {
         "method": "manual",
         "url": "https://mapservice.gov.in/gismapservice/rest/services/BharatMapService/Admin_Boundary_District/MapServer/1",
@@ -1955,28 +1955,6 @@
       "level": "subdistrict",
       "source": "LGD",
       "rows": 6471,
-      "parquet": {
-        "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.a20ac04c.parquet",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/subdistricts/LGD_Subdistricts.parquet",
-        "bytes": 70353127
-      },
-      "pmtiles": {
-        "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.pmtiles",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/subdistricts/LGD_Subdistricts.pmtiles",
-        "bytes": 34118385
-      },
-      "geojson": {
-        "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.geojson",
-        "bytes": 283078106
-      },
-      "kml": {
-        "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.kml",
-        "bytes": 226005997
-      },
-      "shapefile": {
-        "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.shp.zip",
-        "bytes": 111154611
-      },
       "licence": "CC0-1.0",
       "attribution": {
         "primary": {
@@ -1991,7 +1969,7 @@
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-05-19T07:57:28.791492+00:00",
-      "notes": "All subdistricts (tehsil / taluk / mandal) as NIC Bharatmaps mapped them to LGD codes in December 2023 (compiled by ramSeraph, CC0). 6,471 polygons; subdistricts created or changed since then are not shown yet. Full LGD code chain for joining to districts, states and finer admin levels.",
+      "notes": "All sub-districts (tehsil / taluk / mandal) as NIC Bharatmaps mapped them to LGD codes in December 2023 (compiled by ramSeraph, CC0): 6,471 shapes, as published. Checked against LGD's list of 2026-12-06 (7,112 sub-districts): 6,146 shapes are units LGD still lists, 243 are units it no longer lists and 82 have no LGD code; 995 sub-districts created since are not drawn yet, and 203 drawn ones now sit in another district (a new one, mostly). Columns from LGD's current list: lgd_status (current, not_in_lgd or no_code), lgd_name, dist_lgd_now and dtname_now (the district LGD puts the unit in today) and lgd_date. Full LGD code chain for joining to districts, states and finer levels.",
       "source_check": {
         "method": "github_release",
         "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/subdistricts/LGD_Subdistricts.parquet",
@@ -2007,6 +1985,26 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
+      },
+      "parquet": {
+        "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.1beccd3c.parquet",
+        "bytes": 70408660
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.84cbe9f3.geojson",
+        "bytes": 284389367
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.1ab3beb9.kml",
+        "bytes": 228965206
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.c52a8cca.shp.zip",
+        "bytes": 111478800
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.23dbd538.pmtiles",
+        "bytes": 25591806
       }
     },
     {

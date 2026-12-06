@@ -54,9 +54,10 @@ LGD_INDEX = 'https://github.com/ramSeraph/opendata/releases/download/lgd-parquet
 USER_AGENT = 'bharatlas-data-check'
 # The map's popup and locate fields; every column stays in the parquet and downloads.
 TILE_FIELDS = ['dtname', 'stname', 'dist_lgd', 'state_lgd', 'dtcode11', 'stcode11', 'year_stat', 'note']
-# LGD's copyright policy (owner, 2026-12-06): any use, reproduced accurately, with credit. Not CC0: bharatlas
-# cannot waive NIC's rights; only what bharatlas adds (the rows NIC does not draw, the notes) is CC0.
-LICENCE = 'LGD terms'
+# Owner, 2026-12-06: data taken straight from a government source (LGD, NIC, GSDL) is published CC BY 4.0, crediting
+# the source. LGD's copyright policy allows any use with credit, reproduced accurately and not misleadingly; what
+# bharatlas adds (the districts listed without a shape, the notes) is CC0.
+LICENCE = 'CC-BY-4.0'
 NOT_DRAWN = {
     '37': ("In LGD's list but not drawn: Ladakh's districts created on 27 April 2026 (S.O. 180) are not on "
            "NIC Bharatmaps yet, which still draws Ladakh as Leh and Kargil, as LGD's own map does."),
@@ -216,9 +217,9 @@ def notes(s: dict) -> str:
             f"{s['lgd_date']}. Districts on LGD's list that NIC does not draw yet are listed without a shape, with a "
             f"note saying why: {', '.join(s['not_drawn'])}. Their area is still drawn inside the districts they "
             "came from. Fields as NIC publishes them; joins to states, subdistricts, blocks and villages by "
-            "state_lgd and dist_lgd. Licence: LGD's copyright policy (reproduce free for any use, accurately and "
-            "not misleadingly, crediting LGD and NIC); what bharatlas adds (the districts listed without a shape "
-            "and their notes) is CC0.")
+            "state_lgd and dist_lgd. Licence: CC BY 4.0; credit LGD and NIC Bharatmaps (LGD also asks that its "
+            "material be reproduced accurately and not in a misleading context). What bharatlas adds (the districts "
+            "listed without a shape and their notes) is CC0.")
 
 
 def catalog_entry(prev: dict, s: dict, fetched_at: str) -> dict:
