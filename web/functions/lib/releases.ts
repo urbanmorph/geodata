@@ -6,8 +6,11 @@
 //                                              SHA256SUMS lists it; otherwise 404 here
 //   /releases/<code>                           302 to its manifest (where the w3id.org address points)
 //   /releases, /releases/<dataset>             the human pages (dist/releases.html, dist/releases/<dataset>.html,
-//                                              built by scripts/releases-page.mjs); a dataset with no release 404s
-//   /releases/<dataset>/latest[/<file>]        302 to the dataset's newest release (or that file of it)
+//                                              built by scripts/releases-page.mjs); a layer with no release 302s to
+//                                              /view/<id> (w3id.org/bharatlas/<id> is every layer's address); else 404
+//   /releases/<dataset>/latest[/<file>]        302 to the dataset's newest release (or that file of it); a layer
+//                                              with none: /latest goes to /view/<id>
+//   /releases/<code never cut>                 404 page, linking the layer when the code names one
 import { R2_PUBLIC_BASE } from './r2-keys';
 import { fetchAsset, type AssetCtx } from './catalog-loader';
 import { ResolvedCache } from './isolate-cache';

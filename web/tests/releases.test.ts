@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { releaseRoute, __resetReleaseIndexForTest } from '../functions/lib/releases';
 
-beforeEach(() => __resetReleaseIndexForTest());
+import { __resetCatalogForTest } from '../functions/lib/catalog-loader';
+import { __resetNotFoundForTest } from '../functions/lib/not-found';
+
+beforeEach(() => { __resetReleaseIndexForTest(); __resetCatalogForTest(); __resetNotFoundForTest(); });
 import { onRequestGet as releasesFn, onRequestHead as releasesHead } from '../functions/releases/[[path]]';
 import { onRequestGet as apiReleases } from '../functions/api/v1/releases';
 import { isKnownRoute } from '../functions/lib/routes';
@@ -58,6 +61,8 @@ describe('the /releases function', () => {
   // the committed SHA256SUMS of the one release that exists here, and the index; any other path is the SPA fallback
   const SUMS = 'aa11  cw_states.csv\nbb22  cw_states.parquet\n';
   const INDEX = { latest: { cw: 'bharatlas-cw-2026.11' }, releases: [{ code: 'bharatlas-cw-2026.11', dataset: 'cw' }] };
+  const CATALOG = { layers: [{ id: 'lgd_states' }] };   // a layer with no release
+  const SHELL = '<!-- NF_TITLE -->t<!-- /NF_TITLE --><!-- NF_MESSAGE -->m<!-- /NF_MESSAGE --><!-- NF_EXTRA --><!-- /NF_EXTRA -->';
   const assets = {
     fetch: async (req: Request | string) => {
       const path = new URL(typeof req === 'string' ? req : req.url).pathname;
@@ -65,6 +70,8 @@ describe('the /releases function', () => {
         return new Response(SUMS, { status: 200, headers: { 'content-type': 'text/plain' } });
       }
       if (path === '/releases/index.json') return new Response(JSON.stringify(INDEX), { status: 200 });
+      if (path === '/catalog.json') return new Response(JSON.stringify(CATALOG), { status: 200 });
+      if (path === '/404.html') return new Response(SHELL, { status: 200, headers: { 'content-type': 'text/html' } });
       return new Response('<!doctype html>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
     },
   };
@@ -121,6 +128,30 @@ describe('the /releases function', () => {
     const f = await releasesFn(ctx(['cw', 'latest', 'cw_states.csv']));
     expect(f.headers.get('location')).toBe('/releases/bharatlas-cw-2026.11/cw_states.csv');
     expect((await releasesFn(ctx(['nope', 'latest']))).status).toBe(404);
+  });
+
+  // Owner, 2026-12-06: every layer has a stable address, w3id.org/bharatlas/<layer-id> (w3id sends it to
+  // /releases/<layer-id>). A layer with no dated release yet goes to its map page; dated codes stay for releases.
+  it('sends a layer with no release (and its /latest) to the layer itself', async () => {
+    for (const path of [['lgd_states'], ['lgd_states', 'latest']]) {
+      const r = await releasesFn(ctx(path));
+      expect(r.status).toBe(302);
+      expect(r.headers.get('location')).toBe('/view/lgd_states');
+      expect(r.headers.get('cache-control')).toContain('max-age=300');   // a release may be cut later
+    }
+    expect((await releasesFn(ctx(['lgd_states', 'latest', 'lgd_states.parquet']))).status).toBe(404);
+  });
+
+  it('a dated code of a layer with no such release gets a page that says so and links the layer', async () => {
+    const r = await releasesFn(ctx(['bharatlas-lgd_states-2026.11']));
+    expect(r.status).toBe(404);
+    expect(r.headers.get('content-type')).toContain('text/html');
+    const html = await r.text();
+    expect(html).toContain('href="/view/lgd_states"');
+    expect(html).toContain('/releases/lgd_states');
+    const other = await releasesFn(ctx(['bharatlas-nope-2026.11']));
+    expect(other.status).toBe(404);
+    expect(other.headers.get('location')).toBeNull();
   });
 
   it('answers HEAD as GET, so link checkers see the redirect, not the site’s HTML page', async () => {
