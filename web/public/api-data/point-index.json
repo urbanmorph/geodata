@@ -2,8 +2,8 @@
   "zoom": 12,
   "archives": {
     "place": {
-      "url": "https://data.bharatlas.com/point-index/place.843e923b.pmtiles",
-      "bytes": 122930545
+      "url": "https://data.bharatlas.com/point-index/place.f0927bef.pmtiles",
+      "bytes": 123724278
     },
     "zones": {
       "url": "https://data.bharatlas.com/point-index/zones.c6e5cbef.pmtiles",
@@ -41,11 +41,11 @@
     "lgd_blocks": {
       "archive": "place",
       "parquet": {
-        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.4ac6f168.parquet",
-        "bytes": 74019556
+        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.7689a0e3.parquet",
+        "bytes": 74080219
       },
-      "etag": "7045348bbc76284112d09ef4c91eac6a-3",
-      "pmtiles": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.c00ac144.pmtiles"
+      "etag": "557294620cefed28127ac08229e9f010-2",
+      "pmtiles": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.7bbe52cf.pmtiles"
     },
     "lgd_assembly": {
       "archive": "place",

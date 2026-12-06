@@ -122,6 +122,19 @@ POPUP_FIELDS: dict[str, list[str]] = {
     'fsi_divisions': ['Division', 'Circle_Nam', 'ST_Name'],
     'fsi_circles': ['Circle_Nam', 'ST_Name'],
     'slusi_soil_health': ['VILLAGE', 'DISTRICT', 'STATE', 'cycle', 'N', 'P', 'K', 'pH', 'EC', 'OC'],
+    # LGD layers with bake_lgd_status.py's columns: the fields their tiles carried, plus each unit's LGD standing.
+    'lgd_blocks': ['block_name', 'block_lgd', 'block_ver', 'b_pan_code', 'blkcode11', 'code2011', 'district',
+                   'dist_lgd', 'dtcode11', 'state', 'state_lgd', 'stcode11',
+                   'lgd_status', 'lgd_name', 'dist_lgd_now', 'dtname_now'],
+    'lgd_panchayats': ['gp_name', 'gp_code', 'gpname', 'gpcode', 'blkname', 'block_name', 'blklgdcode', 'blk_lgdcod',
+                       'b_pan_code', 'b_pan_name', 'd_pan_code', 'd_pan_name', 'sdtname', 'subdtname', 'sdt_lgd',
+                       'dtname', 'dt_lgd', 'stname', 'st_lgd', 'vilname11', 'vilcode11', 'pan_local', 'sdtcode11',
+                       'dtcode11', 'stcode11', 'st_2011', 'dt_2011', 'sdt_2011', 'dtcode14',
+                       'lgd_status', 'lgd_name', 'dist_lgd_now', 'dtname_now'],
+    'lgd_villages': ['vilname11', 'vil_lgd', 'vilnam_soi', 'vilcode11', 'gp_name', 'gp_code', 'block_name',
+                     'block_lgd', 'sdtname', 'subdt_lgd', 'sdtcode11', 'dtname', 'dist_lgd', 'dtcode11', 'stname',
+                     'state_lgd', 'stcode11', 'ac_no', 'Remark',
+                     'lgd_status', 'lgd_name', 'dist_lgd_now', 'dtname_now'],
 }
 
 
