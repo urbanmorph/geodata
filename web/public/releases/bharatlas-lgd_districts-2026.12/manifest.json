@@ -1,0 +1,153 @@
+{
+ "code": "bharatlas-lgd_districts-2026.12",
+ "dataset": "lgd_districts",
+ "title": "Districts, LGD",
+ "description": "Every district in India as NIC Bharatmaps draws it today, the map LGD's own website shows, with LGD codes. 786 districts drawn (fetched 2026-12-06), checked against LGD's list of 2026-12-06. Districts on LGD's list that NIC does not draw yet are listed without a shape, with a note saying why: Sham, Changthang, Nubra, Zanskar, Drass, Sankoo. Their area is still drawn inside the districts they came from. Fields as NIC publishes them; joins to states, subdistricts, blocks and villages by state_lgd and dist_lgd. Licence: LGD's copyright policy (reproduce free for any use, accurately and not misleadingly, crediting LGD and NIC); what bharatlas adds (the districts listed without a shape and their notes) is CC0.",
+ "released": "2026-12-06",
+ "sha256": "1171731c76cb421936f4d8596f8b6f59888e416605df87ecfc8e4a0bda983b73",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-lgd_districts-2026.12+sha256:1171731c76cb421936f4d8596f8b6f59888e416605df87ecfc8e4a0bda983b73",
+ "files": [
+  {
+   "name": "lgd_districts.geojson",
+   "sha256": "9e98d410632702a0c801037e9e7722545060fd8dffa4654eed84fa6157095dc7",
+   "bytes": 127724347,
+   "rows": null,
+   "licence": "LGD terms",
+   "source_url": "https://data.bharatlas.com/admin/districts/LGD_Districts.b80d1427.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-lgd_districts-2026.12/lgd_districts.geojson"
+  },
+  {
+   "name": "lgd_districts.kml",
+   "sha256": "ea721ed56eeca9ae68480420fc26962051a7735bf8ef16825cff8f56eff1e454",
+   "bytes": 100778410,
+   "rows": null,
+   "licence": "LGD terms",
+   "source_url": "https://data.bharatlas.com/admin/districts/LGD_Districts.c55b39f9.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-lgd_districts-2026.12/lgd_districts.kml"
+  },
+  {
+   "name": "lgd_districts.parquet",
+   "sha256": "836b059b0505c33c839ccf302459f0651fc5d1b49993660858b49864c84371c0",
+   "bytes": 56919727,
+   "rows": 792,
+   "licence": "LGD terms",
+   "source_url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+   "columns": [
+    {
+     "name": "OBJECTID",
+     "type": "INTEGER"
+    },
+    {
+     "name": "dtname",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "stname",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "stcode11",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dtcode11",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "year_stat",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_lgd",
+     "type": "INTEGER"
+    },
+    {
+     "name": "state_lgd",
+     "type": "INTEGER"
+    },
+    {
+     "name": "SHAPE_Length",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "SHAPE_Area",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "remarks",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "d_pan_code",
+     "type": "INTEGER"
+    },
+    {
+     "name": "d_pan_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "New_Name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "mached",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "note",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-lgd_districts-2026.12/lgd_districts.parquet"
+  },
+  {
+   "name": "lgd_districts.shp.zip",
+   "sha256": "6fccdcd0fa3203960775050859bbfd9f2f2a80d469ef68dfeec4aaca31a20b87",
+   "bytes": 54044751,
+   "rows": null,
+   "licence": "LGD terms",
+   "source_url": "https://data.bharatlas.com/admin/districts/LGD_Districts.7c20380e.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-lgd_districts-2026.12/lgd_districts.shp.zip"
+  }
+ ],
+ "licence": "LGD terms",
+ "attribution": {
+  "sources": [
+   {
+    "name": "Local Government Directory (LGD) map, NIC Bharatmaps",
+    "url": "https://mapservice.gov.in/gismapservice/rest/services/BharatMapService/Admin_Boundary_District/MapServer/1",
+    "fetched": "2026-12-06T12:19:02+00:00"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "Local Government Directory (LGD) map, NIC Bharatmaps. Districts, LGD, as released by bharatlas: bharatlas-lgd_districts-2026.12 (sha256:1171731c76cb421936f4d8596f8b6f59888e416605df87ecfc8e4a0bda983b73). https://bharatlas.com/releases/bharatlas-lgd_districts-2026.12/",
+ "url": "https://bharatlas.com/releases/bharatlas-lgd_districts-2026.12/",
+ "w3id_proposed": "https://w3id.org/bharatlas/lgd_districts/2026.12",
+ "previous": null,
+ "layer": {
+  "id": "lgd_districts",
+  "view": "https://bharatlas.com/view/lgd_districts"
+ }
+}
