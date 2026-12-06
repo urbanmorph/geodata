@@ -16,9 +16,6 @@ describe('licenceUrl', () => {
     expect(licenceUrl('CC-BY-2.5-IN')).toBe('https://creativecommons.org/licenses/by/2.5/in/');
     // publisher terms that are not a licence id link to the terms page itself
     expect(licenceUrl('NRSC terms')).toBe('https://www.nrsc.gov.in/nrscnew/termsConditions.php');
-    // LGD's copyright policy: reproduce free for any use, accurately, with credit (lgd_districts, owner 2026-12-06)
-    expect(licenceUrl('LGD terms')).toBe('https://lgdirectory.gov.in/copyRightPolicy.do');
-    expect(isNonCommercial('LGD terms')).toBe(false);
   });
 
   it('never maps a non-commercial licence to its commercial sibling', () => {

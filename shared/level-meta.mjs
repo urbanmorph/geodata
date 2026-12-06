@@ -23,9 +23,9 @@ export const LEVEL_META = Object.freeze({
     description: "Every district in India as NIC Bharatmaps draws it, the map LGD's own site shows. Joins to states via the LGD code.",
   },
   subdistrict: {
-    label: 'Sub-districts (2024)',
+    label: 'Sub-districts (2023)',
     unit: 'sub-districts',
-    description: 'Tehsils, talukas and sub-divisions, the layer below a district. LGD snapshot 2024.',
+    description: "Tehsils, talukas and sub-divisions as NIC mapped them in December 2023, each with its standing in LGD's current list.",
   },
   block: {
     label: 'Blocks (2024)',

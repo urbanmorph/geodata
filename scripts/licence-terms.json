@@ -105,10 +105,10 @@
     "lgd_districts"
    ],
    "labels": {
-    "licence": "LGD terms"
+    "licence": "CC-BY-4.0"
    },
    "sha256": "2fc6469293f0e146110cfe88a936196c09d7dd4b94ae5aeb783d097465739133",
-   "decided": "2026-12-06 (owner): label LGD terms; bharatlas's additions (rows NIC does not draw, notes) are CC0"
+   "decided": "2026-12-06 (owner): data taken straight from a government source (LGD, NIC, GSDL) is published CC BY 4.0 with credit; bharatlas's additions are CC0"
   },
   {
    "id": "survey_of_india",

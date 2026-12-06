@@ -121,7 +121,7 @@ def test_the_entry_names_the_new_files_and_nic_as_the_source():
     assert set(b.EXT) <= set(e) and 'upstream_url' not in json.dumps(e)
     assert e['rows'] == 792 and e['fetched_at'] == '2026-12-06T10:00:00+00:00'
     assert 'mapservice.gov.in' in e['attribution']['primary']['url'] and e['attribution']['publisher'] is None
-    assert e['licence'] == 'LGD terms'
+    assert e['licence'] == 'CC-BY-4.0'
     assert e['source_check']['method'] == 'manual' and 'Admin_Boundary_District' in e['source_check']['url']
     # what the layer was, kept: id, level, category, tags, refresh class
     assert (e['id'], e['level'], e['category'], e['tags'], e['refresh']) == (
@@ -132,7 +132,8 @@ def test_the_notes_say_where_the_map_comes_from_and_what_is_not_drawn():
     n = b.catalog_entry(PREV, SUMMARY, '2026-12-06T10:00:00+00:00')['notes']
     assert 'NIC Bharatmaps' in n and "LGD's own website" in n and '786' in n
     assert 'Sham, Nubra' in n and '—' not in n
-    assert "LGD's copyright policy" in n and 'CC0' in n   # the terms, and what bharatlas adds is CC0
+    assert 'CC BY 4.0' in n and 'credit' in n and 'CC0' in n   # the licence, and what bharatlas adds is CC0
+    assert 'accurately' in n   # LGD's own condition, kept in view
     assert ' rows' not in n   # the site counts features, never rows
 
 
