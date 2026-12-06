@@ -8,8 +8,9 @@
 // comes within the radius (a lower bound on the true distance); pass 2 reads
 // those rows' shapes and measures the point to the nearest segment (0 inside a
 // polygon). Used by /api/v1/ground and /surface, and by /api/v1/nearby through
-// nearby-true-distance.ts. A small layer (India's outline: one 5 MB polygon) is
-// read whole once per isolate and kept as flat coordinates, not read per call.
+// nearby-true-distance.ts. A small layer is read whole once per isolate and kept as
+// flat coordinates, not read per call; India's outline (one 5 MB polygon) ships with the
+// code, simplified to 100 m (india-outline.json), and is not read at all.
 import { parquetReadObjects } from 'hyparquet';
 import type { AsyncBuffer, FileMetaData } from 'hyparquet';
 import { compressors } from './zstd';
@@ -22,6 +23,7 @@ import { parseWKB } from './wkb-geojson';
 import { GIS_ARTEFACT_COLUMNS } from './junk-columns';
 import { ResolvedCache } from './isolate-cache';
 import type { CatalogData } from './catalog-api';
+import INDIA_OUTLINE from './india-outline.json';
 
 /** km per degree on the sphere haversineKm uses (R = 6371 km). */
 const KM_PER_DEG = (6371 * Math.PI) / 180;
@@ -254,7 +256,32 @@ function nearestInShapeRows(rows: ShapeRow[], lat: number, lng: number, radiusKm
   return answer(hits, opts.limit, capped);
 }
 
-/** nearestByGeometry over a catalog layer's parquet on R2 (a small one kept whole per isolate). */
+/** A shape shipped with the code (scripts/gen-india-outline.mjs): polygons of delta-coded rings. */
+type BundledShape = { source: string; scale: number; bbox: number[]; properties: Record<string, unknown>; polygons: number[][][] };
+
+function bundledRow({ scale, bbox: [xmin, ymin, xmax, ymax], properties, polygons }: BundledShape): ShapeRow {
+  const ring = (deltas: number[]) => {
+    const out = new Float64Array(deltas.length);
+    for (let i = 0, x = 0, y = 0; i < deltas.length; i += 2) {
+      x += deltas[i]; y += deltas[i + 1];
+      out[i] = x * scale; out[i + 1] = y * scale;
+    }
+    return out;
+  };
+  const rings = polygons.map((p) => p.map(ring));
+  return { box: { xmin, ymin, xmax, ymax }, shape: { polygons: rings, runs: rings.flat() }, properties };
+}
+
+let indiaOutline: ShapeRow[] | undefined;
+/** The bundled rows for a parquet key: only while the catalog names the parquet they came
+ *  from (after a rebake the new parquet is read until the copy is regenerated). */
+function bundledRows(key: string): ShapeRow[] | null {
+  if (key !== INDIA_OUTLINE.source) return null;
+  return (indiaOutline ??= [bundledRow(INDIA_OUTLINE)]);
+}
+
+/** nearestByGeometry over a catalog layer's parquet on R2 (a small one kept whole per isolate,
+ *  India's outline from the code). */
 export async function nearbyByGeometry(
   lat: number, lng: number, radiusKm: number, layerId: string, catalog: CatalogData, r2: R2Bucket,
   opts: NearestShapeOpts,
@@ -262,6 +289,8 @@ export async function nearbyByGeometry(
   const layer = catalog.layers.find((l) => l.id === layerId);
   const key = layer && r2KeyFromLayer(layer);
   if (!key) throw new QueryInputError(`Layer ${layerId} has no parquet`);
+  const bundled = bundledRows(key);
+  if (bundled) return nearestInShapeRows(bundled, lat, lng, radiusKm, opts);
   const { file, metadata } = await openParquet(r2, key);
   if (file.byteLength > WHOLE_LAYER_MAX_BYTES || !file.cacheKey) return nearestByGeometry(file, metadata, lat, lng, radiusKm, opts);
   const rows = await shapeRows.get(file.cacheKey, async () => readShapeRows(await readWhole(file), metadata), file);
