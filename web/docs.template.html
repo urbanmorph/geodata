@@ -467,7 +467,7 @@ curl https://bharatlas.com/api/v1/layers/wards_pcmc/query?group_by=zone</code></
       <h2>Releases</h2>
 
       <h3><span class="badge badge--stable method">GET</span> <span class="endpoint">/api/v1/releases</span></h3>
-      <p>Dated releases, newest first. A release code is <code>bharatlas-&lt;dataset&gt;-&lt;year&gt;.&lt;month&gt;</code> (e.g. <code>bharatlas-cw-2026.11</code>); it is never reused and its files never change. Cite it with its pin, <code>&lt;code&gt;+sha256:&lt;hex&gt;</code>, and its permanent address, <code>https://w3id.org/bharatlas/&lt;dataset&gt;/&lt;year&gt;.&lt;month&gt;</code>; <code>https://w3id.org/bharatlas/&lt;dataset&gt;/latest</code> leads to the newest. The same index is at <a href="/releases/index.json"><code>/releases/index.json</code></a>, and as pages at <a href="/releases">/releases</a>.</p>
+      <p>Dated releases, newest first. A release code is <code>bharatlas-&lt;dataset&gt;-&lt;year&gt;.&lt;month&gt;</code> (e.g. <code>bharatlas-cw-2026.11</code>); it is never reused and its files never change. Cite it with its pin, <code>&lt;code&gt;+sha256:&lt;hex&gt;</code>, and its permanent address, <code>https://w3id.org/bharatlas/&lt;dataset&gt;/&lt;year&gt;.&lt;month&gt;</code>; <code>https://w3id.org/bharatlas/&lt;dataset&gt;/latest</code> leads to the newest. Every layer has a stable address, <code>https://w3id.org/bharatlas/&lt;layer-id&gt;</code>: its releases, or its map page while it has none. The same index is at <a href="/releases/index.json"><code>/releases/index.json</code></a>, and as pages at <a href="/releases">/releases</a>.</p>
       <pre><code>curl https://bharatlas.com/api/v1/releases</code></pre>
 
       <h2>Response Format</h2>
