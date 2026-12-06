@@ -1628,21 +1628,21 @@
         "url": "https://data.bharatlas.com/admin/states/LGD_States.shp.zip",
         "bytes": 11708295
       },
-      "licence": "CC0-1.0 / CC-BY-4.0",
+      "licence": "CC0-1.0",
       "attribution": {
         "primary": {
-          "name": "Local Government Directory",
-          "url": "https://lgdirectory.gov.in/"
+          "name": "Local Government Directory (LGD), boundaries from NIC Bharatmaps",
+          "url": "https://bharatmaps.gov.in/"
         },
         "publisher": {
-          "name": "yashveeeeeeer/india-geodata",
-          "url": "https://github.com/yashveeeeeeer/india-geodata"
+          "name": "ramSeraph/indian_admin_boundaries",
+          "url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/states"
         }
       },
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-05-19T07:56:35.410177+00:00",
-      "notes": "Authoritative state and Union Territory boundaries from India's Local Government Directory (LGD). 36 polygons with the full LGD code chain, enabling joins with district, subdistrict, block and village layers.",
+      "notes": "Every state and Union Territory boundary as NIC Bharatmaps mapped it to LGD codes in December 2023 (compiled by ramSeraph, CC0). 36 polygons with the full LGD code chain, enabling joins with district, subdistrict, block and village layers.",
       "source_check": {
         "method": "github_release",
         "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/states/LGD_States.parquet",
@@ -1987,18 +1987,18 @@
       "licence": "CC0-1.0",
       "attribution": {
         "primary": {
-          "name": "Local Government Directory",
-          "url": "https://lgdirectory.gov.in/"
+          "name": "Local Government Directory (LGD), boundaries from NIC Bharatmaps",
+          "url": "https://bharatmaps.gov.in/"
         },
         "publisher": {
-          "name": "yashveeeeeeer/india-geodata",
-          "url": "https://github.com/yashveeeeeeer/india-geodata"
+          "name": "ramSeraph/indian_admin_boundaries",
+          "url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/subdistricts"
         }
       },
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-05-19T07:57:28.791492+00:00",
-      "notes": "All subdistricts (tehsil / taluk / mandal) in India from the Local Government Directory (LGD). 6,471 polygons with the full LGD code chain for joining to districts, states, and finer admin levels (blocks, villages).",
+      "notes": "All subdistricts (tehsil / taluk / mandal) as NIC Bharatmaps mapped them to LGD codes in December 2023 (compiled by ramSeraph, CC0). 6,471 polygons; subdistricts created or changed since then are not shown yet. Full LGD code chain for joining to districts, states and finer admin levels.",
       "source_check": {
         "method": "github_release",
         "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/subdistricts/LGD_Subdistricts.parquet",
