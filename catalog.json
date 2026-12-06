@@ -1782,52 +1782,8 @@
     {
       "id": "lgd_districts",
       "level": "district",
-      "source": "LGD",
-      "rows": 785,
-      "parquet": {
-        "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.f7cd82af.parquet",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/districts/LGD_Districts.parquet",
-        "bytes": 24114074
-      },
-      "pmtiles": {
-        "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.pmtiles",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/districts/LGD_Districts.pmtiles",
-        "bytes": 12690364
-      },
-      "geojson": {
-        "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.geojson",
-        "bytes": 93092856
-      },
-      "kml": {
-        "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.kml",
-        "bytes": 73569503
-      },
-      "shapefile": {
-        "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.shp.zip",
-        "bytes": 39338902
-      },
-      "licence": "CC0-1.0",
-      "attribution": {
-        "primary": {
-          "name": "Local Government Directory (LGD), boundaries from NIC Bharatmaps",
-          "url": "https://bharatmaps.gov.in/"
-        },
-        "publisher": {
-          "name": "ramSeraph/indian_admin_boundaries",
-          "url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/districts"
-        }
-      },
       "category": "boundaries",
       "provenance": "curated",
-      "fetched_at": "2026-05-19T07:56:49.392838+00:00",
-      "notes": "Every district in India as NIC Bharatmaps mapped it to LGD codes in December 2023 (compiled by ramSeraph, CC0). 785 polygons; districts created or abolished since then are not shown yet. Joins to state boundaries via the state_lgd code, with the full LGD chain for joining to subdistricts, blocks and villages.",
-      "source_check": {
-        "method": "github_release",
-        "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/districts/LGD_Districts.parquet",
-        "fingerprint": "updated_at=2026-03-08T04:56:26Z size=22178335",
-        "checked_at": "2026-11-18T13:23:32Z",
-        "changed_at": "2026-03-08T04:56:26Z"
-      },
       "refresh": {
         "class": "slow",
         "check": "weekly",
@@ -1836,6 +1792,43 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
+      },
+      "source": "LGD",
+      "rows": 792,
+      "parquet": {
+        "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+        "bytes": 56919727
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.b80d1427.geojson",
+        "bytes": 127724347
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.c55b39f9.kml",
+        "bytes": 100778410
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.7c20380e.shp.zip",
+        "bytes": 54044751
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.ee5572ac.pmtiles",
+        "bytes": 10011891
+      },
+      "licence": "LGD terms",
+      "attribution": {
+        "primary": {
+          "name": "Local Government Directory (LGD) map, NIC Bharatmaps",
+          "url": "https://mapservice.gov.in/gismapservice/rest/services/BharatMapService/Admin_Boundary_District/MapServer/1"
+        },
+        "publisher": null
+      },
+      "fetched_at": "2026-12-06T12:19:02+00:00",
+      "notes": "Every district in India as NIC Bharatmaps draws it today, the map LGD's own website shows, with LGD codes. 786 districts drawn (fetched 2026-12-06), checked against LGD's list of 2026-12-06. Districts on LGD's list that NIC does not draw yet are listed without a shape, with a note saying why: Sham, Changthang, Nubra, Zanskar, Drass, Sankoo. Their area is still drawn inside the districts they came from. Fields as NIC publishes them; joins to states, subdistricts, blocks and villages by state_lgd and dist_lgd. Licence: LGD's copyright policy (reproduce free for any use, accurately and not misleadingly, crediting LGD and NIC); what bharatlas adds (the districts listed without a shape and their notes) is CC0.",
+      "source_check": {
+        "method": "manual",
+        "url": "https://mapservice.gov.in/gismapservice/rest/services/BharatMapService/Admin_Boundary_District/MapServer/1",
+        "reason": "an ArcGIS map service with no change date; re-fetch and compare. A monthly ops check watches for the 2026 Ladakh districts"
       }
     },
     {
