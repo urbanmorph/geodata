@@ -1806,21 +1806,21 @@
         "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.shp.zip",
         "bytes": 39338902
       },
-      "licence": "CC0-1.0 / CC-BY-4.0",
+      "licence": "CC0-1.0",
       "attribution": {
         "primary": {
-          "name": "Local Government Directory",
-          "url": "https://lgdirectory.gov.in/"
+          "name": "Local Government Directory (LGD), boundaries from NIC Bharatmaps",
+          "url": "https://bharatmaps.gov.in/"
         },
         "publisher": {
-          "name": "yashveeeeeeer/india-geodata",
-          "url": "https://github.com/yashveeeeeeer/india-geodata"
+          "name": "ramSeraph/indian_admin_boundaries",
+          "url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/districts"
         }
       },
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-05-19T07:56:49.392838+00:00",
-      "notes": "Every district in India from the Local Government Directory (LGD). 785 polygons; joins to state boundaries via the state_lgd code, with the full LGD chain for joining to subdistricts, blocks and villages.",
+      "notes": "Every district in India as NIC Bharatmaps mapped it to LGD codes in December 2023 (compiled by ramSeraph, CC0). 785 polygons; districts created or abolished since then are not shown yet. Joins to state boundaries via the state_lgd code, with the full LGD chain for joining to subdistricts, blocks and villages.",
       "source_check": {
         "method": "github_release",
         "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/districts/LGD_Districts.parquet",
