@@ -361,25 +361,6 @@
     "notes": ""
   },
   {
-    "id": "wards_delhi",
-    "name": "Delhi Wards (MCD + NDMC + Cantonment)",
-    "level": "wards_delhi",
-    "category": "city-wards",
-    "source": "DataMeet",
-    "description": "Municipal Corporation of Delhi, NDMC, and Delhi Cantonment Board wards. 290 ward boundaries.",
-    "unit": "wards",
-    "features": 290,
-    "license": "CC-BY-SA-2.5-IN",
-    "r2_prefix": "admin/wards-delhi",
-    "parquet_file": "wards_delhi.89731047.parquet",
-    "parquet_bytes": 139552,
-    "pmtiles_file": "wards_delhi.pmtiles",
-    "pmtiles_bytes": 97475,
-    "source_url": "https://github.com/datameet/Municipal_Spatial_Data/tree/master/Delhi",
-    "source_org": "DataMeet",
-    "notes": ""
-  },
-  {
     "id": "wards_indore",
     "name": "Indore (IMC) Wards (2024)",
     "level": "wards_indore",
