@@ -2071,42 +2071,25 @@
       "level": "block",
       "source": "LGD",
       "rows": 7146,
-      "parquet": {
-        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.4ac6f168.parquet",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/blocks/LGD_Blocks.parquet",
-        "bytes": 74019556
-      },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.c00ac144.pmtiles",
-        "bytes": 19548258
-      },
-      "geojson": {
-        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.geojson",
-        "bytes": 298296371
-      },
-      "kml": {
-        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.kml",
-        "bytes": 238304358
-      },
-      "shapefile": {
-        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.shp.zip",
-        "bytes": 116432767
+        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.7bbe52cf.pmtiles",
+        "bytes": 20091414
       },
       "licence": "CC0-1.0",
       "attribution": {
         "primary": {
-          "name": "Local Government Directory",
-          "url": "https://lgdirectory.gov.in/"
+          "name": "Local Government Directory (LGD), boundaries from NIC Bharatmaps",
+          "url": "https://bharatmaps.gov.in/"
         },
         "publisher": {
-          "name": "yashveeeeeeer/india-geodata",
-          "url": "https://github.com/yashveeeeeeer/india-geodata"
+          "name": "ramSeraph/indian_admin_boundaries",
+          "url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/blocks"
         }
       },
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-05-19T07:58:07.316028+00:00",
-      "notes": "Community-development blocks across India from the Local Government Directory (LGD). 7,146 polygons with the full LGD code chain joining to subdistricts, districts and states. Map tiles rebaked by bharatlas with the popup fields only; every column is in the parquet and the downloads.",
+      "notes": "All blocks (community development blocks) as NIC Bharatmaps mapped them to LGD codes in December 2023 (compiled by ramSeraph, CC0): 7,146 shapes, as published. Checked against LGD's list of 2026-12-06 (7,365 blocks): 7,077 shapes are units LGD still lists, 40 are units it no longer lists and 29 have no LGD code; 292 blocks on LGD's list are not drawn, and 179 drawn ones now sit in another district (a new one, mostly). Columns from LGD's current list: lgd_status (current, not_in_lgd or no_code), lgd_name, dist_lgd_now and dtname_now (the district LGD puts the unit in today) and lgd_date. Full LGD code chain for joining to districts, states and other levels. Map tiles rebaked by bharatlas with the popup fields only; every column is in the parquet and the downloads.",
       "source_check": {
         "method": "github_release",
         "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/blocks/LGD_Blocks.parquet",
@@ -2122,6 +2105,22 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
+      },
+      "parquet": {
+        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.7689a0e3.parquet",
+        "bytes": 74080219
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.46727fcf.geojson",
+        "bytes": 299744768
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.74afd4e7.kml",
+        "bytes": 241614917
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.e564e96e.shp.zip",
+        "bytes": 116762798
       }
     },
     {
@@ -2245,36 +2244,27 @@
       "level": "panchayat",
       "source": "LGD",
       "rows": 319287,
-      "parquet": {
-        "url": "https://data.bharatlas.com/admin/panchayats/LGD_panchayats.parquet",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/panchayats/LGD_panchayats.parquet",
-        "bytes": 344831603
-      },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/admin/panchayats/LGD_Panchayats.f71f9f17.pmtiles",
-        "bytes": 115138798
+        "url": "https://data.bharatlas.com/admin/panchayats/LGD_Panchayats.4b695ba8.pmtiles",
+        "bytes": 115050852
       },
       "geojson": null,
       "kml": null,
-      "shapefile": {
-        "url": "https://data.bharatlas.com/admin/panchayats/LGD_panchayats.58b12cb5.shp.zip",
-        "bytes": 476330152
-      },
       "licence": "CC0-1.0",
       "attribution": {
         "primary": {
-          "name": "Local Government Directory",
-          "url": "https://lgdirectory.gov.in/"
+          "name": "Local Government Directory (LGD), boundaries from NIC Bharatmaps",
+          "url": "https://bharatmaps.gov.in/"
         },
         "publisher": {
-          "name": "yashveeeeeeer/india-geodata",
-          "url": "https://github.com/yashveeeeeeer/india-geodata"
+          "name": "ramSeraph/indian_admin_boundaries",
+          "url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/panchayats"
         }
       },
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-05-21T10:12:19.703241+00:00",
-      "notes": "Authoritative. 319k gram-panchayat polygons. Use vector tiles to render at zoom. Map tiles rebaked by bharatlas with the popup fields only; every column is in the parquet and the downloads.",
+      "notes": "All gram panchayats (village-level panchayats) as NIC Bharatmaps mapped them to LGD codes in December 2023 (compiled by ramSeraph, CC0): 319,287 shapes, as published. Checked against LGD's list of 2026-12-06 (260,007 gram panchayats): 262,996 shapes are units LGD still lists, 3,016 are units it no longer lists and 53,275 have no LGD code; 35,406 gram panchayats on LGD's list are not drawn, and 4,538 drawn ones now sit in another district (a new one, mostly). None are drawn for Arunachal Pradesh, Himachal Pradesh, Jammu And Kashmir, Ladakh, Manipur and Sikkim. Columns from LGD's current list: lgd_status (current, not_in_lgd or no_code), lgd_name, dist_lgd_now and dtname_now (the district LGD puts the unit in today) and lgd_date. Full LGD code chain for joining to districts, states and other levels. Map tiles rebaked by bharatlas with the popup fields only; every column is in the parquet and the downloads.",
       "source_check": {
         "method": "github_release",
         "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/panchayats/LGD_panchayats.parquet",
@@ -2290,6 +2280,14 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
+      },
+      "parquet": {
+        "url": "https://data.bharatlas.com/admin/panchayats/LGD_panchayats.4d19ab39.parquet",
+        "bytes": 346328226
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/admin/panchayats/LGD_panchayats.2dc7d80c.shp.zip",
+        "bytes": 479301600
       }
     },
     {
@@ -2297,36 +2295,27 @@
       "level": "village",
       "source": "LGD",
       "rows": 584615,
-      "parquet": {
-        "url": "https://data.bharatlas.com/admin/villages/LGD_Villages.parquet",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/villages/LGD_Villages.parquet",
-        "bytes": 437980882
-      },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/admin/villages/LGD_Villages.c08c0de4.pmtiles",
-        "bytes": 176147477
+        "url": "https://data.bharatlas.com/admin/villages/LGD_Villages.98c202d0.pmtiles",
+        "bytes": 170222813
       },
       "geojson": null,
       "kml": null,
-      "shapefile": {
-        "url": "https://data.bharatlas.com/admin/villages/LGD_Villages.7e8712b1.shp.zip",
-        "bytes": 600160869
-      },
       "licence": "CC0-1.0",
       "attribution": {
         "primary": {
-          "name": "Local Government Directory",
-          "url": "https://lgdirectory.gov.in/"
+          "name": "Local Government Directory (LGD), boundaries from NIC Bharatmaps",
+          "url": "https://bharatmaps.gov.in/"
         },
         "publisher": {
-          "name": "yashveeeeeeer/india-geodata",
-          "url": "https://github.com/yashveeeeeeer/india-geodata"
+          "name": "ramSeraph/indian_admin_boundaries",
+          "url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/villages"
         }
       },
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-04-26T13:08:10.529947+00:00",
-      "notes": "Authoritative. 584k polygons. Use vector tiles to render. Map tiles rebaked by bharatlas with the popup fields only; every column is in the parquet and the downloads.",
+      "notes": "All villages (revenue villages) as NIC Bharatmaps mapped them to LGD codes in December 2024 (compiled by ramSeraph, CC0): 584,615 shapes, as published. Checked against LGD's list of 2026-12-06 (677,838 villages): 540,627 shapes are units LGD still lists, 6,428 are units it no longer lists and 37,560 have no LGD code; 142,657 villages on LGD's list are not drawn, and 9,363 drawn ones now sit in another district (a new one, mostly). None are drawn for Arunachal Pradesh, Himachal Pradesh, Jammu And Kashmir, Ladakh, Manipur, Meghalaya, Mizoram, Nagaland and Sikkim. Columns from LGD's current list: lgd_status (current, not_in_lgd or no_code), lgd_name, dist_lgd_now and dtname_now (the district LGD puts the unit in today) and lgd_date. Full LGD code chain for joining to districts, states and other levels. Map tiles rebaked by bharatlas with the popup fields only; every column is in the parquet and the downloads.",
       "source_check": {
         "method": "github_release",
         "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/villages/LGD_Villages.parquet",
@@ -2342,6 +2331,14 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
+      },
+      "parquet": {
+        "url": "https://data.bharatlas.com/admin/villages/LGD_Villages.487fa00b.parquet",
+        "bytes": 441020404
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/admin/villages/LGD_Villages.5e40364d.shp.zip",
+        "bytes": 604945296
       }
     },
     {
