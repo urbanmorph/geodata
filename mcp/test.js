@@ -77,13 +77,22 @@ async function run() {
       proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: listId, method: "tools/list" }) + "\n");
     });
     const tools = listResult.result.tools;
-    // 8 query tools + 9 collect authoring tools (merged in 1.1.0) + ground_at, surface_at (1.8.0) + layer_feedback (next release).
+    // 8 query tools + 9 collect authoring tools (merged in 1.1.0) + ground_at, surface_at (1.8.0) + layer_feedback (1.9.0).
     assert(tools.length === 20, "20 tools available");
     assert(tools.some((t) => t.name === "ground_at") && tools.some((t) => t.name === "surface_at"), "point lookups offered by default (1.8.0)");
     assert(tools.some((t) => t.name === "nearby"), "has nearby tool");
     const untitled = tools.filter((t) => !t.title || t.annotations?.title !== t.title
       || ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"].some((h) => typeof t.annotations?.[h] !== "boolean"));
     assert(untitled.length === 0, `every tool has a title and all four hints (missing: ${untitled.map((t) => t.name).join(", ") || "none"})`);
+    // Directory policy (2026-12-07): a description says what its tool does; no other tools, servers or instructions to the model.
+    const toolNames = tools.map((t) => t.name).filter((n) => n.includes("_"));
+    const preachy = tools.flatMap((t) => {
+      const text = [t.description, ...Object.values(t.inputSchema.properties || {}).map((p) => p.description || "")].join(" ");
+      return [...toolNames.filter((n) => n !== t.name && text.includes(n)).map((n) => `${t.name} names ${n}`),
+        ...(/mugilu|conditions_at/i.test(text) ? [`${t.name} names another server`] : []),
+        ...(/\b(Use|Call|Never|Always|Prefer|prefer|you may|ask the user|Point the user)\b/.test(text) ? [`${t.name} instructs the model`] : [])];
+    });
+    assert(preachy.length === 0, `tool descriptions describe the tool only (${preachy.join("; ") || "none"})`);
     const ql = tools.find((t) => t.name === "query_layer");
     assert(ql?.inputSchema?.properties?.sum?.type === "array", "query_layer exposes sum (1.2.0)");
 

@@ -18,7 +18,7 @@ import { parseShareLink, atLeastScope } from "./collect-links.js";
 import { createMapBody } from "./create-map.js";
 
 /** One version for the server and its user agent; bump with every release (version.test.js). */
-const VERSION = "1.8.0";
+const VERSION = "1.9.0";
 
 const API = process.env.BHARATLAS_API || "https://bharatlas.com/api/v1";
 /** The site the API belongs to: layer_feedback posts to its /api/layer-feedback. */
@@ -155,8 +155,8 @@ const TOOLS = [
     annotations: { title: "Submit a map for review", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
       "Submit a collect map's approved points to the bharatlas catalog for review (needs the admin link). " +
-      "Nothing goes live automatically: a maintainer approves the submission first; the response status is 'pending' until then. " +
-      "Once approved it is queryable via list_submissions / query_layer / locate above.",
+      "Nothing goes live automatically: a maintainer approves the submission first; the response status is 'pending' until then, " +
+      "and once approved the map is a community layer like any other.",
     inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
   },
   {
@@ -164,9 +164,8 @@ const TOOLS = [
     title: "Create a collect map",
     annotations: { title: "Create a collect map", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     description:
-      "Optional: create a collect map programmatically. Most maps are made online at collect.bharatlas.com (no key needed); " +
-      "prefer that and register_map the link. This path needs COLLECT_API_KEY (the request-only anti-abuse gate) and " +
-      "auto-registers the new admin link.",
+      "Create a collect map programmatically. Needs COLLECT_API_KEY (the request-only anti-abuse gate); maps made online " +
+      "at collect.bharatlas.com need no key. The new map's admin link is registered here automatically.",
     inputSchema: {
       type: "object",
       properties: {
