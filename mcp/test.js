@@ -81,6 +81,9 @@ async function run() {
     assert(tools.length === 20, "20 tools available");
     assert(tools.some((t) => t.name === "ground_at") && tools.some((t) => t.name === "surface_at"), "point lookups offered by default (1.8.0)");
     assert(tools.some((t) => t.name === "nearby"), "has nearby tool");
+    const untitled = tools.filter((t) => !t.title || t.annotations?.title !== t.title
+      || ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"].some((h) => typeof t.annotations?.[h] !== "boolean"));
+    assert(untitled.length === 0, `every tool has a title and all four hints (missing: ${untitled.map((t) => t.name).join(", ") || "none"})`);
     const ql = tools.find((t) => t.name === "query_layer");
     assert(ql?.inputSchema?.properties?.sum?.type === "array", "query_layer exposes sum (1.2.0)");
 

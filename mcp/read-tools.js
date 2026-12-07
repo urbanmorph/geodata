@@ -86,6 +86,7 @@ const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: 
 export const READ_TOOLS = [
   {
     name: "list_layers",
+    title: "List layers",
     description:
       "List available geo layers. Use to discover what data bharatlas has. " +
       "Returns layer IDs, names, row counts, categories, realm (below, ground or air) and, for the layers the point lookups read, " +
@@ -123,6 +124,7 @@ export const READ_TOOLS = [
   },
   {
     name: "get_layer_schema",
+    title: "Get layer columns",
     description:
       "Get column names, types, and values for a layer (all of them for a column with at most 20; distinct_count; up to 50 values with row counts). " +
       "Use BEFORE querying to discover what columns exist and what values they contain. " +
@@ -140,6 +142,7 @@ export const READ_TOOLS = [
   },
   {
     name: "query_layer",
+    title: "Query a layer",
     description:
       "Query a layer's data with filters and grouping. Reads the parquet file at runtime. " +
       "Supports: select specific columns, filter by column values, group by a column to get counts, " +
@@ -185,6 +188,7 @@ export const READ_TOOLS = [
   },
   {
     name: "locate",
+    title: "Find what contains a point",
     description:
       "Given a latitude/longitude, find which administrative boundaries, zones, and regions " +
       "contain that point. Returns state, district, subdistrict, block, parliament/assembly " +
@@ -213,6 +217,7 @@ export const READ_TOOLS = [
   },
   {
     name: "nearby",
+    title: "Find features near a point",
     description:
       "Find features from a layer that are near a given point, nearest first, within radius_km. " +
       "Works for points, polygons and lines: points are measured to the point, lines and polygons to the nearest part of " +
@@ -238,6 +243,7 @@ export const READ_TOOLS = [
   },
   {
     name: "ground_at",
+    title: "What is below a point",
     description:
       "What is below a point, in one call: seismic zone, nearest active faults, lineaments and recorded earthquakes, " +
       "rock type (GSI lithology) and landform, aquifer, a permeability class (GLHYMPS, global and coarse), " +
@@ -260,6 +266,7 @@ export const READ_TOOLS = [
   },
   {
     name: "surface_at",
+    title: "What is on the ground at a point",
     description:
       "What is on the ground at a point, in one call: the admin units, ward and pincode; land cover, elevation and slope, " +
       "population density and block land use; climate zones; the river basin, nearest river, water body, dam and wetland, and flood history; " +
@@ -283,11 +290,13 @@ export const READ_TOOLS = [
   },
   {
     name: "list_categories",
+    title: "List themes",
     description: "List all data categories with layer counts.",
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "get_layer_detail",
+    title: "Get layer details",
     description:
       "Get full metadata for a single layer: download URLs (parquet, pmtiles, geojson, kml, shapefile), " +
       "attribution, license, feature count, level metadata, realm (below, ground or air), `lookups` (the section of ground_at or surface_at that reads it, if any), " +
@@ -305,6 +314,7 @@ export const READ_TOOLS = [
   },
   {
     name: "list_submissions",
+    title: "List community layers",
     description:
       "List community-submitted geo layers. These are user-contributed datasets " +
       "under open licenses. Filter by category or search by name.",
@@ -323,7 +333,7 @@ export const READ_TOOLS = [
       },
     },
   },
-].map((t) => ({ ...t, annotations: READ_ONLY }));
+].map((t) => ({ ...t, annotations: { title: t.title, ...READ_ONLY } }));
 
 const READ_NAMES = new Set(READ_TOOLS.map((t) => t.name));
 
@@ -338,6 +348,7 @@ export function isReadTool(name) {
 const NOTE_MAX = 2000;
 export const FEEDBACK_TOOL = {
   name: "layer_feedback",
+  title: "Send feedback on a layer",
   description:
     "Send the user's own feedback on a layer to the people who keep it: that it was useful, or a problem with it " +
     "(a boundary drawn wrong, a renamed ward, data out of date). When you have answered from a layer, you may ask the " +
@@ -355,7 +366,7 @@ export const FEEDBACK_TOOL = {
     },
     required: ["layer_id", "kind"],
   },
-  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  annotations: { title: "Send feedback on a layer", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
 };
 
 /** The site path and JSON body for layer_feedback; throws on what the API would refuse. */

@@ -316,3 +316,17 @@ test("the instructions say when to ask for feedback", () => {
   assert.match(INSTRUCTIONS_CORE, /layer_feedback/);
   assert.match(INSTRUCTIONS_CORE, /once/);
 });
+
+// Directory listings (Claude Connectors, ChatGPT) want a human title and the safety hints on every tool (2026-12-07).
+test("every hosted tool has a title and all four hints", async () => {
+  const { toolsFor } = await import("./read-tools.js");
+  for (const t of toolsFor(true)) {
+    assert.ok(typeof t.title === "string" && t.title.length >= 3 && t.title.length <= 40, `${t.name}: title`);
+    assert.equal(t.annotations.title, t.title, `${t.name}: annotations.title matches`);
+    for (const h of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"]) {
+      assert.equal(typeof t.annotations[h], "boolean", `${t.name}: ${h}`);
+    }
+  }
+  const titles = toolsFor(true).map((t) => t.title);
+  assert.equal(new Set(titles).size, titles.length, "titles are distinct");
+});

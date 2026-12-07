@@ -52,6 +52,8 @@ const TOOLS = [
   // --- collect (authoring): act only on maps whose share link you registered ---
   {
     name: "register_map",
+    title: "Register a collect map",
+    annotations: { title: "Register a collect map", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
       "Register a collect map so this server can act on it. Paste the whole share link " +
       "(e.g. https://collect.bharatlas.com/c/<id>/admin#<token>). The token in the #fragment sets your scope: " +
@@ -65,16 +67,22 @@ const TOOLS = [
   },
   {
     name: "list_my_maps",
+    title: "List my collect maps",
+    annotations: { title: "List my collect maps", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: "List the collect maps you have registered here (local store), each with its scope.",
     inputSchema: { type: "object", properties: {} },
   },
   {
     name: "get_map",
+    title: "Get a collect map",
+    annotations: { title: "Get a collect map", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: "A collect map's metadata + record counts, plus a link to open it in collect. Any registered scope.",
     inputSchema: { type: "object", properties: { id: { type: "string", description: "the map (collection) id" } }, required: ["id"] },
   },
   {
     name: "get_records",
+    title: "Get a map's records",
+    annotations: { title: "Get a map's records", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
       "A collect map's records as a GeoJSON FeatureCollection, for reading, analysis, or backup/export. " +
       "view and collect scope return published points; admin can also read pending/rejected via status. " +
@@ -87,6 +95,8 @@ const TOOLS = [
   },
   {
     name: "moderate_record",
+    title: "Approve or reject a point",
+    annotations: { title: "Approve or reject a point", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     description: "Approve or reject one pending point (needs the admin link). Pass the map id it belongs to.",
     inputSchema: {
       type: "object",
@@ -101,6 +111,8 @@ const TOOLS = [
   },
   {
     name: "import_points",
+    title: "Import points into a map",
+    annotations: { title: "Import points into a map", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     description:
       "Bulk-import points you already hold into a collect map (needs the admin link). NOT for synthetic data. " +
       "Requires a named source + rights confirmation; each row lands with that source as its provenance. " +
@@ -123,6 +135,8 @@ const TOOLS = [
   },
   {
     name: "edit_map",
+    title: "Edit a collect map",
+    annotations: { title: "Edit a collect map", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     description:
       "Edit a collect map's settings: name/description/purpose/category/data_year/basemap (needs the admin link). " +
       "Licence can only change while the map has no records.",
@@ -137,6 +151,8 @@ const TOOLS = [
   },
   {
     name: "publish",
+    title: "Submit a map for review",
+    annotations: { title: "Submit a map for review", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
       "Submit a collect map's approved points to the bharatlas catalog for review (needs the admin link). " +
       "Nothing goes live automatically: a maintainer approves the submission first; the response status is 'pending' until then. " +
@@ -145,6 +161,8 @@ const TOOLS = [
   },
   {
     name: "create_map",
+    title: "Create a collect map",
+    annotations: { title: "Create a collect map", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     description:
       "Optional: create a collect map programmatically. Most maps are made online at collect.bharatlas.com (no key needed); " +
       "prefer that and register_map the link. This path needs COLLECT_API_KEY (the request-only anti-abuse gate) and " +
