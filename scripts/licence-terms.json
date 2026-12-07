@@ -441,7 +441,7 @@
    "stated": "CC0-1.0 from compiler, credit VEDAS, SAC/ISRO",
    "quote": "If any user is interested to use the material of ISRO featured in this Website, then, the user is required to take the permission",
    "verdict": "ok",
-   "seen_at": "2026-11-20",
+   "seen_at": "2026-12-07",
    "layers": [
     "vedas_power_plants",
     "vedas_oil_refineries",
@@ -452,7 +452,7 @@
     "vedas_solar_panel_areas",
     "vedas_solar_panels_ai_2023"
    ],
-   "sha256": "24b8df849ee223e4dbecd11a228f93520be335c5629d241ddd138c31ad693497"
+   "sha256": "5f133d9e555c27713e0d560d579d4b9294c560b39dd0ba064d55fd3f65999ba4"
   },
   {
    "id": "slusi",
