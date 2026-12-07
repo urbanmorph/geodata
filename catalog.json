@@ -1418,6 +1418,13 @@
       "label": "Geomorphology 1:250k (GSI)",
       "unit": "landform polygons",
       "description": "Landforms mapped at 1:250,000 by the Geological Survey of India, all India: 51 kinds, from pediplains, plateaus and dissected hills to flood plains, dunes, deltas and glaciers, each with GSI's fuller description."
+    },
+    "geoheritage_sites": {
+      "label": "Geo-heritage sites (GSI)",
+      "unit": "sites",
+      "description": "India's National Geological Monuments and GSI geo-heritage sites: what each shows, its rock and landform, and the mining or forest mapped around it.",
+      "seo_title": "National Geological Monuments of India: map of geo-heritage sites",
+      "seo_description": "Map of India's National Geological Monuments and GSI geo-heritage sites with district, rock, landform and nearby mines. Download Parquet, GeoJSON, KML."
     }
   },
   "level_order": [
@@ -1612,7 +1619,8 @@
     "landslide_districts",
     "mh_industrial_zones",
     "district_geology",
-    "gsi_geomorphology_250k"
+    "gsi_geomorphology_250k",
+    "geoheritage_sites"
   ],
   "layers": [
     {
@@ -13964,6 +13972,61 @@
       "kml": null,
       "shapefile": null,
       "fetched_at": "2026-12-07T03:55:58+00:00"
+    },
+    {
+      "id": "geoheritage_sites",
+      "level": "geoheritage_sites",
+      "source": "GSI",
+      "rows": 37,
+      "parquet": {
+        "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.7103c5a7.parquet",
+        "bytes": 16940
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.0c6e6013.geojson",
+        "bytes": 46013
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.87224bcb.kml",
+        "bytes": 79974
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.da8cd353.shp.zip",
+        "bytes": 9988
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.70937e70.pmtiles",
+        "bytes": 6057
+      },
+      "licence": "CC-BY-4.0",
+      "attribution": {
+        "primary": {
+          "name": "Geological Survey of India, Ministry of Mines",
+          "url": "https://www.gsi.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "environment",
+      "provenance": "curated",
+      "fetched_at": "2026-12-07T08:00:27+00:00",
+      "notes": "India's National Geological Monuments (35) and the GSI geo-heritage sites on UNESCO's Tentative List that are not among them, one point each: what the site shows (what), the year it was declared, whether it is on UNESCO's Tentative List (27 Aug 2025), its district, the rock and landform at the point from GSI's 1:50,000 and 1:250,000 maps (rock, gsi_rock, landform), and that rock's share of the district and how unusual it is for India (rock_share_pct, rock_vs_india, as in district_geology). A point a little off the site, or a feature smaller than the map shows (a laterite cap, a gneiss hillock), can miss the rock the site is known for: rocks_1km lists GSI's rocks within 1 km with their shares. Around each site (around), recomputed on every rebuild: the nearest mine or adit mapped in OpenStreetMap and how many lie within 5 km, GSI mineral deposits and coal blocks within 5 km, and whether the point is inside recorded forest (FSI). OpenStreetMap maps few mines and no quarry layer is used, so 'none mapped' does not mean none there. GSI has identified about 92 geo-heritage sites (PIB, 2023) but publishes no list of them; this layer holds the ones a public list names. The list: the Ministry of Mines' state-wise list of 2016 (data.gov.in), Wikipedia's list of National Geological Monuments for the three rows that list shows as NA and the sites declared since, and PIB for the UNESCO sites. Points are from Wikidata (CC0); location says whether a point is the site itself or only the village, town or block named (Siwalik Fossil Park, Maradihalli and Varkala are placed at the village or town). Licence: CC-BY-4.0; credit the Ministry of Mines and the Geological Survey of India; the around column uses OpenStreetMap (ODbL, \u00a9 OpenStreetMap contributors).",
+      "requested_by": {
+        "name": "Ashwin Mahesh"
+      },
+      "source_check": {
+        "method": "manual",
+        "url": "https://www.data.gov.in/resource/f88f1c28-d16c-4aa0-ba28-7b92da4542b4",
+        "reason": "a reviewed list: re-read data.gov.in, PIB and Wikipedia for new declarations; the around column changes with osm_mines_caves, gsi_mineral_deposits, gsi_coal_blocks and fsi_recorded_forest_area"
+      },
+      "refresh": {
+        "class": "regular",
+        "check": "weekly",
+        "rebuild": "monthly_if_changed",
+        "release": "on_rebuild",
+        "audit": "every row of the data.gov.in list is a site; every site in a district",
+        "audited_at": null,
+        "next_due": null
+      }
     }
   ],
   "state_extracts": [],

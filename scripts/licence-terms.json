@@ -185,7 +185,8 @@
     "smart_cities",
     "hriday_cities",
     "minority_blocks",
-    "minority_towns"
+    "minority_towns",
+    "geoheritage_sites"
    ],
    "sha256": "794528c6a32560fbb1a714c78d907bb4c3aab31340f0437c92a15505f1f9c5e4"
   },
@@ -1830,7 +1831,8 @@
    "verdict": "ok",
    "seen_at": "2026-11-30",
    "layers": [
-    "asi_monuments"
+    "asi_monuments",
+    "geoheritage_sites"
    ]
   }
  ]
