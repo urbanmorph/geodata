@@ -60,12 +60,14 @@ FORMAT_NAMES = {'geojson': 'GeoJSON', 'kml': 'KML', 'shapefile': 'shapefile', 'p
 SCALE_50K, SCALE_2M = '1:50,000', '1:2,000,000'
 FILL_MIN_SHARE = 0.001   # a district takes 1:2M fill only when its 1:50k gap is at least this share of its area
 TOP_UNITS, TOP_AGES, TOP_LANDFORMS = 3, 4, 5
+LANDFORM_SIMPLIFY_DEG = 0.0005   # about 50 m: for rock_landforms' areas only
+CELLS_PER_DEG, CELL_BATCH = 10, 20_000
 COLUMNS = ['dist_lgd', 'dtname', 'state_lgd', 'stname', 'rock_class', 'rock', 'cover_type', 'scale', 'area_km2',
-           'share_pct', 'ages', 'main_units', 'rock_groups', 'district_km2', 'mapped_50k_pct', 'fill_2m_pct',
-           'landforms']
+           'share_pct', 'vs_india', 'ages', 'main_units', 'rock_groups', 'rock_landforms', 'district_km2',
+           'mapped_50k_pct', 'fill_2m_pct', 'landforms']
 # The map's popup fields. main_units and landforms stay out: with them tippecanoe dropped features at z3, z4 and z6
 # (holes at country zoom); without them it keeps every feature. They stay in the parquet, downloads and API.
-TILE_FIELDS = ['dtname', 'stname', 'dist_lgd', 'rock', 'rock_class', 'scale', 'share_pct', 'ages']
+TILE_FIELDS = ['dtname', 'stname', 'dist_lgd', 'rock', 'rock_class', 'scale', 'share_pct', 'vs_india', 'ages']
 LICENCE = 'CC0-1.0'   # owner 2026-12-07: CC0, as the GSI layers it is derived from (ramSeraph's CC0)
 GSI_URL = 'https://bhukosh.gsi.gov.in/'
 
@@ -216,6 +218,71 @@ def overlay(con) -> None:
     step(con, 'shapes', """
         SELECT *, ST_Area_Spheroid(g) / 1e6 AS km2 FROM (
             SELECT did, cls, scale, ST_Union_Agg(g) AS g FROM pieces GROUP BY ALL)""")
+    rock_landforms(con, land)
+
+
+def rock_landforms(con, land: Path) -> None:
+    """The landforms on each rock in each district (granite on residual hills, limestone in karst): the terrain
+    that goes with the rock, which the district-wide landforms cannot say. One district per transaction: as one
+    query, all of India's rock pieces against 490,000 landforms ran out of memory; a killed run keeps the
+    districts it finished."""
+    # Landforms simplified to 50 m (finer than the 1:250,000 map's own precision, about 125 m), then cut into
+    # 0.1-degree cells: DuckDB copies a geometry into every row it joins, and GSI's largest landform polygon has
+    # 1.9 million vertices, so whole polygons ran out of memory however the join was split.
+    step(con, 'gm', f"""
+        SELECT row_number() OVER () AS gid, legend_sho AS landform,
+               ST_MakeValid(ST_SimplifyPreserveTopology(ST_GeomFromWKB(ST_AsWKB(geometry)), {LANDFORM_SIMPLIFY_DEG}))
+                   AS g, bbox.xmin AS xmin, bbox.ymin AS ymin, bbox.xmax AS xmax, bbox.ymax AS ymax
+        FROM read_parquet('{land}') WHERE legend_sho IS NOT NULL AND legend_sho <> 'Unmapped'""")
+    con.execute('CREATE TABLE IF NOT EXISTS gmc (landform VARCHAR, g GEOMETRY, xmin DOUBLE, ymin DOUBLE, '
+                'xmax DOUBLE, ymax DOUBLE)')
+    con.execute('CREATE TABLE IF NOT EXISTS gmc_done (batch INTEGER)')
+    n_rows = con.execute('SELECT max(gid) FROM gm').fetchone()[0]
+    done = {b for (b,) in con.execute('SELECT batch FROM gmc_done').fetchall()}
+    for batch in range(0, n_rows, CELL_BATCH):
+        if batch in done:
+            continue
+        con.execute('BEGIN')
+        con.execute(f"""
+            INSERT INTO gmc
+            WITH gm AS (SELECT * FROM gm WHERE gid > ? AND gid <= ?),
+            cut AS (
+                SELECT landform, ST_CollectionExtract(ST_Intersection(g, ST_MakeEnvelope(
+                           cx / {CELLS_PER_DEG}, cy / {CELLS_PER_DEG}, (cx + 1) / {CELLS_PER_DEG},
+                           (cy + 1) / {CELLS_PER_DEG})), 3) AS g
+                FROM gm, range(floor(xmin * {CELLS_PER_DEG})::INT, floor(xmax * {CELLS_PER_DEG})::INT + 1) t(cx),
+                     range(floor(ymin * {CELLS_PER_DEG})::INT, floor(ymax * {CELLS_PER_DEG})::INT + 1) u(cy)
+                WHERE floor(xmin * {CELLS_PER_DEG}) <> floor(xmax * {CELLS_PER_DEG})
+                   OR floor(ymin * {CELLS_PER_DEG}) <> floor(ymax * {CELLS_PER_DEG})
+                UNION ALL
+                SELECT landform, g FROM gm
+                WHERE floor(xmin * {CELLS_PER_DEG}) = floor(xmax * {CELLS_PER_DEG})
+                  AND floor(ymin * {CELLS_PER_DEG}) = floor(ymax * {CELLS_PER_DEG}))
+            SELECT landform, g, ST_XMin(g), ST_YMin(g), ST_XMax(g), ST_YMax(g) FROM cut WHERE NOT ST_IsEmpty(g)""",
+                    [batch, batch + CELL_BATCH])
+        con.execute('INSERT INTO gmc_done VALUES (?)', [batch])
+        con.execute('COMMIT')
+        pipeline.log(f'  landform cells: {min(batch + CELL_BATCH, n_rows):,} of {n_rows:,} polygons')
+    con.execute('CREATE TABLE IF NOT EXISTS rockland (did INTEGER, cls VARCHAR, scale VARCHAR, landform VARCHAR, '
+                'km2 DOUBLE)')
+    con.execute('CREATE TABLE IF NOT EXISTS rockland_done (did INTEGER)')
+    todo = con.execute('SELECT did, xmin, ymin, xmax, ymax FROM d WHERE did NOT IN (SELECT did FROM rockland_done) '
+                       'ORDER BY did').fetchall()
+    for n, (did, x0, y0, x1, y1) in enumerate(todo, 1):
+        # The district's landforms first, by its box as constants (a filter, not a join over all of India).
+        con.execute('CREATE OR REPLACE TEMP TABLE f AS SELECT * FROM gmc '
+                    'WHERE xmin <= ? AND xmax >= ? AND ymin <= ? AND ymax >= ?', [x1, x0, y1, y0])
+        con.execute('BEGIN')
+        con.execute(f"""
+            INSERT INTO rockland
+            WITH p AS (SELECT did, cls, scale, g, ST_XMin(g) xmin, ST_YMin(g) ymin, ST_XMax(g) xmax, ST_YMax(g) ymax
+                       FROM pieces WHERE did = ?)
+            SELECT p.did, p.cls, p.scale, f.landform, sum(ST_Area_Spheroid(ST_Intersection(p.g, f.g))) / 1e6
+            FROM p JOIN f ON {bbox_join('p', 'f')} GROUP BY ALL""", [did])
+        con.execute('INSERT INTO rockland_done VALUES (?)', [did])
+        con.execute('COMMIT')
+        if n % 50 == 0 or n == len(todo):
+            pipeline.log(f'  rockland: {n} of {len(todo)} districts')
 
 
 def summaries(con) -> dict:
@@ -229,12 +296,31 @@ def summaries(con) -> dict:
     units = grouped('SELECT did, cls, scale, unit, sum(km2) FROM pieces GROUP BY ALL')
     groups = grouped('SELECT did, cls, scale, grp, sum(km2) FROM pieces GROUP BY ALL')
     land = grouped('SELECT did, landform, km2 FROM land')
+    rockland = grouped('SELECT did, cls, scale, landform, km2 FROM rockland')
     return {
         'ages': {k: top_text(v, TOP_AGES, 'age not given') for k, v in ages.items()},
         'units': {k: top_text(v, TOP_UNITS, 'not named') for k, v in units.items()},
         'groups': {k: top_text([x for x in v if x[0]], TOP_UNITS, '') for k, v in groups.items()},
         'landforms': {k[0]: top_text(v, TOP_LANDFORMS, '') for k, v in land.items()},
+        'rock_landforms': {k: top_text(v, TOP_UNITS, '') for k, v in rockland.items()},
+        'national': national_shares(con),
     }
+
+
+def national_shares(con) -> dict[str, float]:
+    """Each rock class's share of all the ground the layer covers (both scales)."""
+    rows = con.execute('SELECT cls, sum(km2) FROM shapes GROUP BY cls').fetchall()
+    total = sum(km2 for _, km2 in rows)
+    return {cls: km2 / total for cls, km2 in rows}
+
+
+def vs_india(share_pct: float, national: dict[str, float], cls: str) -> float | None:
+    """How many times its share of India the rock class has in this district (2.0: twice as common here). None
+    for water and ground no map covers: a ratio says nothing about them."""
+    nat = national.get(cls, 0)
+    if not nat or gc.CLASSES[cls][1] in ('water', 'none'):
+        return None
+    return round(share_pct / 100 / nat, 1)
 
 
 def feature_rows(con) -> list[tuple]:
@@ -249,16 +335,18 @@ def feature_rows(con) -> list[tuple]:
     for did, dist, dtname, st, stname, cls, scale, km2, dkm2, cover, fill, wkb in rows:
         key = (did, cls, scale)
         label, cover_type = gc.CLASSES[cls]
-        out.append((dist, dtname, st, stname, cls, label, cover_type, scale, round(km2, 2),
-                    round(100 * km2 / dkm2, 2), s['ages'].get(key), s['units'].get(key), s['groups'].get(key),
-                    round(dkm2, 1), round(min(100.0, 100 * cover / dkm2), 1), round(100 * fill / dkm2, 1),
+        share = round(100 * km2 / dkm2, 2)
+        out.append((dist, dtname, st, stname, cls, label, cover_type, scale, round(km2, 2), share,
+                    vs_india(share, s['national'], cls), s['ages'].get(key), s['units'].get(key),
+                    s['groups'].get(key), s['rock_landforms'].get(key), round(dkm2, 1),
+                    round(min(100.0, 100 * cover / dkm2), 1), round(100 * fill / dkm2, 1),
                     s['landforms'].get(did), wkb))
     return out
 
 
 def write_parquet(con, rows: list[tuple], dst: Path) -> None:
     types = ['INTEGER', 'VARCHAR', 'INTEGER', 'VARCHAR', 'VARCHAR', 'VARCHAR', 'VARCHAR', 'VARCHAR', 'DOUBLE',
-             'DOUBLE', 'VARCHAR', 'VARCHAR', 'VARCHAR', 'DOUBLE', 'DOUBLE', 'DOUBLE', 'VARCHAR']
+             'DOUBLE', 'DOUBLE', 'VARCHAR', 'VARCHAR', 'VARCHAR', 'VARCHAR', 'DOUBLE', 'DOUBLE', 'DOUBLE', 'VARCHAR']
     con.execute('CREATE OR REPLACE TEMP TABLE f (' + ', '.join(f'{c} {t}' for c, t in zip(COLUMNS, types))
                 + ', wkb BLOB)')
     con.executemany(f'INSERT INTO f VALUES ({", ".join("?" * (len(COLUMNS) + 1))})', rows)
@@ -267,7 +355,7 @@ def write_parquet(con, rows: list[tuple], dst: Path) -> None:
 
 def bake() -> dict:
     WORK.mkdir(parents=True, exist_ok=True)
-    con = pipeline.make_con(temp_dir=WORK / 'tmp', database=DB)
+    con = pipeline.make_con(temp_dir=WORK / 'tmp', database=DB, memory_limit='24GB')
     overlay(con)
     rows = feature_rows(con)
     OUT.mkdir(parents=True, exist_ok=True)
@@ -321,8 +409,10 @@ def notes(s: dict) -> str:
     return (
         f"The rock at the surface of each district, from the Geological Survey of India's maps: one feature per "
         f"district per rock class ({s['rows']:,} features in {s['districts']:,} districts), with its area, its share "
-        "of the district (share_pct), the ages present, GSI's own wording of the main rock units (main_units) and "
-        "groups, and the district's main landforms from GSI's 1:250,000 geomorphology. Rock and sediment at the "
+        "of the district (share_pct), how many times its share of India that is (vs_india: 40 means the rock is 40 "
+        "times as common here as across India), the ages present, GSI's own wording of the main rock units "
+        "(main_units) and groups, the landforms on that rock in the district (rock_landforms) and the district's "
+        "main landforms (landforms), both from GSI's 1:250,000 geomorphology. Rock and sediment at the "
         "surface as mapped at 1:50,000; nothing about depth. Rock classes (rock, rock_class) are bharatlas's "
         "grouping of GSI's 2,201 rock descriptions (lookup published in the bharatlas repository, "
         "scripts/geology_lithology_classes.csv), not GSI's legend. cover_type: bedrock, cover (alluvium and other "
@@ -341,8 +431,8 @@ def notes(s: dict) -> str:
 
 def level_meta() -> dict:
     return {'label': 'Geology of each district (GSI)', 'unit': 'rock classes by district',
-            'description': ("The rock at the surface of every district: each rock class's area and share, with ages, "
-                            "GSI's rock units and the main landforms. From GSI's 1:50,000 map."),
+            'description': ("The rock at the surface of every district: each rock class's area and share, how unusual "
+                            "it is for India, its ages, GSI's rock units and its landforms. From GSI's 1:50,000 map."),
             'seo_title': 'District Geology of India: rock types by district (GSI)',
             'seo_description': ("Rock types at the surface of every Indian district from GSI's 1:50,000 map: each "
                                 "rock's share, ages and landforms. Download Parquet or shapefile.")}

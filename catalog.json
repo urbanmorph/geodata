@@ -1410,7 +1410,7 @@
     "district_geology": {
       "label": "Geology of each district (GSI)",
       "unit": "rock classes by district",
-      "description": "The rock at the surface of every district: each rock class's area and share, with ages, GSI's rock units and the main landforms. From GSI's 1:50,000 map.",
+      "description": "The rock at the surface of every district: each rock class's area and share, how unusual it is for India, its ages, GSI's rock units and its landforms. From GSI's 1:50,000 map.",
       "seo_title": "District Geology of India: rock types by district (GSI)",
       "seo_description": "Rock types at the surface of every Indian district from GSI's 1:50,000 map: each rock's share, ages and landforms. Download Parquet or shapefile."
     },
@@ -13894,16 +13894,16 @@
       "source": "NGDR",
       "rows": 4870,
       "parquet": {
-        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.88c018e1.parquet",
-        "bytes": 288440322
+        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.1c4c5477.parquet",
+        "bytes": 288484683
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.270d4202.shp.zip",
-        "bytes": 399332648
+        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.55a0ad3a.shp.zip",
+        "bytes": 399409197
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.abe40fee.pmtiles",
-        "bytes": 106040781
+        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.fc004fd3.pmtiles",
+        "bytes": 106805177
       },
       "licence": "CC0-1.0",
       "attribution": {
@@ -13916,7 +13916,7 @@
       "category": "environment",
       "provenance": "curated",
       "fetched_at": "2026-12-07T02:30:59+00:00",
-      "notes": "The rock at the surface of each district, from the Geological Survey of India's maps: one feature per district per rock class (4,870 features in 785 districts), with its area, its share of the district (share_pct), the ages present, GSI's own wording of the main rock units (main_units) and groups, and the district's main landforms from GSI's 1:250,000 geomorphology. Rock and sediment at the surface as mapped at 1:50,000; nothing about depth. Rock classes (rock, rock_class) are bharatlas's grouping of GSI's 2,201 rock descriptions (lookup published in the bharatlas repository, scripts/geology_lithology_classes.csv), not GSI's legend. cover_type: bedrock, cover (alluvium and other loose sediment, or ice) or cap (laterite, a weathering crust). Where the 1:50,000 map has no rock, the 1:2,000,000 map fills the gap in features marked scale 1:2,000,000 (fill_2m_pct of the district; 129 districts, most of Leh and slivers of border districts); its group-named units take the rock the 1:50,000 map shows most inside them. mapped_50k_pct is the district's 1:50,000 cover. Shares total a little under 100% where the district line runs past GSI's coastline or border (Anand, 95%); Lakshadweep has no GSI map at either scale and no features. No whole-layer GeoJSON or KML (too large to open); use Filter & export on the map for a state or district. GSI's mapping spans many decades and sheets, so a unit's name can change at a sheet edge. District lines: lgd_districts (NIC). Licence: CC0, as the GSI layers it is made from (compiled by ramSeraph/indianopenmaps, DataMeet); credit the Geological Survey of India.",
+      "notes": "The rock at the surface of each district, from the Geological Survey of India's maps: one feature per district per rock class (4,870 features in 785 districts), with its area, its share of the district (share_pct), how many times its share of India that is (vs_india: 40 means the rock is 40 times as common here as across India), the ages present, GSI's own wording of the main rock units (main_units) and groups, the landforms on that rock in the district (rock_landforms) and the district's main landforms (landforms), both from GSI's 1:250,000 geomorphology. Rock and sediment at the surface as mapped at 1:50,000; nothing about depth. Rock classes (rock, rock_class) are bharatlas's grouping of GSI's 2,201 rock descriptions (lookup published in the bharatlas repository, scripts/geology_lithology_classes.csv), not GSI's legend. cover_type: bedrock, cover (alluvium and other loose sediment, or ice) or cap (laterite, a weathering crust). Where the 1:50,000 map has no rock, the 1:2,000,000 map fills the gap in features marked scale 1:2,000,000 (fill_2m_pct of the district; 129 districts, most of Leh and slivers of border districts); its group-named units take the rock the 1:50,000 map shows most inside them. mapped_50k_pct is the district's 1:50,000 cover. Shares total a little under 100% where the district line runs past GSI's coastline or border (Anand, 95%); Lakshadweep has no GSI map at either scale and no features. No whole-layer GeoJSON or KML (too large to open); use Filter & export on the map for a state or district. GSI's mapping spans many decades and sheets, so a unit's name can change at a sheet edge. District lines: lgd_districts (NIC). Licence: CC0, as the GSI layers it is made from (compiled by ramSeraph/indianopenmaps, DataMeet); credit the Geological Survey of India.",
       "requested_by": {
         "name": "Ashwin Mahesh"
       },

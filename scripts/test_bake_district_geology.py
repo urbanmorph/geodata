@@ -85,6 +85,8 @@ def test_one_feature_per_class_with_1to2m_fill_where_1to50k_has_no_rock(world):
         assert r['mapped_50k_pct'] == pytest.approx(50, abs=0.5)
         assert r['fill_2m_pct'] == pytest.approx(50, abs=0.5)
         assert r['landforms'] == 'Pediment Pediplain Complex 100%'
+        assert r['rock_landforms'] == 'Pediment Pediplain Complex 100%'
+        assert r['vs_india'] == pytest.approx(1.0)   # the only district is all of "India" here
         assert r['district_km2'] == pytest.approx(r['area_km2'] * 100 / r['share_pct'], rel=1e-3)
 
 
@@ -123,6 +125,14 @@ def test_formats_over_the_publishing_limit_are_left_out_of_the_summary():
     out = bdg.published(files)
     assert set(out['names']) == set(out['sizes']) == {'parquet', 'pmtiles'}
     assert out['held_back'] == ['geojson', 'kml']
+
+
+def test_vs_india_is_the_district_share_over_the_national_share():
+    assert bdg.vs_india(30.0, {'basalt': 0.15}, 'basalt') == 2.0
+    assert bdg.vs_india(30.0, {'basalt': 0.0}, 'basalt') is None
+    assert bdg.vs_india(30.0, {'water': 0.01}, 'water') is None
+    assert bdg.vs_india(30.0, {'not_mapped': 0.01}, 'not_mapped') is None
+    assert bdg.vs_india(1.0, {'ice': 0.001}, 'ice') == 10.0
 
 
 def test_every_tile_field_is_a_column():
