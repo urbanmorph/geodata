@@ -1406,6 +1406,25 @@
       "label": "Maharashtra industrial incentive zones",
       "unit": "talukas",
       "description": "Maharashtra's classification of talukas for industrial incentives (Package Scheme of Incentives 2019, Annexure I): groups A (most developed) to D+ (least), and No Industry Districts, where incentives are highest."
+    },
+    "district_geology": {
+      "label": "Geology of each district (GSI)",
+      "unit": "rock classes by district",
+      "description": "The rock at the surface of every district: each rock class's area and share, how unusual it is for India, its ages, GSI's rock units and its landforms. From GSI's 1:50,000 map.",
+      "seo_title": "District Geology of India: rock types by district (GSI)",
+      "seo_description": "Rock types at the surface of every Indian district from GSI's 1:50,000 map: each rock's share, ages and landforms. Download Parquet or shapefile."
+    },
+    "gsi_geomorphology_250k": {
+      "label": "Geomorphology 1:250k (GSI)",
+      "unit": "landform polygons",
+      "description": "Landforms mapped at 1:250,000 by the Geological Survey of India, all India: 51 kinds, from pediplains, plateaus and dissected hills to flood plains, dunes, deltas and glaciers, each with GSI's fuller description."
+    },
+    "geoheritage_sites": {
+      "label": "Geo-heritage sites (GSI)",
+      "unit": "sites",
+      "description": "India's National Geological Monuments and GSI geo-heritage sites: what each shows, its rock and landform, and the mining or forest mapped around it.",
+      "seo_title": "National Geological Monuments of India: map of geo-heritage sites",
+      "seo_description": "Map of India's National Geological Monuments and GSI geo-heritage sites with district, rock, landform and nearby mines. Download Parquet, GeoJSON, KML."
     }
   },
   "level_order": [
@@ -1598,7 +1617,10 @@
     "dajgua_villages",
     "asi_monuments",
     "landslide_districts",
-    "mh_industrial_zones"
+    "mh_industrial_zones",
+    "district_geology",
+    "gsi_geomorphology_250k",
+    "geoheritage_sites"
   ],
   "layers": [
     {
@@ -13873,6 +13895,138 @@
         "talukas",
         "industry"
       ]
+    },
+    {
+      "id": "district_geology",
+      "level": "district_geology",
+      "source": "NGDR",
+      "rows": 4870,
+      "parquet": {
+        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.1c4c5477.parquet",
+        "bytes": 288484683
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.55a0ad3a.shp.zip",
+        "bytes": 399409197
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.fc004fd3.pmtiles",
+        "bytes": 106805177
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Geological Survey of India (NGDR / Bhukosh)",
+          "url": "https://bhukosh.gsi.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "environment",
+      "provenance": "curated",
+      "fetched_at": "2026-12-07T02:30:59+00:00",
+      "notes": "The rock at the surface of each district, from the Geological Survey of India's maps: one feature per district per rock class (4,870 features in 785 districts), with its area, its share of the district (share_pct), how many times its share of India that is (vs_india: 40 means the rock is 40 times as common here as across India), the ages present, GSI's own wording of the main rock units (main_units) and groups, the landforms on that rock in the district (rock_landforms) and the district's main landforms (landforms), both from GSI's 1:250,000 geomorphology. Rock and sediment at the surface as mapped at 1:50,000; nothing about depth. Rock classes (rock, rock_class) are bharatlas's grouping of GSI's 2,201 rock descriptions (lookup published in the bharatlas repository, scripts/geology_lithology_classes.csv), not GSI's legend. cover_type: bedrock, cover (alluvium and other loose sediment, or ice) or cap (laterite, a weathering crust). Where the 1:50,000 map has no rock, the 1:2,000,000 map fills the gap in features marked scale 1:2,000,000 (fill_2m_pct of the district; 129 districts, most of Leh and slivers of border districts); its group-named units take the rock the 1:50,000 map shows most inside them. mapped_50k_pct is the district's 1:50,000 cover. Shares total a little under 100% where the district line runs past GSI's coastline or border (Anand, 95%); Lakshadweep has no GSI map at either scale and no features. No whole-layer GeoJSON or KML (too large to open); use Filter & export on the map for a state or district. GSI's mapping spans many decades and sheets, so a unit's name can change at a sheet edge. District lines: lgd_districts (NIC). Licence: CC0, as the GSI layers it is made from (compiled by ramSeraph/indianopenmaps, DataMeet); credit the Geological Survey of India.",
+      "requested_by": {
+        "name": "Ashwin Mahesh"
+      },
+      "source_check": {
+        "method": "manual",
+        "url": "https://github.com/ramSeraph/indian_land_features/releases/download/geology/NGDR_Lithology_50k.parquet",
+        "reason": "derived from gsi_lithology_50k, gsi_geology_2m and gsi_geomorphology_250k; rebake when they change"
+      },
+      "refresh": {
+        "class": "slow",
+        "check": "weekly",
+        "rebuild": "on_change",
+        "release": "on_rebuild",
+        "audit": "row count within 2% of the previous version; every district drawn by lgd_districts present; shares per district sum to at most 100",
+        "audited_at": null,
+        "next_due": null
+      }
+    },
+    {
+      "id": "gsi_geomorphology_250k",
+      "level": "gsi_geomorphology_250k",
+      "source": "NGDR",
+      "rows": 489593,
+      "parquet": {
+        "url": "https://data.bharatlas.com/environment/gsi-geomorphology-250k/NGDR_Geomorphology_250k.c9dd38eb.parquet",
+        "upstream_url": "https://github.com/ramSeraph/indian_land_features/releases/download/geomorphology/NGDR_Geomorphology_250k.parquet",
+        "bytes": 1241557280
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/environment/gsi-geomorphology-250k/NGDR_Geomorphology_250k.42003f4e.pmtiles",
+        "bytes": 439635153
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Geological Survey of India (NGDR / Bhukosh)",
+          "url": "https://bhukosh.gsi.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "environment",
+      "provenance": "curated",
+      "notes": "Pre-baked parquet + pmtiles compiled by ramSeraph/indianopenmaps (DataMeet community) from Geological Survey of India (NGDR / Bhukosh). The publisher states no open licence; republished with credit under bharatlas.com/about#sources-and-licensing (CC0 1.0 from the compiler). Parquet and map tiles only: a whole-layer GeoJSON would be tens of GB; use Filter & export on the map, or the API, to download an area.",
+      "geojson": null,
+      "kml": null,
+      "shapefile": null,
+      "fetched_at": "2026-12-07T03:55:58+00:00"
+    },
+    {
+      "id": "geoheritage_sites",
+      "level": "geoheritage_sites",
+      "source": "GSI",
+      "rows": 37,
+      "parquet": {
+        "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.7103c5a7.parquet",
+        "bytes": 16940
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.0c6e6013.geojson",
+        "bytes": 46013
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.87224bcb.kml",
+        "bytes": 79974
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.da8cd353.shp.zip",
+        "bytes": 9988
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.70937e70.pmtiles",
+        "bytes": 6057
+      },
+      "licence": "CC-BY-4.0",
+      "attribution": {
+        "primary": {
+          "name": "Geological Survey of India, Ministry of Mines",
+          "url": "https://www.gsi.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "environment",
+      "provenance": "curated",
+      "fetched_at": "2026-12-07T08:00:27+00:00",
+      "notes": "India's National Geological Monuments (35) and the GSI geo-heritage sites on UNESCO's Tentative List that are not among them, one point each: what the site shows (what), the year it was declared, whether it is on UNESCO's Tentative List (27 Aug 2025), its district, the rock and landform at the point from GSI's 1:50,000 and 1:250,000 maps (rock, gsi_rock, landform), and that rock's share of the district and how unusual it is for India (rock_share_pct, rock_vs_india, as in district_geology). A point a little off the site, or a feature smaller than the map shows (a laterite cap, a gneiss hillock), can miss the rock the site is known for: rocks_1km lists GSI's rocks within 1 km with their shares. Around each site (around), recomputed on every rebuild: the nearest mine or adit mapped in OpenStreetMap and how many lie within 5 km, GSI mineral deposits and coal blocks within 5 km, and whether the point is inside recorded forest (FSI). OpenStreetMap maps few mines and no quarry layer is used, so 'none mapped' does not mean none there. GSI has identified about 92 geo-heritage sites (PIB, 2023) but publishes no list of them; this layer holds the ones a public list names. The list: the Ministry of Mines' state-wise list of 2016 (data.gov.in), Wikipedia's list of National Geological Monuments for the three rows that list shows as NA and the sites declared since, and PIB for the UNESCO sites. Points are from Wikidata (CC0); location says whether a point is the site itself or only the village, town or block named (Siwalik Fossil Park, Maradihalli and Varkala are placed at the village or town). Licence: CC-BY-4.0; credit the Ministry of Mines and the Geological Survey of India; the around column uses OpenStreetMap (ODbL, \u00a9 OpenStreetMap contributors).",
+      "requested_by": {
+        "name": "Ashwin Mahesh"
+      },
+      "source_check": {
+        "method": "manual",
+        "url": "https://www.data.gov.in/resource/f88f1c28-d16c-4aa0-ba28-7b92da4542b4",
+        "reason": "a reviewed list: re-read data.gov.in, PIB and Wikipedia for new declarations; the around column changes with osm_mines_caves, gsi_mineral_deposits, gsi_coal_blocks and fsi_recorded_forest_area"
+      },
+      "refresh": {
+        "class": "regular",
+        "check": "weekly",
+        "rebuild": "monthly_if_changed",
+        "release": "on_rebuild",
+        "audit": "every row of the data.gov.in list is a site; every site in a district",
+        "audited_at": null,
+        "next_due": null
+      }
     }
   ],
   "state_extracts": [],

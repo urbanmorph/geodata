@@ -161,11 +161,12 @@ EXPECT = {
     'bhuvan_gw_prospect_structures': ('water', 'Bhuvan', 'Bhuvan_Groundwater_Prospects_STRU'),
     'bhuvan_lineaments_50k': ('environment', 'Bhuvan', 'Bhuvan_Lineament_50k_0506'),
     'gsi_lithology_50k': ('environment', 'NGDR', 'NGDR_Lithology_50k'),
+    'gsi_geomorphology_250k': ('environment', 'NGDR', 'NGDR_Geomorphology_250k'),
     'bhuvan_geomorphology_50k': ('environment', 'Bhuvan', 'Bhuvan_Geomorphology_50k_0506'),
 }
 
 
-PARQUET_AND_TILES_ONLY = {'gsi_lithology_50k', 'bhuvan_geomorphology_50k'}
+PARQUET_AND_TILES_ONLY = {'gsi_lithology_50k', 'gsi_geomorphology_250k', 'bhuvan_geomorphology_50k'}
 
 
 def test_big_polygon_layers_skip_whole_layer_downloads_and_say_so(tmp_path, monkeypatch):

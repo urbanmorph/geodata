@@ -9,6 +9,7 @@ compiler's CC0 applies, crediting DataMeet, ramSeraph and the publisher.
   bhuvan_gw_prospect_structures    structures (faults, dykes, lineaments) on the RGNDWM groundwater prospect maps
   bhuvan_lineaments_50k            NRSC lineaments 1:50k (2005-06)
   gsi_lithology_50k                GSI lithology 1:50k
+  gsi_geomorphology_250k           GSI geomorphology 1:250k
   bhuvan_geomorphology_50k         NRSC geomorphology 1:50k (2005-06)
 
 Not ingested (see SKIPPED): parquet over 2 GB does not fit the one-file-per-
@@ -157,6 +158,14 @@ DATASETS: list[ir.Dataset] = [
         ' lithology_gcs_ngdr11); bharatlas keeps one copy, the ngdr1 rows: 360,622 rock units.'
         ' Nothing else is changed.')),
     parquet_and_tiles_only(ir.republished(
+        'gsi_geomorphology_250k', 'Geomorphology 1:250k (GSI)', 'environment', 'NGDR',
+        'indian_land_features/geomorphology', 'NGDR_Geomorphology_250k',
+        ('Landforms mapped at 1:250,000 by the Geological Survey of India, all India: 51 kinds, from '
+         'pediplains, plateaus and dissected hills to flood plains, dunes, deltas and glaciers, each with '
+         "GSI's fuller description."),
+        'landform polygons', 'https://bhukosh.gsi.gov.in/', 'Geological Survey of India (NGDR / Bhukosh)',
+        'legend_sho', 'environment/gsi-geomorphology-250k')),
+    parquet_and_tiles_only(ir.republished(
         'bhuvan_geomorphology_50k', 'Geomorphology 1:50k (Bhuvan 2005-06)', 'environment', 'Bhuvan',
         'indian_land_features/geomorphology', 'Bhuvan_Geomorphology_50k_0506',
         ('Landforms mapped at 1:50,000 by NRSC in the 2005-06 national geomorphology mapping, in '
@@ -174,6 +183,7 @@ TILES: dict[str, tuple[list[str], bool]] = {
     'bhuvan_lineaments_50k': (['Des', 'Level1', 'Level2', 'Magnitude', 'st_code'], False),
     'gsi_lithology_50k': (['lithologic', 'age', 'supergroup', 'group_name', 'formation', 'stratigraphy_new',
                            'toposheet_'], True),
+    'gsi_geomorphology_250k': (['legend_sho', 'descriptio'], True),
     'bhuvan_geomorphology_50k': (['Des', 'Level1', 'Level2', 'Level3', 'st_code'], True),
 }
 
@@ -334,6 +344,7 @@ def tippecanoe_args(src: Path, out: Path, layer: str, fields: list[str], polygon
 # class column (a popup field), kept as the overview's only attribute.
 OVERVIEW: dict[str, str] = {
     'gsi_lithology_50k': 'lithologic',
+    'gsi_geomorphology_250k': 'legend_sho',
     'bhuvan_geomorphology_50k': 'Des',
 }
 # z9 is the first zoom whose lithology tiles kept every 1:50k polygon at all

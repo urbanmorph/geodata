@@ -399,13 +399,14 @@ def slug(value: str) -> str:
 # ── DuckDB ───────────────────────────────────────────────────────────────────
 
 def make_con(temp_dir: Path | None = None, memory_limit: str | None = None, threads: int | None = None,
-             ordered: bool = True):
+             ordered: bool = True, database: Path | None = None):
     """A DuckDB connection with spatial loaded and GDAL kept in lon,lat order;
     for big layers, a spill folder, a memory limit, a thread count and
     `ordered=False` (lets order-free COPYs stream), and no progress bar
-    (it floods a redirected log)."""
+    (it floods a redirected log); `database` keeps the tables in a file, so a
+    restarted bake finds the steps it finished."""
     import duckdb
-    con = duckdb.connect()
+    con = duckdb.connect(str(database) if database else ':memory:')
     con.execute('INSTALL spatial; LOAD spatial')
     # GDAL writes EPSG:4326-tagged geometry as lat,lon unless told otherwise,
     # which put every city ward layer's downloads in the wrong place.

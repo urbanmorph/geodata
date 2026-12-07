@@ -57,6 +57,8 @@
     "gsi_critical_minerals",
     "gsi_lineaments_250k",
     "gsi_lithology_50k",
+    "gsi_geomorphology_250k",
+    "district_geology",
     "gsi_drilling_boreholes",
     "gsi_hydrocarbon_blocks",
     "gsi_mineral_deposits",
@@ -183,7 +185,8 @@
     "smart_cities",
     "hriday_cities",
     "minority_blocks",
-    "minority_towns"
+    "minority_towns",
+    "geoheritage_sites"
    ],
    "sha256": "794528c6a32560fbb1a714c78d907bb4c3aab31340f0437c92a15505f1f9c5e4"
   },
@@ -654,6 +657,7 @@
     "cadastrals_puducherry_coastal",
     "crz2019_lines",
     "crz2019_zones",
+    "district_geology",
     "fsi_beats",
     "fsi_circles",
     "fsi_divisions",
@@ -662,6 +666,7 @@
     "gsi_coal_blocks",
     "gsi_critical_minerals",
     "gsi_geology_2m",
+    "gsi_geomorphology_250k",
     "gsi_landslide_inventory",
     "gsi_lineaments_250k",
     "gsi_lithology_50k",
@@ -1826,7 +1831,8 @@
    "verdict": "ok",
    "seen_at": "2026-11-30",
    "layers": [
-    "asi_monuments"
+    "asi_monuments",
+    "geoheritage_sites"
    ]
   }
  ]

@@ -3644,5 +3644,24 @@
       "talukas",
       "industry"
     ]
+  },
+  {
+    "id": "gsi_geomorphology_250k",
+    "name": "Geomorphology 1:250k (GSI)",
+    "level": "gsi_geomorphology_250k",
+    "category": "environment",
+    "source": "NGDR",
+    "description": "Landforms mapped at 1:250,000 by the Geological Survey of India, all India: 51 kinds, from pediplains, plateaus and dissected hills to flood plains, dunes, deltas and glaciers, each with GSI's fuller description.",
+    "unit": "landform polygons",
+    "features": 489593,
+    "license": "CC0-1.0",
+    "r2_prefix": "environment/gsi-geomorphology-250k",
+    "parquet_file": "NGDR_Geomorphology_250k.c9dd38eb.parquet",
+    "parquet_bytes": 1241557280,
+    "pmtiles_file": "NGDR_Geomorphology_250k.42003f4e.pmtiles",
+    "pmtiles_bytes": 439635153,
+    "source_url": "https://bhukosh.gsi.gov.in/",
+    "source_org": "Geological Survey of India (NGDR / Bhukosh)",
+    "notes": "Pre-baked parquet + pmtiles compiled by ramSeraph/indianopenmaps (DataMeet community) from Geological Survey of India (NGDR / Bhukosh). The publisher states no open licence; republished with credit under bharatlas.com/about#sources-and-licensing (CC0 1.0 from the compiler). Parquet and map tiles only: a whole-layer GeoJSON would be tens of GB; use Filter & export on the map, or the API, to download an area."
   }
 ]

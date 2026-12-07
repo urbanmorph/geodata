@@ -404,6 +404,15 @@ def test_make_con_keeps_lon_lat_and_takes_spill_settings(tmp_path):
     assert con.execute("SELECT current_setting('preserve_insertion_order')").fetchone()[0] is False
 
 
+def test_make_con_can_keep_its_tables_in_a_file(tmp_path):
+    db = tmp_path / 'steps.duckdb'
+    con = pipeline.make_con(database=db)
+    con.execute('CREATE TABLE t AS SELECT ST_Point(77.5, 13.0) AS g')
+    con.close()
+    again = pipeline.make_con(database=db)
+    assert again.execute('SELECT ST_X(g) FROM t').fetchone()[0] == 77.5
+
+
 def test_no_script_hand_rolls_a_spatial_connection():
     """pipeline.make_con is the one place that loads spatial and sets lon,lat order."""
     offenders = [p.name for p in HERE.glob('*.py') if not p.name.startswith('test_') and p.name != 'pipeline.py'

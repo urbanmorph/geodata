@@ -21,7 +21,8 @@
   "layers": {
     "below": [
       "seismic_zones", "ngdr_earthquakes", "gem_active_faults", "subsidence_megacities", "osm_mines_caves",
-      "gsi_geology_2m", "gsi_lithology_50k", "gsi_lineaments_250k", "bhuvan_lineaments_50k", "bhuvan_geomorphology_50k",
+      "district_geology", "gsi_geology_2m", "gsi_lithology_50k", "gsi_geomorphology_250k", "gsi_lineaments_250k",
+      "bhuvan_lineaments_50k", "bhuvan_geomorphology_50k",
       "gsi_coal_blocks", "gsi_critical_minerals", "gsi_mineral_deposits", "gsi_hydrocarbon_blocks", "gsi_drilling_boreholes",
       "gsi_geothermal_springs", "cgwb_aquifers", "cgwb_gw_extraction", "mi6_wells_districts", "gw_quality_premonsoon",
       "gw_quality_postmonsoon", "bhuvan_gw_prospects", "bhuvan_gw_prospect_structures", "atal_bhujal_wells",
