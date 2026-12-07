@@ -30,7 +30,7 @@ import { isNotCounted } from './usage';
 const PROTOCOL_VERSION = '2025-06-18';
 const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 // The same version as the npm package (mcp/version.test.js holds them equal).
-const SERVER_INFO = { name: 'bharatlas', title: "bharatlas: India's open geo data", version: '1.8.0' };
+const SERVER_INFO = { name: 'bharatlas', title: "bharatlas: India's open geo data", version: '1.9.0' };
 const MAX_BODY = 64 * 1024;
 
 export const instructions = (pointProfiles: boolean) => `bharatlas MCP server (hosted; it reads, and sends nothing but feedback the user asks for). India's open geo data: curated layers (state to village boundaries, city wards, forests, hospitals, highways, rivers, canals, groundwater, agro-climatic zones, floods, seismic zones) plus community submissions.

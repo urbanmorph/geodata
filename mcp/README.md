@@ -7,7 +7,7 @@ Ask questions about India's geo data in natural language. This MCP server connec
 
 ## Install
 
-No install needed for the ten read tools: they also run hosted at `https://bharatlas.com/mcp` (Streamable HTTP, read-only), e.g. `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`, and the hosted server also has `layer_feedback`. Install this package for all 19 tools of version 1.8.0, including collect authoring; `layer_feedback` comes to the package in its next release.
+No install needed for the ten read tools: they also run hosted at `https://bharatlas.com/mcp` (Streamable HTTP, read-only), e.g. `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`, and the hosted server also has `layer_feedback`. Install this package for all 20 tools, including collect authoring.
 
 Add to your MCP client config:
 
@@ -44,7 +44,7 @@ Add to your MCP client config:
 | **get_layer_detail** | Download URLs for the formats a layer has (parquet and pmtiles always; geojson, kml and shapefile for most), its attribution, licence and dated versions to cite |
 | **list_categories** | Browse themes with layer counts |
 | **list_submissions** | Community-contributed layers under open licenses |
-| **layer_feedback** | Hosted server now; this package from its next release. The user's own feedback on a layer: useful, or a problem with an optional point. The assistant may ask once after answering from a layer, and sends only what the user says |
+| **layer_feedback** | Hosted server and this package (1.9.0). The user's own feedback on a layer: useful, or a problem with an optional point. The assistant may ask once after answering from a layer, and sends only what the user says |
 
 ### Point profiles
 
