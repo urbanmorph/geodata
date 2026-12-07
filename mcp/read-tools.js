@@ -65,9 +65,9 @@ Column naming conventions (vary by source):
 
 /** The lookup tools' advice on sections and layers. */
 const NARROW = (tool, examples) =>
-  `For a narrow question pass sections (or layers) so ${tool} reads only those: one section takes about 0.1 to 0.3 s, against up to 3 s for everything, and the answer is only what was asked (${examples}). ` +
-  "For a broad one ('what is at this point?', a site screening) pass neither and it reads everything. " +
-  "list_layers and get_layer_detail say which section reads a layer (lookups); an unknown section, or a layer the tool does not read, is an error naming the valid ones.";
+  `With sections (or layers) ${tool} reads only those: one section takes about 0.1 to 0.3 s, against up to 3 s for everything, and the answer is only what was asked (${examples}). ` +
+  "With neither ('what is at this point?', a site screening) it reads everything. " +
+  "An unknown section, or a layer the tool does not read, is an error naming the valid ones.";
 
 /** The sections and layers arguments of a lookup tool. */
 const lookupFilterArgs = (sections, layerExamples) => ({
@@ -88,9 +88,9 @@ export const READ_TOOLS = [
     name: "list_layers",
     title: "List layers",
     description:
-      "List available geo layers. Use to discover what data bharatlas has. " +
+      "List the geo layers bharatlas has. " +
       "Returns layer IDs, names, row counts, categories, realm (below, ground or air) and, for the layers the point lookups read, " +
-      "`lookups` ({ground: section, surface: section}: the section of ground_at or surface_at that reads the layer). " +
+      "`lookups` ({ground: section, surface: section}: which section of the point lookups reads the layer). " +
       "Filter by category (boundaries, city-wards, environment, water, agriculture, transport, etc.), " +
       "realm, admin level (state, district, block, village, etc.), source, or text search.",
     inputSchema: {
@@ -127,8 +127,7 @@ export const READ_TOOLS = [
     title: "Get layer columns",
     description:
       "Get column names, types, and values for a layer (all of them for a column with at most 20; distinct_count; up to 50 values with row counts). " +
-      "Use BEFORE querying to discover what columns exist and what values they contain. " +
-      "Essential for knowing the right column names for filters.",
+      "Shows the exact column names and values that filters must match.",
     inputSchema: {
       type: "object",
       properties: {
@@ -147,7 +146,6 @@ export const READ_TOOLS = [
       "Query a layer's data with filters and grouping. Reads the parquet file at runtime. " +
       "Supports: select specific columns, filter by column values, group by a column to get counts, " +
       "and sum numeric columns per group (e.g. roll block areas up to district totals). " +
-      "Use get_layer_schema first to discover column names. " +
       "Examples: 'airports in Karnataka' -> where: {state: 'Karnataka'}, " +
       "'forest types' -> group_by: 'type', " +
       "'health facilities in Bihar' -> where: {state: 'BIHAR'}, select: ['name', 'type'].",
@@ -175,7 +173,7 @@ export const READ_TOOLS = [
         sum: {
           type: "array",
           items: { type: "string" },
-          description: "Numeric columns to total per group (requires group_by). Adds {sums: {group: {col: total}}}. Use this to roll finer units up, e.g. block-level areas to district totals. Shares/percentages are not additive: sum the area columns and recompute shares.",
+          description: "Numeric columns to total per group (requires group_by). Adds {sums: {group: {col: total}}}. Rolls finer units up, e.g. block-level areas to district totals. Shares/percentages are not additive: sum the area columns and recompute shares.",
         },
         limit: { type: "number", description: "Max rows (default 100, max 1000)" },
         include_centroid: {
@@ -273,7 +271,7 @@ export const READ_TOOLS = [
       "hazards (seismic zone, landslides, cyclone tracks, coastal regulation zone); forests and protected areas with the nearest one; " +
       "the nearest highway, railway and metro station, airport (one with an IATA code) and bus stop; the nearest hospital (three sources) and school, and places within 1 km; " +
       "the nearest power line, power plant and water-supply facility; distance to India's outline. Returns a one-line `summary` and `sections`, " +
-      "each with its credit, licence, scale, vintage and status; for the air above the point, `air` points to the mugilu MCP's conditions_at. " +
+      "each with its credit, licence, scale, vintage and status; " +
       "A point in no state and 5 km or more from India's outline: the summary opens with \"This point is outside India\" (on land) or \"At sea\". " +
       "Example: 'what is around this plot in Kolkata?' -> lat: 22.57, lng: 88.36. " +
       NARROW("surface_at", "'which ward is this?' -> sections: [\"place\"]; 'nearest railway station' -> layers: [\"ir_stations\"]; 'how high is it?' -> layers: [\"dem\"]"),
@@ -299,7 +297,7 @@ export const READ_TOOLS = [
     title: "Get layer details",
     description:
       "Get full metadata for a single layer: download URLs (parquet, pmtiles, geojson, kml, shapefile), " +
-      "attribution, license, feature count, level metadata, realm (below, ground or air), `lookups` (the section of ground_at or surface_at that reads it, if any), " +
+      "attribution, license, feature count, level metadata, realm (below, ground or air), `lookups` (which section of the point lookups reads it, if any), " +
       "and versions (the dated releases to cite).",
     inputSchema: {
       type: "object",
@@ -351,14 +349,11 @@ export const FEEDBACK_TOOL = {
   title: "Send feedback on a layer",
   description:
     "Send the user's own feedback on a layer to the people who keep it: that it was useful, or a problem with it " +
-    "(a boundary drawn wrong, a renamed ward, data out of date). When you have answered from a layer, you may ask the " +
-    "user once: \"Was this layer useful, or did anything look wrong?\" Call this tool only if the user says so, with " +
-    "their words as the note. Never send feedback on your own, never for every layer you read, and never more than " +
-    "once per layer in a conversation.",
+    "(a boundary drawn wrong, a renamed ward, data out of date), in the user's own words.",
   inputSchema: {
     type: "object",
     properties: {
-      layer_id: { type: "string", description: "The layer the feedback is about (from list_layers or list_submissions; a community layer is c_<id>)" },
+      layer_id: { type: "string", description: "The layer the feedback is about (a layer id; a community layer is c_<id>)" },
       kind: { type: "string", enum: ["useful", "problem"], description: "useful: the layer helped; problem: something is wrong with it" },
       note: { type: "string", description: `For a problem: what is wrong, in the user's words (required, at most ${NOTE_MAX} characters)` },
       lat: { type: "number", description: "Optional: latitude of the place the problem is at" },

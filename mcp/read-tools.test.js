@@ -159,14 +159,14 @@ test("ground_at and surface_at pass sections and layers, as arrays or comma list
   assert.throws(() => readToolRequest("surface_at", { lat: 1, lng: 2, sections: [1] }), /sections must be a list/);
 });
 
-test("the lookup tools tell agents to narrow a narrow question and read everything for a broad one", async () => {
+test("the lookup tools say sections narrow the read and none reads everything", async () => {
   const { READ_TOOLS } = await import("./read-tools.js");
   for (const name of ["ground_at", "surface_at"]) {
     const t = READ_TOOLS.find((x) => x.name === name);
     assert.ok(t.inputSchema.properties.sections, name);
     assert.ok(t.inputSchema.properties.layers, name);
-    assert.match(t.description, /narrow question.*sections/i, name);
-    assert.match(t.description, /broad/i, name);
+    assert.match(t.description, /With sections \(or layers\) \w+ reads only those/, name);
+    assert.match(t.description, /With neither .* reads everything/, name);
   }
   assert.deepEqual(READ_TOOLS.find((x) => x.name === "ground_at").inputSchema.properties.sections.items.enum,
     ["seismic", "geology", "resources", "groundwater", "soil", "subsidence", "underground", "watershed"]);
@@ -277,15 +277,16 @@ test("list_layers keeps a supported layer's credit", () => {
 
 // layer_feedback (owner, 2026-12-05): users judge the layers, through their assistant too. The model may ask
 // once after answering from a layer, and sends only what the user says, in their words; never on its own.
-test("layer_feedback is offered beside the read tools, and says when (not) to call it", async () => {
-  const { toolsFor, FEEDBACK_TOOL } = await import("./read-tools.js");
+test("layer_feedback is offered beside the read tools, and the instructions say when (not) to call it", async () => {
+  const { toolsFor, FEEDBACK_TOOL, instructionsCore } = await import("./read-tools.js");
   assert.deepEqual(toolsFor(false).map((t) => t.name).slice(-1), ["layer_feedback"]);
   assert.equal(FEEDBACK_TOOL.annotations.readOnlyHint, false);
-  const d = FEEDBACK_TOOL.description;
+  assert.match(FEEDBACK_TOOL.description, /in the user's own words/);
+  const d = instructionsCore(false);   // the when-to-call guidance lives here, not in the tool description
   assert.match(d, /Was this layer useful, or did anything look wrong\?/);
   assert.match(d, /only if the user says so/i);
   assert.match(d, /their words as the note/i);
-  assert.match(d, /never send feedback on your own/i);
+  assert.match(d, /never on your own/i);
   assert.match(d, /never for every layer/i);
   assert.match(d, /more than once per layer/i);
   assert.deepEqual(FEEDBACK_TOOL.inputSchema.required, ["layer_id", "kind"]);
@@ -329,4 +330,22 @@ test("every hosted tool has a title and all four hints", async () => {
   }
   const titles = toolsFor(true).map((t) => t.title);
   assert.equal(new Set(titles).size, titles.length, "titles are distinct");
+});
+
+// Claude directory policy (2026-12-07): tool descriptions say what the tool does; no instructions to the model,
+// no other tools, no other servers. That guidance lives in the server instructions.
+test("tool descriptions describe the tool only", async () => {
+  const { toolsFor, instructionsCore } = await import("./read-tools.js");
+  const tools = toolsFor(true);
+  const names = tools.map((t) => t.name).filter((n) => n.includes("_"));   // "nearby", "locate" are also plain words
+  for (const t of tools) {
+    const text = [t.description, ...Object.values(t.inputSchema.properties || {}).map((p) => p.description || "")].join(" ");
+    for (const other of names.filter((n) => n !== t.name)) assert.ok(!text.includes(other), `${t.name} names ${other}`);
+    assert.ok(!/mugilu|conditions_at/i.test(text), `${t.name} names another server`);
+    assert.ok(!/\b(Use|Call|Never|Always|Prefer|you may|ask the user)\b/.test(text), `${t.name} instructs the model`);
+  }
+  const core = instructionsCore(true);
+  for (const guidance of [/get_layer_schema BEFORE query_layer/, /Call layer_feedback only if the user says so/, /mugilu/, /lookups/]) {
+    assert.match(core, guidance, "the guidance stays in the server instructions");
+  }
 });
