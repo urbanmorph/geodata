@@ -1406,6 +1406,18 @@
       "label": "Maharashtra industrial incentive zones",
       "unit": "talukas",
       "description": "Maharashtra's classification of talukas for industrial incentives (Package Scheme of Incentives 2019, Annexure I): groups A (most developed) to D+ (least), and No Industry Districts, where incentives are highest."
+    },
+    "district_geology": {
+      "label": "Geology of each district (GSI)",
+      "unit": "rock classes by district",
+      "description": "The rock at the surface of every district: each rock class's area and share, with ages, GSI's rock units and the main landforms. From GSI's 1:50,000 map.",
+      "seo_title": "District Geology of India: rock types by district (GSI)",
+      "seo_description": "Rock types at the surface of every Indian district from GSI's 1:50,000 map: each rock's share, ages and landforms. Download Parquet or shapefile."
+    },
+    "gsi_geomorphology_250k": {
+      "label": "Geomorphology 1:250k (GSI)",
+      "unit": "landform polygons",
+      "description": "Landforms mapped at 1:250,000 by the Geological Survey of India, all India: 51 kinds, from pediplains, plateaus and dissected hills to flood plains, dunes, deltas and glaciers, each with GSI's fuller description."
     }
   },
   "level_order": [
@@ -1598,7 +1610,9 @@
     "dajgua_villages",
     "asi_monuments",
     "landslide_districts",
-    "mh_industrial_zones"
+    "mh_industrial_zones",
+    "district_geology",
+    "gsi_geomorphology_250k"
   ],
   "layers": [
     {
@@ -13873,6 +13887,83 @@
         "talukas",
         "industry"
       ]
+    },
+    {
+      "id": "district_geology",
+      "level": "district_geology",
+      "source": "NGDR",
+      "rows": 4870,
+      "parquet": {
+        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.88c018e1.parquet",
+        "bytes": 288440322
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.270d4202.shp.zip",
+        "bytes": 399332648
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.abe40fee.pmtiles",
+        "bytes": 106040781
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Geological Survey of India (NGDR / Bhukosh)",
+          "url": "https://bhukosh.gsi.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "environment",
+      "provenance": "curated",
+      "fetched_at": "2026-12-07T02:30:59+00:00",
+      "notes": "The rock at the surface of each district, from the Geological Survey of India's maps: one feature per district per rock class (4,870 features in 785 districts), with its area, its share of the district (share_pct), the ages present, GSI's own wording of the main rock units (main_units) and groups, and the district's main landforms from GSI's 1:250,000 geomorphology. Rock and sediment at the surface as mapped at 1:50,000; nothing about depth. Rock classes (rock, rock_class) are bharatlas's grouping of GSI's 2,201 rock descriptions (lookup published in the bharatlas repository, scripts/geology_lithology_classes.csv), not GSI's legend. cover_type: bedrock, cover (alluvium and other loose sediment, or ice) or cap (laterite, a weathering crust). Where the 1:50,000 map has no rock, the 1:2,000,000 map fills the gap in features marked scale 1:2,000,000 (fill_2m_pct of the district; 129 districts, most of Leh and slivers of border districts); its group-named units take the rock the 1:50,000 map shows most inside them. mapped_50k_pct is the district's 1:50,000 cover. Shares total a little under 100% where the district line runs past GSI's coastline or border (Anand, 95%); Lakshadweep has no GSI map at either scale and no features. No whole-layer GeoJSON or KML (too large to open); use Filter & export on the map for a state or district. GSI's mapping spans many decades and sheets, so a unit's name can change at a sheet edge. District lines: lgd_districts (NIC). Licence: CC0, as the GSI layers it is made from (compiled by ramSeraph/indianopenmaps, DataMeet); credit the Geological Survey of India.",
+      "requested_by": {
+        "name": "Ashwin Mahesh"
+      },
+      "source_check": {
+        "method": "manual",
+        "url": "https://github.com/ramSeraph/indian_land_features/releases/download/geology/NGDR_Lithology_50k.parquet",
+        "reason": "derived from gsi_lithology_50k, gsi_geology_2m and gsi_geomorphology_250k; rebake when they change"
+      },
+      "refresh": {
+        "class": "slow",
+        "check": "weekly",
+        "rebuild": "on_change",
+        "release": "on_rebuild",
+        "audit": "row count within 2% of the previous version; every district drawn by lgd_districts present; shares per district sum to at most 100",
+        "audited_at": null,
+        "next_due": null
+      }
+    },
+    {
+      "id": "gsi_geomorphology_250k",
+      "level": "gsi_geomorphology_250k",
+      "source": "NGDR",
+      "rows": 489593,
+      "parquet": {
+        "url": "https://data.bharatlas.com/environment/gsi-geomorphology-250k/NGDR_Geomorphology_250k.c9dd38eb.parquet",
+        "upstream_url": "https://github.com/ramSeraph/indian_land_features/releases/download/geomorphology/NGDR_Geomorphology_250k.parquet",
+        "bytes": 1241557280
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/environment/gsi-geomorphology-250k/NGDR_Geomorphology_250k.42003f4e.pmtiles",
+        "bytes": 439635153
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Geological Survey of India (NGDR / Bhukosh)",
+          "url": "https://bhukosh.gsi.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "environment",
+      "provenance": "curated",
+      "notes": "Pre-baked parquet + pmtiles compiled by ramSeraph/indianopenmaps (DataMeet community) from Geological Survey of India (NGDR / Bhukosh). The publisher states no open licence; republished with credit under bharatlas.com/about#sources-and-licensing (CC0 1.0 from the compiler). Parquet and map tiles only: a whole-layer GeoJSON would be tens of GB; use Filter & export on the map, or the API, to download an area.",
+      "geojson": null,
+      "kml": null,
+      "shapefile": null,
+      "fetched_at": "2026-12-07T03:55:58+00:00"
     }
   ],
   "state_extracts": [],
