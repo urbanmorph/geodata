@@ -55,7 +55,6 @@ Cross-layer queries (combining data from different layers):
   - "roads/transport" → gs_highways, pmgsy_roads (rural roads), airports
   - "railway stations/metro/bus stops/transit" → ir_stations, urban_rail_stations, urban_rail_lines, bus_stops
   When unsure, use list_layers with a broad q search and list_categories to discover what's available. Combine ALL relevant layers, not just the first match.
-- **Sky and air over a place**: once you have a coordinate (from locate, nearby or a layer row), the mugilu MCP (mugilu.live/mcp, tool conditions_at) gives the live air quality, heat, fog and warnings there. bharatlas answers where; mugilu answers what the sky is doing.
 
 Column naming conventions (vary by source):
 - State: State_LGD (number), STNAME, stname, state, state_name
@@ -393,9 +392,13 @@ export function readToolsFor(pointProfiles) {
   return pointProfiles ? READ_TOOLS : READ_TOOLS.filter((t) => !POINT_PROFILE_TOOLS.has(t.name));
 }
 
-const POINT_PROFILE_PATTERN = `- **A point's profile**: ground_at says what is below a lat/lng (seismic zone, faults, rock, aquifer, groundwater, SoilGrids soil, subsidence, tunnels and buried utilities); surface_at what is on the ground there (place, land cover, elevation, population, water, hazards, protected areas, access, services). One call each instead of many locate/nearby calls; each part carries its source, licence, scale and vintage. For a narrow question pass sections (or layers): the seismic zone is sections ["seismic"], the ward sections ["place"], the nearest station layers ["ir_stations"]; list_layers says each layer's lookups (which section reads it). Pass neither for a broad question. Tell "not_covered" (the layer does not reach the point) apart from "none_within_radius" (radius_km 0: the point is in none of an all-India map's areas, e.g. not in a mapped flood area); say nothing about layers in "unavailable". Give a section's year with its values (about.vintage, or "not dated by the source" with about.fetched_at), and its scale: GLHYMPS is global and coarse, SoilGrids a 250 m model. A section with non_commercial: true is for non-commercial use only: say so and quote its licence_notice; open_only: true leaves those sections out. Pass on the disclaimer (screening information, not for site or engineering decisions). For the air above the point, use the mugilu MCP's conditions_at (surface_at's "air" says how).`;
+const POINT_PROFILE_PATTERN = `- **A point's profile**: ground_at says what is below a lat/lng (seismic zone, faults, rock, aquifer, groundwater, SoilGrids soil, subsidence, tunnels and buried utilities); surface_at what is on the ground there (place, land cover, elevation, population, water, hazards, protected areas, access, services). One call each instead of many locate/nearby calls; each part carries its source, licence, scale and vintage. For a narrow question pass sections (or layers): the seismic zone is sections ["seismic"], the ward sections ["place"], the nearest station layers ["ir_stations"]; list_layers says each layer's lookups (which section reads it). Pass neither for a broad question. Tell "not_covered" (the layer does not reach the point) apart from "none_within_radius" (radius_km 0: the point is in none of an all-India map's areas, e.g. not in a mapped flood area); say nothing about layers in "unavailable". Give a section's year with its values (about.vintage, or "not dated by the source" with about.fetched_at), and its scale: GLHYMPS is global and coarse, SoilGrids a 250 m model. A section with non_commercial: true is for non-commercial use only: say so and quote its licence_notice; open_only: true leaves those sections out. Pass on the disclaimer (screening information, not for site or engineering decisions).`;
 
 /** How an agent should use the read tools; each server adds its own intro. */
+/** The sister server for the sky. Only the npm server adds this: a listed (hosted) server's instructions may not send
+ *  the model to another connector (OpenAI plugin review, 2026-12-08). */
+export const SKY_POINTER = `- **Sky and air over a place**: once you have a coordinate (from locate, nearby or a layer row), the mugilu MCP (mugilu.live/mcp, tool conditions_at) gives the live air quality, heat, fog and warnings there (surface_at's "air" says how). bharatlas answers where; mugilu answers what the sky is doing.`;
+
 export function instructionsCore(pointProfiles) {
   return pointProfiles ? CORE.replace("\n- **Community layers**", `\n${POINT_PROFILE_PATTERN}\n- **Community layers**`) : CORE;
 }

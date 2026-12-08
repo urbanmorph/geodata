@@ -345,7 +345,15 @@ test("tool descriptions describe the tool only", async () => {
     assert.ok(!/\b(Use|Call|Never|Always|Prefer|you may|ask the user)\b/.test(text), `${t.name} instructs the model`);
   }
   const core = instructionsCore(true);
-  for (const guidance of [/get_layer_schema BEFORE query_layer/, /Call layer_feedback only if the user says so/, /mugilu/, /lookups/]) {
+  for (const guidance of [/get_layer_schema BEFORE query_layer/, /Call layer_feedback only if the user says so/, /lookups/]) {
     assert.match(core, guidance, "the guidance stays in the server instructions");
   }
+});
+
+// OpenAI plugin review (2026-12-08): the hosted (listed) server's instructions must not send the model to another
+// connector, so the shared core names no other server; only the npm server adds the mugilu pointer.
+test("the shared instructions name no other server; the npm pointer does", async () => {
+  const { instructionsCore, SKY_POINTER } = await import("./read-tools.js");
+  for (const on of [true, false]) assert.ok(!/mugilu|conditions_at/i.test(instructionsCore(on)), "core names another server");
+  assert.match(SKY_POINTER, /mugilu\.live\/mcp/);
 });

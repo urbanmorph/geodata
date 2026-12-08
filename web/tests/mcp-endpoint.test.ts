@@ -65,6 +65,8 @@ describe('/mcp protocol', () => {
     expect(json.result.capabilities).toEqual({ tools: {} });
     expect(json.result.instructions).toContain('get_layer_schema BEFORE query_layer');
     expect(json.result.instructions).not.toContain('register_map');
+    // OpenAI plugin review (2026-12-08): a listed server's instructions must not send the model to another connector
+    expect(json.result.instructions).not.toMatch(/mugilu|conditions_at/i);
   });
 
   it('initialize falls back to its own version for an unknown one', async () => {
