@@ -66,6 +66,16 @@ def test_join_a_leftover_by_number_where_the_taluka_numbers_alike_and_names_are_
     assert ('T', 6) not in joins and left == [(3, 'T', 6, 'મોચા')]      # unrelated names stay apart
 
 
+def test_the_last_seat_left_on_both_sides_with_the_same_number_is_joined():
+    # Chhotaudepur, Kavant: Annexure-2 prints TP 4 as હાંફ, the main table as હાફેશ્વર
+    main = [(1, 'T', 1, 'અડવાણા'), (1, 'T', 2, 'બખરલા'), (14, 'T', 4, 'હાફેશ્વર')]
+    annex = {('T', 1): 'અડવાણા', ('T', 2): 'બખરલા', ('T', 4): 'હાંફ'}
+    joins, left = rc.join_tps(main, annex)
+    assert left == [] and joins[('T', 4)]['dp_no'] == 14 and joins[('T', 4)]['how'] == 'number_weak'
+    main2 = [(1, 'T', 1, 'અડવાણા'), (1, 'T', 2, 'બખરલા'), (14, 'T', 5, 'હાફેશ્વર')]       # numbers differ: never joined
+    assert rc.join_tps(main2, annex)[1] == [(14, 'T', 5, 'હાફેશ્વર')]
+
+
 def test_join_by_number_when_name_is_unreadable():
     joins, _ = rc.join_tps([(4, 'T', 7, '?')], {('T', 7): 'નાડા'})
     assert joins[('T', 7)]['dp_no'] == 4 and joins[('T', 7)]['how'] == 'number_only'

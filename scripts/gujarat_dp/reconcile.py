@@ -127,6 +127,22 @@ def join_tps(main: list[tuple], annex: dict[tuple, str]) -> tuple[dict, list]:
                     used_k.add(k)
                     joins[k] = {'dp_no': dp, 'main_no': no, 'main_name': nm, 'sim': round(sim, 3),
                                 'how': 'number_weak'}
+        # one seat left on each side with the same number, in a taluka whose two tables number alike, and names
+        # that begin alike (હાંફ / હાફેશ્વર: the two tables name it differently): the same seat, joined as number_weak
+        rest_m = [i for i in range(len(ms)) if i not in used_m]
+        rest_k = [k for k in ks if k not in used_k]
+        hows = [joins[k]['how'] for k in ks if k in joins]
+
+        def initial(s: str) -> str:
+            return names.key(translit(names.clean(s)))[:1]
+
+        if (len(rest_m) == 1 and len(rest_k) == 1 and ms[rest_m[0]][2] == rest_k[0][1] and hows
+                and hows.count('number') >= 0.8 * len(hows)
+                and initial(ms[rest_m[0]][3]) == initial(annex[rest_k[0]]) != ''):
+            dp, _, no, nm = ms[rest_m[0]]
+            used_m.add(rest_m[0])
+            joins[rest_k[0]] = {'dp_no': dp, 'main_no': no, 'main_name': nm,
+                                'sim': round(seat_sim(nm, annex[rest_k[0]]), 3), 'how': 'number_weak'}
         left += [ms[i] for i in range(len(ms)) if i not in used_m]
     return joins, left
 
