@@ -326,7 +326,8 @@ def notes(s: dict, sites: list[dict] | None = None) -> str:
         "2023) but publishes no list of them; this layer holds the ones a public list names. The list: the "
         "Ministry of Mines' state-wise list of 2016 (data.gov.in), Wikipedia's list of National Geological "
         "Monuments for the three rows that list shows as NA and the sites declared since, and PIB for the UNESCO "
-        "sites. " + where_points_are(sites) + "Licence: CC-BY-4.0; credit the Ministry of Mines and the Geological Survey of India; "
+        "sites. " + where_points_are(sites)
+        + "Licence: CC-BY-4.0; credit the Ministry of Mines and the Geological Survey of India; "
         "the around column uses OpenStreetMap (ODbL, © OpenStreetMap contributors).")
 
 
