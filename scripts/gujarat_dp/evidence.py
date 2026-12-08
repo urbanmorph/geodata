@@ -318,7 +318,9 @@ def polygon_sanity(rows: list[dict], polys: dict, poly_district: dict, district:
         if d and not same_district(d, district) and not nb.of(c) & own:
             problems.append(f'polygon filed under {d} district, touching no village of {district}')
         if not problems:
-            if r.get('no_polygon'):          # the third look judged this polygon wrong (e.g. two polygons swapped)
+            # the third look judged this polygon wrong (two polygons swapped); a hamlet or part of a village
+            # printed in another seat (shared_ok) is kept undrawn there for a different reason
+            if r.get('no_polygon') and not r.get('shared_ok'):
                 errors.append({'row_id': r['id'], 'lgd_code': c, 'problem': 'polygon judged wrong by the third '
                                'look (review log geometry=none; see the row evidence)'})
             continue

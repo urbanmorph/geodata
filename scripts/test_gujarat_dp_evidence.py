@@ -214,3 +214,9 @@ def test_a_block_of_villages_still_filed_under_their_old_district_is_not_an_erro
     dist = {'1': 'Bhavnagar', '2': 'Bhavnagar', '9': 'Bhavnagar'}
     rows = [row('a', '1'), row('b', '2')]
     assert ev.polygon_sanity(rows, polys, dist, 'Amreli', ev.Neighbours(polys), own={'1', '2'}) == []
+
+
+def test_a_village_part_printed_in_another_seat_and_kept_undrawn_is_not_a_source_error():
+    polys = {'1': box(72.0, 21.0, 72.05, 21.05), '2': box(72.05, 21.0, 72.1, 21.05)}
+    rows = [row('a', '1'), row('b', '2', resolved_by='third_look', no_polygon=True, shared_ok=True)]
+    assert ev.polygon_sanity(rows, polys, {'1': 'K', '2': 'K'}, 'K', ev.Neighbours(polys)) == []
