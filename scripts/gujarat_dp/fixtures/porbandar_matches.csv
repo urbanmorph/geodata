@@ -1,0 +1,184 @@
+taluka,tp_no,tp_name,village_in_order,part,lgd_code,lgd_name,lgd_category,how,dp_no
+Porbandar,1,Advana,Advana,False,514168,Advana,Rural,exact,1
+Porbandar,1,Advana,Bhetkadi,False,514167,Bhetkadi,Rural,exact,1
+Porbandar,1,Advana,Morana,False,514183,Morana,Rural,exact,1
+Porbandar,2,Bakharla,Kolikhada,False,514216,Kolikhada,Rural,exact,3
+Porbandar,2,Bakharla,Bakharla,False,514210,Bakharla,Rural,exact,3
+Porbandar,2,Bakharla,Boricha,False,514211,Boricha,Rural,exact,3
+Porbandar,3,Balej,Balej,False,514232,Balej,Rural,exact,4
+Porbandar,3,Balej,Mocha,False,514234,Mocha,Rural,exact,4
+Porbandar,4,Degam,Bharvada,False,514203,Bharvada,Rural,exact,6
+Porbandar,4,Degam,Degam,False,514213,Degam,Rural,exact,6
+Porbandar,4,Degam,Pandavadar,False,514212,Pandavadar,Rural,exact,6
+Porbandar,4,Degam,Beran,False,514202,Beran,Rural,exact,6
+Porbandar,4,Degam,Simani,False,514209,Simani,Rural,exact,6
+Porbandar,5,Fatana,Sodhana,False,514173,Sodhana,Rural,exact,7
+Porbandar,5,Fatana,Fatana,False,514180,Fatana,Rural,exact,7
+Porbandar,5,Fatana,Majivana,False,514181,Majivana,Rural,exact,7
+Porbandar,6,Garej,Garej,False,514228,Garej,Rural,exact,4
+Porbandar,6,Garej,Bhad,False,514227,Bhad,Rural,exact,4
+Porbandar,6,Garej,Rajpar,False,514224,Rajpar,Rural,exact,4
+Porbandar,7,Gosa,Gosa,False,514225,Gosa,Rural,exact,15
+Porbandar,7,Gosa,Erda,False,514221,Erada,Rural,close,15
+Porbandar,7,Gosa,Keshod Lushala,False,514220,Keshod (Lushala),Rural,exact,15
+Porbandar,7,Gosa,Delodar,False,514222,Delodar,Rural,exact,15
+Porbandar,7,Gosa,Mitrala,False,514223,Mitrala,Rural,exact,15
+Porbandar,8,Kadachh,Kadachh,False,514233,Kadachh,Rural,exact,8
+Porbandar,8,Kadachh,Gorsar,False,514235,Gorsar,Rural,exact,8
+Porbandar,8,Kadachh,Chingariya,False,514237,Chingariya,Rural,exact,8
+Porbandar,9,Khambhodar,Kunvadar,False,514182,Kunvadar,Rural,exact,7
+Porbandar,9,Khambhodar,Khambhodar,False,514188,Khambhodar,Rural,exact,7
+Porbandar,9,Khambhodar,Natvarnagar,False,514187,Natvarnagar,Rural,exact,7
+Porbandar,9,Khambhodar,Bagvadar,False,514196,Bagvadar,Rural,exact,7
+Porbandar,9,Khambhodar,Vachhoda,False,514197,Vachhoda,Rural,exact,7
+Porbandar,10,Kindarkheda,Kindarkheda,False,514189,Kindar Kheda,Rural,exact,14
+Porbandar,10,Kindarkheda,Keshav,False,514195,Keshav,Rural,exact,14
+Porbandar,10,Kindarkheda,Ambarama,False,514179,Ambarama,Rural,exact,14
+Porbandar,10,Kindarkheda,Palakhda,False,514194,Palkhada,Rural,close,14
+Porbandar,10,Kindarkheda,Bardiya,False,514204,Baradiya,Rural,close,14
+Porbandar,10,Kindarkheda,Shrinagar,False,514207,Shrinagar,Rural,exact,14
+Porbandar,11,Kuchhdi,Katila,False,514206,Kantela,Rural,alias,6
+Porbandar,11,Kuchhdi,Kuchhdi,False,514214,Kuchhdi,Rural,exact,6
+Porbandar,11,Kuchhdi,Rinavada,False,514208,Rinavada,Rural,exact,6
+Porbandar,12,Madhavpur-1,Madhavpur,True,514239,Madhavpur,Rural,exact,12
+Porbandar,13,Madhavpur-2,Madhavpur,True,514239,Madhavpur,Rural,exact,12
+Porbandar,14,Madhavpur-3,Madhavpur,True,514239,Madhavpur,Rural,exact,12
+Porbandar,14,Madhavpur-3,Mul Madhavpur,False,514239,Madhavpur,Rural,close,12
+Porbandar,15,Mander,Pata,False,514238,Pata,Rural,exact,8
+Porbandar,15,Mander,Mander,False,514236,Mander,Rural,exact,8
+Porbandar,16,Miyani,Vadala,False,514178,Vadala,Rural,exact,18
+Porbandar,16,Miyani,Bhavpara,False,514177,Bhavpara,Rural,exact,18
+Porbandar,16,Miyani,Miyani,False,514176,Miyani,Rural,exact,18
+Porbandar,17,Modhvada,Shingda,False,514174,Shingda,Rural,exact,14
+Porbandar,17,Modhvada,Modhvada,False,514190,Modhvada,Rural,exact,14
+Porbandar,17,Modhvada,Shishli,False,514175,Sisli,Rural,exact,14
+Porbandar,18,Nagka,Katvana,False,514201,Katvana,Rural,exact,3
+Porbandar,18,Nagka,Khistri,False,514198,Khistri,Rural,exact,3
+Porbandar,18,Nagka,Godhana,False,514200,Godhana,Rural,exact,3
+Porbandar,18,Nagka,Nagka,False,514185,Nagka,Rural,exact,3
+Porbandar,18,Nagka,Bavalvav,False,514186,Bavalvav,Rural,exact,3
+Porbandar,18,Nagka,Vinjrana,False,514199,Vinjhrana,Rural,exact,3
+Porbandar,18,Nagka,Sihajar nes,False,514240,Sinhjhar Nes,Rural,alias,3
+Porbandar,19,Odadar,Odadar,False,514218,Oddar,Rural,close,15
+Porbandar,19,Odadar,Tukda Gosa,False,514219,Tukda Gosa,Rural,exact,15
+Porbandar,20,Ratiya,Untada,False,514231,Untada,Rural,exact,15
+Porbandar,20,Ratiya,Chikasa,False,514226,Chikasa,Rural,exact,15
+Porbandar,20,Ratiya,Navibandar,False,514229,Navi Bandar,Rural,exact,15
+Porbandar,20,Ratiya,Ratiya,False,514230,Ratiya,Rural,exact,15
+Porbandar,21,Rojivada,Ishvariya,False,514171,Ishvariya,Rural,exact,1
+Porbandar,21,Rojivada,Bhomiyavadar,False,514172,Bhomiyavadar,Rural,exact,1
+Porbandar,21,Rojivada,Rojivada,False,514170,Rojivada,Rural,exact,1
+Porbandar,21,Rojivada,Simar,False,514169,Simar,Rural,exact,1
+Porbandar,21,Rojivada,Paravada,False,514184,Paravada,Rural,exact,1
+Porbandar,22,Visavada,Tukda Miyani,False,514192,Tukda Miyani,Rural,exact,18
+Porbandar,22,Visavada,Ratdi,False,514205,Ratdi,Rural,exact,18
+Porbandar,22,Visavada,Sukhpur,False,514191,Sukhpur,Rural,exact,18
+Porbandar,22,Visavada,Visavada,False,514193,Visavada,Rural,exact,18
+Ranavav,1,Amardad-1,Amardad,True,514303,Amardad (Ct),Rural,exact,2
+Ranavav,2,Amardad-2,Amardad,True,514303,Amardad (Ct),Rural,exact,2
+Ranavav,2,Amardad-2,Aditpara,False,930169,Adityana,Both,alias,2
+Ranavav,3,Bapodar,Bapodar,False,514262,Bapodar,Rural,exact,16
+Ranavav,3,Bapodar,Padardi,False,514264,Padardi,Rural,exact,16
+Ranavav,3,Bapodar,Jambu,False,514266,Jambu,Rural,exact,16
+Ranavav,3,Bapodar,Kerala,False,514265,Kerala,Rural,exact,16
+Ranavav,4,Bhod,Bhod,False,514254,Bhod,Rural,exact,17
+Ranavav,5,Bhodadar,Bhodadar,False,514267,Bhoddar,Rural,close,16
+Ranavav,5,Bhodadar,Mahira,False,514268,Mahira,Rural,exact,16
+Ranavav,5,Bhodadar,Nerana,False,514269,Nerana,Rural,exact,16
+Ranavav,6,Bileshwar,Bileshwar,False,514244,Bileshwar,Rural,exact,10
+Ranavav,6,Bileshwar,Hanumangadh,False,514243,Hanumangadh,Rural,exact,10
+Ranavav,6,Bileshwar,Ashiyapat,False,514242,Ashiyapat,Rural,exact,10
+Ranavav,6,Bileshwar,Gandiyavala nes,False,514275,Gandiyavad Nes,Rural,close,10
+Ranavav,6,Bileshwar,Morivirda nes,False,514291,Morivirda Nes,Unmapped,exact,10
+Ranavav,6,Bileshwar,Sajanavala nes,False,514278,Sajanwada Nes,Unmapped,close,10
+Ranavav,6,Bileshwar,Kadhiya nes,False,514280,Kathiyo Nes,Unmapped,alias,10
+Ranavav,6,Bileshwar,Krushnay nes,False,514279,Krushnay Nes,Unmapped,exact,10
+Ranavav,6,Bileshwar,Fatal nes,False,514277,Fataltem Nes,Unmapped,close,10
+Ranavav,6,Bileshwar,Ajmapat nes,False,514272,Ajmapat Nes,Unmapped,exact,10
+Ranavav,6,Bileshwar,Boriyavala nes,False,514284,Boriavala Nes,Rural,close,10
+Ranavav,6,Bileshwar,Karval nes,False,514285,Karval Nes,Unmapped,exact,10
+Ranavav,6,Bileshwar,Munjvala nes,False,514276,Munjvaro Nes,Unmapped,close,10
+Ranavav,7,Bordi,Bordi,False,514248,Bordi,Rural,exact,10
+Ranavav,7,Bordi,Aniyari,False,514253,Aniyari,Rural,exact,10
+Ranavav,8,Khambhala,Khambhala,False,514245,Khambhala,Rural,exact,10
+Ranavav,8,Khambhala,Satvirda nes,False,514289,Satvira Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Ranva nes,False,514288,Ranava Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Malek nes,False,514273,Malek Nes,Unmapped,exact,10
+Ranavav,8,Khambhala,Khakhravara nes,False,514270,Khakhravala Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Bhukhbara nes,False,514271,Bhukhbara Nes,Rural,exact,10
+Ranavav,8,Khambhala,Vijfadiya nes,False,514274,Vijfadiya Nes,Unmapped,exact,10
+Ranavav,8,Khambhala,Chhaparavara nes,False,514281,Chhapravala Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Shermalki nes,False,514287,Shermalki Nes,Unmapped,exact,10
+Ranavav,8,Khambhala,Dhorivava nes,False,514290,Dhorivav Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Drafadiya nes,False,514295,Dhraphadiya Nes,Unmapped,exact,10
+Ranavav,8,Khambhala,Bedivalo nes,False,514296,Bedawada Nes,Unmapped,alias,10
+Ranavav,8,Khambhala,Aati nes,False,514294,Anti Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Dantaliya nes,False,514298,Dataniya Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Ghunano nes,False,514293,Dhuna Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Dhoriya nes,False,514302,Dhoria Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Kharavira nes,False,514299,Kharavira Nes,Unmapped,exact,10
+Ranavav,8,Khambhala,Umrivalo nes,False,514292,Umrivala Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Khodiyar nes,False,514282,Khodiyar Nes,Unmapped,exact,10
+Ranavav,8,Khambhala,Kharavira Khunano nes,False,514301,Kharavira Khunano Nes,Unmapped,exact,10
+Ranavav,8,Khambhala,Fuljar nes,False,514283,Fulzar Nes,Unmapped,exact,10
+Ranavav,8,Khambhala,Shermalki Khunano nes,False,514300,Shermlanki Khunano Nes,Unmapped,close,10
+Ranavav,8,Khambhala,Kothavado nes,False,514297,Kothavaro Nes,Unmapped,close,10
+Ranavav,9,Khirsara,Khirsara,False,514250,Khirsara,Rural,exact,10
+Ranavav,9,Khirsara,Daiyar,False,514251,Daiyar,Rural,exact,10
+Ranavav,10,Mokar,Mokar,False,514263,Mokar,Rural,exact,2
+Ranavav,11,Ramgadh,Ramgadh,False,514247,Ramgadh,Rural,exact,2
+Ranavav,11,Ramgadh,Pipaliya,False,514255,Pipaliya,Rural,exact,2
+Ranavav,11,Ramgadh,Zarera nes,False,514286,Jarera Nes,Unmapped,exact,2
+Ranavav,12,Ranakandorana-1,Ranakandorana,True,514259,Kandorna-Rana,Rural,alias,17
+Ranavav,13,Ranakandorana-2,Ranakandorana,True,514259,Kandorna-Rana,Rural,alias,16
+Ranavav,14,Ranavadvala,Ranavadvala,False,514258,Vadwala-Rana,Rural,alias,17
+Ranavav,15,Thoyana,Thoyana,False,514261,Thoyana,Rural,exact,16
+Ranavav,15,Thoyana,Khijdad,False,514260,Khijdad,Rural,exact,16
+Ranavav,16,Vadotra,Vadotra,False,514252,Valotra,Rural,close,17
+Ranavav,16,Vadotra,Dolatgadh,False,514249,Dolatgadh,Rural,exact,17
+Kutiyana,1,Chauta,Chauta,False,514326,Chauta,Rural,exact,5
+Kutiyana,1,Chauta,Gokaran,False,514320,Gokaran,Rural,exact,5
+Kutiyana,1,Chauta,Khunpur,False,514321,Khunpur,Rural,exact,5
+Kutiyana,1,Chauta,Teri,False,514322,Teri,Rural,exact,5
+Kutiyana,2,Chhatrava,Chhatrava,False,514335,Chhatrava,Rural,exact,11
+Kutiyana,2,Chhatrava,Kansabad,False,514340,Kansabad,Rural,exact,11
+Kutiyana,2,Chhatrava,Jamra,False,514341,Jamra,Rural,exact,11
+Kutiyana,2,Chhatrava,Bhogsar,False,514336,Bhogsar,Rural,exact,11
+Kutiyana,3,Devda,Devda,False,514304,Devda,Rural,exact,9
+Kutiyana,4,Ferer,Ferer,False,514347,Farer,Rural,close,13
+Kutiyana,4,Ferer,Amipur,False,514350,Amipur,Rural,exact,13
+Kutiyana,4,Ferer,Tarkhai,False,514343,Tarkhai,Rural,exact,13
+Kutiyana,5,Ishvariya,Ishvariya,False,514308,Ishvariya,Rural,exact,9
+Kutiyana,5,Ishvariya,Dhruvala,False,514307,Dhruvala,Rural,exact,9
+Kutiyana,6,Kadegi,Kadegi,False,514348,Kadegi,Rural,exact,13
+Kutiyana,6,Kadegi,Junej,False,514346,Junej,Rural,exact,13
+Kutiyana,6,Kadegi,Revdra,False,514344,Revadra,Rural,close,13
+Kutiyana,7,Khageshri-1,Khageshri,True,514306,Khageshri,Rural,exact,9
+Kutiyana,8,Khageshri-2,Khageshri,True,514306,Khageshri,Rural,exact,9
+Kutiyana,8,Khageshri-2,Ramnagar,False,514305,Ramnagar,Rural,exact,9
+Kutiyana,9,Kotda,Kotda,False,514330,Kotda,Rural,exact,11
+Kutiyana,9,Kotda,Amar,False,514309,Amar,Rural,exact,11
+Kutiyana,9,Kotda,Baloch,False,514324,Baloch,Rural,exact,11
+Kutiyana,10,Mahiyari,Mahiyari,False,514342,Mahiyari,Rural,exact,13
+Kutiyana,11,Mahobatpara,Mahobatpara,False,514311,Mahobatpara,Rural,exact,11
+Kutiyana,11,Mahobatpara,Mal,False,514325,Mal,Rural,exact,11
+Kutiyana,11,Mahobatpara,Bavalavadar,False,514310,Bavlavadar,Rural,close,11
+Kutiyana,11,Mahobatpara,Choliyana,False,514323,Choliyana,Rural,exact,11
+Kutiyana,12,Mandva,Mandva,False,514328,Mandva,Rural,exact,5
+Kutiyana,12,Mandva,Thepda,False,514327,Thepda,Rural,exact,5
+Kutiyana,12,Mandva,Kantol,False,514332,Kantol,Rural,exact,5
+Kutiyana,12,Mandva,Katvana,False,514329,Katwana,Rural,exact,5
+Kutiyana,13,Modadar,Modadar,False,514333,Moddar,Rural,close,13
+Kutiyana,13,Modadar,Kavalka,False,514337,Kavalka,Rural,exact,13
+Kutiyana,13,Modadar,Dharsan,False,514339,Dharsan,Rural,exact,13
+Kutiyana,13,Modadar,Gadhvana,False,514338,Gadhvana,Rural,exact,13
+Kutiyana,14,Pasvari,Pasvari,False,514331,Pasvari,Rural,exact,11
+Kutiyana,14,Pasvari,Segras,False,514334,Segras,Rural,exact,11
+Kutiyana,15,Roghda,Roghda,False,514319,Roghada,Rural,close,5
+Kutiyana,15,Roghda,Vadala,False,514316,Vadala,Rural,exact,5
+Kutiyana,15,Roghda,Daduka,False,514317,Daduka,Rural,exact,5
+Kutiyana,15,Roghda,Bildi,False,514318,Bildi,Rural,exact,5
+Kutiyana,16,Sindhpur,Sindhpur,False,514314,Sindhpur,Rural,exact,5
+Kutiyana,16,Sindhpur,Malanka,False,514315,Malanka,Rural,exact,5
+Kutiyana,16,Sindhpur,Hamadpara,False,514312,Hamadpara,Rural,exact,5
+Kutiyana,16,Sindhpur,Helabeli,False,514313,Helabeli,Rural,exact,5
