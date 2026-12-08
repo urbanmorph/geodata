@@ -110,3 +110,7 @@
 /sw.js
   Cache-Control: no-cache
 
+
+# OpenAI plugin portal domain check: the token alone, as plain text.
+/.well-known/openai-apps-challenge
+  Content-Type: text/plain; charset=utf-8
