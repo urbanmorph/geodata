@@ -69,6 +69,12 @@ def test_catalog_entry_credits_the_sources():
     assert entry['id'] == 'geoheritage_sites' and entry['rows'] == 37
     assert 'Geological Survey of India' in entry['attribution']['primary']['name']
     assert 'Wikidata' in entry['notes'] and 'OpenStreetMap' in entry['notes']
+    # where the points come from and how near they are, counted from the reviewed list
+    sites = gh.read_sites(gh.SITES)
+    on_site = sum(x['precision'] == 'site' for x in sites)
+    assert f'{on_site} of the {len(sites)} points are the site itself' in entry['notes']
+    assert 'Local Government Directory' in entry['notes'] and 'Mandro' in entry['notes'] and 'Karai' in entry['notes']
+    assert 'Siwalik Fossil Park, Maradihalli and Varkala are placed' not in entry['notes']
     assert '—' not in entry['notes'] and '—' not in json.dumps(gh.level_meta())
 
 

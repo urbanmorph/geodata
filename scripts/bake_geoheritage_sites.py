@@ -296,7 +296,20 @@ def upload() -> None:
     pipeline.log(f'uploaded: {names}')
 
 
-def notes(s: dict) -> str:
+def where_points_are(sites: list[dict]) -> str:
+    """Where the points come from and how near the site each is, counted from the reviewed list."""
+    count = {k: sum(x['precision'] == k for x in sites) for k in PRECISION}
+    named = count['village'] + count['town'] + count['block']
+    lgd = [x['place'] for x in sites if x['location_from'].startswith('lgd_')]
+    return (f"{count['site']} of the {len(sites)} points are the site itself; {count['approximate']} are near it "
+            f"(within a few km), {count['nearby_feature']} a named feature beside it, and {named} only the village, "
+            "town or block named (precision and location say which). Points are from Wikidata (CC0), except "
+            f"{' and '.join(lgd)}, placed in the village or block named from the Local Government Directory "
+            "(CC-BY-4.0). ")
+
+
+def notes(s: dict, sites: list[dict] | None = None) -> str:
+    sites = read_sites(SITES) if sites is None else sites
     return (
         f"India's National Geological Monuments ({s['monuments']}) and the GSI geo-heritage sites on UNESCO's "
         "Tentative List that are not among them, one point each: what the site shows (what), the year it was "
@@ -313,9 +326,7 @@ def notes(s: dict) -> str:
         "2023) but publishes no list of them; this layer holds the ones a public list names. The list: the "
         "Ministry of Mines' state-wise list of 2016 (data.gov.in), Wikipedia's list of National Geological "
         "Monuments for the three rows that list shows as NA and the sites declared since, and PIB for the UNESCO "
-        "sites. Points are from Wikidata (CC0); location says whether a point is the site itself or only the "
-        "village, town or block named (Siwalik Fossil Park, Maradihalli and Varkala are placed at the "
-        "village or town). Licence: CC-BY-4.0; credit the Ministry of Mines and the Geological Survey of India; "
+        "sites. " + where_points_are(sites) + "Licence: CC-BY-4.0; credit the Ministry of Mines and the Geological Survey of India; "
         "the around column uses OpenStreetMap (ODbL, © OpenStreetMap contributors).")
 
 

@@ -265,6 +265,17 @@ describe('groundAt', () => {
     expect(say(entry({ class: 'Safe', sgw_dev_pe: 41.6, block: 'Latur' }))).toBe('Groundwater extraction: Safe (42% of the annual extractable resource, Latur block)');
   });
 
+  it('names a geo-heritage site near the point by its status, and says when its point is only approximate', () => {
+    const l = GROUND_LAYERS.find((x) => x.id === 'geoheritage_sites')!;
+    expect(l).toMatchObject({ section: 'geology', match: 'nearest' });
+    const entry = (p: Record<string, unknown>, d: number) => ({ layer_id: 'x', match: 'nearest', status: 'found', credit: { name: 'c' },
+      nearest: [{ distance_km: d, lat: 0, lng: 0, properties: p }] }) as never;
+    expect(l.say!(entry({ name: 'Peninsular Gneiss, Lalbagh', status: 'National Geological Monument', precision: 'site' }, 2.97)))
+      .toBe('National Geological Monument 3.0 km away (Peninsular Gneiss, Lalbagh)');
+    expect(l.say!(entry({ name: 'Karai badlands', status: 'GSI geo-heritage site', precision: 'village', location: 'the village named' }, 0.4)))
+      .toBe('GSI geo-heritage site 0.40 km away (Karai badlands; the point is the village named, not the site)');
+  });
+
   it('says no percentage for a unit not assessed, even where the file has 0 (Joshimath, Jharia)', () => {
     const say = GROUND_LAYERS.find((l) => l.id === 'cgwb_gw_extraction')!.say!;
     const entry = (p: Record<string, unknown>) => ({ layer_id: 'x', match: 'contains', status: 'found', credit: { name: 'c' }, features: [p] }) as never;
