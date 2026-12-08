@@ -206,3 +206,11 @@ def test_a_polygon_the_third_look_rejected_is_listed_even_when_it_looks_plausibl
     rows = [row('a', '1'), row('b', '2', resolved_by='third_look', no_polygon=True)]
     errs = ev.polygon_sanity(rows, polys, {'1': 'Kheda', '2': 'Kheda'}, 'Kheda', ev.Neighbours(polys))
     assert [e['row_id'] for e in errs] == ['b'] and 'third look' in errs[0]['problem']
+
+
+def test_a_block_of_villages_still_filed_under_their_old_district_is_not_an_error():
+    # Amreli: Piparadi, Ghoba and Hipavadli moved from Bhavnagar; their polygons touch each other only
+    polys = {'1': box(72.0, 21.0, 72.05, 21.05), '2': box(72.05, 21.0, 72.1, 21.05), '9': box(72.1, 21.0, 72.15, 21.05)}
+    dist = {'1': 'Bhavnagar', '2': 'Bhavnagar', '9': 'Bhavnagar'}
+    rows = [row('a', '1'), row('b', '2')]
+    assert ev.polygon_sanity(rows, polys, dist, 'Amreli', ev.Neighbours(polys), own={'1', '2'}) == []

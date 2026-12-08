@@ -718,7 +718,7 @@ def apply_evidence(slug: str, district: str, bb: dict, rows: list[dict], lgd_by:
         return set(lgd_by) - {r['final_code'] for r in rows if r['final_code']}
 
     moved = evidence.swap_duplicate_codes(rows, lgd_by, polys, nb, strays())
-    errors = evidence.polygon_sanity(rows, polys, ctx['poly_district'], district, nb)
+    errors = evidence.polygon_sanity(rows, polys, ctx['poly_district'], district, nb, set(lgd_by))
     _clear_review(rows)
     pop = census_by_code(list(lgd_by.values()), ctx)
     printed = printed_populations(slug, bb, ctx)

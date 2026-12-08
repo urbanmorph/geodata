@@ -292,14 +292,17 @@ def _km(a, b) -> float:
     return affinity.scale(a, k, 1, origin=(0, 0)).distance(affinity.scale(b, k, 1, origin=(0, 0))) * 111.2
 
 
-def polygon_sanity(rows: list[dict], polys: dict, poly_district: dict, district: str, nb: Neighbours) -> list[dict]:
+def polygon_sanity(rows: list[dict], polys: dict, poly_district: dict, district: str, nb: Neighbours,
+                   own: set | None = None) -> list[dict]:
     """Polygons that cannot be the printed village's: more than 25 km from the rest of its seat (TP seat, or DP
     seat when the TP seat has no other drawn village), or filed under another district and touching none of this
     one's villages. Such a row is not drawn (no_polygon). A far polygon on a row not confirmed may be a wrong
     match instead: that row goes to review (unless the third look decided it). A row the review log already
     keeps undrawn is listed too. Returns the likely source errors."""
     from shapely.ops import unary_union
-    own = {c for c, d in poly_district.items() if same_district(d or '', district)}
+    # the district's villages: its LGD codes when given (a block of villages the polygon file still files under
+    # their old district touch each other), else the polygons filed under it
+    own = own if own is not None else {c for c, d in poly_district.items() if same_district(d or '', district)}
     errors = []
     for r in rows:
         c = r['final_code']
