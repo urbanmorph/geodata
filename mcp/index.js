@@ -9,7 +9,7 @@ import {
 import { readFileSync, writeFileSync, existsSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { instructionsCore, toolsFor, isReadTool, POINT_PROFILE_TOOLS, readToolRequest, shapeReadResult, toSearchParams, idSegment, pointProfilesOn, resultText, withRetry, FEEDBACK_TOOL, feedbackRequest } from "./read-tools.js";
+import { instructionsCore, SKY_POINTER, toolsFor, isReadTool, POINT_PROFILE_TOOLS, readToolRequest, shapeReadResult, toSearchParams, idSegment, pointProfilesOn, resultText, withRetry, FEEDBACK_TOOL, feedbackRequest } from "./read-tools.js";
 
 // The point lookups (ground_at, surface_at): offered unless BHARATLAS_POINT_PROFILES=off.
 const POINT_PROFILES = pointProfilesOn(process.env);
@@ -35,6 +35,7 @@ const COLLECT_STORE = process.env.COLLECT_MCP_STORE || join(homedir(), ".bharatl
 const SERVER_INSTRUCTIONS = `bharatlas MCP server. India's open geo data: curated layers (state to village boundaries, city wards, forests, hospitals, highways, rivers, canals, groundwater, agro-climatic zones, floods, seismic zones) plus community submissions. It also drives collect.bharatlas.com for authoring your own maps (see "Collect" below).
 
 ${instructionsCore(POINT_PROFILES)}
+${SKY_POINTER}
 
 Collect (author your own map): this server also drives collect.bharatlas.com, the crowd map-capture tool in the bharatlas suite.
 - Create maps ONLINE at collect.bharatlas.com: the browser handles the anti-abuse check, so no account and no API key are needed. Point the user there to make one. They get three share links, each with a token in the URL #fragment: admin (full control), collect (add points), view (read published points).
