@@ -30,6 +30,19 @@ def test_keys_fold_spelling_variants_lgd_uses():
     assert names.similarity('degam', 'Mocha') < 0.5
 
 
+@pytest.mark.parametrize('gu, latin', [('ખાંભોદર', 'khambhodar'), ('જાંબુ', 'jambu'), ('આંબારામા', 'ambarama'),
+                                       ('પાંડાવદર', 'pandavadar')])
+def test_anusvara_before_a_lip_consonant_is_m(gu, latin):
+    assert translit(gu) == latin
+
+
+@pytest.mark.parametrize('gu, latin', [('ઓડદર', 'oddar'), ('ભોડદર', 'bhoddar'), ('અડવાણા', 'advana'),
+                                       ('બખરલા', 'bakharla'), ('દેગામ', 'degam'), ('ખાંભોદર', 'khambhodar')])
+def test_schwa_deletion_variant_drops_the_medial_inherent_a_as_spoken(gu, latin):
+    # LGD writes names as spoken: the inherent a between VC_CV is silent (ઓડદર = Oddar, બખરલા = Bakharla)
+    assert translit(gu, drop_schwa=True) == latin
+
+
 @pytest.mark.parametrize('text, value', [('૧૨', 12), ('12', 12), ('ર૫', 25), ('૧ર', 12), (' ૭ ', 7), ('', None),
                                          ('કુલ', None), ('૩(૧)', 3), ('દુ', 6), ('હ', 9), ('વ', 1),
                                          ('મોકર', None)])

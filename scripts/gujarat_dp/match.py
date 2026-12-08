@@ -48,8 +48,8 @@ def load_aliases(path: Path = ALIASES, district: str | None = None) -> dict[tupl
                 if district is None or r['district'] == district}
 
 
-def latin_of(base: str) -> str:
-    lat = translit(base)
+def latin_of(base: str, drop_schwa: bool = False) -> str:
+    lat = translit(base, drop_schwa)
     return re.sub(r'\s*nesh?a?$', ' nes', lat)
 
 
@@ -89,7 +89,7 @@ class Matcher:
         bare = PAREN.sub('', v.base).strip() or v.base
         # OCR often reads ઘ for ધ and back: try both spellings
         spellings = [bare, v.base, bare.replace('ઘ', 'ધ'), bare.replace('ધ', 'ઘ')]
-        latins = list(dict.fromkeys(latin_of(x) for x in spellings))
+        latins = list(dict.fromkeys([latin_of(x) for x in spellings] + [latin_of(x, True) for x in spellings]))
         m = Match(text, latins[0], v.part, v.wards)
         alias = self._alias(taluka, latins[0])
         if alias:

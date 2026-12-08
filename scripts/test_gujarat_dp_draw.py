@@ -37,3 +37,11 @@ def test_the_svg_draws_each_seat_with_its_number():
 
 def test_colours_differ_for_neighbouring_numbers():
     assert draw.colour(1) != draw.colour(2)
+
+
+def test_marked_seats_get_a_red_outline():
+    feats = [{'type': 'Feature', 'properties': {'dp_no': n},
+              'geometry': {'type': 'Polygon', 'coordinates': [[[70 + n, 21], [70.1 + n, 21], [70.1 + n, 21.1],
+                                                               [70 + n, 21]]]}} for n in (1, 2)]
+    svg = draw.svg(feats, marked={2})
+    assert svg.count('stroke="#d62728"') == 1

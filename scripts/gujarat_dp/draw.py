@@ -87,8 +87,9 @@ def _rings(geom: dict) -> list:
 
 
 def svg(feats: list[dict], title: str = '', label_points: dict | None = None, outline: dict | None = None,
-        width: int = 1000) -> str:
-    """An SVG map of the seats (equirectangular, x scaled by cos(latitude)), each with its number."""
+        width: int = 1000, marked: set | None = None) -> str:
+    """An SVG map of the seats (equirectangular, x scaled by cos(latitude)), each with its number; marked seats
+    (by number) get a red dashed outline."""
     pts = [p for f in feats for ring in _rings(f['geometry']) for p in ring]
     if outline:
         pts += [p for ring in _rings(outline) for p in ring]
@@ -118,6 +119,10 @@ def svg(feats: list[dict], title: str = '', label_points: dict | None = None, ou
         no = f['properties']['dp_no']
         out.append(f'<path d="{path(f["geometry"])}" fill="{colour(no)}" fill-opacity="0.85" stroke="white" '
                    'stroke-width="1" fill-rule="evenodd"/>')
+    for f in feats:
+        if f['properties']['dp_no'] in (marked or ()):
+            out.append(f'<path d="{path(f["geometry"])}" fill="none" stroke="#d62728" stroke-width="3" '
+                       'stroke-dasharray="6,3"/>')
     for f in feats:
         no = f['properties']['dp_no']
         lp = (label_points or {}).get(no)

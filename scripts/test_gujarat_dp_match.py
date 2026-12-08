@@ -42,6 +42,12 @@ def test_ocr_confusing_gha_and_dha_still_matches():
     assert r.lgd_code == '5' and r.score >= 0.95
 
 
+def test_a_name_printed_with_its_silent_medial_a_matches_closely():
+    lgd = LGD + [{'code': '20', 'name': 'Oddar', 'subdistrict': 'Porbandar', 'category': 'Rural', 'census2011': ''}]
+    r = match.Matcher(lgd).match('ઓડદર', 'Porbandar')
+    assert r.lgd_code == '20' and r.score >= match.CLOSE
+
+
 def test_a_split_village_keeps_its_ward_range():
     r = match.Matcher(LGD).match('માધવપુર વોર્ડ નં.૧ થી ૭', 'Porbandar')
     assert (r.lgd_code, r.part, r.wards) == ('5', True, '1-7')

@@ -11,6 +11,11 @@ Steps:
     python3 -u scripts/bake_gujarat_dp.py report  [districts...]   # pass1/summary.csv: one line a district
     python3 -u scripts/bake_gujarat_dp.py all     [districts...]
 
+    python3 -u scripts/bake_gujarat_dp.py reconcile    [districts...]   # pass 1 + pass 2 (+ pass 3) -> reconciled/
+    python3 -u scripts/bake_gujarat_dp.py review-sheet [districts...]   # crops of review rows for the third look
+`reconcile` redoes only districts whose inputs (pass 1/2/3 files, review_log.csv lines, code) changed, so
+re-running it after pass 3 adds polling/<district>/ plugs pass 3 in.
+
 Inputs (data/gujarat_dp/raw, gitignored; GUJARAT_DP_DATA points elsewhere): <district>-dp-del-2026.pdf,
 villages.parquet (LGD list). Outputs go to data/gujarat_dp/pass1/<district>/: dp_seats.csv, tp_villages.csv,
 issues.csv, checks.json, dp_seats.geojson, dp_seats.png, order_map.png, compare.png; and pass1/summary.csv,
@@ -180,6 +185,36 @@ def main(argv: list[str]) -> None:
             run.draw_district(d, DISTRICTS[d], ctx())
     if step in ('report', 'all'):
         step_report(names)
+    if step == 'reconcile':
+        from gujarat_dp import reconcile
+        reconcile.run({d: DISTRICTS[d] for d in names}, reconcile_ctx(), minutes)
+    if step == 'review-sheet':
+        from gujarat_dp import reconcile
+        for d in names:
+            for img in reconcile.review_sheet(d, reconcile_ctx()):
+                print(img, flush=True)
+
+
+RECONCILED = DATA / 'reconciled'
+
+
+def reconcile_log(*msg) -> None:
+    """Unbuffered to stdout, and appended to reconciled/run.log."""
+    line = time.strftime('%H:%M:%S ') + ' '.join(map(str, msg))
+    print(line, flush=True)
+    RECONCILED.mkdir(parents=True, exist_ok=True)
+    with open(RECONCILED / 'run.log', 'a') as f:
+        f.write(line + '\n')
+
+
+def reconcile_ctx() -> dict:
+    """Pass 1 + pass 2 (+ pass 3 where present) -> reconciled/. Polygons are cut once from the national file,
+    downloaded once into data/gujarat_dp/cache."""
+    from gujarat_dp import run
+    cache = DATA / 'cache'
+    polys = run.ensure_polygons({'shared': cache, 'polygons_url': POLYGONS_URL})
+    return {'data': DATA, 'out': RECONCILED, 'lgd_list': LGD_LIST, 'polygons': polys, 'census': SHARED / 'census',
+            'log': reconcile_log}
 
 
 def ctx() -> dict:
