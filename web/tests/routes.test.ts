@@ -32,6 +32,12 @@ describe('isKnownRoute', () => {
     }
   });
 
+  it('passes every file in public/.well-known, extensionless ones too (the OpenAI domain check 404d)', () => {
+    const dir = resolve(WEB, 'public', '.well-known');
+    for (const f of readdirSync(dir)) expect(isKnownRoute(`/.well-known/${f}`), f).toBe(true);
+    expect(isKnownRoute('/.well-known/openai-apps-challenge')).toBe(true);
+  });
+
   it('rejects extensionless unknown paths (the soft-404 surface)', () => {
     for (const p of [
       '/nonexistent', '/foo', '/wards', '/ward-map', '/abouts',
