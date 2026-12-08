@@ -196,6 +196,23 @@ def test_apply_review_log_overrides_a_row():
     assert rows[0]['resolved_by'] == 'third_look' and 'third look p9' in rows[0]['evidence']
 
 
+def test_review_log_can_keep_a_code_but_not_its_wrong_polygon():
+    rows = [{'id': 'G:8:2', 'final_code': '', 'status': 'review', 'evidence': '', 'a_code': '43', 'b_code': '43'},
+            {'id': 'G:8:1', 'final_code': '7', 'status': 'confirmed', 'evidence': '', 'a_code': '7', 'b_code': '7'}]
+    log = [{'row_id': 'G:8:2', 'decision_code': '43', 'status': 'confirmed', 'reading_gu': 'આંતલીયા', 'page': '20',
+            'note': 'polygon lies in another district', 'shared_ok': '', 'geometry': 'none'}]
+    rc.apply_log(rows, log)
+    assert rows[0]['final_code'] == '43' and rows[0]['no_polygon'] is True and rows[1]['no_polygon'] is False
+    assert rc.drawn_codes(rows, {'43': 1, '7': 1}) == ['7']
+
+
+def test_a_code_is_drawn_when_any_row_of_it_keeps_its_polygon():
+    # a hamlet row may carry its village's code without a polygon of its own; the village's row still draws it
+    rows = [{'final_code': '5', 'no_polygon': True}, {'final_code': '5', 'no_polygon': False},
+            {'final_code': '6'}, {'final_code': ''}, {'final_code': '9'}]
+    assert rc.drawn_codes(rows, {'5': 1, '6': 1}) == ['5', '6']
+
+
 def test_apply_review_log_keeps_review_when_undecided():
     rows = [{'id': 'x', 'final_code': '', 'status': 'review', 'evidence': 'weak', 'a_code': '5', 'b_code': ''}]
     rc.apply_log(rows, [{'row_id': 'x', 'decision_code': '', 'status': 'review', 'reading_gu': '?', 'page': '3',

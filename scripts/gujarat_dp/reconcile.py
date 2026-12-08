@@ -298,6 +298,7 @@ def apply_log(rows: list[dict], log: list[dict]) -> None:
     by = {x['row_id']: x for x in log}
     for r in rows:
         r.setdefault('resolved_by', '')
+        r['no_polygon'] = False
         x = by.get(r['id'])
         if not x:
             continue
@@ -305,10 +306,19 @@ def apply_log(rows: list[dict], log: list[dict]) -> None:
         look = f"third look p{x['page']}: read {x['reading_gu']}; {x['note']}"
         r['evidence'] = '; '.join(v for v in (r['evidence'], look) if v)
         r['shared_ok'] = x.get('shared_ok', '') == 'yes'
+        r['no_polygon'] = x.get('geometry', '') == 'none'
         if x['status'] in ('confirmed', 'probable') and x['decision_code']:
             r['final_code'], r['status'] = x['decision_code'], x['status']
         else:
             r['final_code'], r['status'] = '', 'review'
+
+
+def drawn_codes(rows: list[dict], polys: dict) -> list[str]:
+    """A seat's final codes that are drawn: those with a polygon, unless every row carrying the code says its
+    polygon is not to be used (review log geometry=none: the polygon is wrong, e.g. it lies in another district)."""
+    codes = list(dict.fromkeys(r['final_code'] for r in rows if r['final_code']))
+    keep = {r['final_code'] for r in rows if r['final_code'] and not r.get('no_polygon')}
+    return [c for c in codes if c in polys and c in keep]
 
 
 def digest(paths: list[Path], extra: str = '') -> str:
@@ -435,12 +445,12 @@ VILLAGE_FIELDS = ['id', 'dp_no', 'dp_name_gu', 'dp_name_latin', 'taluka_gu', 'ta
                   'tp_no_main', 'tp_name_gu', 'tp_join', 'village_order_no', 'village_gu', 'village_latin', 'part',
                   'part_inferred', 'ward_range', 'a_code', 'a_name', 'a_score', 'a_method', 'b_code', 'b_name', 'b_score',
                   'b_method', 'b_village_gu', 'b_page', 'c_code', 'c_note', 'final_code', 'final_name', 'status',
-                  'evidence', 'resolved_by']
+                  'evidence', 'resolved_by', 'no_polygon']
 REVIEW_FIELDS = ['id', 'dp_no', 'taluka_latin', 'tp_no', 'tp_name_gu', 'village_gu', 'village_latin', 'b_village_gu',
                  'a_code', 'a_name', 'a_score', 'a_method', 'a_km', 'b_code', 'b_name', 'b_score', 'b_method', 'b_km',
                  'c_note', 'page', 'a_alts', 'evidence']
 LOG_FIELDS = ['district', 'row_id', 'page', 'crop', 'reading_gu', 'decision_code', 'decision_name', 'status',
-              'shared_ok', 'note']
+              'shared_ok', 'note', 'geometry']
 
 
 def lgd_villages(lgd_list: Path, district: str) -> list[dict]:
@@ -678,7 +688,7 @@ def seat_geometry(res: dict, polys: dict, islands: set) -> list[dict]:
     for no, d in sorted(res['bb']['dps'].items()):
         rs = by_dp.get(no, [])
         codes = list(dict.fromkeys(r['final_code'] for r in rs if r['final_code']))
-        drawn = [c for c in codes if c in polys]
+        drawn = drawn_codes(rs, polys)
         st = Counter(r['status'] for r in rs)
         fr = fragments(drawn, polys, islands, bridge=[c for c in res['lgd'] if not owners.get(c, set()) - {no}])
         shares = any(len(owners[c]) > 1 for c in codes)
@@ -918,7 +928,9 @@ nothing here is uploaded or published.
 4. Third look (`review_log.csv`): review rows' cells are cropped from the page (`bake_gujarat_dp.py review-sheet
    <district>`), read, and the decision logged with its page; applied on the next run (`resolved_by`). Decisions
    resting on a spelling variant, an LGD qualifier or distance say "inferred" and are `probable`. Notes say when
-   the crop was not viewed.
+   the crop was not viewed. A hamlet (no LGD polygon of its own) is logged with the village it belongs to and
+   `shared_ok=yes`: it adds no geometry. `geometry=none` keeps a row's code but not its polygon (the polygon is
+   wrong, e.g. it lies in another district); the seat is drawn without it (`no_polygon`).
 5. Checks (`<district>/checks.json`): TP seat in exactly one DP seat; DP count = Annexure-1; no LGD village in
    two seats unless split; rural LGD villages in no seat (listed, flagged when a review row's candidate); Census
    2011 population per TP seat (printed figure from pass 1's OCR) and per DP seat (pass 2 totals, which match the
