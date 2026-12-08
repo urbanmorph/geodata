@@ -24,6 +24,7 @@ export const ROUTE_PREFIXES = new Set<string>([
   'view', 'c', 'api', 'embed',          // functions/view, functions/c, functions/api, _redirects /embed/*
   'releases',                           // functions/releases: dated releases (pages, static files, R2 redirects)
   'verify', 'submit', 'contribute',     // _redirects → /preview (301)
+  '.well-known',                        // public/.well-known: some files have no extension (openai-apps-challenge); a missing one gets Pages' own 404
 ]);
 
 /** True when the site genuinely serves `pathname`, so the soft-404 guard must
