@@ -287,10 +287,11 @@ def flag_shared(rows: list[dict]) -> None:
         if len(seats) > 1 and not all(r['part'] or r.get('shared_ok') for r in rs):
             for r in rs:
                 _demote(r, f"shared: LGD {code} also in seat(s) {', '.join(sorted(seats - {r['seat']}))}")
-        elif len(seats) == 1 and len({r.get('village_gu', '') for r in rs}) > 1 and not any(r['part'] for r in rs):
+        elif (len(seats) == 1 and len({r.get('village_gu', '') for r in rs}) > 1
+              and not any(r['part'] or r.get('shared_ok') for r in rs)):
+            # a hamlet the third look logged on its village (shared_ok) is accepted with the village's own row
             for r in rs:
-                if not r.get('shared_ok'):
-                    _demote(r, f'two printed names on LGD {code} in one seat')
+                _demote(r, f'two printed names on LGD {code} in one seat')
 
 
 def apply_log(rows: list[dict], log: list[dict]) -> None:

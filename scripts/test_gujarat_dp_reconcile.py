@@ -123,6 +123,16 @@ def test_flag_shared_villages_across_seats_unless_split():
     assert 'shared' in rows[0]['evidence']
 
 
+def test_a_hamlet_logged_on_its_village_in_the_same_seat_keeps_the_village_row():
+    def row(i, code, gu, ok=False):
+        return {'id': i, 'final_code': code, 'seat': 'T:12', 'part': False, 'status': 'confirmed', 'evidence': '',
+                'village_gu': gu, 'shared_ok': ok}
+    rows = [row('a', '5', 'કુંજરાવ'), row('b', '5', 'કણભાઇપુરા', ok=True),
+            row('c', '6', 'મોગર'), row('d', '6', 'મોગરી')]           # two names, no third-look acceptance
+    rc.flag_shared(rows)
+    assert [r['status'] for r in rows] == ['confirmed', 'confirmed', 'review', 'review']
+
+
 def test_align_pairs_rows_by_taluka_and_name():
     rows = [{'taluka_lgd': 'Porbandar', 'tp_name_gu': 'અડવાણા', 'village_gu': 'ભેટકડી'},
             {'taluka_lgd': 'Porbandar', 'tp_name_gu': 'અડવાણા', 'village_gu': 'મોરાણા'},
