@@ -283,20 +283,32 @@ def ward_polygons(con, layer_id: str, pq: Path, number_col: str | None = None) -
         number_col = build_ward_index.resolve_columns(layer_id, cols)[0]
     src = present.get((parse[0] if parse else number_col).lower())
     gcol = present.get(group[0].lower()) if group else None
-    rows = con.execute(f'''SELECT "{src}", {f'"{gcol}"' if gcol else "''"}, ST_AsText(ST_MakeValid("{geom}"))
-                           FROM '{pq}' WHERE "{geom}" IS NOT NULL''').fetchall()
+    rows = con.execute(f'''SELECT "{src}", {f'"{gcol}"' if gcol else "''"}, TRY(ST_AsText(ST_MakeValid("{geom}"))),
+                                  ST_AsText("{geom}") FROM '{pq}' WHERE "{geom}" IS NOT NULL''').fetchall()
+    from shapely import make_valid
+    from shapely import wkt as W
+    from shapely.ops import unary_union
     by: dict[tuple[str, str], list[str]] = {}
-    for v, g, wkt in rows:
+    for v, g, wkt, raw in rows:
         no = _clean(v)
         if parse:
             m = re.match(parse[2], no, re.I)
             no = m.group(1) if m else ''
+        if wkt is None:          # a ring drawn without its closing point (Bhopal ward 04): closed here, for placing only
+            wkt = make_valid(W.loads(close_rings(raw))).wkt
+            log(f'  {layer_id}: ward {no} has a ring left open; closed for placing names (the layer is unchanged)')
         if no:
             by.setdefault((_clean(g), no), []).append(wkt)
-    from shapely import wkt as W
-    from shapely.ops import unary_union
     return [{'group': g, 'no': no, 'key': ward_key(g, no), 'wkt': unary_union([W.loads(x) for x in wkts]).wkt}
             for (g, no), wkts in sorted(by.items())]
+
+
+def close_rings(wkt: str) -> str:
+    """The WKT with every ring ending on its first point."""
+    def close(m):
+        pts = [p.strip() for p in m.group(1).split(',')]
+        return '(' + ', '.join(pts + ([pts[0]] if pts[0] != pts[-1] else [])) + ')'
+    return re.sub(r'\(([^()]+)\)', close, wkt)
 
 
 def ward_key(group: str, no: str) -> str:
@@ -441,48 +453,70 @@ def _norm(s: str) -> str:
     return re.sub(r'\s+', ' ', (s or '').strip())
 
 
+def local_key(s: str) -> str:
+    """A name in a local script compared as written, without zero-width joiners, spaces or punctuation (a
+    vowel sign that differs still differs: नेहरुनगर is not नेहरूनगर)."""
+    import unicodedata
+    s = unicodedata.normalize('NFC', s or '').replace('‍', '').replace('‌', '')
+    return ''.join(ch for ch in s if not (ch.isspace() or unicodedata.category(ch).startswith('P')))
+
+
 def check_official(layer_id: str, map_nos: list[str], pass1: list[dict], pass2: list[dict],
                    official_count: int | None) -> tuple[list[dict], list[dict]]:
     """(accepted names, issues). A name is accepted only when it is one name for a ward on the map and the second
-    pass reads the same (by name key). Nothing is resolved: every disagreement is an issue."""
+    pass reads the same: each field both passes give is compared (English by name key, a local script exactly, as
+    it has no key), and at least one must be. An English name the second pass does not give is accepted but
+    flagged (name_checked False, and an issue). A map ward drawn in parts (58_1, 58_2) takes its ward's name,
+    flagged. Nothing is resolved: every disagreement is an issue."""
     issues = []
 
     def issue(no, kind, detail=''):
         issues.append({'layer_id': layer_id, 'ward_no': no, 'kind': kind, 'detail': detail})
 
-    def names_by_no(rows):
-        by: dict[str, set[str]] = {}
+    def by_no(rows):
+        by: dict[str, list[tuple[str, str]]] = {}
         for r in rows:
-            nm = _norm(r.get('name')) or _norm(r.get('name_local'))
-            if nm:
-                by.setdefault(_norm(r['ward_no']), set()).add(nm)
+            pair = (_norm(r.get('name')), _norm(r.get('name_local')))
+            if any(pair) and pair not in by.get(_norm(r['ward_no']), []):
+                by.setdefault(_norm(r['ward_no']), []).append(pair)
         return by
-    p1, p2 = names_by_no(pass1), names_by_no(pass2)
+    p1, p2 = by_no(pass1), by_no(pass2)
     first = {_norm(r['ward_no']): r for r in pass1}
-    on_map = set(map_nos)
-    if official_count is not None and official_count != len(on_map):
-        issue('', 'count differs from map', f'official {official_count}, map {len(on_map)}')
-    if len(p1) != (official_count if official_count is not None else len(on_map)):
+    parts: dict[str, list[str]] = {}
+    for n in map_nos:
+        parts.setdefault(re.sub(r'_\d+$', '', n), []).append(n)
+    if official_count is not None and official_count != len(parts):
+        issue('', 'count differs from map', f'official {official_count}, map {len(parts)}')
+    if len(p1) != (official_count if official_count is not None else len(parts)):
         issue('', 'count differs from official count', f'pass 1 names {len(p1)} wards, official {official_count}')
     accepted = []
-    for no in sorted(set(p1) | on_map, key=_no_key):
-        if no not in on_map:
-            issue(no, 'not a ward on the map', '; '.join(sorted(p1[no])))
+    for no in sorted(set(p1) | set(parts), key=_no_key):
+        if no not in parts:
+            issue(no, 'not a ward on the map', '; '.join(' / '.join(filter(None, p)) for p in p1[no]))
             continue
         if no not in p1:
             issue(no, 'no official name')
             continue
         if len(p1[no]) > 1:
-            issue(no, 'more than one name', '; '.join(sorted(p1[no])))
+            issue(no, 'more than one name', '; '.join(' / '.join(filter(None, p)) for p in p1[no]))
             continue
-        nm, = p1[no]
-        other = {name_key(x) for x in p2.get(no, set())}
-        if other != {name_key(nm)}:
-            issue(no, 'passes disagree', f'pass 1 {nm!r}; pass 2 {sorted(p2.get(no, set()))!r}')
+        (en, local), = p1[no]
+        other = p2.get(no, [])
+        en2, local2 = other[0] if len(other) == 1 else ('', '')
+        compared = [(en and en2, name_key(en) == name_key(en2)), (local and local2, local_key(local) == local_key(local2))]
+        if len(other) != 1 or not any(c for c, _ in compared) or not all(ok for c, ok in compared if c):
+            issue(no, 'passes disagree', f'pass 1 {p1[no]!r}; pass 2 {other!r}')
             continue
-        r = first[no]
-        accepted.append({'ward_no': no, 'name': _norm(r.get('name')), 'name_local': _norm(r.get('name_local')),
-                         'source_id': r.get('source_id', '')})
+        if (en2 and en != en2) or (local2 and local != local2):
+            issue(no, 'passes differ in spacing or punctuation only', f'pass 1 {p1[no]!r}; pass 2 {other!r}')
+        checked = not en or bool(en2)
+        if not checked:
+            issue(no, 'name read in one pass only', en)
+        if parts[no] != [no]:
+            issue(no, 'map draws this ward in parts', ', '.join(parts[no]))
+        for n in parts[no]:
+            accepted.append({'ward_no': n, 'name': en, 'name_local': local, 'source_id': first[no].get('source_id', ''),
+                             'name_checked': checked, 'part_of': no if n != no else ''})
     return accepted, issues
 
 
@@ -551,16 +585,22 @@ def _catalog() -> dict:
     return {l['id']: l for l in json.loads(CATALOG.read_text())['layers']}
 
 
-def ward_parquet(layer: dict) -> Path:
-    """The map's parquet: the local copy (pipeline.find_parquet), else the catalog's file, downloaded once."""
-    local = pipeline.find_parquet(layer)
-    if local:
-        return local
-    url = layer['parquet']['url']
+def ward_parquet(layer: dict, cat: dict) -> Path:
+    """The map's parquet: a local copy (pipeline.find_parquet, or GEODATA_SOURCES), else the catalog's file,
+    downloaded once. A local copy is found by its unversioned file name, so it is used only when no other catalog
+    layer shares that name (wards_hyderabad and wards_hyderabad_osm both unversion to wards_hyderabad.parquet)."""
     from tile_keys import unversioned_name
-    for d in filter(None, [os.environ.get('GEODATA_SOURCES')]):      # another checkout's sources/india-geodata
-        if (Path(d) / unversioned_name(url)).exists():
-            return Path(d) / unversioned_name(url)
+    url = layer['parquet']['url']
+    name = unversioned_name(url)
+    shared = sum(1 for l in cat.values() if (l.get('parquet') or {}).get('url')
+                 and unversioned_name(l['parquet']['url']) == name) > 1
+    if not shared:
+        local = pipeline.find_parquet(layer)
+        if local:
+            return local
+        for d in filter(None, [os.environ.get('GEODATA_SOURCES')]):      # another checkout's sources/india-geodata
+            if (Path(d) / name).exists():
+                return Path(d) / name
     dest = DATA / 'cache' / 'parquet' / url.rsplit('/', 1)[1]
     if not dest.exists():
         pipeline.download(url, dest)
@@ -593,7 +633,7 @@ def step_fetch(args, cities: dict[str, list[str]], cat: dict, con, deadline: Dea
     osm = extract_places(rec, deadline)
     for n, (city, lids) in enumerate(cities.items(), 1):
         deadline.check(f'cutting {city}')
-        bbox = city_bbox(con, [ward_parquet(cat[l]) for l in lids])
+        bbox = city_bbox(con, [ward_parquet(cat[l], cat) for l in lids])
         log(f'  [{n}/{len(cities)}] {city}: {city_answer(city_cache(city), rec, bbox, lambda: city_elements(con, osm, bbox))}')
 
 
@@ -661,7 +701,7 @@ def step_neighbourhoods(args, cities: dict[str, list[str]], cat: dict, con) -> d
         feats = features(answer)
         placed = set()
         for lid in lids:
-            pq = ward_parquet(cat[lid])
+            pq = ward_parquet(cat[lid], cat)
             inputs.append(input_entry('ward_parquet', pq, cat[lid]['parquet']['url'], layer=lid))
             wards = ward_polygons(con, lid, pq)
             got = assign(con, feats, wards, sidecar_names(lid))
@@ -766,7 +806,7 @@ def step_official(cities: dict[str, list[str]], cat: dict, con) -> dict:
         status = findings.get('status', 'missing findings')
         if lid not in cat:
             continue
-        wards = ward_polygons(con, lid, ward_parquet(cat[lid]))
+        wards = ward_polygons(con, lid, ward_parquet(cat[lid], cat))
         map_nos = [x['no'] for x in wards]
         p1, p2 = read_csv(d / 'pass1.csv'), read_csv(d / 'pass2.csv')
         issues_all += [{'layer_id': lid, 'ward_no': i.get('ward_no', ''), 'kind': f"agent: {i.get('kind', '')}",
@@ -789,10 +829,11 @@ def step_official(cities: dict[str, list[str]], cat: dict, con) -> dict:
                        'official_count': findings.get('official_ward_count'),
                        'delimitation': findings.get('official_delimitation_year'),
                        'osm_plausible': sum(a['osm_plausible'] for a in accepted),
-                       'issues': len(issues), 'sources': sorted({src.get(a['source_id'], {}).get('url', '') for a in accepted})}
+                       'issues': len(issues), 'sources': sorted({src.get(i, {}).get('url', '') for a in accepted
+                                                                 for i in a['source_id'].split(';')})}
     out = DATA / 'official_names'
     write_csv(out / 'official_ward_names.csv', accepted_all, ['layer_id', 'city', 'ward_no', 'name', 'name_local',
-                                                              'source_id', 'osm_plausible'])
+                                                              'source_id', 'name_checked', 'part_of', 'osm_plausible'])
     write_csv(out / 'issues.csv', issues_all, ['layer_id', 'ward_no', 'kind', 'detail'])
     write_rows_json(out / 'summary.json', {'licence': 'CC-BY-4.0 (government sources, credited per layer)',
                                            'layers': report, 'accepted': len(accepted_all), 'issues': len(issues_all)})

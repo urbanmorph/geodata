@@ -248,8 +248,10 @@ def test_official_names_that_agree_in_both_passes_and_fit_the_map_are_accepted()
     p1 = official_rows(('1', 'Gandhi Nagar'), ('2', 'Shastri Nagar'))
     p2 = official_rows(('1', 'Gandhi Nagar'), ('2', 'Shastri  Nagar'))
     names, issues = b.check_official('wards_x', ['1', '2'], p1, p2, official_count=2)
-    assert names == [{'ward_no': '1', 'name': 'Gandhi Nagar', 'name_local': '', 'source_id': 's1'},
-                     {'ward_no': '2', 'name': 'Shastri Nagar', 'name_local': '', 'source_id': 's1'}]
+    assert names == [{'ward_no': '1', 'name': 'Gandhi Nagar', 'name_local': '', 'source_id': 's1', 'name_checked': True,
+                      'part_of': ''},
+                     {'ward_no': '2', 'name': 'Shastri Nagar', 'name_local': '', 'source_id': 's1', 'name_checked': True,
+                      'part_of': ''}]
     assert issues == []
 
 
@@ -263,6 +265,40 @@ def test_every_official_disagreement_is_an_issue_and_never_resolved():
     assert kinds == [('', 'count differs from map'), ('', 'count differs from official count'),
                      ('2', 'more than one name'), ('3', 'passes disagree'), ('4', 'no official name'),
                      ('9', 'not a ward on the map')]
+
+
+def test_passes_are_compared_field_by_field_and_a_name_read_once_is_flagged():
+    p1 = [{'ward_no': '1', 'name': 'Navi Sangvi', 'name_local': 'नवी सांगवी', 'source_id': 's1'},
+          {'ward_no': '2', 'name': 'Nehru Nagar', 'name_local': 'नेहरुनगर', 'source_id': 's1'}]
+    p2 = [{'ward_no': '1', 'name': '', 'name_local': 'नवी सांगवी', 'source_id': 's3'},
+          {'ward_no': '2', 'name': '', 'name_local': 'नेहरूनगर', 'source_id': 's3'}]
+    names, issues = b.check_official('wards_x', ['1', '2'], p1, p2, official_count=2)
+    assert [(n['ward_no'], n['name'], n['name_checked']) for n in names] == [('1', 'Navi Sangvi', False)]
+    kinds = sorted((i['ward_no'], i['kind']) for i in issues)
+    assert kinds == [('1', 'name read in one pass only'), ('2', 'passes disagree')]
+
+
+def test_local_script_passes_agree_through_joiners_spaces_and_punctuation_but_not_spelling():
+    assert b.local_key('चर्‍होली') == b.local_key('चर्होली')
+    assert b.local_key('कै. मधुकर पवळे') == b.local_key('कै.मधुकर पवळे')
+    assert b.local_key('तापकीरनगर श्रीनगर') == b.local_key('तापकीरनगर-श्रीनगर')
+    assert b.local_key('नेहरुनगर') != b.local_key('नेहरूनगर')
+
+
+def test_passes_that_differ_only_in_spacing_are_accepted_and_the_difference_logged():
+    p1 = official_rows(('1', 'Kausa Stadium,STP'))
+    p2 = official_rows(('1', 'Kausa Stadium, STP'))
+    names, issues = b.check_official('wards_x', ['1'], p1, p2, official_count=1)
+    assert [n['name'] for n in names] == ['Kausa Stadium,STP']
+    assert [i['kind'] for i in issues] == ['passes differ in spacing or punctuation only']
+
+
+def test_a_map_ward_drawn_in_parts_takes_its_ward_s_name_and_says_so():
+    p = official_rows(('58', 'Navi Sangvi'), ('59', 'Pimple Gurav'))
+    names, issues = b.check_official('wards_x', ['58_1', '58_2', '59'], p, p, official_count=2)
+    assert [(n['ward_no'], n['name'], n['part_of']) for n in names] == [
+        ('58_1', 'Navi Sangvi', '58'), ('58_2', 'Navi Sangvi', '58'), ('59', 'Pimple Gurav', '')]
+    assert [(i['ward_no'], i['kind']) for i in issues] == [('58', 'map draws this ward in parts')]
 
 
 def test_a_ward_name_is_plausible_when_an_osm_place_of_the_same_key_sits_in_or_near_the_ward():
@@ -322,3 +358,24 @@ def test_the_compact_search_file_keeps_one_entry_per_name_and_ward(tmp_path):
     assert idx['licence'] == 'ODbL-1.0' and 'OpenStreetMap contributors' in idx['credit']
     assert idx['layers'] == ['wards_lucknow']
     assert idx['names'] == [['Ramganj', 0, '10', 0, ['Ramgunj']]]
+
+
+def test_a_ring_left_open_is_closed_and_a_closed_one_is_left_alone():
+    assert b.close_rings('POLYGON Z ((0 0 0, 1 0 0, 1 1 0))') == 'POLYGON Z ((0 0 0, 1 0 0, 1 1 0, 0 0 0))'
+    assert b.close_rings('POLYGON ((0 0, 1 0, 1 1, 0 0))') == 'POLYGON ((0 0, 1 0, 1 1, 0 0))'
+
+
+def test_a_local_copy_is_used_only_when_no_other_layer_shares_its_file_name(tmp_path, monkeypatch):
+    (tmp_path / 'wards_hyderabad.parquet').write_bytes(b'x')
+    (tmp_path / 'wards_lucknow.parquet').write_bytes(b'x')
+    monkeypatch.setenv('GEODATA_SOURCES', str(tmp_path))
+    monkeypatch.setattr(b.pipeline, 'find_parquet', lambda layer: None)
+    downloads = []
+    monkeypatch.setattr(b.pipeline, 'download', lambda url, dest: downloads.append(url))
+    monkeypatch.setattr(b, 'DATA', tmp_path / 'data')
+    cat = {'wards_hyderabad': {'parquet': {'url': 'https://x/ghmc/wards_hyderabad.parquet'}},
+           'wards_hyderabad_osm': {'parquet': {'url': 'https://x/osm/wards_hyderabad.96248f7d.parquet'}},
+           'wards_lucknow': {'parquet': {'url': 'https://x/l/wards_lucknow.a8990615.parquet'}}}
+    assert b.ward_parquet(cat['wards_lucknow'], cat) == tmp_path / 'wards_lucknow.parquet'
+    b.ward_parquet(cat['wards_hyderabad'], cat)
+    assert downloads == ['https://x/ghmc/wards_hyderabad.parquet']
