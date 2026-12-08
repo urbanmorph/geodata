@@ -131,6 +131,15 @@ export const GROUND_LAYERS: ProfileLayer[] = [
   { id: 'gsi_drilling_boreholes', section: 'geology', match: 'nearest', radiusKm: 25, about: { scale: 'exploration boreholes' },
     fields: ['borehole_name', 'commodity_name', 'length_m', 'rl_collar_m', 'water_level', 'date_starting', 'stage_of_investigation', 'source_of_data'],
     units: { length_m: 'm', rl_collar_m: 'm', water_level: 'm' }, say: nearestSay('Nearest GSI exploration borehole', 'borehole_name') },
+  { id: 'geoheritage_sites', section: 'geology', match: 'nearest', radiusKm: 25,
+    about: { scale: 'one point per site (location says whether it is the site or only the place named)' },
+    fields: ['name', 'what', 'status', 'declared', 'unesco_tentative', 'place', 'rock', 'precision', 'location'],
+    say: (e) => {
+      const n = e.nearest?.[0];
+      if (!n) return null;
+      const place = first(e, 'precision') === 'site' ? '' : `; the point is ${first(e, 'location') ?? 'only near the site'}, not the site`;
+      return `${first(e, 'status') ?? 'Geo-heritage site'} ${km(n.distance_km)} away (${first(e, 'name')}${place})`;
+    } },
   // ── resources ──
   { id: 'gsi_coal_blocks', section: 'resources', match: 'nearest', shape: true, radiusKm: 10, about: { scale: 'block outlines' },
     fields: ['block_name', 'cf_name', 'category', 'status', 'resources', 'company', 'area'], units: { resources: 'million tonnes (as published)', area: 'sq km' },
