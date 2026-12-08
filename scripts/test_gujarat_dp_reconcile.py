@@ -203,6 +203,19 @@ def test_apply_review_log_keeps_review_when_undecided():
     assert rows[0]['status'] == 'review' and rows[0]['final_code'] == '' and rows[0]['resolved_by'] == 'third_look'
 
 
+def test_readme_states_licences_counts_and_ranks_districts():
+    rows = [{'district': 'x', 'villages': 10, 'confirmed': 8, 'probable': 1, 'review': 1, 'dp_seats': 3,
+             'tp_seats': 9, 'tp_joined': 9, 'third_look_rows': 2, 'third_look_resolved': 1, 'fragmented_seats': 0,
+             'order': 'final', 'checks_failed': 'unassigned'},
+            {'district': 'y', 'villages': 5, 'confirmed': 1, 'probable': 1, 'review': 3, 'dp_seats': 2,
+             'tp_seats': 4, 'tp_joined': 3, 'third_look_rows': 0, 'third_look_resolved': 0, 'fragmented_seats': 1,
+             'order': 'preliminary', 'checks_failed': 'tp_in_one_dp'}]
+    text = rc.readme(rows)
+    assert 'CC-BY-4.0' in text and 'CC0' in text and 'Census' in text
+    assert '15 printed village rows: 9 confirmed, 2 probable, 4 review' in text
+    assert text.index('| x |') < text.index('| y |')
+
+
 def test_input_digest_changes_with_inputs(tmp_path):
     a = tmp_path / 'a.csv'
     a.write_text('x')

@@ -831,6 +831,7 @@ def run(districts: dict[str, str], ctx: dict, max_minutes: float = 60) -> None:
                    f"failed: {summary['checks_failed'] or 'none'} ({prog[slug]['seconds']}s)")
     rows = [prog[s]['summary'] for s in sorted(prog)]
     write_csv(out / 'summary.csv', rows, SUMMARY_FIELDS)
+    (out / 'README.md').write_text(readme(rows), encoding='utf-8')
     ctx['log'](f'summary.csv: {len(rows)} districts')
 
 
@@ -881,3 +882,74 @@ def review_sheet(slug: str, ctx: dict, limit: int = 40, per_image: int = 8) -> l
         images.append(img)
     (out / 'sheet.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     return images
+
+
+README = """# Gujarat District Panchayat seats 2026: reconciled village -> seat table
+
+Written by `scripts/gujarat_dp/reconcile.py` on every run
+(`GUJARAT_DP_DATA=<data dir> python3 -u scripts/bake_gujarat_dp.py reconcile [districts]`). Local working files:
+nothing here is uploaded or published.
+
+## Sources and licence
+
+- Seats: State Election Commission, Gujarat (sec.gujarat.gov.in), District Panchayat delimitation orders 2026, one
+  per district: CC-BY-4.0, credit "State Election Commission, Gujarat". Vadodara and Gandhinagar are the
+  **preliminary** orders (the only versions on the SEC site).
+- Village codes and geometry: LGD / NIC village boundaries via ramSeraph (CC0).
+- Census 2011 PCA (ORGI) village populations: used **only** to check printed seat populations; no Census figure
+  is written to any output (checks.json keeps the printed figure and the percentage difference).
+
+## Method
+
+1. Backbone = pass 2 (page images read by agents): DP seat -> TP seats (main table) -> villages as printed
+   (Annexure-2). Main-table TP seats are joined to Annexure-2 by **name**, the same number breaking ties (some
+   orders number Annexure-2 their own way). Where a taluka's two tables number alike (80% of joins), a leftover
+   pair with the same number and a related name is joined as `number_weak` (rows capped at probable).
+2. Each village row gets an LGD code three ways: (a) pass 2's Gujarati through pass 1's matcher; (b) pass 1's
+   own OCR match for the same row, aligned by taluka, village and TP seat name; (c) pass 3, the polling-station
+   lists (`polling/<district>/`), used for a district only when it agrees with 80% of the rows (a) and (b) agree
+   on. Re-running `reconcile` after pass 3 grows plugs it in.
+3. Status: **confirmed** = (a) = (b) with a strong match (exact/close/alias, score >= 0.85) or (c) places the
+   village in this DP seat; **probable** = one strong match, nothing against it; **review** = any disagreement,
+   weak score, other_taluka, a village in two seats the order does not split, a TP seat in no DP seat, an
+   unreadable cell. A review row has **no final code**: it is never guessed.
+   *Inferred*: a village listed under seats numbered after it (X-1, X-2) without ward numbers is treated as split
+   between them (`part_inferred`).
+4. Third look (`review_log.csv`): review rows' cells are cropped from the page (`bake_gujarat_dp.py review-sheet
+   <district>`), read, and the decision logged with its page; applied on the next run (`resolved_by`). Decisions
+   resting on a spelling variant, an LGD qualifier or distance say "inferred" and are `probable`. Notes say when
+   the crop was not viewed.
+5. Checks (`<district>/checks.json`): TP seat in exactly one DP seat; DP count = Annexure-1; no LGD village in
+   two seats unless split; rural LGD villages in no seat (listed, flagged when a review row's candidate); Census
+   2011 population per TP seat (printed figure from pass 1's OCR) and per DP seat (pass 2 totals, which match the
+   printed grand totals); contiguity.
+6. Contiguity: a seat drawn from its confirmed + probable villages; islands, a village's own exclave, and land no
+   other seat holds (towns, unresolved villages) do not split it. A fragmented seat is a signal, not proof: some
+   seats are drawn in pieces by the order itself.
+7. `<district>/dp_seats.geojson` and `dp_seats.png` beside the order's map (`compare.png`); red dashed outline =
+   seat with a review row or a shared village.
+
+## Counts
+
+{n} districts, {dp} DP seats, {tp} Annexure-2 TP seats ({tpj} joined to a DP seat).
+{v} printed village rows: {c} confirmed, {p} probable, {r} review.
+Third look: {tl} rows logged, {tlr} resolved. Fragmented seats: {fr}.
+
+Districts, fewest review rows first ("ready" needs no review row, no fragmented seat and no failed check):
+
+| district | order | villages | confirmed | probable | review | fragmented | failed checks |
+|---|---|---|---|---|---|---|---|
+{table}
+"""
+
+
+def readme(rows: list[dict]) -> str:
+    keys = ('dp_seats', 'tp_seats', 'tp_joined', 'villages', 'confirmed', 'probable', 'review', 'third_look_rows',
+            'third_look_resolved', 'fragmented_seats')
+    t = {k: sum(int(r[k]) for r in rows) for k in keys}
+    order = sorted(rows, key=lambda r: (int(r['review']) / max(int(r['villages']), 1), int(r['fragmented_seats'])))
+    table = '\n'.join(f"| {r['district']} | {r['order']} | {r['villages']} | {r['confirmed']} | {r['probable']} | "
+                      f"{r['review']} | {r['fragmented_seats']} | {r['checks_failed']} |" for r in order)
+    return README.format(n=len(rows), dp=t['dp_seats'], tp=t['tp_seats'], tpj=t['tp_joined'], v=t['villages'],
+                         c=t['confirmed'], p=t['probable'], r=t['review'], tl=t['third_look_rows'],
+                         tlr=t['third_look_resolved'], fr=t['fragmented_seats'], table=table)
