@@ -1098,7 +1098,9 @@ nothing here is uploaded or published.
    resting on a spelling variant, an LGD qualifier or distance say "inferred" and are `probable`. Notes say when
    the crop was not viewed. A hamlet (no LGD polygon of its own) is logged with the village it belongs to and
    `shared_ok=yes`: it adds no geometry. `geometry=none` keeps a row's code but not its polygon (the polygon is
-   wrong, e.g. it lies in another district); the seat is drawn without it (`no_polygon`).
+   wrong, e.g. it lies in another district); the seat is drawn without it (`no_polygon`). A decision of two codes
+   (`A;B`) is one printed entry naming two villages: the row takes A and a sibling row (`<id>/2`) B. The log is
+   append-only: a later line for the same row supersedes an earlier one.
 6. Checks (`<district>/checks.json`): TP seat in exactly one DP seat; DP count = Annexure-1; no LGD village in
    two seats unless split; rural LGD villages in no seat (listed, flagged when a review row's candidate); Census
    2011 population per TP seat (printed figure from pass 1's OCR) and per DP seat (pass 2 totals, which match the
