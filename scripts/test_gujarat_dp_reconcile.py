@@ -92,6 +92,16 @@ def test_classify_agreement_levels():
     assert rc.classify(NONE, NONE, no_c)[:2] == ('', 'review')
 
 
+def test_a_printed_qualifier_settles_a_same_name_sibling_but_nothing_else():
+    no_c = {'agree': '', 'contradict': set()}
+    a = m('31', 0.95, 'qualifier', 'Kotda Deodar')
+    got = rc.classify(a, m('30', 1.0, 'exact', 'Kotda'), no_c)
+    assert got[:2] == ('31', 'probable') and 'qualifier' in got[2]
+    assert rc.classify(a, m('31', 0.9, 'close', 'Kotda Deodar'), no_c)[:2] == ('31', 'confirmed')
+    assert rc.classify(a, m('77', 1.0, 'exact', 'Chamanpura'), no_c)[:2] == ('', 'review')
+    assert rc.classify(a, None, no_c)[:2] == ('31', 'probable')
+
+
 def test_classify_with_polling_stations():
     # pass 3 agreeing settles a disagreement; pass 3 placing the village in another seat blocks it
     assert rc.classify(m('5'), m('6'), {'agree': '6', 'contradict': set()})[:2] == ('6', 'confirmed')
@@ -197,6 +207,27 @@ def test_locate_uses_the_neighbouring_villages_to_pick_between_same_names():
     assert rc.locate(recs, 'માનપુરા', [20], before='ગાંગુણ', after='વાવડી')['r0'] == 1
 
 
+def test_hint_pages_come_from_the_row_then_its_seat_then_the_nearest_rows():
+    def r(tp, page):
+        return {'taluka_gu': 'T', 'tp_no': tp, 'b_page': page}           # as read back from villages.csv
+    rows = [r('1', '22'), r('1', ''), r('2', '23'), r('3', ''), r('4', '')]
+    assert rc.hint_pages(rows, 0, [1, 2]) == [22]
+    assert rc.hint_pages(rows, 1, [1, 2]) == [22]
+    assert rc.hint_pages(rows, 3, [1, 2]) == [23]
+    assert rc.hint_pages([r('9', '')], 0, [1, 2]) == [1, 2]
+
+
+def test_locate_prefers_the_hinted_page_over_a_same_name_elsewhere():
+    # Vav-Tharad: માનપુરા (જા) on p23, OCR lost its bracket; a bare માનપુરા on p20 must not win
+    def table(texts):
+        return {'rows': list(range(0, 900, 100)), 'cols': [0, 100, 200, 300, 400], 'above': '',
+                'cells': [{'r0': i, 'r1': i, 'c0': 3, 'c1': 3, 'text': t, 'digits': ''} for i, t in enumerate(texts)]}
+    recs = [{'page': 20, 'tables': [table(['ગાંગુણ', 'માનપુરા', 'વાવડી'])]},
+            {'page': 23, 'tables': [table(['જસાલી', 'નવાપુરા', 'માનપુરા', 'સુરાણા'])]}]
+    got = rc.locate(recs, 'માનપુરા (જા)', [23], before='નવાપુરા', after='')
+    assert (got['page'], got['r0']) == (23, 2)
+
+
 def test_apply_review_log_overrides_a_row():
     rows = [{'id': 'T:1:2', 'final_code': '', 'status': 'review', 'evidence': 'a!=b', 'a_code': '5', 'b_code': '6'}]
     log = [{'row_id': 'T:1:2', 'decision_code': '6', 'status': 'confirmed', 'reading_gu': 'ભેટકડી', 'page': '9',
@@ -249,3 +280,11 @@ def test_input_digest_changes_with_inputs(tmp_path):
     d1 = rc.digest([a, tmp_path / 'missing.csv'])
     a.write_text('y')
     assert rc.digest([a, tmp_path / 'missing.csv']) != d1
+
+
+def test_pass_3_folders_spelled_their_own_way_are_found(tmp_path):
+    (tmp_path / 'polling' / 'mehsana').mkdir(parents=True)
+    (tmp_path / 'polling' / 'kheda').mkdir()
+    assert rc.polling_dir(tmp_path, 'mahesana').name == 'mehsana'
+    assert rc.polling_dir(tmp_path, 'kheda').name == 'kheda'
+    assert rc.polling_dir(tmp_path, 'amreli').name == 'amreli'

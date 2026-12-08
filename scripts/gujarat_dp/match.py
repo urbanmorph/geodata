@@ -17,8 +17,42 @@ from . import names
 from .translit import translit
 
 CLOSE, WEAK = 0.85, 0.70
+QUALIFIED = 0.95              # the score of a qualifier match: the name and its abbreviation both fit, uniquely
 ALIASES = Path(__file__).resolve().parent / 'aliases.csv'
 PAREN = re.compile(r'\s*\([^)]*\)?')
+# a printed qualifier abbreviation: કોટડા (દિ), ઉંડાચ વા. ફ., દેવપુરા ત.: one or two short syllables
+ABBR = re.compile(r'^(?P<base>.+?)\s*(?:\(\s*(?P<par>[઀-૿]{1,3})\s*\)|\s(?P<dots>(?:[઀-૿]{1,3}\.\s*){1,3}))$')
+# OCR (and the orders' own fonts) confuse these letter pairs: try both spellings
+SWAPS = (('ઘ', 'ધ'), ('ધ', 'ઘ'), ('ય', 'ચ'), ('ચ', 'ય'))
+
+
+def qualifier_of(text: str) -> tuple[str, list[str]] | None:
+    """('કોટડા', ['di']) for 'કોટડા (દિ)': the village name and its abbreviated qualifier, one item a word.
+    Reads the cell as printed (names.clean would drop the final full stop of 'દેવપુરા ત.')."""
+    m = ABBR.match(' '.join(text.translate(names.ZERO_WIDTH).split()).strip(' |[]«»“”"\'‘’_—–-,:;'))
+    if not m or not names.clean(m.group('base')):
+        return None
+    abbr = m.group('par') or m.group('dots')
+    return names.clean(m.group('base')), [translit(t) for t in re.split(r'[.\s]+', abbr) if t]
+
+
+def qualifier_fits(tokens: list[str], words: list[str]) -> bool:
+    """Each abbreviated syllable starts its word of the LGD qualifier: di ~ Deodar, va f ~ Vaniya Faliya."""
+    if not words or len(tokens) > len(words) or (len(tokens) == 1 and len(words) > 2):
+        return False
+    for t, w in zip(tokens, words):
+        kt, kw = names.key(t), names.key(w)
+        st, sw = names.skel(t), names.skel(w)
+        if not kt or not kw or kt[0] != kw[0] or not sw.startswith(st):
+            return False
+    return True
+
+
+def lgd_qualified(name: str) -> list[tuple[str, list[str]]]:
+    """'Kotda Deodar' -> [('Kotda', ['Deodar'])]; 'Vasna (Vatam)' -> [('Vasna', ['Vatam'])]: every split of an
+    LGD name into a village name and a qualifier."""
+    words = re.sub(r'[()]', ' ', name).split()
+    return [(' '.join(words[:k]), words[k:]) for k in range(1, len(words))]
 
 
 @dataclass
@@ -84,11 +118,22 @@ class Matcher:
         scored = [(max(names.similarity(lat, v['name']) for lat in latins), v) for v in pool]
         return sorted(scored, key=lambda s: -s[0])[:5]
 
+    def _qualified(self, text: str, taluka: str) -> dict | None:
+        """The one village of the taluka whose LGD name is the printed name plus a qualifier the printed
+        abbreviation stands for (કોટડા (દિ) = Kotda Deodar); None when no village or several fit."""
+        q = qualifier_of(text)
+        if not q or not taluka:
+            return None
+        lats = {latin_of(q[0]), latin_of(q[0], True)}
+        fits = [v for v in self.pool(taluka)
+                if any(max(names.similarity(lat, b) for lat in lats) >= CLOSE and qualifier_fits(q[1], words)
+                       for b, words in lgd_qualified(v['name']))]
+        return fits[0] if len(fits) == 1 else None
+
     def match(self, text: str, taluka: str) -> Match:
         v = names.parse_village(text)
         bare = PAREN.sub('', v.base).strip() or v.base
-        # OCR often reads ઘ for ધ and back: try both spellings
-        spellings = [bare, v.base, bare.replace('ઘ', 'ધ'), bare.replace('ધ', 'ઘ')]
+        spellings = [bare, v.base] + [bare.replace(a, b) for a, b in SWAPS if a in bare]
         latins = list(dict.fromkeys([latin_of(x) for x in spellings] + [latin_of(x, True) for x in spellings]))
         m = Match(text, latins[0], v.part, v.wards)
         alias = self._alias(taluka, latins[0])
@@ -96,6 +141,9 @@ class Matcher:
             hit = next((x for x in self.pool(taluka) + self.lgd if x['name'] == alias), None)
             if hit:
                 return self._take(m, 1.0, hit, 'alias', [(1.0, hit)])
+        hit = self._qualified(text, taluka)
+        if hit:
+            return self._take(m, QUALIFIED, hit, 'qualifier', [(QUALIFIED, hit)])
         is_nes = latins[0].endswith(' nes')
         ranked = self._ranked(latins, self.pool(taluka) + (self.nes if is_nes else []))
         if not ranked or ranked[0][0] < CLOSE:

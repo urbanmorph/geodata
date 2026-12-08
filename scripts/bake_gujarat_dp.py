@@ -13,6 +13,7 @@ Steps:
 
     python3 -u scripts/bake_gujarat_dp.py reconcile    [districts...]   # pass 1 + pass 2 (+ pass 3) -> reconciled/
     python3 -u scripts/bake_gujarat_dp.py review-sheet [districts...]   # crops of review rows for the third look
+    python3 -u scripts/bake_gujarat_dp.py review-sheet <district> --rows <row_id>,...   # crops of any rows
 `reconcile` redoes only districts whose inputs (pass 1/2/3 files, review_log.csv lines, code) changed, so
 re-running it after pass 3 adds polling/<district>/ plugs pass 3 in.
 
@@ -164,6 +165,11 @@ def step_report(names: list[str]) -> None:
 
 def main(argv: list[str]) -> None:
     argv, minutes = pipeline.take_max_minutes(argv, 600)
+    rows = None
+    if '--rows' in argv:                       # review-sheet: crop these rows (logged or not)
+        k = argv.index('--rows')
+        rows = argv[k + 1].split(',')
+        argv = argv[:k] + argv[k + 2:]
     if not argv:
         sys.exit(__doc__)
     step, names = argv[0], argv[1:] or list(DISTRICTS)
@@ -191,7 +197,7 @@ def main(argv: list[str]) -> None:
     if step == 'review-sheet':
         from gujarat_dp import reconcile
         for d in names:
-            for img in reconcile.review_sheet(d, reconcile_ctx()):
+            for img in reconcile.review_sheet(d, reconcile_ctx(), ids=rows):
                 print(img, flush=True)
 
 

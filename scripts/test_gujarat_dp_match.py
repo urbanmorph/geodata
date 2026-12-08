@@ -94,3 +94,41 @@ def test_assignment_gives_each_village_one_seat_unless_the_order_splits_it():
 def test_a_village_found_only_in_another_taluka_says_so():
     r = match.Matcher(LGD).match('અમરદડ', 'Porbandar')
     assert (r.lgd_code, r.method) == ('6', 'other_taluka')
+
+
+def _v(code, name, sd='Deodar'):
+    return {'code': code, 'name': name, 'subdistrict': sd, 'category': 'Rural', 'census2011': ''}
+
+
+QUAL = [_v('30', 'Kotda'), _v('31', 'Kotda Deodar'), _v('32', 'Kotda Forna'), _v('33', 'Manpura Jalodha'),
+        _v('34', 'Manpura Dhunsol'), _v('35', 'Vasna (Vatam)'), _v('36', 'Vasna'), _v('37', 'Khadol (Haldari)'),
+        _v('38', 'Undach Vaniya Faliya'), _v('39', 'Undach Luhar Faliya'), _v('40', 'Devpura (Talsari)'),
+        _v('41', 'Devpura (Suigam)')]
+
+
+def test_a_bracketed_abbreviation_matches_the_lgd_qualifier_by_its_first_letters():
+    m = match.Matcher(QUAL)
+    for printed, code in (('કોટડા (દિ)', '31'), ('કોટડા (ફો)', '32'), ('માનપુરા (જા)', '33'), ('માનપુરા(ધુ)', '34'),
+                          ('વાસણા(વા)', '35'), ('ખડોલ (હ)', '37'), ('ઉંડાચ વા. ફ.', '38'), ('ઉંડાચ લુ. ફ.', '39'),
+                          ('દેવપુરા ત.', '40'), ('દેવપુરા(સુ)', '41')):
+        r = m.match(printed, 'Deodar')
+        assert (printed, r.lgd_code, r.method) == (printed, code, 'qualifier')
+
+
+def test_a_bare_name_still_takes_the_bare_village_and_an_unknown_qualifier_falls_back():
+    m = match.Matcher(QUAL)
+    assert m.match('કોટડા', 'Deodar').lgd_code == '30'
+    r = m.match('વાસણા(પોં)', 'Deodar')            # no LGD Vasna qualifier starts with p: the ordinary match
+    assert r.method != 'qualifier' and r.lgd_code == '36'
+
+
+def test_two_lgd_villages_fitting_one_abbreviation_are_not_picked_between():
+    m = match.Matcher(QUAL + [_v('42', 'Kotda Dhima')])
+    assert m.match('કોટડા (દિ)', 'Deodar').method != 'qualifier'
+
+
+def test_ocr_confusing_ya_and_cha_still_matches():
+    m = match.Matcher([_v('50', 'Bhachali', 'Vav'), _v('51', 'Kamboya', 'Vav')])
+    for printed, code in (('ભાયલી', '50'), ('કંબોચા', '51')):
+        r = m.match(printed, 'Vav')
+        assert r.lgd_code == code and r.score >= match.CLOSE
