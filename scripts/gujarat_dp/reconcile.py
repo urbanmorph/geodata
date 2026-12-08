@@ -303,8 +303,20 @@ def flag_shared(rows: list[dict]) -> None:
 
 
 def apply_log(rows: list[dict], log: list[dict]) -> None:
-    """The third look (review_log.csv) overrides a row: its code and status, with the reading as evidence."""
+    """The third look (review_log.csv) overrides a row: its code and status, with the reading as evidence. A
+    decision of several codes ('46;45': one printed entry naming two villages, પુનાજ/કુંજરા) adds a row for each
+    further village after the row (id 'row/2', ...)."""
     by = {x['row_id']: x for x in log}
+    for i in range(len(rows) - 1, -1, -1):
+        x = by.get(rows[i]['id'])
+        if x and ';' in x['decision_code'] and x['status'] in ('confirmed', 'probable'):
+            codes = [c.strip() for c in x['decision_code'].split(';') if c.strip()]
+            extra = [{**rows[i], 'id': f"{rows[i]['id']}/{n}"} for n in range(2, len(codes) + 1)]
+            for e, c in zip(extra, codes[1:]):
+                by[e['id']] = {**x, 'decision_code': c,
+                               'note': f"second village of one printed entry ({x['decision_code']}); {x['note']}"}
+            by[rows[i]['id']] = {**x, 'decision_code': codes[0]}
+            rows[i + 1:i + 1] = extra
     for r in rows:
         r.setdefault('resolved_by', '')
         r['no_polygon'] = False
@@ -1001,7 +1013,7 @@ def review_sheet(slug: str, ctx: dict, limit: int = 40, per_image: int = 8, ids:
     if ids:
         todo = [{**r, **review.get(r['id'], {})} for r in allrows if r['id'] in ids]
     else:
-        todo = [r for i, r in review.items() if i not in done][:limit]
+        todo = [{**allrows[pos[i]], **r} for i, r in review.items() if i not in done][:limit]
 
     def neighbour(r: dict, step: int) -> str:
         i = pos[r['id']] + step
@@ -1029,7 +1041,7 @@ def review_sheet(slug: str, ctx: dict, limit: int = 40, per_image: int = 8, ids:
                      f"a {r['a_code']} {r['a_name']} {r['a_score']} {r['a_method']} {r.get('a_km', '')}km | "
                      f"b {r['b_code']} {r['b_name']} {r['b_score']} {r['b_method']} {r.get('b_km', '')}km | "
                      f"final {r['final_code']} {r['final_name']} {r['status']} | {r['c_note']} | "
-                     f"population: {r.get('pop_note', '')} | {r['evidence']} | alts: {r['a_alts']}")
+                     f"population: {r.get('pop_note', '')} | {r['evidence']} | alts: {r.get('a_alts', '')}")
     images = []
     for i in range(0, len(crops), per_image):
         img = out / f'sheet_{i // per_image:02d}.png'

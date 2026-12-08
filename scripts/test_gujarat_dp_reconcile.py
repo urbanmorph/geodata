@@ -254,6 +254,21 @@ def test_a_code_is_drawn_when_any_row_of_it_keeps_its_polygon():
     assert rc.drawn_codes(rows, {'5': 1, '6': 1}) == ['5', '6']
 
 
+def test_one_printed_entry_naming_two_villages_becomes_two_rows():
+    # Kheda: પુનાજ/કુંજરા is one printed entry for two LGD villages, Punaj and Kunjara
+    rows = [{'id': 'Matar:4:4', 'final_code': '', 'status': 'review', 'evidence': '', 'a_code': '45',
+             'b_code': '', 'village_gu': 'પુનાજ/કુંજરા', 'seat': 'M:4'},
+            {'id': 'Matar:4:5', 'final_code': '9', 'status': 'confirmed', 'evidence': '', 'a_code': '9',
+             'b_code': '9', 'village_gu': 'ભલાડા', 'seat': 'M:4'}]
+    log = [{'row_id': 'Matar:4:4', 'decision_code': '46;45', 'status': 'confirmed', 'reading_gu': 'પુનાજ/કુંજરા',
+            'page': '19', 'note': 'two villages', 'shared_ok': ''}]
+    rc.apply_log(rows, log)
+    assert [(r['id'], r['final_code']) for r in rows] == [('Matar:4:4', '46'), ('Matar:4:4/2', '45'),
+                                                          ('Matar:4:5', '9')]
+    assert rows[1]['status'] == 'confirmed' and rows[1]['resolved_by'] == 'third_look'
+    assert rows[1]['seat'] == 'M:4' and 'second village' in rows[1]['evidence']
+
+
 def test_apply_review_log_keeps_review_when_undecided():
     rows = [{'id': 'x', 'final_code': '', 'status': 'review', 'evidence': 'weak', 'a_code': '5', 'b_code': ''}]
     rc.apply_log(rows, [{'row_id': 'x', 'decision_code': '', 'status': 'review', 'reading_gu': '?', 'page': '3',

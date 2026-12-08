@@ -199,3 +199,10 @@ def test_a_fill_against_pass_3_is_only_probable():
     rows = [row('a', '1'), row('b', '', status='review', latin='kotda', c_note='pass 3: 3 in DP [7]')]
     assert ev.fill_by_population(rows, {'tp': {'T:1': 1500}, 'dp': {}}, POP, {'b': {'3': 'a'}}, {'3': 'Kotda'}) == ['b']
     assert rows[1]['status'] == 'probable' and 'pass 3' in rows[1]['evidence']
+
+
+def test_a_polygon_the_third_look_rejected_is_listed_even_when_it_looks_plausible():
+    polys = {'1': box(72.0, 21.0, 72.05, 21.05), '2': box(72.05, 21.0, 72.1, 21.05)}
+    rows = [row('a', '1'), row('b', '2', resolved_by='third_look', no_polygon=True)]
+    errs = ev.polygon_sanity(rows, polys, {'1': 'Kheda', '2': 'Kheda'}, 'Kheda', ev.Neighbours(polys))
+    assert [e['row_id'] for e in errs] == ['b'] and 'third look' in errs[0]['problem']
