@@ -199,8 +199,8 @@ def notes(s: dict) -> str:
 
 def catalog_entry(s: dict, blocks: dict) -> dict:
     """The layer's entry, with the download blocks of the files the upload step published. It was requested
-    through Take part, and the requester gave no credit name, so the request is anonymous: listed and sorted as a
-    requested layer, credited as plain "Requested"."""
+    through Take part, and the requester left the credit blank where the form said "Leave blank to stay
+    anonymous": a choice to stay anonymous, credited as "Requested anonymously"."""
     return {'id': LAYER, 'level': LAYER, 'source': 'SEC Gujarat', 'rows': s['seats'], **blocks, 'licence': LICENCE,
             'attribution': {'primary': {'name': 'State Election Commission, Gujarat', 'url': ORDERS_URL},
                             'publisher': {'name': 'village boundaries: LGD/NIC via ramSeraph/indian_admin_boundaries',

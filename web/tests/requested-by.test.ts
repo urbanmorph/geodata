@@ -100,10 +100,11 @@ describe('requested layers come first in their theme', () => {
     expect(requestedFirst(['l1', 'l2', 'l3', 'l4', 'l5'], byLevel)).toEqual(['l3', 'l2', 'l5', 'l1', 'l4']);
   });
 
-  it('counts a request whose requester gave no name: plain "Requested", never "Requested by"', () => {
+  // Owner, 2026-12-09: say it was a choice to stay anonymous, not a missing name.
+  it('credits a requester who chose to stay anonymous as such', () => {
     expect(requestedBy(anonymous)).toMatchObject({ name: '', anonymous: true });
-    expect(requestedByTagHtml(anonymous)).toBe('<span class="badge req-badge">Requested</span>');
-    expect(requestedByAboutHtml(anonymous)).toContain('Curated by bharatlas on request');
+    expect(requestedByTagHtml(anonymous)).toBe('<span class="badge req-badge">Requested anonymously</span>');
+    expect(requestedByAboutHtml(anonymous)).toContain('Curated by bharatlas for a requester who chose to stay anonymous');
     expect(requestedByAboutHtml(anonymous)).not.toContain('request of');
     expect(requestedBy({ id: 'x', requested_by: { anonymous: 'yes' } })).toBeNull();
   });

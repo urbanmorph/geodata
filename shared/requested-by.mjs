@@ -54,8 +54,8 @@ const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const HANDLE = /^[A-Za-z0-9._-]{2,40}$/;
 
 /** { name, handle, line, url, logo } for a requested layer (each '' when not given), or null. With no name, a
- *  handle the requester agreed to stands in (shown in italics); with neither, `{ anonymous: true }` is still a
- *  request (sorted like one), credited as plain "Requested". */
+ *  handle the requester agreed to stands in (shown in italics); `{ anonymous: true }` is a requester who chose to stay
+ *  anonymous: still a request (sorted like one), credited as "Requested anonymously". */
 export function requestedBy(layer) {
   const r = layer?.requested_by;
   const name = str(r?.name);
@@ -93,7 +93,7 @@ const whoHtml = (r) => (r.name ? esc(r.name) : r.handle ? `<i class="req-handle"
 export function requestedByTagHtml(layer, now = new Date()) {
   const r = requestedBy(layer);
   const s = supportedBy(layer, now);
-  return [r && (whoHtml(r) ? `Requested by ${whoHtml(r)}` : 'Requested'),
+  return [r && (whoHtml(r) ? `Requested by ${whoHtml(r)}` : 'Requested anonymously'),
     s.length && esc(`Supported by ${s.map((x) => x.name).join(', ')}`)].filter(Boolean)
     .map((c) => `<span class="badge req-badge">${c}</span>`).join('');
 }
@@ -102,7 +102,10 @@ export function requestedByTagHtml(layer, now = new Date()) {
 export function requestedByAboutHtml(layer) {
   const r = requestedBy(layer);
   if (!r) return '';
-  if (r.anonymous) return '<div class="about-panel__req"><p class="about-panel__req-who">Curated by bharatlas on request</p></div>';
+  if (r.anonymous) {
+    return '<div class="about-panel__req"><p class="about-panel__req-who">' +
+      'Curated by bharatlas for a requester who chose to stay anonymous</p></div>';
+  }
   // The link is paid for, so it is marked sponsored. The name already says who, so the logo is decorative
   // (alt="") and not a second link to the same place.
   const who = r.url ? `<a href="${esc(r.url)}" target="_blank" rel="sponsored noopener">${whoHtml(r)}</a>` : whoHtml(r);
