@@ -35,14 +35,14 @@ export const hashFor = (k: Kind): string => KIND_HASH[k];
 /** What the name field, the email hint and the send button say for each kind. The server's answer says the rest. */
 const COPY: Record<Kind, { nameLabel: string; nameHint: string; emailHint: string; send: string }> = {
   new: {
-    nameLabel: 'Your name for the “Requested by” credit',
-    nameHint: 'Shown on the layer once it’s published. Leave blank to stay anonymous.',
+    nameLabel: 'Credit on the layer',
+    nameHint: 'Your name, organisation or a handle, as it should appear once the layer is published. Type anonymous if you’d rather not be named.',
     emailHint: 'For our reply. Never shown, and deleted 12 months after you send this.',
     send: 'Send request',
   },
   support: {
-    nameLabel: 'Name for the “Supported by” credit',
-    nameHint: 'Shown on each layer you pick, for a year. Leave blank to support anonymously.',
+    nameLabel: 'Credit on the layers',
+    nameHint: 'Your name, organisation or a handle, shown on each layer you pick for a year. Type anonymous if you’d rather not be named.',
     emailHint: 'We’ll reply with the UPI details. Never shown, and deleted after 12 months.',
     send: 'Send',
   },

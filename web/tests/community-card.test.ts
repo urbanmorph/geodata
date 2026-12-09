@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error — .mjs import resolves at test time, no type defs
-import { communityCardActions, renderCommunityActions, channelOf, CHANNEL_LABEL, communityStripHtml } from '../scripts/community-card.mjs';
+import { communityCardActions, renderCommunityActions, channelOf, CHANNEL_LABEL } from '../scripts/community-card.mjs';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
 
 const R2 = 'https://pub-0429b8e3b5a946e69ea007df844a6f1c.r2.dev';
@@ -129,38 +129,3 @@ describe('renderCommunityActions — visual parity markup', () => {
 
 // /layers opens with what the community added (owner, 2026-12-05): the newest accepted layers, each with who
 // contributed it and when, and a card inviting the next one. Seeing someone like them contribute is the nudge.
-describe('communityStripHtml, "Added by the community" on /layers', () => {
-  const sub = (id: string, created_at: string, extra = {}) =>
-    ({ id, name: `Layer ${id}`, attribution: 'Example Contributor', created_at, ...extra });
-
-  it('lists accepted layers newest first, with who contributed them and the month', () => {
-    const html = communityStripHtml([sub('aaaaaaaa', '2026-10-03T00:00:00Z'), sub('bbbbbbbb', '2026-12-01T00:00:00Z')]);
-    expect(html).toContain('id="community"');
-    expect(html).toContain('Added by the community');
-    expect(html.indexOf('/c/bbbbbbbb')).toBeLessThan(html.indexOf('/c/aaaaaaaa'));
-    expect(html).toContain('<span class="req-strip__by">Contributed by Example Contributor · Dec 2026</span>');
-    expect(html).toContain('Oct 2026');
-  });
-
-  it('ends with an "Add a map" card that opens the Contribute page', () => {
-    const html = communityStripHtml([sub('aaaaaaaa', '2026-10-03T00:00:00Z')]);
-    expect(html).toMatch(/<a class="req-strip__item" href="\/preview"><span class="req-strip__name">Add a map<\/span><span class="req-strip__by">Share a map you made or found, under an open licence<\/span><\/a><\/div><\/section>$/);
-  });
-
-  it('shows at most six, and escapes names', () => {
-    const many = Array.from({ length: 9 }, (_, i) => sub(`id0000${i}x`, `2026-0${i + 1}-01T00:00:00Z`));
-    const html = communityStripHtml([...many, sub('evilevil', '2025-01-01', { name: '<b>x</b>', attribution: 'A & B' })]);
-    expect(html.match(/href="\/c\//g)).toHaveLength(6);
-    expect(html).toContain('/c/id00008x');
-    expect(html).not.toContain('/c/id00002x');
-    const one = communityStripHtml([sub('evilevil', '2025-01-01', { name: '<b>x</b>', attribution: 'A & B' })]);
-    expect(one).toContain('&lt;b&gt;x&lt;/b&gt;');
-    expect(one).toContain('Contributed by A &amp; B · Jan 2025');
-  });
-
-  it('still invites a contribution when none is accepted yet', () => {
-    const html = communityStripHtml([]);
-    expect(html).toContain('Add a map');
-    expect(html).not.toContain('/c/');
-  });
-});

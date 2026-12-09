@@ -49,17 +49,23 @@ export function noMatchOffers(q) {
 const LOGO = /^\/requesters\/[a-z0-9-]+\.svg$/;
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 
-/** { name, line, url, logo } for a requested layer (each of line, url, logo '' when not given), or null.
- *  A requester who gave no name for the credit is `{ anonymous: true }`: still a request (it is listed and
- *  sorted like one), credited as plain "Requested". */
+// A handle stands in for a name only with the requester's agreement: letters, digits, dot, dash or underscore,
+// never an email address.
+const HANDLE = /^[A-Za-z0-9._-]{2,40}$/;
+
+/** { name, handle, line, url, logo } for a requested layer (each '' when not given), or null. With no name, a
+ *  handle the requester agreed to stands in (shown in italics); `{ anonymous: true }` is a requester who chose to stay
+ *  anonymous: still a request (sorted like one), credited as "Requested anonymously". */
 export function requestedBy(layer) {
   const r = layer?.requested_by;
   const name = str(r?.name);
-  if (!name && r?.anonymous === true) return { name: '', line: '', url: '', logo: '', anonymous: true };
+  const handle = name ? '' : str(r?.handle);
+  if (!name && handle && HANDLE.test(handle)) return { name: '', handle, line: '', url: '', logo: '' };
+  if (!name && r?.anonymous === true) return { name: '', handle: '', line: '', url: '', logo: '', anonymous: true };
   if (!name) return null;
   const url = str(r.url);
   const logo = str(r.logo);
-  return { name, line: str(r.line), url: /^https:\/\/[^\s"<>]+$/.test(url) ? url : '', logo: LOGO.test(logo) ? logo : '' };
+  return { name, handle: '', line: str(r.line), url: /^https:\/\/[^\s"<>]+$/.test(url) ? url : '', logo: LOGO.test(logo) ? logo : '' };
 }
 
 /** Today's date in India (the support term's dates are Indian dates), as YYYY-MM-DD. */
@@ -79,27 +85,30 @@ export function supportedBy(layer, now = new Date()) {
   });
 }
 
-/** "Requested by X" or "Supported by X" (as it stands now), for the list row and the strip. */
-function credits(layer, now) {
+/** Who asked, as HTML: the name, or the handle in italics (a handle, not a name), or '' when anonymous. */
+const whoHtml = (r) => (r.name ? esc(r.name) : r.handle ? `<i class="req-handle">${esc(r.handle)}</i>` : '');
+
+/** The list row's tags ("Requested by X", "Supported by X" as it stands now), or '' when no one requested or
+ *  supports the layer. */
+export function requestedByTagHtml(layer, now = new Date()) {
   const r = requestedBy(layer);
   const s = supportedBy(layer, now);
-  return [r && (r.name ? `Requested by ${r.name}` : 'Requested'),
-    s.length && `Supported by ${s.map((x) => x.name).join(', ')}`].filter(Boolean);
-}
-
-/** The list row's tags, or '' when no one requested or supports the layer. */
-export function requestedByTagHtml(layer, now = new Date()) {
-  return credits(layer, now).map((c) => `<span class="badge req-badge">${esc(c)}</span>`).join('');
+  return [r && (whoHtml(r) ? `Requested by ${whoHtml(r)}` : 'Requested anonymously'),
+    s.length && esc(`Supported by ${s.map((x) => x.name).join(', ')}`)].filter(Boolean)
+    .map((c) => `<span class="badge req-badge">${c}</span>`).join('');
 }
 
 /** The About panel's credit block, or ''. */
 export function requestedByAboutHtml(layer) {
   const r = requestedBy(layer);
   if (!r) return '';
-  if (r.anonymous) return '<div class="about-panel__req"><p class="about-panel__req-who">Curated by bharatlas on request</p></div>';
+  if (r.anonymous) {
+    return '<div class="about-panel__req"><p class="about-panel__req-who">' +
+      'Curated by bharatlas for a requester who chose to stay anonymous</p></div>';
+  }
   // The link is paid for, so it is marked sponsored. The name already says who, so the logo is decorative
   // (alt="") and not a second link to the same place.
-  const who = r.url ? `<a href="${esc(r.url)}" target="_blank" rel="sponsored noopener">${esc(r.name)}</a>` : esc(r.name);
+  const who = r.url ? `<a href="${esc(r.url)}" target="_blank" rel="sponsored noopener">${whoHtml(r)}</a>` : whoHtml(r);
   return `<div class="about-panel__req">` +
     (r.logo ? `<img class="about-panel__req-logo" src="${esc(r.logo)}" alt="" height="24" loading="lazy">` : '') +
     `<p class="about-panel__req-who">Curated by bharatlas at the request of <span class="about-panel__req-name">${who}</span></p>` +
@@ -122,23 +131,6 @@ export function supportLinkHtml(layer) {
   return '<p class="about-panel__support">Does this layer matter to you? ' +
     `<a href="/take-part?support=${encodeURIComponent(layer.id)}#support">Support it</a>, ` +
     `from Rs ${SUPPORT_COST.toLocaleString('en-IN')} a year.</p>`;
-}
-
-/** /layers opens with the requested layers: each opens its map, with who asked. '' when none.
- *  labelOf gives a layer's title (the catalog's level label); the layer's name, then id, otherwise. */
-export function requestedStripHtml(layers, labelOf = (l) => l.name || l.id, now = new Date()) {
-  // supported first, then requested; newest first within each, by the first published date (owner, 2026-12-09).
-  // The sort is stable, so layers published together keep their catalog order.
-  const newest = (ls) => [...ls].sort((a, b) => str(b.fetched_at).localeCompare(str(a.fetched_at)));
-  const items = [...newest((layers || []).filter((l) => supportedBy(l, now).length)),
-    ...newest((layers || []).filter((l) => !supportedBy(l, now).length && requestedBy(l)))];
-  if (!items.length) return '';
-  const title = items.some((l) => supportedBy(l, now).length) ? 'Requested and supported layers' : 'Requested layers';
-  return `<section class="req-strip" id="requested" aria-labelledby="requested-title">` +
-    `<h2 class="req-strip__title" id="requested-title">${title}</h2><div class="req-strip__list">` +
-    items.map((l) => `<a class="req-strip__item" href="/view/${esc(l.id)}"><span class="req-strip__name">${esc(labelOf(l))}</span>` +
-      `<span class="req-strip__by">${esc(credits(l, now).join(' · '))}</span></a>`).join('') +
-    `</div></section>`;
 }
 
 /** A theme's levels in the owner's pecking order (2026-12-09): those holding a supported layer, then a requested

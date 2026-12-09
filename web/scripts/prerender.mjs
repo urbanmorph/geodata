@@ -10,7 +10,7 @@ import { TOKENS, MAP_TOKENS, renderNav, FOOTER, DROP_OVERLAY_CSS } from './share
 import { escapeHtml as esc, fmtCount, fmtDate, fmtInt } from '../../shared/format.mjs';
 import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL, OPEN_DATA_NOTE } from '../../shared/licences.mjs';
 import { usefulButtonHtml } from '../../shared/useful.mjs';
-import { requestedByTagHtml, requestedFirst, requestedStripHtml } from '../../shared/requested-by.mjs';
+import { requestedByTagHtml, requestedFirst } from '../../shared/requested-by.mjs';
 import { viewMapLink, wholeFileBytes, inlineMapLink } from '../../shared/large-load.mjs';
 import { brandMarkSvg, PUBLISHER_LD } from '../../shared/brand.mjs';
 import { STATIC_PAGES, releasePages, urlset, SITE_ORIGIN as ORIGIN } from '../../shared/sitemap.mjs';
@@ -31,7 +31,7 @@ import { seoHead, crumbs, HEAD_ICONS } from './seo-head.mjs';
 import { trailOf } from '../../shared/breadcrumbs.mjs';
 import { fetchUsageTotals, usageBlockHtml, homeUsageSuffix } from './usage-totals.mjs';
 import { docsStats, layerTotal } from './docs-stats.mjs';
-import { renderCommunityActions, channelOf, CHANNEL_LABEL, communityStripHtml } from './community-card.mjs';
+import { renderCommunityActions, channelOf, CHANNEL_LABEL } from './community-card.mjs';
 import { expandAliases, buildBodyHaystack } from '../src/search-aliases.mjs';
 import { publicCatalogJson } from './public-catalog.mjs';
 import { availableDownloads } from '../src/format-hints.ts';
@@ -787,8 +787,6 @@ await writeFile(
     LAYER_TOTAL: String(totalLayers),
     THEME_TOTAL: String(sectionCats.length),
     USAGE_BLOCK: usageBlockHtml(siteUse),
-    REQUESTED: requestedStripHtml([...curatedById.values()], (l) => LEVEL_META[l.level]?.label || l.id),
-    COMMUNITY_STRIP: communityStripHtml(community),
   }))),
 );
 await writeFile(resolve(WEB, 'public', 'layer-index.json'), JSON.stringify(layerIndex));
