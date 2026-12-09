@@ -49,10 +49,13 @@ export function noMatchOffers(q) {
 const LOGO = /^\/requesters\/[a-z0-9-]+\.svg$/;
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 
-/** { name, line, url, logo } for a requested layer (each of line, url, logo '' when not given), or null. */
+/** { name, line, url, logo } for a requested layer (each of line, url, logo '' when not given), or null.
+ *  A requester who gave no name for the credit is `{ anonymous: true }`: still a request (it is listed and
+ *  sorted like one), credited as plain "Requested". */
 export function requestedBy(layer) {
   const r = layer?.requested_by;
   const name = str(r?.name);
+  if (!name && r?.anonymous === true) return { name: '', line: '', url: '', logo: '', anonymous: true };
   if (!name) return null;
   const url = str(r.url);
   const logo = str(r.logo);
@@ -80,7 +83,8 @@ export function supportedBy(layer, now = new Date()) {
 function credits(layer, now) {
   const r = requestedBy(layer);
   const s = supportedBy(layer, now);
-  return [r && `Requested by ${r.name}`, s.length && `Supported by ${s.map((x) => x.name).join(', ')}`].filter(Boolean);
+  return [r && (r.name ? `Requested by ${r.name}` : 'Requested'),
+    s.length && `Supported by ${s.map((x) => x.name).join(', ')}`].filter(Boolean);
 }
 
 /** The list row's tags, or '' when no one requested or supports the layer. */
@@ -92,6 +96,7 @@ export function requestedByTagHtml(layer, now = new Date()) {
 export function requestedByAboutHtml(layer) {
   const r = requestedBy(layer);
   if (!r) return '';
+  if (r.anonymous) return '<div class="about-panel__req"><p class="about-panel__req-who">Curated by bharatlas on request</p></div>';
   // The link is paid for, so it is marked sponsored. The name already says who, so the logo is decorative
   // (alt="") and not a second link to the same place.
   const who = r.url ? `<a href="${esc(r.url)}" target="_blank" rel="sponsored noopener">${esc(r.name)}</a>` : esc(r.name);
@@ -122,7 +127,11 @@ export function supportLinkHtml(layer) {
 /** /layers opens with the requested layers: each opens its map, with who asked. '' when none.
  *  labelOf gives a layer's title (the catalog's level label); the layer's name, then id, otherwise. */
 export function requestedStripHtml(layers, labelOf = (l) => l.name || l.id, now = new Date()) {
-  const items = (layers || []).filter((l) => credits(l, now).length);
+  // supported first, then requested; newest first within each, by the first published date (owner, 2026-12-09).
+  // The sort is stable, so layers published together keep their catalog order.
+  const newest = (ls) => [...ls].sort((a, b) => str(b.fetched_at).localeCompare(str(a.fetched_at)));
+  const items = [...newest((layers || []).filter((l) => supportedBy(l, now).length)),
+    ...newest((layers || []).filter((l) => !supportedBy(l, now).length && requestedBy(l)))];
   if (!items.length) return '';
   const title = items.some((l) => supportedBy(l, now).length) ? 'Requested and supported layers' : 'Requested layers';
   return `<section class="req-strip" id="requested" aria-labelledby="requested-title">` +
@@ -132,10 +141,14 @@ export function requestedStripHtml(layers, labelOf = (l) => l.name || l.id, now 
     `</div></section>`;
 }
 
-/** A theme's levels with those holding a requested layer first (stable otherwise), so they are never folded away. */
+/** A theme's levels in the owner's pecking order (2026-12-09): those holding a supported layer, then a requested
+ *  one, then the rest, stable within each, so supported and requested layers are never folded away. */
 export function requestedFirst(levels, byLevel, now = new Date()) {
-  const asked = (lvl) => (byLevel[lvl] || []).some((l) => credits(l, now).length);
-  return [...levels.filter(asked), ...levels.filter((lvl) => !asked(lvl))];
+  const rank = (lvl) => {
+    const ls = byLevel[lvl] || [];
+    return ls.some((l) => supportedBy(l, now).length) ? 0 : ls.some((l) => requestedBy(l)) ? 1 : 2;
+  };
+  return [0, 1, 2].flatMap((r) => levels.filter((lvl) => rank(lvl) === r));
 }
 
 /** Ids of supported layers (any term, past or present) that are non-commercial or a community layer: must

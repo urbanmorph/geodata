@@ -113,6 +113,42 @@ describe('requested layers come first on /layers', () => {
     const byLevel = { l1: [layers[0]], l2: [layers[1]], l3: [layers[0]], l4: [layers[0], layers[2]] };
     expect(requestedFirst(['l1', 'l2', 'l3', 'l4'], byLevel)).toEqual(['l2', 'l4', 'l1', 'l3']);
   });
+  // Owner, 2026-12-09: the pecking order is supported, then requested, then curated only.
+  const supported = { id: 's', name: 'Sigma', licence: 'CC0-1.0', supported_by: [{ name: 'Org', until: '2099-12-31' }] };
+  const anonymous = { id: 'g', name: 'Gujarat seats', licence: 'CC-BY-4.0', requested_by: { anonymous: true } };
+
+  it('lists the newest first within each group (first published date, fetched_at)', () => {
+    const old1 = { ...layers[1], fetched_at: '2026-11-01T00:00:00+00:00' };
+    const new1 = { ...anonymous, fetched_at: '2026-12-09T00:00:00+00:00' };
+    const mid = { ...layers[2], fetched_at: '2026-11-28T00:00:00+00:00' };
+    const sOld = { ...supported, id: 's1', fetched_at: '2026-10-01T00:00:00+00:00' };
+    const sNew = { ...supported, id: 's2', fetched_at: '2026-12-01T00:00:00+00:00' };
+    const order = [...requestedStripHtml([old1, sOld, mid, new1, sNew]).matchAll(/href="\/view\/(\w+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(['s2', 's1', 'g', 'c', 'b']);
+  });
+
+  it('puts supported layers first in the strip, then requested ones, keeping their order otherwise', () => {
+    const html = requestedStripHtml([layers[1], anonymous, supported, layers[2]]);
+    const order = [...html.matchAll(/href="\/view\/(\w+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(['s', 'b', 'g', 'c']);
+    expect(html).toContain('Requested and supported layers');
+  });
+
+  it('puts a level with a supported layer before one with only requested layers, then the rest', () => {
+    const byLevel = { l1: [layers[0]], l2: [layers[1]], l3: [supported], l4: [layers[0]] };
+    expect(requestedFirst(['l1', 'l2', 'l3', 'l4'], byLevel)).toEqual(['l3', 'l2', 'l1', 'l4']);
+  });
+
+  it('counts a request whose requester gave no name: listed as "Requested", never "Requested by"', () => {
+    expect(requestedBy(anonymous)).toMatchObject({ name: '', anonymous: true });
+    expect(requestedByTagHtml(anonymous)).toBe('<span class="badge req-badge">Requested</span>');
+    expect(requestedStripHtml([anonymous])).toContain('<span class="req-strip__by">Requested</span>');
+    expect(requestedByAboutHtml(anonymous)).toContain('Curated by bharatlas on request');
+    expect(requestedByAboutHtml(anonymous)).not.toContain('request of');
+    expect(requestedFirst(['l1', 'l2'], { l1: [layers[0]], l2: [anonymous] })).toEqual(['l2', 'l1']);
+    // anything else without a name is still no request
+    expect(requestedBy({ id: 'x', requested_by: { anonymous: 'yes' } })).toBeNull();
+  });
 });
 
 describe('a requested layer may be non-commercial', () => {
