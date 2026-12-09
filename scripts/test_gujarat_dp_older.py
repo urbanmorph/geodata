@@ -106,6 +106,29 @@ def test_the_rotation_schedule_is_read_by_seat_number():
     assert got[2]['reservation'] == 'સામાન્ય સ્ત્રી'
 
 
+def test_reservations_carry_the_labels_of_the_25_districts():
+    assert older.reservation_label('બિનઅનામત સામાન્ય') == 'Unreserved (General)'
+    assert older.reservation_label('સામાન્ય સ્ત્રી') == 'General (Women)'
+    assert older.reservation_label('સા.શૈ.પછાતવર્ગ સ્ત્રી') == 'SEBC (Women)'
+    assert older.reservation_label('અનુસૂચિત જાતિ સ્ત્રી') == 'SC (Women)'
+    assert older.reservation_label('અનુસૂચિત આદિજાતિ') == 'ST'
+    assert older.reservation_label('???') == ''
+
+
+def test_polling_lists_are_compared_village_by_village_on_tp_and_dp_seat():
+    rows = [{'final_code': '1', 'status': 'confirmed', 'dp_no': '3', 'tp_no': '5', 'tp_name_gu': 'અ'},
+            {'final_code': '2', 'status': 'confirmed', 'dp_no': '3', 'tp_no': '6', 'tp_name_gu': 'બ'},
+            {'final_code': '3', 'status': 'confirmed', 'dp_no': '4', 'tp_no': '7', 'tp_name_gu': 'ક'},
+            {'final_code': '3', 'status': 'confirmed', 'dp_no': '4', 'tp_no': '8', 'tp_name_gu': 'ખ'},
+            {'final_code': '4', 'status': 'review', 'dp_no': '4', 'tp_no': '9', 'tp_name_gu': 'ગ'}]
+    poll = [{'lgd_code': '1', 'dp_no': '3', 'tp_no': '5'}, {'lgd_code': '2', 'dp_no': '3', 'tp_no': '9'},
+            {'lgd_code': '3', 'dp_no': '4', 'tp_no': '7'}, {'lgd_code': '4', 'dp_no': '4', 'tp_no': '9'},
+            {'lgd_code': '5', 'dp_no': '', 'tp_no': ''}]
+    got = older.polling_tp_agreement(rows, poll)
+    assert (got['compared'], got['agree'], got['dp_agree']) == (2, 1, 2)     # split village 3, review 4 left out
+    assert [d['lgd_code'] for d in got['differ']] == ['2']
+
+
 def test_villages_now_urban_are_those_lgd_files_as_urban_or_under_a_city_sub_district():
     lgd = {'1': {'category': 'Urban', 'subdistrict': 'Rajkot'},
            '2': {'category': 'Rural', 'subdistrict': 'Rajkot East'},

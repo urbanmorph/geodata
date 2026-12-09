@@ -328,6 +328,35 @@ URBAN_FIELDS = ['id', 'dp_no', 'taluka_latin', 'tp_no', 'village_gu', 'final_cod
                 'evidence']
 
 
+POLL_TP_FIELDS = ['lgd_code', 'village', 'order_dp', 'order_tp', 'order_tp_name', 'polling_dp', 'polling_tp',
+                  'polling_tp_name']
+
+
+def polling_tp_agreement(rows: list[dict], poll_rows: list[dict]) -> dict:
+    """The 2026 polling-station lists against the older order's seats, village by village (LGD code): the same
+    TP seat number (the TP delimitation in use in 2026) and DP seat? Villages split between seats are left out."""
+    from collections import defaultdict
+    seats = defaultdict(set)
+    for r in rows:
+        if r.get('final_code') and r.get('status') in ('confirmed', 'probable'):
+            seats[r['final_code']].add((names.to_int(r['dp_no']), names.to_int(r['tp_no']), r['tp_name_gu']))
+    out = {'compared': 0, 'agree': 0, 'dp_agree': 0, 'differ': []}
+    for p in poll_rows:
+        s = seats.get(p.get('lgd_code', ''))
+        pdp, ptp = names.to_int(p.get('dp_no')), names.to_int(p.get('tp_no'))
+        if not s or len(s) != 1 or ptp is None:
+            continue
+        dp, tp, tp_name = next(iter(s))
+        out['compared'] += 1
+        out['agree'] += tp == ptp
+        out['dp_agree'] += dp == pdp
+        if tp != ptp or dp != pdp:
+            out['differ'].append({'lgd_code': p['lgd_code'], 'village': p.get('village_name', ''), 'order_dp': dp,
+                                  'order_tp': tp, 'order_tp_name': tp_name, 'polling_dp': pdp, 'polling_tp': ptp,
+                                  'polling_tp_name': p.get('tp_name', '')})
+    return out
+
+
 def district_checks(slug: str, data: Path, lgd_list: Path) -> dict:
     """The extra checks of one older district (needs pass B, and reconciled/<d>/villages.csv for now-urban):
     DP seat names and counts of the older order against the 2026 rotation order and the polling lists, the
@@ -352,9 +381,70 @@ def district_checks(slug: str, data: Path, lgd_list: Path) -> dict:
     rows = _csv(out / 'villages.csv')
     urban = [{**r, 'evidence': why} for r, why in now_urban(rows, lgd)]
     _write(out / 'now_urban.csv', urban, URBAN_FIELDS)
+    tp_cmp = polling_tp_agreement(rows, poll_rows)
+    _write(out / 'polling_tp_check.csv', tp_cmp['differ'], POLL_TP_FIELDS)
     return {'dp_order': len(order), 'dp_rotation_2026': len(rot), 'dp_polling': len(poll),
+            'polling_tp_compared': tp_cmp['compared'], 'polling_tp_agree': tp_cmp['agree'],
+            'polling_dp_agree': tp_cmp['dp_agree'],
             'annex1_rows': raw['annex1_rows'], 'seat_differences': Counter(d['kind'] for d in diffs),
             'reservation_2026': Counter(v['reservation'] for v in rot.values()), 'now_urban': len(urban)}
+
+
+# names.reservation's wording -> the labels the 25 districts' seats carry (pass 2's builder)
+LABELS = {'Scheduled Caste': 'SC', 'Scheduled Caste (woman)': 'SC (Women)', 'Scheduled Tribe': 'ST',
+          'Scheduled Tribe (woman)': 'ST (Women)', 'SEBC': 'SEBC', 'SEBC (woman)': 'SEBC (Women)',
+          'General (woman)': 'General (Women)', 'Unreserved': 'Unreserved (General)'}
+
+
+def reservation_label(text: str) -> str:
+    """A printed reservation as the 25 districts label it ('' when unreadable)."""
+    return LABELS.get(names.reservation(text), '')
+
+
+def order_map(slug: str, data: Path) -> Path:
+    """reconciled/<d>/order_map.png before reconcile draws (it looks for a 2026 order these districts lack): the
+    DP order's own map page (pass B's done.json map_page), or a note that the order prints none."""
+    from . import draw
+    out = data / 'reconciled' / slug / 'order_map.png'
+    if out.exists():
+        return out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    done = data / 'pass2' / slug / 'done.json'
+    page = names.to_int(str(json.loads(done.read_text()).get('map_page') or '')) if done.exists() else None
+    if page:
+        draw.order_map(sources(slug, data)[0][1], page, out)
+    else:
+        import subprocess
+        subprocess.run(['magick', '-size', '1000x1400', 'xc:white', '-fill', 'black', '-pointsize', '28',
+                        '-font', '/System/Library/Fonts/Supplemental/Arial.ttf', '-annotate', '+40+80',
+                        f'{DISTRICTS[slug][2]}: the order prints no map', str(out)], check=True, timeout=60)
+    return out
+
+
+def finish_geojson(slug: str, data: Path) -> int:
+    """reconciled/<d>/dp_seats.geojson after reconcile: name the older order as the source and give each seat
+    its 2026 reservation (the 2026 rotation order) beside the older order's own (reservation_order)."""
+    path = data / 'reconciled' / slug / 'dp_seats.geojson'
+    rot_path = data / 'pass2' / slug / 'rot2026.txt'
+    if not path.exists() or not rot_path.exists():
+        return 0
+    rot = parse_rot2026(rot_path.read_text(encoding='utf-8'))
+    gj = json.loads(path.read_text())
+    _, year, pdf, rslug = DISTRICTS[slug]
+    gj['name'] = f'{slug}_dp_seats_2026'
+    gj['source'] = (f'State Election Commission, Gujarat: District Panchayat delimitation order {year} ({pdf}), kept '
+                    f'for 2026 by the 2026 rotation order ({rslug}-dp-2026.pdf); villages from the taluka '
+                    'panchayat delimitation orders')
+    n = 0
+    for f in gj['features']:
+        p = f['properties']
+        r = rot.get(p['dp_no'])
+        p.setdefault('reservation_order', p.get('reservation', ''))
+        p['reservation_2026_gu'] = r['reservation'] if r else ''
+        p['reservation'] = reservation_label(r['reservation']) if r else ''
+        n += bool(r)
+    path.write_text(json.dumps(gj, ensure_ascii=False))
+    return n
 
 
 def run_checks(slugs: list[str], data: Path, lgd_list: Path, log) -> None:

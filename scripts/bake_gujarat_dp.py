@@ -258,7 +258,12 @@ def older_main(step: str, names: list[str], minutes: float, rows: list[str] | No
         older.run_checks(names, DATA, LGD_LIST, reconcile_log)
     elif step == 'reconcile':
         from gujarat_dp import reconcile
+        for d in names:
+            older.order_map(d, DATA)
         reconcile.run({d: OLDER[d] for d in names}, reconcile_ctx(), minutes)
+        for d in names:
+            reconcile_log(f'{d}: 2026 reservation on {older.finish_geojson(d, DATA)} seats')
+        older.run_checks(names, DATA, LGD_LIST, reconcile_log)
     elif step == 'review-sheet':
         from gujarat_dp import reconcile
         for d in names:
