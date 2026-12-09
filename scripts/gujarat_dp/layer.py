@@ -168,32 +168,31 @@ def _plural(n: int, one: str, many: str) -> str:
 
 
 def notes(s: dict) -> str:
-    """Five to seven plain sentences: source and method, coverage, older and preliminary orders, overlaps, what is not
-    drawn, corrections, towns, authority and credit."""
-    by_year = defaultdict(list)
-    for d, y in s['older'].items():
-        by_year[y].append(d)
-    older = ' and '.join(f'{_names(sorted(ds))} ({y})' for y, ds in sorted(by_year.items(), reverse=True))
-    prelim = (f" {_names(s['preliminary'])} {'is' if len(s['preliminary']) == 1 else 'are'} drawn from the only "
-              "order published, a preliminary one.") if s['preliminary'] else ''
-    checking = (f" {_names(s['checking'])} are left out while their seats are still being checked.") \
+    """Five to seven plain sentences of counts (the district names live in the layer's own fields): source and
+    method, coverage, older and preliminary orders, overlaps, what is not drawn, corrections, towns, authority, credit."""
+    years = ' or '.join(str(y) for y in sorted(set(s['older'].values()), reverse=True))
+    older = f" {len(s['older'])} of them polled in 2026 on older orders ({years});" if s['older'] else ''
+    prelim = (f" {_plural(len(s['preliminary']), 'district is', 'districts are')} drawn from the only order "
+              "published, a preliminary one.") if s['preliminary'] else ''
+    left = f" {len(s['checking'])} districts are left out while their seats are still being checked." \
         if s['checking'] else ''
+    n = s['split_villages']
+    shared = 'this village' if n == 1 else f'these {n} villages'
+    coverage = (older + left).rstrip(';')
+    if older and not left:
+        coverage = coverage.rstrip(';') + '.'
     return (
-        f"District Panchayat seats ({s['seats']}) of {_names(s['included'])}, from the State Election Commission "
-        "Gujarat's delimitation orders: each seat is drawn as the union of the LGD village boundaries of the "
-        "villages its order lists."
-        + (f" These districts polled in 2026 on their older delimitation: {older}." if older else '')
-        + prelim + checking + ' '
-        f"{_plural(s['split_villages'], 'village', 'villages')} divided between seats by ward "
-        f"{'is' if s['split_villages'] == 1 else 'are'} drawn whole in each seat, so those seats overlap "
-        f"({SPLIT_FLAG} marks them), and {_plural(s['not_drawn'], 'place', 'places')} the orders list, such as "
-        f"hamlets, forest settlements (nes) and submerged villages with no boundary in the source, "
-        f"{'is' if s['not_drawn'] == 1 else 'are'} named but not drawn ({LISTED_COLUMN}). "
-        f"{_plural(s['corrected'], 'village boundary was', 'village boundaries were')} corrected where the source "
-        f"swapped two villages' boundaries (corrected_boundaries), and {s['undrawn']} with a wrong source boundary "
-        f"{'is' if s['undrawn'] == 1 else 'are'} left undrawn. "
-        "Towns are not part of District Panchayats, so they appear as gaps; this is not an official map, and the "
-        "order's own map remains the authority. "
+        f"District Panchayat seats ({s['seats']}) in {len(s['included'])} Gujarat districts, drawn from the State "
+        "Election Commission's delimitation orders as the union of the LGD village boundaries each order lists."
+        + coverage + prelim + ' '
+        f"Villages split between seats by ward are drawn whole in each seat, so the seats sharing {shared} "
+        f"overlap ({SPLIT_FLAG} marks them). "
+        f"{_plural(s['not_drawn'], 'place', 'places')} the orders list, mostly forest settlements and hamlets with "
+        f"no boundary of their own, {'is' if s['not_drawn'] == 1 else 'are'} named but not drawn ({LISTED_COLUMN}). "
+        f"{_plural(s['corrected'], 'boundary', 'boundaries')} the source had swapped between villages "
+        f"{'was' if s['corrected'] == 1 else 'were'} corrected. "
+        "Towns are not part of District Panchayats and show as gaps, and this is not an official map: the order's "
+        "own map is the authority. "
         f"Licence {LICENCE}: credit the State Election Commission, Gujarat; village boundaries from LGD/NIC via "
         "ramSeraph.")
 

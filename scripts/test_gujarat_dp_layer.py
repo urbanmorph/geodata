@@ -126,15 +126,19 @@ def test_notes_say_what_to_watch_out_for_briefly_and_plainly(tmp_path):
     s = layer.stats(roots(tmp_path), POLYS)
     text = layer.notes(s)
     assert 'State Election Commission' in text and 'LGD' in text and 'CC-BY-4.0' in text
-    assert 'Amreli' in text and 'Vadodara' in text and 'preliminary' in text
-    assert 'Dang' in text and '2015' in text                             # an older delimitation
-    assert 'Junagadh' in text and 'Kheda' in text                        # still being checked
-    assert '1 village' in text and layer.SPLIT_FLAG in text
+    # counts, not district lists: the district names live in the layer's own fields (owner, 2026-12-09)
+    assert f"({s['seats']}) in {len(s['included'])} Gujarat districts" in text
+    assert 'Amreli' not in text and 'Dang' not in text
+    assert f"{len(s['older'])} of them polled in 2026 on older orders (2015)" in text
+    assert f"{len(s['checking'])} districts are left out" in text
+    assert 'preliminary' in text                                         # Vadodara is drawn from a preliminary order
+    assert 'sharing these 1 village' not in text and 'sharing this village overlap' in text and layer.SPLIT_FLAG in text
     assert '4 places' in text and layer.LISTED_COLUMN in text
-    assert '2 village boundaries' in text and 'swapped' in text
+    assert '2 boundaries' in text and 'swapped' in text
     assert 'gaps' in text and 'not an official map' in text
     assert '—' not in text and 'catalog' not in text.lower()
     assert 5 <= len(re.findall(r'[.!?](?:\s|$)', text)) <= 8
+    assert len(text.split()) <= 160          # the real release reads 145 words; a preliminary-order sentence adds ~15
 
 
 def test_catalog_entry_credits_the_commission_and_lgd_and_names_no_requester(tmp_path):
