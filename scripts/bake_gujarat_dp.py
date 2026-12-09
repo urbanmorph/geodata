@@ -172,7 +172,10 @@ def main(argv: list[str]) -> None:
         argv = argv[:k] + argv[k + 2:]
     if not argv:
         sys.exit(__doc__)
-    step, names = argv[0], argv[1:] or list(DISTRICTS)
+    step, names = argv[0], argv[1:]
+    if step.startswith('older-') or step in ('reconcile', 'review-sheet') and names and set(names) <= set(OLDER):
+        return older_main(step, names or list(OLDER), minutes, rows)
+    names = names or list(DISTRICTS)
     unknown = [n for n in names if n not in DISTRICTS]
     if unknown:
         sys.exit(f'unknown districts: {unknown}')
@@ -227,6 +230,50 @@ def ctx() -> dict:
     return {'pass': PASS, 'raw': RAW, 'shared': SHARED, 'lgd_list': LGD_LIST, 'polygons_url': POLYGONS_URL,
             'pdf_of': pdf_of, 'out_dir': out_dir, 'log': log, 'progress': progress}
 
+
+OLDER_HELP = """The 9 districts on an older DP delimitation (2020 / 2015 orders; see gujarat_dp/older.py), with
+GUJARAT_DP_DATA=data/gujarat_dp/older:
+    python3 -u scripts/bake_gujarat_dp.py older-fetch                  # TP orders into raw/ (gently, cached)
+    python3 -u scripts/bake_gujarat_dp.py older-ocr   [districts...]   # pass A OCR of every page (cached)
+    python3 -u scripts/bake_gujarat_dp.py older-read  [districts...]   # pass A tables -> pass1/<d>/
+    python3 -u scripts/bake_gujarat_dp.py older-checks [districts...]  # seat lists, now-urban villages
+    python3 -u scripts/bake_gujarat_dp.py reconcile    <districts...>  # as for the 25 (pass 2 = pass B)
+    python3 -u scripts/bake_gujarat_dp.py review-sheet <district> [--rows ...]
+"""
+
+
+def older_main(step: str, names: list[str], minutes: float, rows: list[str] | None) -> None:
+    from gujarat_dp import older
+    unknown = [n for n in names if n not in OLDER]
+    if unknown:
+        sys.exit(f'unknown older districts: {unknown}\n{OLDER_HELP}')
+    if step == 'older-fetch':
+        older.fetch_all(RAW, reconcile_log)
+    elif step == 'older-ocr':
+        older.ocr_all(names, DATA, reconcile_log, max_minutes=minutes)
+    elif step == 'older-read':
+        for d in names:
+            older.read_district(d, DATA, LGD_LIST, SHARED / 'census', reconcile_log)
+    elif step == 'older-checks':
+        older.run_checks(names, DATA, LGD_LIST, reconcile_log)
+    elif step == 'reconcile':
+        from gujarat_dp import reconcile
+        reconcile.run({d: OLDER[d] for d in names}, reconcile_ctx(), minutes)
+    elif step == 'review-sheet':
+        from gujarat_dp import reconcile
+        for d in names:
+            for img in reconcile.review_sheet(d, reconcile_ctx(), ids=rows):
+                print(img, flush=True)
+    else:
+        sys.exit(OLDER_HELP)
+
+
+def _older_names() -> dict[str, str]:
+    from gujarat_dp import older
+    return {d: v[0] for d, v in older.DISTRICTS.items()}
+
+
+OLDER = _older_names()
 
 if __name__ == '__main__':
     main(sys.argv[1:])

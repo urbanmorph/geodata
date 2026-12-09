@@ -122,11 +122,16 @@ def pair_dps(a1: list, main: list) -> list[tuple]:
     return [(a, main[got[i]] if i in got else None) for i, a in enumerate(a1)]
 
 
-def read_order(records: list[dict], lgd: list[dict], aliases: dict | None = None) -> dict:
-    """Everything pass 1 reads from one order, joined: {'dps', 'tps', 'matches', 'issues', ...}."""
+def read_order(records: list[dict], lgd: list[dict], aliases: dict | None = None,
+               annex2_items: list[tuple] | None = None) -> dict:
+    """Everything pass 1 reads from one order, joined: {'dps', 'tps', 'matches', 'issues', ...}.
+    annex2_items, when given, stand in for the order's own Annexure-2: (page, table index, table) from other
+    documents (the older districts' taluka panchayat orders, see older.py)."""
     by_page = {r['page']: r for r in records}
     kinds = tables.classify(records)
     items = {k: [(p, ti, by_page[p]['tables'][ti]) for p, ti in v] for k, v in kinds.items()}
+    if annex2_items is not None:
+        items['annex2'] = annex2_items
     a1, i1 = tables.read_annex1(items['annex1'])
     main, im = tables.read_main(items['main'])
     tps, i2 = tables.read_annex2(items['annex2'])
