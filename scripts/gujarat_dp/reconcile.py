@@ -52,6 +52,8 @@ CENSUS_LABELLED = re.compile(r'(census(?:\s+2011)?(?:\s+(?:population|figure|pop
 FIGURE = re.compile(r'(?<![\d,])(\d{1,3}(?:,\d{3})+|\d{3,5})(?![\d])')
 KEEP = {'2011', '2026'}
 # strict (text copied from notes): every 3-5 digit figure is masked except a page, seat, ward or serial number
+PERCENT = re.compile(r'(?<![\d.])(\d+\.\d+)\s*%')     # a precise difference beside the Census
+TOLERANCE = {'0.5'}                                       # evidence.POP_TOL, written as such
 NOT_A_FIGURE = re.compile(r'(?:\b(?:TP|DP|p|page|pages|ward|wards|No\.?|seat)\s*|\d-)$', re.I)
 
 
@@ -90,6 +92,7 @@ def census_leaks(text: str) -> list[str]:
         if census_named:
             out += [m.group(2) for m in CENSUS_LABELLED.finditer(part) if m.group(2) not in KEEP]
             out += [m.group(1) for m in _figures(part) if m.group(1) not in out]
+            out += [m.group(1) + '%' for m in PERCENT.finditer(part) if m.group(1) not in TOLERANCE]
     return out
 
 
@@ -117,6 +120,7 @@ def scrub_census(text: str, strict: bool = False) -> str:
         if census_named:
             part = CENSUS_LABELLED.sub(lambda m: m.group(1) + (m.group(2) if m.group(2) in KEEP else '#'), part)
             part = _strict(part)
+            part = PERCENT.sub(lambda m: m.group(0) if m.group(1) in TOLERANCE else '#%', part)
         out.append(part)
     return ''.join(out)
 
@@ -264,9 +268,29 @@ def override_rows(rows: list[dict], joins: dict, dps: dict, overrides: list[dict
             r['override_note'] = o['note']
 
 
-def backbone(p2: Path, overrides: list[dict] | None = None) -> dict:
+def load_splits(path: Path | None, slug: str) -> list[dict]:
+    """splits.csv lines of one district (older orders only; no file, no splits)."""
+    return [s for s in _read_csv(path) if s['district'] == slug] if path else []
+
+
+def apply_splits(rows: list[dict], dps: dict, splits: list[dict]) -> int:
+    """A DP order that splits one TP seat between two DP seats (Dang: Ahwa TP 3 and 11) gives each part's
+    population, not its villages: splits.csv names the DP seat of each printed village of such a seat (worked
+    out from the populations, and logged as inferred). Sets those rows' DP seat; returns rows changed."""
+    by_id = {s['row_id']: s for s in splits}
+    n = 0
+    for r in rows:
+        s = by_id.get(r['id'])
+        if s:
+            dp = dps[int(s['dp_no'])]
+            r.update(dp_no=dp['dp_no'], dp_name_gu=dp['name_gu'], dp_name_latin=dp['name_latin'], tp_join='split')
+            n += 1
+    return n
+
+
+def backbone(p2: Path, overrides: list[dict] | None = None, splits: list[dict] | None = None) -> dict:
     """pass2/<d>/ -> DP seats, Annexure-2 TP seats joined to them (join_overrides.csv lines applied), and one row
-    per printed village."""
+    per printed village (a TP seat split between DP seats sends each village where splits.csv says)."""
     raw = parse_raw_dp((p2 / 'raw_dp.txt').read_text(encoding='utf-8'))
     meta = {int(r['dp_no']): r for r in _read_csv(p2 / 'dp_seats.csv')}
     vrows = _read_csv(p2 / 'tp_villages.csv')
@@ -299,6 +323,7 @@ def backbone(p2: Path, overrides: list[dict] | None = None) -> dict:
                      'part_inferred': r['part'] != 'true' and numbered_split(r['village_gu'], r['tp_name_gu']),
                      'seat': f"{r['taluka_gu']}:{key[1]}"})
     override_rows(rows, joins, dps, overrides or [])
+    apply_splits(rows, dps, splits or [])
     return {'dps': dps, 'annex': annex, 'joins': joins, 'left': left, 'rows': rows,
             'annex1_rows': raw['annex1_rows'], 'grand_total': raw['grand_total']}
 
@@ -454,8 +479,9 @@ def apply_log(rows: list[dict], log: list[dict]) -> None:
         r['log_note'] = x['note']
         if x['status'] == LISTED:
             r['final_code'], r['status'] = '', LISTED
-            r['listed_note'] = 'named in the order, no polygon of its own' + (
-                ' (submerged/depopulated)' if 'submerged/depopulated' in x['note'] else '')
+            r['listed_note'] = 'named in the order, not in LGD' if x['note'].startswith('not in LGD') else \
+                'named in the order, no polygon of its own' + (
+                    ' (submerged/depopulated)' if 'submerged/depopulated' in x['note'] else '')
         elif x['status'] in ('confirmed', 'probable') and x['decision_code']:
             r['final_code'], r['status'] = x['decision_code'], x['status']
         else:
@@ -707,9 +733,9 @@ def pop_summary(found: dict, level: str) -> dict:
     compared = sum(got.get(k, 0) for k in ('exact', 'close', 'off'))
     prefix = 'DP ' if level == 'dp' else ''
     return {'compared': compared, 'within': got.get('exact', 0) + got.get('close', 0), 'tolerance': evidence.POP_TOL,
-            'off': [[f"{prefix}{x['seat']}", x['printed'], x['diff_pct']] for x in found['population_off']
+            'off': [[f"{prefix}{x['seat']}", x['printed'], x['diff_band']] for x in found['population_off']
                     if x['level'] == level],
-            'off_fields': ['seat', 'printed', 'census_diff_pct'],
+            'off_fields': ['seat', 'printed', 'census_diff_band'],
             'skipped': {k: v for k, v in got.items() if k not in ('exact', 'close', 'off')}}
 
 
@@ -718,7 +744,8 @@ def reconcile_district(slug: str, district: str, ctx: dict) -> dict:
     and checks.json; returns the state the draw step needs."""
     data, out = ctx['data'], ctx['out'] / slug
     out.mkdir(parents=True, exist_ok=True)
-    bb = backbone(data / 'pass2' / slug, load_join_overrides(OVERRIDES, slug))
+    bb = backbone(data / 'pass2' / slug, load_join_overrides(OVERRIDES, slug),
+                  load_splits(ctx.get('splits'), slug))
     rows = bb['rows']
     lgd = lgd_villages(ctx['lgd_list'], district)
     lgd_by = {v['code']: v for v in lgd}
@@ -893,7 +920,7 @@ def apply_evidence(slug: str, district: str, bb: dict, rows: list[dict], lgd_by:
     for s in seats:
         if s['result'] == 'off':
             rs = [r for r in rows if r['id'] in s['rows']]
-            near = [c for c in left if any(nb.touches(c, {r['final_code']}) for r in rs)]
+            near = sorted(c for c in left if any(nb.touches(c, {r['final_code']}) for r in rs))
             got = evidence.closing_swaps(rs, s['printed'], pop, every, near)
             if got:
                 swaps[f"{s['level'].upper()} {s['seat']}"] = got
@@ -904,8 +931,8 @@ def apply_evidence(slug: str, district: str, bb: dict, rows: list[dict], lgd_by:
             'population_raised': raised,
             'population_seats': {lv: dict(Counter(s['result'] for s in seats if s['level'] == lv))
                                  for lv in ('tp', 'dp')},
-            'population_off': [{k: s[k] for k in ('level', 'seat', 'printed', 'diff_pct')} for s in seats
-                               if s['result'] == 'off'],
+            'population_off': [{'level': s['level'], 'seat': s['seat'], 'printed': s['printed'],
+                                'diff_band': evidence.diff_band(s['diff_pct'])} for s in seats if s['result'] == 'off'],
             'closing_swaps': swaps}
 
 
@@ -1075,7 +1102,8 @@ def inputs_of(slug: str, ctx: dict) -> list[Path]:
         [d / 'pass1' / slug / f for f in ('tp_villages.csv', 'dp_seats.csv')] + \
         [polling_dir(d, slug) / f for f in ('village_seat.csv', 'stations.csv')] + \
         [Path(__file__), OVERRIDES] + \
-        [Path(__file__).with_name(f) for f in ('match.py', 'draw.py', 'evidence.py', 'names.py', 'checks.py')]
+        [Path(__file__).with_name(f) for f in ('match.py', 'draw.py', 'evidence.py', 'names.py', 'checks.py')] + \
+        ([ctx['splits']] if ctx.get('splits') else [])
 
 
 def run(districts: dict[str, str], ctx: dict, max_minutes: float = 60) -> None:

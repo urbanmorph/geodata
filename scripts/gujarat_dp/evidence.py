@@ -28,6 +28,18 @@ from .match import CLOSE, PAREN, WEAK
 from .names import similarity
 
 POP_TOL = 0.005
+DIFF_BANDS = [(0.5, 'under 0.5%'), (2, '0.5-2%'), (5, '2-5%'), (10, '5-10%'), (25, '10-25%'), (50, '25-50%')]
+
+
+def diff_band(pct: float) -> str:
+    """A percentage difference of a Census sum against a printed figure, as a band: the figure itself, beside the
+    printed one, would give the Census figure away (the Census licence is unstated: check only)."""
+    if pct == 0:
+        return 'equal'
+    band = next((b for lim, b in DIFF_BANDS if abs(pct) < lim), 'over 50%')
+    return f"Census sum {'above' if pct > 0 else 'below'} printed by {band}"
+
+
 TOUCH = 0.0005            # degrees (about 50 m): polygons this close touch
 FAR_KM = 25.0
 LISTED = 'listed_no_geometry'      # a row named in the order with no polygon (and no population) of its own
@@ -126,7 +138,7 @@ def raise_by_population(rows: list[dict], seats: list[dict]) -> int:
     for s in seats:
         if s['result'] not in ('exact', 'close'):
             continue
-        how = 'exactly' if s['result'] == 'exact' else f"within {abs(s['diff_pct'])}%"
+        how = 'exactly' if s['result'] == 'exact' else f'within {POP_TOL * 100:g}%'
         for i in s['rows']:
             r = by_id[i]
             # a row the population itself chose (fill_by_population) is not raised by the same figure

@@ -349,6 +349,14 @@ def test_review_log_can_list_a_submerged_village_without_geometry():
     assert rows[0]['listed_note'] == 'named in the order, no polygon of its own (submerged/depopulated)'
 
 
+def test_a_village_absent_from_lgd_is_listed_with_that_reason():
+    rows = [{'id': 'Daskroi:16:4', 'final_code': '', 'status': 'review', 'evidence': '', 'a_code': '', 'b_code': ''}]
+    log = [{'row_id': 'Daskroi:16:4', 'decision_code': '', 'status': 'listed_no_geometry', 'reading_gu': 'મુક્તિપુરા',
+            'page': '1002', 'note': 'not in LGD: DP 1 is certain from the order', 'shared_ok': '', 'geometry': ''}]
+    rc.apply_log(rows, log)
+    assert rows[0]['listed_note'] == 'named in the order, not in LGD'
+
+
 OVERRIDES = [{'district': 'panchamahal', 'taluka_gu': 'શ', 'annex_tp': '4', 'village_gu': '', 'dp_no': '2',
               'main_tp': '4/5', 'note': 'A2 TP 4 + 12 = main TP 4/5'},
              {'district': 'panchamahal', 'taluka_gu': 'શ', 'annex_tp': '12', 'village_gu': '', 'dp_no': '2',
@@ -462,11 +470,22 @@ def test_a_line_break_ends_a_census_clause():
 def test_seat_population_summary_comes_from_the_evidence_check():
     # a village shared with another seat (a hamlet logged on it) makes a seat 'shared': not compared, never 'off'
     found = {'population_seats': {'dp': {'exact': 3, 'close': 1, 'off': 1, 'shared': 2, 'unresolved': 1}},
-             'population_off': [{'level': 'dp', 'seat': 4, 'printed': 100, 'diff_pct': -3.1},
-                                {'level': 'tp', 'seat': 'x:1', 'printed': 5, 'diff_pct': 9.0}]}
+             'population_off': [{'level': 'dp', 'seat': 4, 'printed': 100, 'diff_band': 'Census sum below printed by 2-5%'},
+                                {'level': 'tp', 'seat': 'x:1', 'printed': 5, 'diff_band': 'Census sum above printed by 5-10%'}]}
     got = rc.pop_summary(found, 'dp')
     assert got['compared'] == 5 and got['within'] == 4
-    assert got['off'] == [['DP 4', 100, -3.1]] and got['skipped'] == {'shared': 2, 'unresolved': 1}
+    # the difference is a band, never a figure: with the printed figure it would give the Census total away
+    assert got['off'] == [['DP 4', 100, 'Census sum below printed by 2-5%']]
+    assert got['off_fields'] == ['seat', 'printed', 'census_diff_band']
+    assert got['skipped'] == {'shared': 2, 'unresolved': 1}
+
+
+def test_a_precise_percentage_beside_the_census_is_a_leak_and_is_masked():
+    s = 'printed total equals the Census 2011 sum of its villages within 0.16%'
+    assert rc.census_leaks(s) == ['0.16%']
+    assert '0.16' not in rc.scrub_census(s)
+    assert rc.census_leaks('Census sum within 0.5% (the tolerance)') == []
+    assert rc.census_leaks('wards 9-12, 25% of seats') == []
 
 
 def test_strict_scrub_masks_every_figure_in_a_note_but_pages_seats_wards_codes_and_years():
@@ -483,3 +502,47 @@ def test_csv_text_cells_are_scrubbed_strictly_and_number_cells_kept(tmp_path):
     rc.write_csv(tmp_path / 'v.csv', rows, ['id', 'evidence', 'population_2011_printed'])
     text = (tmp_path / 'v.csv').read_text()
     assert '5960' not in text and '1242' not in text and '36049' in text
+
+
+SPLIT_DP = """#ANNEX1_ROWS 2
+1|આહવા-૧|આહવા|અનુસૂચિત જાતિ|આહવા:1:આહવા-૧;આહવા:3:આહવા-૩|100
+2|આહવા-૨|આહવા|અનુસૂચિત આદિજાતિ|આહવા:3:આહવા-૩|200
+"""
+
+
+def _split_pass2(p2: Path) -> Path:
+    p2.mkdir(parents=True)
+    (p2 / 'raw_dp.txt').write_text(SPLIT_DP, encoding='utf-8')
+    (p2 / 'dp_seats.csv').write_text('dp_no,dp_name_latin,reservation_en,taluka_latin\n1,Ahva-1,SC,Ahwa\n'
+                                     '2,Ahva-2,ST,Ahwa\n', encoding='utf-8')
+    (p2 / 'tp_villages.csv').write_text(
+        'taluka_gu,taluka_latin,tp_no,tp_name_gu,village_order_no,village_gu,village_latin,part,ward_range\n'
+        'આહવા,Ahwa,1,આહવા-૧,1,આહવા,Ahwa,false,\n'
+        'આહવા,Ahwa,3,આહવા-૩,1,યુનિટ-૯,Unit-9,false,\n'
+        'આહવા,Ahwa,3,આહવા-૩,2,ભવાડી,Bhavadi,false,\n', encoding='utf-8')
+    return p2
+
+
+def test_a_tp_seat_split_between_dp_seats_sends_each_listed_village_to_its_own_dp_seat(tmp_path):
+    # Dang: the DP order splits Ahwa TP 3 between DP 1 and DP 2 by population; splits.csv names each village's seat
+    p2 = _split_pass2(tmp_path / 'dang')
+    plain = rc.backbone(p2)
+    splits = [{'district': 'dang', 'row_id': 'Ahwa:3:1', 'dp_no': '1'},
+              {'district': 'dang', 'row_id': 'Ahwa:3:2', 'dp_no': '2'}]
+    got = rc.backbone(p2, splits=splits)
+    by_id = {r['id']: r for r in got['rows']}
+    assert (by_id['Ahwa:3:1']['dp_no'], by_id['Ahwa:3:1']['dp_name_latin'], by_id['Ahwa:3:1']['tp_join']) == \
+        (1, 'Ahva-1', 'split')
+    assert (by_id['Ahwa:3:2']['dp_no'], by_id['Ahwa:3:2']['tp_join']) == (2, 'split')
+    assert by_id['Ahwa:1:1'] == next(r for r in plain['rows'] if r['id'] == 'Ahwa:1:1')
+    assert {k: v for k, v in got.items() if k != 'rows'} == {k: v for k, v in plain.items() if k != 'rows'}
+
+
+def test_splits_file_is_read_per_district_and_is_an_input_of_the_digest(tmp_path):
+    ctx = {'data': tmp_path}
+    assert all('splits' not in p.name for p in rc.inputs_of('dang', ctx))
+    assert tmp_path / 'splits.csv' in rc.inputs_of('dang', {**ctx, 'splits': tmp_path / 'splits.csv'})
+    (tmp_path / 'splits.csv').write_text('district,row_id,dp_no,page,evidence\ndang,Ahwa:3:1,1,p,e\n'
+                                         'jamnagar,X:1:1,2,p,e\n')
+    assert [s['row_id'] for s in rc.load_splits(tmp_path / 'splits.csv', 'dang')] == ['Ahwa:3:1']
+    assert rc.load_splits(None, 'dang') == [] and rc.load_splits(tmp_path / 'missing.csv', 'dang') == []

@@ -15,7 +15,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import names, tables
+from . import evidence, names, tables
 
 SEC = 'https://sec.gujarat.gov.in/'
 USER_AGENT = 'bharatlas-build'
@@ -238,40 +238,6 @@ def tp_items(slug: str, data: Path, matcher) -> tuple[list[tuple], dict]:
             info['dropped_pages'] += sorted(drop)
         items += [it for p in sorted(by_page) if p not in drop for it in by_page[p]]
     return items, info
-
-
-# ---------------------------------------------------------------- a TP seat the DP order splits between DP seats
-
-SPLIT_FIELDS = ['district', 'row_id', 'dp_no', 'page', 'evidence']
-
-
-def apply_splits(bb: dict, splits: list[dict]) -> int:
-    """A DP order that splits one TP seat between two DP seats (Dang: Ahwa TP 3 and 11) gives each part's
-    population, not its villages: splits.csv names the DP seat of each printed village of such a seat (worked
-    out from the populations, and logged as inferred). Sets the backbone rows' DP seat; returns rows changed."""
-    by_id = {s['row_id']: s for s in splits}
-    n = 0
-    for r in bb['rows']:
-        s = by_id.get(r['id'])
-        if not s:
-            continue
-        dp = bb['dps'][int(s['dp_no'])]
-        r.update(dp_no=dp['dp_no'], dp_name_gu=dp['name_gu'], dp_name_latin=dp['name_latin'], tp_join='split')
-        n += 1
-    return n
-
-
-def split_backbone(splits: list[dict]):
-    """reconcile.backbone with splits.csv applied (reconcile.py itself is left as it is)."""
-    from . import reconcile
-    original = getattr(reconcile.backbone, 'original', reconcile.backbone)
-
-    def backbone(p2: Path) -> dict:
-        bb = original(p2)
-        apply_splits(bb, [s for s in splits if s['district'] == p2.name])
-        return bb
-    backbone.original = original
-    return backbone
 
 
 def flat_cache(slug: str, data: Path) -> int:
@@ -530,7 +496,7 @@ def printed_village_populations(raw_tp: str) -> dict[str, int]:
     return out
 
 
-POP_FIELDS = ['id', 'dp_no', 'village_gu', 'final_code', 'final_name', 'status', 'printed', 'census_diff_pct']
+POP_FIELDS = ['id', 'dp_no', 'village_gu', 'final_code', 'final_name', 'status', 'printed', 'census_diff_band']
 
 
 def village_population_check(rows: list[dict], printed: dict[str, int], census: dict[str, int],
@@ -552,7 +518,7 @@ def village_population_check(rows: list[dict], printed: dict[str, int], census: 
             out['within'] += 1
         else:
             out['off'].append({**{f: r.get(f, '') for f in POP_FIELDS}, 'printed': p,
-                               'census_diff_pct': round(diff * 100, 1)})
+                               'census_diff_band': evidence.diff_band((c - p) * 100 / p if p else 100.0)})
     return out
 
 

@@ -15,6 +15,7 @@ Steps:
     python3 -u scripts/bake_gujarat_dp.py review-sheet [districts...]   # crops of review rows for the third look
     python3 -u scripts/bake_gujarat_dp.py review-sheet <district> --rows <row_id>,...   # crops of any rows
     python3 -u scripts/bake_gujarat_dp.py layer-notes                # the layer's notes -> reconciled/layer_notes.md
+    python3 -u scripts/bake_gujarat_dp.py census-audit               # no Census 2011 figure in reconciled/ (both roots)
 `reconcile` redoes only districts whose inputs (pass 1/2/3 files, review_log.csv lines, code) changed, so
 re-running it after pass 3 adds polling/<district>/ plugs pass 3 in.
 
@@ -198,6 +199,14 @@ def main(argv: list[str]) -> None:
     if step == 'reconcile':
         from gujarat_dp import reconcile
         reconcile.run({d: DISTRICTS[d] for d in names}, reconcile_ctx(), minutes)
+    if step == 'census-audit':               # no Census figure in reconciled/ (both roots when run on the main one)
+        from gujarat_dp import audit
+        found = [x for root in (DATA, DATA / 'older') if (root / 'reconciled').exists() for x in audit.audit_root(root)]
+        for f, why in found:
+            print(f'{f}: {why}', flush=True)
+        print(f'census audit: {len(found)} findings', flush=True)
+        if found:
+            sys.exit(1)
     if step == 'layer-notes':                # the layer's notes for the ready districts -> reconciled/layer_notes.md
         from gujarat_dp import layer
         print(layer.write_notes(RECONCILED), flush=True)
@@ -267,13 +276,8 @@ def older_main(step: str, names: list[str], minutes: float, rows: list[str] | No
         from gujarat_dp import reconcile
         for d in names:
             older.order_map(d, DATA)
-        # splits.csv is not among reconcile's own inputs: forget these districts' digests so they are redone
-        prog_path = RECONCILED / 'progress.json'
-        if prog_path.exists():
-            prog = json.loads(prog_path.read_text())
-            prog_path.write_text(json.dumps({k: v for k, v in prog.items() if k not in names}, ensure_ascii=False))
-        reconcile.backbone = older.split_backbone(older._csv(DATA / 'splits.csv'))
-        reconcile.run({d: OLDER[d] for d in names}, reconcile_ctx(), minutes)
+        # splits.csv: TP seats the DP order splits between DP seats (an input of each district's digest)
+        reconcile.run({d: OLDER[d] for d in names}, {**reconcile_ctx(), 'splits': DATA / 'splits.csv'}, minutes)
         for d in names:
             reconcile_log(f'{d}: 2026 reservation on {older.finish_geojson(d, DATA)} seats')
         older.run_checks(names, DATA, LGD_LIST, reconcile_log)

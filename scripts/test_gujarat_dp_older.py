@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gujarat_dp import older, tables  # noqa: E402
+from gujarat_dp import older, reconcile, tables  # noqa: E402
 
 
 def test_sources_list_2020_orders_then_one_2015_bundle_a_district():
@@ -134,7 +134,7 @@ def test_a_split_tp_seat_sends_each_village_to_its_own_dp_seat():
                   2: {'dp_no': 2, 'name_gu': 'આહવા-૨', 'name_latin': 'Ahwa-2'}},
           'rows': [{'id': 'Ahwa:3:1', 'dp_no': 2, 'dp_name_gu': 'આહવા-૨', 'dp_name_latin': 'Ahwa-2', 'tp_join': 'name'},
                    {'id': 'Ahwa:3:2', 'dp_no': 2, 'dp_name_gu': 'આહવા-૨', 'dp_name_latin': 'Ahwa-2', 'tp_join': 'name'}]}
-    n = older.apply_splits(bb, [{'district': 'dang', 'row_id': 'Ahwa:3:1', 'dp_no': '1'}])
+    n = reconcile.apply_splits(bb['rows'], bb['dps'], [{'district': 'dang', 'row_id': 'Ahwa:3:1', 'dp_no': '1'}])
     assert n == 1
     assert (bb['rows'][0]['dp_no'], bb['rows'][0]['dp_name_latin'], bb['rows'][0]['tp_join']) == (1, 'Ahwa-1', 'split')
     assert bb['rows'][1]['dp_no'] == 2
@@ -168,8 +168,10 @@ def test_a_village_whose_printed_population_is_not_its_census_figure_is_listed()
     got = older.village_population_check(rows, {'a': 1000, 'b': 500, 'c': 10, 'd': 1, 'e': 1},
                                          {'1': 1010, '2': 900, '3': 99, '4': 2})
     assert (got['compared'], got['within']) == (2, 1)
-    assert [(x['id'], x['printed'], x['census_diff_pct']) for x in got['off']] == [('b', 500, -44.4)]
-    assert 'census' not in {k for x in got['off'] for k in x if k != 'census_diff_pct'}
+    assert [(x['id'], x['printed'], x['census_diff_band']) for x in got['off']] == \
+        [('b', 500, 'Census sum above printed by over 50%')]
+    assert 'census' not in {k for x in got['off'] for k in x if k != 'census_diff_band'}
+    assert 'census_diff_pct' not in older.POP_FIELDS
 
 
 def test_villages_now_urban_are_those_lgd_files_as_urban_or_under_a_city_sub_district():

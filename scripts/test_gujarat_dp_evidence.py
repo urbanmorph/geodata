@@ -50,6 +50,9 @@ def test_a_seat_closing_raises_its_whole_village_rows_to_confirmed_but_not_a_ham
     n = ev.raise_by_population(rows, seats)
     assert n == 2 and [r['status'] for r in rows] == ['confirmed', 'confirmed', 'probable']
     assert 'population' in rows[0]['evidence'] and '3000' not in rows[0]['evidence']
+    # a close seat names the tolerance, not its own difference (with the printed total that would give the
+    # Census sum away)
+    assert 'within 0.5%' in rows[0]['evidence'] and '0.33' not in rows[0]['evidence']
 
 
 def test_a_seat_off_does_not_raise_anything():
