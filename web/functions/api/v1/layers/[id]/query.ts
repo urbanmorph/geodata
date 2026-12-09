@@ -13,7 +13,7 @@ import { answerKey, cached, dataIdentity, EDGE_TTL } from '../../../../lib/edge-
 import { loadValueIndex } from '../../../../lib/value-index';
 
 export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
-  const r = await resolveLayer(ctx);
+  const r = await resolveLayer(ctx, { tables: true });
   if (r instanceof Response) return r;
   const { layer, dataVersion, url } = r;
   countApiUse(ctx, layer.id);

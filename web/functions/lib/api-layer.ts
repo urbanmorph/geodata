@@ -2,7 +2,7 @@
 // well formed, a retired id answers 301 to its successor, the layer exists.
 // Also the India point check shared by locate and nearby.
 import { loadCatalogVersioned, type AssetCtx } from './catalog-loader';
-import type { CatalogData, CatalogLayer } from './catalog-api';
+import { isTableId, notAMapError, tableLayer, type CatalogData, type CatalogLayer } from './catalog-api';
 import { retiredRedirect } from './retired-layers';
 import { apiError } from './http';
 
@@ -41,10 +41,19 @@ export async function findLayer(ctx: AssetCtx, id: string, url: URL, param?: str
  */
 export async function resolveLayer(
   ctx: AssetCtx & { params?: unknown },
-  opts: { param?: string; missingStatus?: number } = {},
+  opts: { param?: string; missingStatus?: number; tables?: boolean } = {},
 ): Promise<ResolvedLayer | Response> {
   const url = new URL(ctx.request.url);
   const id = opts.param ? url.searchParams.get(opts.param) ?? '' : String((ctx.params as { id?: string })?.id ?? '');
+  // A table's id (<layer>.<table>): read as a layer by the routes that take one (`tables`: /schema, /query);
+  // anywhere else (nearby, locate, the map's routes) a 400 that says where to read it.
+  if (isTableId(id)) {
+    const { catalog, version, dataVersion } = await loadCatalogVersioned(ctx);
+    const layer = tableLayer(catalog, id);
+    if (!layer) return apiError(opts.missingStatus ?? 404, `Table ${id} not found`);
+    if (!opts.tables) return apiError(400, notAMapError(id));
+    return { layer, catalog, version, dataVersion, url };
+  }
   const found = await findLayer(ctx, id, url, opts.param);
   switch (found.kind) {
     case 'invalid': return apiError(400, 'Invalid layer ID');

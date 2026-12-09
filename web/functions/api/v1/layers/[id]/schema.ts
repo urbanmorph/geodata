@@ -12,7 +12,7 @@ import { answerKey, cached, EDGE_TTL } from '../../../../lib/edge-cache';
 const CACHE = 'public, max-age=86400, stale-while-revalidate=86400';
 
 export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
-  const r = await resolveLayer(ctx);
+  const r = await resolveLayer(ctx, { tables: true });
   if (r instanceof Response) return r;
   const { layer, dataVersion, url } = r;
   countApiUse(ctx, layer.id);

@@ -41,6 +41,7 @@ const fixture = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.me
 const DIST = fixture('sum-agg.parquet');
 const LINES = fixture('nearby-lines.parquet');
 const TYPES = fixture('schema-types.parquet');
+const VILLAGES = fixture('table-villages.parquet');
 const TYPES_STATS = JSON.parse(fixture('schema-types.stats.json').toString());
 const DIST_COUNTS = { row_count: 6, columns: { state: { type: 'VARCHAR', distinct: 2, row_count: 6, values: { S1: 3, S2: 3 } } } };
 
@@ -57,7 +58,11 @@ const CATALOG = {
     { id: 'dist', name: 'Districts', level: 'district', category: 'boundaries', source: 'LGD', rows: 6, licence: 'GODL-India',
       supported_by: [{ name: 'Supporter B', url: 'https://supporter.example', until: '2099-12-31' },
         { name: 'Supporter C', until: '2099-06-30' }, { name: 'Ended D', until: '2020-01-01' }],
-      parquet: { url: 'https://pub-x.r2.dev/t/dist.parquet', bytes: DIST.byteLength } },
+      parquet: { url: 'https://pub-x.r2.dev/t/dist.parquet', bytes: DIST.byteLength },
+      // a table without geometry that ships with the layer: in its detail, read as dist.villages
+      tables: [{ id: 'villages', title: 'Villages', description: 'Each village and its district', rows: 4,
+        csv: { url: 'https://pub-x.r2.dev/t/villages.csv', bytes: 120 },
+        parquet: { url: 'https://pub-x.r2.dev/t/villages.parquet', bytes: VILLAGES.byteLength } }] },
     // a requested layer: its requester rides on the list and detail answers
     { id: 'lines', name: 'Lines', level: 'river', category: 'water', source: 'Test', rows: 54, licence: 'CC0-1.0',
       requested_by: { name: 'Requester A', url: 'https://requester.example', logo: '/requesters/altmo.svg' },
@@ -67,7 +72,7 @@ const CATALOG = {
       parquet: TYPES_STATS.parquet },
   ],
 };
-const R2 = fakeR2({ 't/dist.parquet': DIST, 't/lines.parquet': LINES, 'schema-types.parquet': TYPES });
+const R2 = fakeR2({ 't/villages.parquet': VILLAGES, 't/dist.parquet': DIST, 't/lines.parquet': LINES, 'schema-types.parquet': TYPES });
 const ASSETS: Record<string, unknown> = {
   '/catalog.json': CATALOG,
   '/api-data/filter-stats/types.json': TYPES_STATS,
@@ -140,6 +145,13 @@ describe('golden answers (a changed answer needs its ANSWER_V bumped)', () => {
   });
   it('schema: read live, and from a baked stats file of a non-commercial layer', async () => {
     expectGolden('schema', [await call(schemaRoute, '/api/v1/layers/dist/schema', { id: 'dist' }), await call(schemaRoute, '/api/v1/layers/types/schema', { id: 'types' })]);
+  });
+  it('schema and query of a layer\'s table', async () => {
+    expectGolden('schema', [await call(schemaRoute, '/api/v1/layers/dist.villages/schema', { id: 'dist.villages' })], 'table');
+    expectGolden('query', [
+      await call(queryRoute, '/api/v1/layers/dist.villages/query?district=DANG', { id: 'dist.villages' }),
+      await call(queryRoute, '/api/v1/layers/dist.villages/query?group_by=taluka', { id: 'dist.villages' }),
+    ], 'table');
   });
   it('query', async () => {
     expectGolden('query', [

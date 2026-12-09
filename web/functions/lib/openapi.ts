@@ -329,7 +329,7 @@ const BASE = {
     parameters: {
       Lat: { name: 'lat', in: 'query', required: true, description: 'Latitude, within India: 6–38.', schema: { type: 'number', minimum: 6, maximum: 38 } },
       Lng: { name: 'lng', in: 'query', required: true, description: 'Longitude, within India: 68–98.', schema: { type: 'number', minimum: 68, maximum: 98 } },
-      LayerId: { name: 'id', in: 'path', required: true, description: 'Layer id, from /layers or /submissions.', schema: { type: 'string', pattern: '^[a-zA-Z0-9_-]+$', examples: ['lgd_districts'] } },
+      LayerId: { name: 'id', in: 'path', required: true, description: 'Layer id, from /layers or /submissions. /schema and /query also take a layer’s table id (`<layer>.<table>`, from the layer’s `tables`); elsewhere a table id answers 400.', schema: { type: 'string', pattern: '^[a-zA-Z0-9_-]+(\\.[a-zA-Z0-9_-]+)?$', examples: ['lgd_districts'] } },
       Limit500: { name: 'limit', in: 'query', description: 'Results per page: 1–500, default 100.', schema: { type: 'integer', minimum: 1, maximum: 500, default: 100 } },
       Offset: { name: 'offset', in: 'query', description: 'Results to skip, default 0.', schema: { type: 'integer', minimum: 0, default: 0 } },
     },
@@ -385,6 +385,22 @@ const BASE = {
                 sha256: { type: 'string', description: 'SHA-256 of the release’s SHA256SUMS file.' },
                 w3id: { type: 'string', format: 'uri', description: 'Persistent address of the release.' },
                 url: { type: 'string', format: 'uri' },
+              },
+            },
+          },
+          tables: {
+            type: 'array',
+            description: 'On `/layers/{id}` only, for a layer that ships tables without geometry (e.g. each village and its seat): each table’s `id` (`<layer>.<table>`) reads it through /schema and /query, as a layer id. Not a map: nearby and locate answer 400 for it.',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string', examples: ['gujarat_dp_seats_2026.villages'] },
+                title: { type: 'string' },
+                description: { type: 'string' },
+                rows: { type: ['integer', 'null'] },
+                downloads: { type: 'object', description: 'csv and parquet.', additionalProperties: { type: 'object', properties: { url: { type: 'string', format: 'uri' }, bytes: { type: ['integer', 'null'] } } } },
+                schema_url: { type: 'string' },
+                note: { type: 'string' },
               },
             },
           },
