@@ -28,7 +28,7 @@ export interface CatalogLayer {
   /** Its dated releases, newest first (added by web/scripts/public-catalog.mjs from the release index). */
   versions?: LayerVersion[];
   /** Who requested the layer (shared/requested-by.mjs): credited as "Requested by". */
-  requested_by?: { name?: string; line?: string; url?: string; logo?: string } | null;
+  requested_by?: { name?: string; handle?: string; anonymous?: boolean; line?: string; url?: string; logo?: string } | null;
   /** Who supports the layer (shared/requested-by.mjs): each credited as "Supported by" until their year ends. */
   supported_by?: { name?: string; url?: string; until?: string }[] | null;
   /** Tables without geometry that ship with the layer (a village -> seat list): downloads, and read through
@@ -156,10 +156,10 @@ export interface ApiLayer {
 }
 
 /** The requester's credit: a line, link and logo (an absolute URL to our SVG) only when given. */
-type ApiRequestedBy = { name: string; line?: string; url?: string; logo?: string } | { anonymous: true };
+type ApiRequestedBy = { name: string; line?: string; url?: string; logo?: string } | { handle: string } | { anonymous: true };
 
-const credit = (c: { name: string; line: string; url: string; logo: string; anonymous?: boolean }): ApiRequestedBy =>
-  c.anonymous ? { anonymous: true } : {
+const credit = (c: { name: string; handle: string; line: string; url: string; logo: string; anonymous?: boolean }): ApiRequestedBy =>
+  c.anonymous ? { anonymous: true } : !c.name && c.handle ? { handle: c.handle } : {
     name: c.name, ...(c.line ? { line: c.line } : {}), ...(c.url ? { url: c.url } : {}),
     ...(c.logo ? { logo: `${SITE_ORIGIN}${c.logo}` } : {}),
   };

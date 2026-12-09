@@ -17,7 +17,7 @@ type Fmt = { url: string; bytes: number } | null | undefined;
 type TableFile = { url: string; bytes: number | null } | null | undefined;
 export type AboutLayer = {
   id: string; source?: string; licence?: string; non_commercial?: boolean; rows?: number | null; fetched_at?: string;
-  description?: string; notes?: string; requested_by?: { name?: string; line?: string; url?: string; logo?: string } | null;
+  description?: string; notes?: string; requested_by?: { name?: string; handle?: string; anonymous?: boolean; line?: string; url?: string; logo?: string } | null;
   supported_by?: { name?: string; url?: string; until?: string }[] | null;
   provenance?: string;
   parquet?: Fmt; pmtiles?: Fmt; geojson?: Fmt; kml?: Fmt; shapefile?: Fmt;

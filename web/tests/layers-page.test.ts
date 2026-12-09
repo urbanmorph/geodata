@@ -141,12 +141,9 @@ describe('lean home page', () => {
   });
 });
 
-describe('/layers puts requested layers first', () => {
-  it('lists them in the page head, above the themes', () => {
-    const strip = layers.indexOf('id="requested"');
-    expect(strip).toBeGreaterThan(-1);
-    expect(strip).toBeLessThan(layers.indexOf('id="catalog-grid"'));
-    expect(layers.slice(strip, layers.indexOf('</section>', strip))).toContain('href="/view/scheduled_areas_fifth"><span class="req-strip__name">Scheduled Areas, Fifth Schedule (PESA)</span>');
+describe('/layers puts requested layers first in their theme, with no strip at the top', () => {
+  it('has no requested strip (owner, 2026-12-09)', () => {
+    expect(layers).not.toContain('id="requested"');
   });
   it('opens its theme with the requested row, never folded under "Show all"', () => {
     const row = layers.match(/<section class="row[^"]*" id="scheduled_areas_fifth"/)?.[0] ?? '';
@@ -164,9 +161,8 @@ describe('/layers names contributing one way: Add a map', () => {
 });
 
 describe('/layers shows what the community added', () => {
-  it('lists the newest community layers under the requested ones, with an "Add a map" card', () => {
+  it('lists the newest community layers above the themes, with an "Add a map" card', () => {
     const at = layers.indexOf('id="community"');
-    expect(at).toBeGreaterThan(layers.indexOf('id="requested"'));
     expect(at).toBeLessThan(layers.indexOf('id="catalog-grid"'));
     const strip = layers.slice(at, layers.indexOf('</section>', at));
     // the build's community layers (the fixture in npm test, D1 otherwise), each with who and when, then the invitation

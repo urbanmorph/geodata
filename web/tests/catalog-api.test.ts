@@ -252,5 +252,7 @@ describe('a request whose requester gave no name', () => {
     expect(toApiLayer(layer, SAMPLE_CATALOG).requested_by).toEqual({ anonymous: true });
     const named = { ...SAMPLE_CATALOG.layers[0], requested_by: { name: 'A' } } as typeof SAMPLE_CATALOG.layers[0];
     expect(toApiLayer(named, SAMPLE_CATALOG).requested_by).toEqual({ name: 'A' });
+    const handled = { ...SAMPLE_CATALOG.layers[0], requested_by: { handle: 'someone01' } } as typeof SAMPLE_CATALOG.layers[0];
+    expect(toApiLayer(handled, SAMPLE_CATALOG).requested_by).toEqual({ handle: 'someone01' });
   });
 });

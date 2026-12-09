@@ -2,7 +2,7 @@
 // on the About panel) (a requested layer may be non-commercial, labelled like any other; owner 2026-12-05).
 import { describe, expect, it } from 'vitest';
 import {
-  requestedBy, requestedByTagHtml, requestedByAboutHtml, requestedStripHtml, requestedFirst,
+  requestedBy, requestedByTagHtml, requestedByAboutHtml, requestedFirst,
   supportedLayersThatAreNotOpen,
 } from '../../shared/requested-by.mjs';
 import catalog from '../../catalog.json';
@@ -13,7 +13,7 @@ const pesa = { id: 'scheduled_areas_fifth', licence: 'CC0-1.0', requested_by: { 
 
 describe('requested-by credit', () => {
   it('reads the requester, and nothing for a layer no one requested', () => {
-    expect(requestedBy(pesa)).toEqual({ name: 'Sandilya MV', line: '', url: '', logo: '' });
+    expect(requestedBy(pesa)).toEqual({ name: 'Sandilya MV', handle: '', line: '', url: '', logo: '' });
     expect(requestedBy({ id: 'x' })).toBeNull();
     expect(requestedBy({ id: 'x', requested_by: { name: '  ' } })).toBeNull();
   });
@@ -84,70 +84,40 @@ describe('an organisation credit: link and logo, both optional', () => {
   });
 });
 
-describe('requested layers come first on /layers', () => {
+describe('requested layers come first in their theme', () => {
   const layers = [
     { id: 'a', name: 'Alpha', licence: 'CC0-1.0' },
-    { id: 'b', name: 'Beta <x>', licence: 'CC0-1.0', requested_by: { name: 'Altmo', url: 'https://www.altmo.app' } },
+    { id: 'b', name: 'Beta', licence: 'CC0-1.0', requested_by: { name: 'Altmo', url: 'https://www.altmo.app' } },
     { id: 'c', name: 'Gamma', licence: 'CC0-1.0', requested_by: { name: 'Sandilya MV' } },
   ];
-
-  it('lists the requested layers at the top, each opening its map with who asked', () => {
-    const html = requestedStripHtml(layers);
-    expect(html).toContain('id="requested"');
-    expect(html).toContain('<a class="req-strip__item" href="/view/b"><span class="req-strip__name">Beta &lt;x&gt;</span><span class="req-strip__by">Requested by Altmo</span></a>');
-    expect(html).toContain('href="/view/c"');
-    expect(html).not.toContain('/view/a');
-    // the requester's own link stays on the About panel: one link per item here
-    expect(html).not.toContain('altmo.app');
-  });
-
-  it('titles each item as the page does (the level label)', () => {
-    expect(requestedStripHtml(layers, (l) => `Label ${l.id}`)).toContain('<span class="req-strip__name">Label c</span>');
-  });
-
-  it('renders nothing when no layer was requested', () => {
-    expect(requestedStripHtml([layers[0]])).toBe('');
-  });
-
-  it('puts a level holding a requested layer ahead of the others, keeping their order otherwise', () => {
-    const byLevel = { l1: [layers[0]], l2: [layers[1]], l3: [layers[0]], l4: [layers[0], layers[2]] };
-    expect(requestedFirst(['l1', 'l2', 'l3', 'l4'], byLevel)).toEqual(['l2', 'l4', 'l1', 'l3']);
-  });
   // Owner, 2026-12-09: the pecking order is supported, then requested, then curated only.
   const supported = { id: 's', name: 'Sigma', licence: 'CC0-1.0', supported_by: [{ name: 'Org', until: '2099-12-31' }] };
   const anonymous = { id: 'g', name: 'Gujarat seats', licence: 'CC-BY-4.0', requested_by: { anonymous: true } };
+  const handled = { id: 'h', name: 'H', licence: 'CC0-1.0', requested_by: { handle: 'someone01' } };
 
-  it('lists the newest first within each group (first published date, fetched_at)', () => {
-    const old1 = { ...layers[1], fetched_at: '2026-11-01T00:00:00+00:00' };
-    const new1 = { ...anonymous, fetched_at: '2026-12-09T00:00:00+00:00' };
-    const mid = { ...layers[2], fetched_at: '2026-11-28T00:00:00+00:00' };
-    const sOld = { ...supported, id: 's1', fetched_at: '2026-10-01T00:00:00+00:00' };
-    const sNew = { ...supported, id: 's2', fetched_at: '2026-12-01T00:00:00+00:00' };
-    const order = [...requestedStripHtml([old1, sOld, mid, new1, sNew]).matchAll(/href="\/view\/(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['s2', 's1', 'g', 'c', 'b']);
+  it('puts a level with a supported layer first, then one with a requested layer, then the rest', () => {
+    const byLevel = { l1: [layers[0]], l2: [layers[1]], l3: [supported], l4: [layers[0]], l5: [anonymous] };
+    expect(requestedFirst(['l1', 'l2', 'l3', 'l4', 'l5'], byLevel)).toEqual(['l3', 'l2', 'l5', 'l1', 'l4']);
   });
 
-  it('puts supported layers first in the strip, then requested ones, keeping their order otherwise', () => {
-    const html = requestedStripHtml([layers[1], anonymous, supported, layers[2]]);
-    const order = [...html.matchAll(/href="\/view\/(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['s', 'b', 'g', 'c']);
-    expect(html).toContain('Requested and supported layers');
-  });
-
-  it('puts a level with a supported layer before one with only requested layers, then the rest', () => {
-    const byLevel = { l1: [layers[0]], l2: [layers[1]], l3: [supported], l4: [layers[0]] };
-    expect(requestedFirst(['l1', 'l2', 'l3', 'l4'], byLevel)).toEqual(['l3', 'l2', 'l1', 'l4']);
-  });
-
-  it('counts a request whose requester gave no name: listed as "Requested", never "Requested by"', () => {
+  it('counts a request whose requester gave no name: plain "Requested", never "Requested by"', () => {
     expect(requestedBy(anonymous)).toMatchObject({ name: '', anonymous: true });
     expect(requestedByTagHtml(anonymous)).toBe('<span class="badge req-badge">Requested</span>');
-    expect(requestedStripHtml([anonymous])).toContain('<span class="req-strip__by">Requested</span>');
     expect(requestedByAboutHtml(anonymous)).toContain('Curated by bharatlas on request');
     expect(requestedByAboutHtml(anonymous)).not.toContain('request of');
-    expect(requestedFirst(['l1', 'l2'], { l1: [layers[0]], l2: [anonymous] })).toEqual(['l2', 'l1']);
-    // anything else without a name is still no request
     expect(requestedBy({ id: 'x', requested_by: { anonymous: 'yes' } })).toBeNull();
+  });
+
+  // Owner, 2026-12-09: with no name, a handle the requester agreed to may stand in, set apart in italics.
+  it('credits a handle in italics where no name was given', () => {
+    expect(requestedBy(handled)).toMatchObject({ name: '', handle: 'someone01' });
+    expect(requestedByTagHtml(handled)).toBe('<span class="badge req-badge">Requested by <i class="req-handle">someone01</i></span>');
+    expect(requestedByAboutHtml(handled)).toContain('at the request of <span class="about-panel__req-name"><i class="req-handle">someone01</i></span>');
+    expect(requestedFirst(['l1', 'l2'], { l1: [layers[0]], l2: [handled] })).toEqual(['l2', 'l1']);
+    // a name wins over a handle; a handle must look like one (no spaces, markup or @domain)
+    expect(requestedBy({ id: 'x', requested_by: { name: 'A', handle: 'h' } })).toMatchObject({ name: 'A', handle: '' });
+    for (const bad of ['a b', '<x>', 'me@gmail.com', ''])
+      expect(requestedBy({ id: 'x', requested_by: { handle: bad } })).toBeNull();
   });
 });
 

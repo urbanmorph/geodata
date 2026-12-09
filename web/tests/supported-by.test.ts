@@ -4,7 +4,7 @@
 // layer cannot be supported.
 import { describe, it, expect } from 'vitest';
 import {
-  supportedBy, requestedByTagHtml, supportedByAboutHtml, requestedStripHtml, requestedFirst, supportLinkHtml,
+  supportedBy, requestedByTagHtml, supportedByAboutHtml, requestedFirst, supportLinkHtml,
   supportedLayersThatAreNotOpen,
 } from '../../shared/requested-by.mjs';
 import catalog from '../../catalog.json';
@@ -42,11 +42,9 @@ describe('the credit', () => {
     expect(supportedByAboutHtml(wards, new Date('2028-01-01'))).toBe('');
   });
 
-  it('puts supported layers in the strip at the top of /layers and first in their theme', () => {
+  it('puts supported layers first in their theme, tagged on their row', () => {
     const plain = { id: 'a', name: 'A', licence: 'CC0-1.0' };
-    const html = requestedStripHtml([plain, wards], (l) => l.id, day);
-    expect(html).toContain('<span class="req-strip__by">Supported by Org A, Org B</span>');
-    expect(html).toContain('Requested and supported layers');
+    expect(requestedByTagHtml(wards, day)).toContain('Supported by Org A, Org B');
     expect(requestedFirst(['l1', 'l2'], { l1: [plain], l2: [wards] }, day)).toEqual(['l2', 'l1']);
   });
 });
