@@ -187,7 +187,7 @@ def notes(s: dict) -> str:
         f"{_plural(s['split_villages'], 'village', 'villages')} divided between seats by ward "
         f"{'is' if s['split_villages'] == 1 else 'are'} drawn whole in each seat, so those seats overlap "
         f"({SPLIT_FLAG} marks them), and {_plural(s['not_drawn'], 'place', 'places')} the orders list, such as "
-        f"hamlets, submerged villages and villages with no boundary in the source, "
+        f"hamlets, forest settlements (nes) and submerged villages with no boundary in the source, "
         f"{'is' if s['not_drawn'] == 1 else 'are'} named but not drawn ({LISTED_COLUMN}). "
         f"{_plural(s['corrected'], 'village boundary was', 'village boundaries were')} corrected where the source "
         f"swapped two villages' boundaries (corrected_boundaries), and {s['undrawn']} with a wrong source boundary "
