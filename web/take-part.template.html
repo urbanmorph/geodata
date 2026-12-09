@@ -169,8 +169,8 @@
             <input id="rq-source" name="source" maxlength="500" placeholder="https://"></label>
           <label for="rq-fund" data-kind="grant" hidden>What would you like to fund? <span class="req-hint">The work, its rough size and timing</span>
             <textarea id="rq-fund" name="fund" maxlength="2000"></textarea></label>
-          <label for="rq-name"><span id="rq-name-label">Your name for the “Requested by” credit</span> <span class="req-hint" id="rq-name-hint">Shown on the layer once it’s published. Leave blank to stay anonymous.</span>
-            <input id="rq-name" name="name" maxlength="80" autocomplete="name"></label>
+          <label for="rq-name"><span id="rq-name-label">Credit on the layer</span> <span class="req-hint" id="rq-name-hint">Your name, organisation or a handle, as it should appear once the layer is published. Type anonymous if you’d rather not be named.</span>
+            <input id="rq-name" name="name" maxlength="80" autocomplete="name" required></label>
           <label for="rq-email">Email <span class="req-hint" id="rq-email-hint">For our reply. Never shown, and deleted 12 months after you send this.</span>
             <input id="rq-email" name="email" type="email" required maxlength="200" autocomplete="email"></label>
           <div id="rq-captcha" data-sitekey="<!-- TURNSTILE_SITEKEY -->"></div>

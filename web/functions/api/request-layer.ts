@@ -50,6 +50,8 @@ export function validateRequest(body: Record<string, unknown>):
     return bad('what', kind === 'grant' ? 'say what you would like to fund' : 'say what layer you need');
   }
   if (kind === 'grant' && !text(body, 'name')) return bad('name', 'say which organisation this is');
+  // The credit is required (owner, 2026-12-09): a name, organisation or handle, or "anonymous" for none.
+  if (!text(body, 'name')) return bad('name', 'say how to credit you: a name, a handle, or anonymous');
   if (!EMAIL.test(text(body, 'email'))) return bad('email', 'an email address is needed for our reply');
   const support = kind === 'support';
   return { ok: true, value: {

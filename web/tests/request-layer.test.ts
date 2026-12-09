@@ -54,10 +54,22 @@ describe('/api/request-layer', () => {
     expect(await rows(db)).toEqual([]);
   });
 
-  it('allows an anonymous request (no name), and a request with no source', async () => {
+  // Owner, 2026-12-09: the credit is required; "anonymous" is an answer, a blank is not.
+  it('needs a credit, naming the field; "anonymous" is an answer, and a request may have no source', async () => {
     const db = sqliteD1();
-    expect((await call({ ...good, name: '', source: '' }, db)).status).toBe(201);
-    expect((await rows(db))[0]).toMatchObject({ credit_name: '', source: '' });
+    const blank = await call({ ...good, name: '  ' }, db);
+    expect(blank.status).toBe(400);
+    expect(blank.body.field).toBe('name');
+    expect(await rows(db)).toEqual([]);
+    expect((await call({ ...good, name: 'anonymous', source: '' }, db)).status).toBe(201);
+    expect((await rows(db))[0]).toMatchObject({ credit_name: 'anonymous', source: '' });
+  });
+
+  it('needs a credit for support too', async () => {
+    const db = sqliteD1();
+    const r = await call({ ...good, kind: 'support', what: '', layers: ['lgd_states'], name: '' }, db);
+    expect(r.status).toBe(400);
+    expect(r.body.field).toBe('name');
   });
 });
 
