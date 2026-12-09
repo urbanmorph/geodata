@@ -117,6 +117,16 @@ describe('requested layers come first on /layers', () => {
   const supported = { id: 's', name: 'Sigma', licence: 'CC0-1.0', supported_by: [{ name: 'Org', until: '2099-12-31' }] };
   const anonymous = { id: 'g', name: 'Gujarat seats', licence: 'CC-BY-4.0', requested_by: { anonymous: true } };
 
+  it('lists the newest first within each group (first published date, fetched_at)', () => {
+    const old1 = { ...layers[1], fetched_at: '2026-11-01T00:00:00+00:00' };
+    const new1 = { ...anonymous, fetched_at: '2026-12-09T00:00:00+00:00' };
+    const mid = { ...layers[2], fetched_at: '2026-11-28T00:00:00+00:00' };
+    const sOld = { ...supported, id: 's1', fetched_at: '2026-10-01T00:00:00+00:00' };
+    const sNew = { ...supported, id: 's2', fetched_at: '2026-12-01T00:00:00+00:00' };
+    const order = [...requestedStripHtml([old1, sOld, mid, new1, sNew]).matchAll(/href="\/view\/(\w+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(['s2', 's1', 'g', 'c', 'b']);
+  });
+
   it('puts supported layers first in the strip, then requested ones, keeping their order otherwise', () => {
     const html = requestedStripHtml([layers[1], anonymous, supported, layers[2]]);
     const order = [...html.matchAll(/href="\/view\/(\w+)"/g)].map((m) => m[1]);

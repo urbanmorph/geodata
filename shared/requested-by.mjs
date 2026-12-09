@@ -127,9 +127,11 @@ export function supportLinkHtml(layer) {
 /** /layers opens with the requested layers: each opens its map, with who asked. '' when none.
  *  labelOf gives a layer's title (the catalog's level label); the layer's name, then id, otherwise. */
 export function requestedStripHtml(layers, labelOf = (l) => l.name || l.id, now = new Date()) {
-  // supported first, then requested (owner, 2026-12-09); stable within each
-  const items = [...(layers || []).filter((l) => supportedBy(l, now).length),
-    ...(layers || []).filter((l) => !supportedBy(l, now).length && requestedBy(l))];
+  // supported first, then requested; newest first within each, by the first published date (owner, 2026-12-09).
+  // The sort is stable, so layers published together keep their catalog order.
+  const newest = (ls) => [...ls].sort((a, b) => str(b.fetched_at).localeCompare(str(a.fetched_at)));
+  const items = [...newest((layers || []).filter((l) => supportedBy(l, now).length)),
+    ...newest((layers || []).filter((l) => !supportedBy(l, now).length && requestedBy(l)))];
   if (!items.length) return '';
   const title = items.some((l) => supportedBy(l, now).length) ? 'Requested and supported layers' : 'Requested layers';
   return `<section class="req-strip" id="requested" aria-labelledby="requested-title">` +
