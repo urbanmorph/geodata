@@ -379,3 +379,117 @@ def test_a_local_copy_is_used_only_when_no_other_layer_shares_its_file_name(tmp_
     assert b.ward_parquet(cat['wards_lucknow'], cat) == tmp_path / 'wards_lucknow.parquet'
     b.ward_parquet(cat['wards_hyderabad'], cat)
     assert downloads == ['https://x/ghmc/wards_hyderabad.parquet']
+
+
+# ── official names and localities merged into the ward-index sidecars ───────
+
+def test_a_locality_list_splits_on_commas_or_semicolons_and_and_but_not_inside_brackets():
+    assert b.split_localities('16, 17 and 22', 'Sector ') == ['Sector 16', 'Sector 17', 'Sector 22']
+    assert b.split_localities('25, (Aman, Chaman & Ambedkar Colony), 38 (West)', 'Sector ') == [
+        'Sector 25', 'Aman, Chaman & Ambedkar Colony', 'Sector 38 (West)']
+    assert b.split_localities('Part of Sodilapur; Dahan Garigaon; ; Itabhata ( Part of Itanagar)') == [
+        'Sodilapur (part)', 'Dahan Garigaon', 'Itabhata ( Part of Itanagar)']
+    # a name the source repeats ("SECTOR 40, Sector 40") is listed once; a bare number stays without a prefix
+    assert b.split_localities('SECTOR 40, Sector 40, Kanhai, Kanhai Village.') == ['SECTOR 40', 'Kanhai', 'Kanhai Village']
+    assert b.split_localities('12, Kajheri') == ['12', 'Kajheri']
+    assert b.split_localities('') == []
+
+
+def official(**over):
+    return {'credit': 'Some Corporation, 2015 ward formation', 'lang': 'mr', **over}
+
+
+def test_official_names_fill_a_number_only_sidecar_matched_by_ward_number():
+    side = {'id': 'wards_x', 'place': 'X', 'nameLabel': None, 'rows': [
+        {'no': '1', 'name': '', 'areas': ['Osm Place']}, {'no': '2', 'name': ''}, {'no': '9001', 'name': ''}]}
+    names = {'1': {'name': 'Umbarde, Wadeghar,', 'name_local': 'उंबर्डे', 'localities': ''},
+             '2': {'name': '', 'name_local': 'भोपर- संदप', 'localities': ''},
+             '7': {'name': 'Not On The Map', 'name_local': '', 'localities': ''}}
+    out = b.merge_official(side, names, official())
+    r1, r2, r3 = out['rows']
+    assert r1 == {'no': '1', 'name': 'Umbarde, Wadeghar', 'nameLocal': 'उंबर्डे', 'areas': ['Osm Place']}
+    assert r2 == {'no': '2', 'name': '', 'nameLocal': 'भोपर- संदप'}       # Marathi only: no romanisation invented
+    assert r3 == {'no': '9001', 'name': ''}
+    assert out['nameLabel'] == 'Name' and out['nameLocalLang'] == 'mr'
+    assert out['namesSource'] == {'what': 'Ward names', 'credit': 'Some Corporation, 2015 ward formation',
+                                  'licence': 'CC-BY-4.0'}
+    assert b.merge_official(out, names, official()) == out                  # idempotent
+    assert side['rows'][0] == {'no': '1', 'name': '', 'areas': ['Osm Place']}   # the input is left as it was
+
+
+def test_localities_are_listed_and_credited_and_a_name_that_is_only_the_ward_code_is_left_out():
+    side = {'id': 'wards_m', 'place': 'M', 'nameLabel': None,
+            'rows': [{'no': 'A', 'name': ''}, {'no': 'L', 'name': ''}, {'no': 'F/N', 'name': ''}]}
+    names = {'A': {'name': 'Ward A', 'name_local': '', 'localities': ''},
+             'L': {'name': 'Ward L', 'name_local': '', 'localities': 'Kurla, Chandivali, part of Powai'},
+             'F/N': {'name': 'Ward F North', 'name_local': '', 'localities': ''}}
+    out = b.merge_official(side, names, {'credit': 'BMC'})
+    assert [r['name'] for r in out['rows']] == ['', '', 'Ward F North']
+    assert out['rows'][1]['localities'] == ['Kurla', 'Chandivali', 'Powai (part)']
+    assert out['namesSource']['what'] == 'Ward names and localities'
+    assert 'nameLocalLang' not in out
+    only_places = b.merge_official({**side, 'rows': [{'no': 'L', 'name': ''}]}, names, {'credit': 'BMC'})
+    assert only_places['namesSource']['what'] == 'Localities' and only_places['nameLabel'] is None
+
+
+def test_a_layer_with_its_own_names_is_never_overwritten():
+    side = {'id': 'wards_l', 'place': 'L', 'nameLabel': 'Area', 'rows': [{'no': '59', 'name': 'Hussainabad'}]}
+    assert b.merge_official(side, {'59': {'name': 'Other', 'name_local': '', 'localities': 'A, B'}},
+                            official()) == side
+
+
+def test_the_names_file_rows_are_read_per_layer(tmp_path):
+    f = tmp_path / 'names.csv'
+    f.write_text('layer_id,city,ward_no,name,name_local,source_id,name_checked,part_of,osm_plausible\n'
+                 'wards_t,T,1,"Ovala, Kavesar",,s1,True,,True\n'
+                 'wards_p,P,58_1,Navi Sangvi,नवी सांगवी,s1;s2,False,58,False\n', encoding='utf-8')
+    assert b.official_rows(f, 'wards_p') == {'58_1': {'name': 'Navi Sangvi', 'name_local': 'नवी सांगवी',
+                                                      'localities': ''}}
+
+
+def test_the_sidecar_step_merges_writes_once_and_records_its_sources(tmp_path, monkeypatch):
+    data, idx = tmp_path / 'data', tmp_path / 'ward-index'
+    (data / 'c' / 'raw').mkdir(parents=True)
+    idx.mkdir()
+    (data / 'c' / 'names.csv').write_text('layer_id,ward_no,name,name_local,localities\nwards_c,3,,,"16, 17 and 22"\n',
+                                          encoding='utf-8')
+    (data / 'c' / 'raw' / 'report.pdf').write_bytes(b'pdf')
+    (idx / 'wards_c.json').write_text(json.dumps({'id': 'wards_c', 'place': 'C', 'nameLabel': None,
+                                                  'rows': [{'no': '3', 'name': ''}]}))
+    cfg = {'licence': 'CC-BY-4.0', 'source_check': {'method': 'manual'}, 'refresh': {'class': 'frozen'},
+           'layers': {'wards_c': {'file': 'c/names.csv', 'credit': 'C Administration', 'bare_number': 'Sector ',
+                                  'sources': [{'url': 'https://c.gov.in/r.pdf', 'date': '2006-10-25',
+                                               'file': 'c/raw/report.pdf'}]},
+                      'wards_absent': {'file': 'none.csv', 'credit': 'x', 'sources': []}}}
+    monkeypatch.setattr(b, 'DATA', data)
+    monkeypatch.setattr(b, 'WARD_INDEX', idx)
+    manifest = tmp_path / 'manifest.json'
+    assert b.step_sidecars(cfg, manifest) == ['wards_c']
+    side = json.loads((idx / 'wards_c.json').read_text())
+    assert side['rows'][0]['localities'] == ['Sector 16', 'Sector 17', 'Sector 22']
+    m = json.loads(manifest.read_text())['layers']['wards_c']
+    assert m['sources'] == [{'url': 'https://c.gov.in/r.pdf', 'date': '2006-10-25', 'file': 'c/raw/report.pdf',
+                             'sha256': hashlib.sha256(b'pdf').hexdigest()}]
+    assert m['names_file']['sha256'] == b.sha256(data / 'c' / 'names.csv')
+    assert m['source_check'] == {'method': 'manual'} and m['refresh'] == {'class': 'frozen'}
+    stamps = [p.stat().st_mtime_ns for p in (idx / 'wards_c.json', manifest)]
+    assert b.step_sidecars(cfg, manifest) == []                              # a second run changes nothing
+    assert [p.stat().st_mtime_ns for p in (idx / 'wards_c.json', manifest)] == stamps
+
+
+def test_a_rebuilt_sidecar_takes_its_official_names_when_the_names_file_is_here(tmp_path, monkeypatch):
+    monkeypatch.setattr(b, 'DATA', tmp_path)
+    cfg = {'layers': {'wards_c': {'file': 'n.csv', 'credit': 'C', 'sources': []}}}
+    idx = {'id': 'wards_c', 'place': 'C', 'nameLabel': None, 'rows': [{'no': '3', 'name': ''}]}
+    assert b.apply_official(idx, cfg) is idx                                 # no names file: as built
+    assert b.apply_official({**idx, 'id': 'wards_other'}, cfg)['id'] == 'wards_other'
+    (tmp_path / 'n.csv').write_text('layer_id,ward_no,name\nwards_c,3,Kolshet\n', encoding='utf-8')
+    assert b.apply_official(idx, cfg)['rows'] == [{'no': '3', 'name': 'Kolshet'}]
+
+
+def test_the_repo_config_names_a_credit_and_sources_for_every_layer():
+    cfg = json.loads((ROOT / 'scripts' / 'ward_official_names.json').read_text())
+    assert cfg['refresh']['class'] == 'frozen' and cfg['source_check']['method'] == 'manual'
+    for lid, c in cfg['layers'].items():
+        assert lid.startswith('wards_') and c['credit'] and '—' not in c['credit']
+        assert c['sources'] and all(s['url'].startswith('https://') and s['date'] for s in c['sources'])

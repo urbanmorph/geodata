@@ -27,6 +27,7 @@ and md5, ward parquet URL, official source dates) and sha256, and each output's 
 Usage:
     python3 scripts/build_wards_derived.py [all|fetch|official|neighbourhoods] [--extract FILE] [--refresh]
         [--local-only] [--max-minutes N] [--overture FILE]
+    python3 scripts/build_wards_derived.py sidecars   # merge the official names into web/public/ward-index (offline)
 Env: WARDS_DERIVED_DIR (default <repo>/data/wards_derived); GEODATA_SOURCES, a sources/india-geodata folder to
 read ward parquets from before downloading them (a worktree has none of its own).
 """
@@ -52,6 +53,8 @@ CATALOG = ROOT / 'catalog.json'
 WARD_PLACES_TS = ROOT / 'web' / 'functions' / 'lib' / 'ward-places.ts'
 WARD_INDEX = ROOT / 'web' / 'public' / 'ward-index'
 WARD_COLUMNS = json.loads((ROOT / 'shared' / 'ward_columns.json').read_text())
+OFFICIAL_CONFIG = ROOT / 'scripts' / 'ward_official_names.json'
+OFFICIAL_MANIFEST = ROOT / 'scripts' / 'ward_official_names.manifest.json'
 
 KINDS = ('suburb', 'neighbourhood', 'quarter', 'locality', 'hamlet', 'village')
 LANDUSE_KIND = 'locality (landuse)'
@@ -74,9 +77,9 @@ def _words(s: str) -> list[str]:
 
 
 def name_key(s: str) -> str:
-    """web/src/ward-names.ts nameKey: letters and digits only, ee as i, oo as u, doubled letters once."""
+    """web/src/ward-names.ts nameKey: letters and digits only, ee as i, oo as u, doubled letters (not digits) once."""
     k = ''.join(_words(s)).replace('ee', 'i').replace('oo', 'u')
-    return re.sub(r'(.)\1+', r'\1', k)
+    return re.sub(r'([a-z])\1+', r'\1', k)          # digits stay: Sector 2 is not Sector 22
 
 
 def is_latin(s: str) -> bool:
@@ -842,6 +845,148 @@ def step_official(cities: dict[str, list[str]], cat: dict, con) -> dict:
     return report
 
 
+# ── official names and localities into the ward-index sidecars ───────────────
+# scripts/ward_official_names.json names, per ward map, the checked names file it reads, the credit shown under its
+# ward list and its sources. Matched by ward number; a map that carries its own names is never touched. The
+# sidecars are view-only: the layer and its downloads keep what the map's source published.
+
+_AND = re.compile(r'\s+and\s+', re.I)
+_PART_OF = re.compile(r'part of\s+(.+)', re.I)
+
+
+def _split_outside_brackets(text: str, sep: str) -> list[str]:
+    parts, cur, depth, i = [], '', 0, 0
+    while i < len(text):
+        ch = text[i]
+        depth += (ch == '(') - (ch == ')')
+        if depth == 0:
+            if ch == sep:
+                parts, cur, i = parts + [cur], '', i + 1
+                continue
+            m = _AND.match(text, i)
+            if m:
+                parts, cur, i = parts + [cur], '', m.end()
+                continue
+        cur, i = cur + ch, i + 1
+    return parts + [cur]
+
+
+def split_localities(text: str, bare_number: str = '') -> list[str]:
+    """An official "areas included" text as a list: split on semicolons (or, without any, commas) and on "and",
+    never inside brackets; "Part of X" reads "X (part)"; a bare number takes `bare_number` (Chandigarh's sectors);
+    a name the source repeats is listed once."""
+    out, seen = [], set()
+    for t in _split_outside_brackets(text or '', ';' if ';' in (text or '') else ','):
+        t = re.sub(r'\s+', ' ', t).strip().rstrip('.').strip()
+        if t.startswith('(') and t.endswith(')') and t.count('(') == 1:
+            t = t[1:-1].strip()
+        m = _PART_OF.fullmatch(t)
+        if m:
+            t = f'{m.group(1)} (part)'
+        if bare_number and t[:1].isdigit():
+            t = bare_number + t
+        if t and name_key(t) not in seen:
+            seen.add(name_key(t))
+            out.append(t)
+    return out
+
+
+def official_rows(path: Path, layer_id: str) -> dict[str, dict]:
+    """A names file's rows for one map, by ward number: name, name in the local script, locality text."""
+    return {r['ward_no'].strip(): {'name': (r.get('name') or '').strip(), 'name_local': (r.get('name_local') or '').strip(),
+                                   'localities': (r.get('localities') or '').strip()}
+            for r in read_csv(path) if r.get('layer_id') == layer_id and (r.get('ward_no') or '').strip()}
+
+
+def merge_official(side: dict, names: dict[str, dict], cfg: dict) -> dict:
+    """The sidecar with the official names (and the local-script name and localities) on the wards of the same
+    number, and their credit. A name that is only the ward's code again ("Ward A") is left out. Rebuilt from the
+    names on every run, so a second run with the same names changes nothing."""
+    ours = 'namesSource' in side
+    if side.get('nameLabel') is not None and not ours:
+        return side
+    rows = []
+    for r in side['rows']:
+        r = {k: v for k, v in r.items() if k not in ('nameLocal', 'localities')}
+        if ours:
+            r['name'] = ''
+        o = names.get(str(r['no']))
+        if o:
+            name = re.sub(r'[\s,.;]+$', '', o['name'])
+            if name and name_key(name) != name_key(f"Ward {r['no']}"):
+                r['name'] = name
+            if o['name_local']:
+                r['nameLocal'] = o['name_local']
+            places = split_localities(o['localities'], cfg.get('bare_number', ''))
+            if places:
+                r['localities'] = places
+        rows.append(r)
+    named = any(r.get('name') or r.get('nameLocal') for r in rows)
+    placed = any(r.get('localities') for r in rows)
+    out = {k: v for k, v in side.items() if k not in ('namesSource', 'nameLocalLang')}
+    out.update(nameLabel='Name' if named else None, rows=rows)
+    if named or placed:
+        what = ' and '.join(w for w, on in (('Ward names', named), ('localities', placed)) if on)
+        out['namesSource'] = {'what': what[0].upper() + what[1:], 'credit': cfg['credit'], 'licence': 'CC-BY-4.0'}
+    if cfg.get('lang') and any(r.get('nameLocal') for r in rows):
+        out['nameLocalLang'] = cfg['lang']
+    return out
+
+
+def sidecar_text(idx: dict) -> str:
+    """A sidecar as scripts/build_ward_index.py writes it."""
+    return json.dumps(idx, ensure_ascii=False, separators=(',', ':')) + '\n'
+
+
+def official_config() -> dict:
+    return json.loads(OFFICIAL_CONFIG.read_text())
+
+
+def apply_official(idx: dict, cfg: dict | None = None) -> dict:
+    """scripts/build_ward_index.py's hook: a freshly built sidecar with its official names, when the names file is
+    here; unchanged otherwise."""
+    cfg = cfg or official_config()
+    c = cfg['layers'].get(idx['id'])
+    f = DATA / c['file'] if c else None
+    if not f or not f.exists():
+        return idx
+    return merge_official(idx, official_rows(f, idx['id']), c)
+
+
+def step_sidecars(cfg: dict | None = None, manifest: Path | None = None) -> list[str]:
+    """Merge each configured map's official names into its sidecar (written only when it changes) and record each
+    source's url, date and sha256 in the manifest. A map whose names file is absent keeps its manifest entry."""
+    cfg = cfg or official_config()
+    manifest = manifest or OFFICIAL_MANIFEST
+    entries = json.loads(manifest.read_text()).get('layers', {}) if manifest.exists() else {}
+    changed = []
+    for lid, c in cfg['layers'].items():
+        f, dest = DATA / c['file'], WARD_INDEX / f'{lid}.json'
+        if not f.exists() or not dest.exists():
+            log(f'  {lid}: {"no names file" if not f.exists() else "no sidecar"}, skipped')
+            continue
+        side = json.loads(dest.read_text())
+        merged = merge_official(side, official_rows(f, lid), c)
+        if pipeline.write_if_changed(dest, sidecar_text(merged)):
+            changed.append(lid)
+        rows = merged['rows']
+        log(f"  {lid}: {sum(1 for r in rows if r.get('name'))} names, "
+            f"{sum(1 for r in rows if r.get('nameLocal'))} local names, "
+            f"{sum(1 for r in rows if r.get('localities'))} locality lists of {len(rows)} wards")
+        entries[lid] = {
+            'credit': c['credit'], 'licence': cfg.get('licence', 'CC-BY-4.0'),
+            'names_file': {'file': c['file'], 'sha256': sha256(f)},
+            'sources': [{**s, 'sha256': sha256(DATA / s['file']) if s.get('file') and (DATA / s['file']).is_file()
+                         else None} for s in c['sources']],
+            'source_check': cfg.get('source_check'), 'refresh': cfg.get('refresh'),
+        }
+    write_rows_json(manifest, {'about': 'Sources of the official ward names in web/public/ward-index '
+                               '(scripts/ward_official_names.json; scripts/build_wards_derived.py sidecars).',
+                               'layers': entries})
+    log(f'  sidecars: {len(changed)} changed')
+    return changed
+
+
 def write_manifest(out: Path, inputs: list[dict]) -> bool:
     """out/manifest.json: the step's inputs (version, sha256) and its outputs' sha256, sorted; rewritten only when
     one of them changed, so a run with the same inputs changes nothing."""
@@ -855,7 +1000,7 @@ def write_manifest(out: Path, inputs: list[dict]) -> bool:
 def main(argv: list[str] | None = None) -> int:
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('step', nargs='?', default='all', choices=['all', 'fetch', 'official', 'neighbourhoods'])
+    ap.add_argument('step', nargs='?', default='all', choices=['all', 'fetch', 'official', 'neighbourhoods', 'sidecars'])
     ap.add_argument('--extract', help='a local dated Geofabrik India extract (india-YYMMDD.osm.pbf) to read')
     ap.add_argument('--refresh', action='store_true', help='pull the current extract again')
     ap.add_argument('--local-only', action='store_true', help='keep the cache on this machine (no R2 backup)')
@@ -863,6 +1008,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--overture', help='Overture divisions parquet (id, name, lon, lat) for the sample review')
     ap.add_argument('--overture-release', default='2026-11-18.0')
     args = ap.parse_args(argv)
+    if args.step == 'sidecars':      # no OSM, no parquet: the names files and the sidecars only
+        step_sidecars()
+        return 0
     cat = _catalog()
     cities = {c: [l for l in lids if l in cat] for c, lids in city_layers(WARD_PLACES_TS.read_text()).items()}
     cities = {c: lids for c, lids in cities.items() if lids}
@@ -879,6 +1027,8 @@ def main(argv: list[str] | None = None) -> int:
                 step_official(cities, cat, con)
             if args.step in ('all', 'neighbourhoods'):
                 step_neighbourhoods(args, cities, cat, con)
+            if args.step == 'all':
+                step_sidecars()
     except OutOfTime as e:
         log(f'stopped: {e}; what was done is cached, run again to continue')
         return 3

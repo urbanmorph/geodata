@@ -3,22 +3,27 @@
 // to it (map.ts). The full crawlable table is the page's own server-rendered
 // article (functions/lib/view-dataset.ts buildWardTable), not this.
 import { escapeHtml as esc } from '../../shared/format.mjs';
-import { wardSourceHtml, type WardIndex, type WardRow } from '../functions/lib/view-dataset';
+import { wardNameHtml, wardSourceHtml, type WardIndex, type WardRow } from '../functions/lib/view-dataset';
 
-type Row = Pick<WardRow, 'no' | 'name' | 'areas' | 'group'>;
+type Row = Pick<WardRow, 'no' | 'name' | 'areas' | 'group' | 'nameLocal' | 'localities'>;
 
 const wardLabel = (no: string) => (/^ward\b/i.test(no) ? no : `Ward ${no}`);
 
 /** The folded list, or '' when the layer has no ward index. */
-export function wardListHtml(idx: (Pick<WardIndex, 'updated' | 'areasSource'> & { rows: Row[] }) | null | undefined): string {
+export function wardListHtml(
+  idx: (Pick<WardIndex, 'updated' | 'areasSource' | 'namesSource' | 'nameLocalLang'> & { rows: Row[] }) | null | undefined,
+): string {
   const rows = idx?.rows ?? [];
   if (!rows.length) return '';
   const items = rows
     .map((r, i) => {
-      const name = r.name || (r.areas ?? []).join(', ');
+      // its name (and the name in the local script), else the official localities, else OpenStreetMap's areas
+      const name = r.name || r.nameLocal
+        ? wardNameHtml(r, idx!.nameLocalLang, 'ward-list__local')
+        : esc((r.localities?.length ? r.localities : r.areas ?? []).join(', '));
       return `<li><button type="button" class="ward-list__row" data-ward="${i}">` +
         `<span class="ward-list__no">${esc(wardLabel(r.no))}</span>` +
-        (name ? `<span class="ward-list__name">${esc(name)}</span>` : '') +
+        (name ? `<span class="ward-list__name">${name}</span>` : '') +
         (r.group ? `<span class="ward-list__group">${esc(r.group)}</span>` : '') +
         `</button></li>`;
     })
@@ -36,12 +41,13 @@ export function wardListHtml(idx: (Pick<WardIndex, 'updated' | 'areasSource'> & 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 
 /** Whether a ward matches the filter box: a number from its start ("1" finds 1, 12, 105; "ward 12" too),
- *  otherwise the name, the OpenStreetMap areas or the group anywhere, ignoring case. */
+ *  otherwise the name (either script), the localities, the OpenStreetMap areas or the group anywhere, ignoring case. */
 export function wardMatches(r: Row, q: string): boolean {
   const query = norm(q).replace(/^ward\s*(no\.?\s*)?/, '');
   if (!query) return true;
   if (/^\d+$/.test(query)) return norm(r.no).replace(/^ward\s*/, '').startsWith(query);
-  return [r.name, r.group ?? '', ...(r.areas ?? [])].some((s) => norm(s).includes(query));
+  return [r.name, r.nameLocal ?? '', r.group ?? '', ...(r.localities ?? []), ...(r.areas ?? [])]
+    .some((s) => norm(s).includes(query));
 }
 
 /** Wires the folded list in `root`: the box filters the rows, a row's button calls `pick` with its row. */

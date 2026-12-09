@@ -296,6 +296,8 @@ def grouped_index(con, layer: dict, level_meta: dict, pq: Path, no_col: str, nam
 
 def main() -> int:
     import duckdb
+    import build_wards_derived
+    official = build_wards_derived.official_config()
     catalog = json.loads(CATALOG.read_text())
     level_meta = catalog.get('level_meta', {})
     wards = [l for l in catalog.get('layers', []) if l['id'].startswith('wards_')]
@@ -310,8 +312,10 @@ def main() -> int:
         idx = build_one(con, layer, level_meta)
         if not idx:
             continue
+        # Official names and localities (scripts/ward_official_names.json), when their names file is here.
+        idx = build_wards_derived.apply_official(idx, official)
         dest = OUT / f"{layer['id']}.json"
-        dest.write_text(json.dumps(idx, ensure_ascii=False, separators=(',', ':')) + '\n')
+        dest.write_text(build_wards_derived.sidecar_text(idx))
         print(f"  {layer['id']}: wrote {len(idx['rows'])} wards ({idx['nameLabel']}) -> {dest.relative_to(ROOT)}")
         written += 1
     print(f'ward-index: wrote {written} sidecar(s) of {len(wards)} ward layer(s)')

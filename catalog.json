@@ -463,7 +463,7 @@
     "wards_mumbai": {
       "label": "Mumbai (BMC) Wards",
       "unit": "wards",
-      "description": "Brihanmumbai Municipal Corporation: 24 administrative wards (A\u2013T plus the city-island spread).",
+      "description": "Brihanmumbai Municipal Corporation: the earlier layout of 24 administrative wards (A to T). BMC now has 26: P/North was split to form P/East in 2023, and K/East into K/North and K/South in 2024.",
       "source_url": "https://data.opencity.in/dataset/mumbai-wards-map",
       "source_org": "Brihanmumbai Municipal Corporation",
       "notes": "",
@@ -483,7 +483,7 @@
     "wards_kolkata": {
       "label": "Kolkata (KMC) Wards",
       "unit": "wards",
-      "description": "Kolkata Municipal Corporation: 141 ward boundaries across the 16 boroughs.",
+      "description": "Kolkata Municipal Corporation: 141 ward boundaries across the 15 boroughs.",
       "source_url": "https://data.opencity.in/dataset/kolkata-wards-information",
       "source_org": "Kolkata Municipal Corporation",
       "notes": "",
@@ -523,7 +523,7 @@
     "wards_gurugram": {
       "label": "Gurugram (MCG) Wards",
       "unit": "wards",
-      "description": "Municipal Corporation of Gurugram: 35 ward boundaries.",
+      "description": "Municipal Corporation of Gurugram: 35 ward boundaries of the 2010 delimitation, used for the 2011 election.",
       "source_url": "https://data.opencity.in/dataset/gurugram-wards-map",
       "source_org": "Municipal Corporation of Gurugram",
       "notes": "",
@@ -611,9 +611,9 @@
       "seo_description": "Interactive map of all 100 wards in Madurai (MCM). View ward boundaries and numbers, filter by ward, and download as GeoJSON, KML or Parquet."
     },
     "wards_navi_mumbai": {
-      "label": "Navi Mumbai (NMMC) Wards (2024)",
+      "label": "Navi Mumbai (NMMC) Wards",
       "unit": "wards",
-      "description": "Navi Mumbai Municipal Corporation: 111 ward boundaries. 2024 delimitation.",
+      "description": "Navi Mumbai Municipal Corporation: 111 ward boundaries, most likely the 2015 ward formation used for that year's election.",
       "source_url": "https://data.opencity.in/dataset/navi-mumbai-wards-map",
       "source_org": "Navi Mumbai Municipal Corporation",
       "notes": "",
@@ -3971,7 +3971,7 @@
       "category": "city-wards",
       "provenance": "curated",
       "fetched_at": "2026-05-26T14:44:38+00:00",
-      "notes": "Brihanmumbai Municipal Corporation: 24 administrative wards (A\u2013T plus the city-island spread).",
+      "notes": "Brihanmumbai Municipal Corporation: the earlier layout of 24 administrative wards (A to T). BMC now has 26: P/North was split to form P/East in 2023, and K/East into K/North and K/South in 2024.",
       "source_check": {
         "method": "manual",
         "url": "https://data.opencity.in/dataset/mumbai-wards-map",
@@ -4085,7 +4085,7 @@
       "category": "city-wards",
       "provenance": "curated",
       "fetched_at": "2026-05-26T14:44:38+00:00",
-      "notes": "Kolkata Municipal Corporation: 141 ward boundaries across the 16 boroughs.",
+      "notes": "Kolkata Municipal Corporation: 141 ward boundaries across the 15 boroughs.",
       "source_check": {
         "method": "manual",
         "url": "https://data.opencity.in/dataset/kolkata-wards-information",
@@ -4313,7 +4313,7 @@
       "category": "city-wards",
       "provenance": "curated",
       "fetched_at": "2026-05-26T14:44:38+00:00",
-      "notes": "Municipal Corporation of Gurugram: 35 ward boundaries.",
+      "notes": "Municipal Corporation of Gurugram: 35 ward boundaries of the 2010 delimitation, used for the 2011 election.",
       "source_check": {
         "method": "manual",
         "url": "https://data.opencity.in/dataset/gurugram-wards-map",
@@ -4820,7 +4820,7 @@
       "category": "city-wards",
       "provenance": "curated",
       "fetched_at": "2026-05-26T14:44:38+00:00",
-      "notes": "Navi Mumbai Municipal Corporation: 111 ward boundaries. 2024 delimitation.",
+      "notes": "Navi Mumbai Municipal Corporation: 111 ward boundaries, most likely the 2015 ward formation used for that year's election.",
       "source_check": {
         "method": "manual",
         "url": "https://data.opencity.in/dataset/navi-mumbai-wards-map",
