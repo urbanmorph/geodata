@@ -467,3 +467,19 @@ def test_seat_population_summary_comes_from_the_evidence_check():
     got = rc.pop_summary(found, 'dp')
     assert got['compared'] == 5 and got['within'] == 4
     assert got['off'] == [['DP 4', 100, -3.1]] and got['skipped'] == {'shared': 2, 'unresolved': 1}
+
+
+def test_strict_scrub_masks_every_figure_in_a_note_but_pages_seats_wards_codes_and_years():
+    s = ('LGD Dethli 524138 a stray touching TP 16; TP 16 printed 7590 = 7292 + Dethli 298 exactly; main table p120, '
+         'page 7, DP 24, wards 101-104, No. 2, Census 2011, order 2026')
+    got = rc.scrub_census(s, strict=True)
+    assert not any(x in got for x in ('7590', '7292', ' 298'))
+    assert all(x in got for x in ('524138', 'TP 16', 'p120', 'page 7', 'DP 24', 'wards 101-104', 'Census 2011',
+                                  'order 2026'))
+
+
+def test_csv_text_cells_are_scrubbed_strictly_and_number_cells_kept(tmp_path):
+    rows = [{'id': 'a', 'evidence': 'printed 7202 = 5960 + 1242 exactly', 'population_2011_printed': 36049}]
+    rc.write_csv(tmp_path / 'v.csv', rows, ['id', 'evidence', 'population_2011_printed'])
+    text = (tmp_path / 'v.csv').read_text()
+    assert '5960' not in text and '1242' not in text and '36049' in text

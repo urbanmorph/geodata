@@ -51,6 +51,8 @@ CENSUS_CLAUSE = re.compile(r'census|\bpop\b', re.I)
 CENSUS_LABELLED = re.compile(r'(census(?:\s+2011)?(?:\s+(?:population|figure|pop))?\s*[:=]?\s*)(\d+)', re.I)
 FIGURE = re.compile(r'(?<![\d,])(\d{1,3}(?:,\d{3})+|\d{3,5})(?![\d])')
 KEEP = {'2011', '2026'}
+# strict (text copied from notes): every 3-5 digit figure is masked except a page, seat, ward or serial number
+NOT_A_FIGURE = re.compile(r'(?:\b(?:TP|DP|p|page|pages|ward|wards|No\.?|seat)\s*|\d-)$', re.I)
 
 
 def _int(s) -> int | None:
@@ -72,7 +74,7 @@ def scrub_json(obj) -> str:
     """JSON text of obj with Census figures masked in its strings (numbers are left alone)."""
     def walk(x):
         if isinstance(x, str):
-            return scrub_census(x)
+            return scrub_census(x, strict=True)
         if isinstance(x, dict):
             return {k: walk(v) for k, v in x.items()}
         if isinstance(x, (list, tuple, set)):
@@ -87,19 +89,34 @@ def census_leaks(text: str) -> list[str]:
     for part, census_named in _census_clauses(text):
         if census_named:
             out += [m.group(2) for m in CENSUS_LABELLED.finditer(part) if m.group(2) not in KEEP]
-            out += [m.group(1) for m in FIGURE.finditer(part) if m.group(1) not in KEEP and m.group(1) not in out]
+            out += [m.group(1) for m in _figures(part) if m.group(1) not in out]
     return out
 
 
-def scrub_census(text: str) -> str:
-    """Mask Census population figures in a text written out (notes copied from the review log quote some)."""
+def _figures(text: str) -> list:
+    """Matches of 3-5 digit figures that may be populations: not a year, nor a page, seat, ward or serial no."""
+    return [m for m in FIGURE.finditer(text) if m.group(1) not in KEEP
+            and not NOT_A_FIGURE.search(text[max(0, m.start() - 8):m.start()])]
+
+
+def _strict(text: str) -> str:
+    for m in reversed(_figures(text)):
+        text = text[:m.start()] + '#' + text[m.end():]
+    return text
+
+
+def scrub_census(text: str, strict: bool = False) -> str:
+    """Mask Census population figures in a text written out (notes copied from the review log quote some, also as
+    unlabelled arithmetic: strict masks every figure but page, seat, ward and serial numbers, codes and years)."""
+    if isinstance(text, str) and strict:
+        text = _strict(text)
     if not isinstance(text, str) or not CENSUS_CLAUSE.search(text):
         return text
     out = []
     for part, census_named in _census_clauses(text):
         if census_named:
             part = CENSUS_LABELLED.sub(lambda m: m.group(1) + (m.group(2) if m.group(2) in KEEP else '#'), part)
-            part = FIGURE.sub(lambda m: m.group(1) if m.group(1) in KEEP else '#', part)
+            part = _strict(part)
         out.append(part)
     return ''.join(out)
 
@@ -985,13 +1002,17 @@ def draw_district(slug: str, district: str, res: dict, feats: list[dict], ctx: d
     draw.side_by_side(out / 'dp_seats.png', out / 'order_map.png', out / 'compare.png')
 
 
+def _is_text(v) -> bool:
+    return isinstance(v, str) and bool(re.search(r'[^\W\d_]', v))
+
+
 def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
     """Atomic CSV write; Census figures in any text are masked (scrub_census)."""
     part = path.with_suffix(path.suffix + '.part')
     with open(part, 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore')
         w.writeheader()
-        w.writerows({k: scrub_census(r.get(k, '')) for k in fields} for r in rows)
+        w.writerows({k: scrub_census(r.get(k, ''), strict=_is_text(r.get(k, ''))) for k in fields} for r in rows)
     part.replace(path)
 
 
