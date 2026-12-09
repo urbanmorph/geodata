@@ -1,27 +1,53 @@
-"""The Gujarat District Panchayat seats layer's entry and its notes: brief, plain sentences on what a user should
-watch out for, every count read from the reconciled files (reconciled/<district>/villages.csv, summary.csv,
-source_errors.csv, readiness.csv). Only districts marked ready are included. Nothing here writes the site's
-layer list: catalog_entry() returns the entry for a later register step."""
+"""The Gujarat District Panchayat seats layer: its seat rows, the village -> seat table, its notes and its entry,
+every count read from the reconciled files (reconciled/<district>/villages.csv and dp_seats.geojson, summary.csv,
+source_errors.csv, readiness.csv) of the districts marked ready, across both data roots: the 25 districts on a 2026
+order (data/gujarat_dp/reconciled) and the 9 polled on an older one (data/gujarat_dp/older/reconciled).
+
+The release reads only the columns it lists (SEAT_COLUMNS, VILLAGE_COLUMNS): no population, printed or Census, and
+no evidence text. Nothing here writes the site's layer list: catalog_entry() returns the entry for a later step."""
 from __future__ import annotations
 
 import csv
+import json
 from collections import defaultdict
 from pathlib import Path
 
 LAYER = 'gujarat_dp_seats_2026'
 LICENCE = 'CC-BY-4.0'
 ORDERS_URL = 'https://sec.gujarat.gov.in/dp-delimination-2026.htm'
+SEC = 'https://sec.gujarat.gov.in/'
 SPLIT_FLAG = 'shares_a_village'                   # seat property: the seat holds a village drawn in another seat too
 LISTED_COLUMN = 'listed_without_geometry'         # seat property: places the order lists that are not drawn
+LISTED = 'listed_no_geometry'
 NAMES = {'amreli': 'Amreli', 'anand': 'Anand', 'aravalli': 'Aravalli', 'banaskantha': 'Banaskantha',
          'bhavnagar': 'Bhavnagar', 'chhotaudepur': 'Chhota Udepur', 'dahod': 'Dahod',
          'devbhumi_dwarka': 'Devbhumi Dwarka', 'gandhinagar': 'Gandhinagar', 'kachchh': 'Kachchh', 'kheda': 'Kheda',
          'mahesana': 'Mahesana', 'mahisagar': 'Mahisagar', 'morbi': 'Morbi', 'narmada': 'Narmada',
          'navsari': 'Navsari', 'panchamahal': 'Panchmahal', 'porbandar': 'Porbandar', 'sabarkantha': 'Sabarkantha',
          'surat': 'Surat', 'surendranagar': 'Surendranagar', 'tapi': 'Tapi', 'vadodara': 'Vadodara',
-         'valsad': 'Valsad', 'vav_tharad': 'Vav-Tharad'}
-# Gujarat's other districts: the State Election Commission's 2026 page has no District Panchayat order for them
-NO_ORDER = ['Ahmedabad', 'Bharuch', 'Botad', 'Dang', 'Gir Somnath', 'Jamnagar', 'Junagadh', 'Patan', 'Rajkot']
+         'valsad': 'Valsad', 'vav_tharad': 'Vav-Tharad', 'ahmedabad': 'Ahmedabad', 'bharuch': 'Bharuch',
+         'botad': 'Botad', 'dang': 'Dang', 'gir_somnath': 'Gir Somnath', 'jamnagar': 'Jamnagar',
+         'junagadh': 'Junagadh', 'patan': 'Patan', 'rajkot': 'Rajkot'}
+# the districts polled in 2026 on an older delimitation: (order year, DP order file under images/pdf/ on the SEC site,
+# per older_orders/REPORT.md)
+OLDER = {'ahmedabad': (2020, 'Ahmedabad-DP-2020.pdf'), 'bharuch': (2020, 'Bharuch-DP-2020.pdf'),
+         'gir_somnath': (2020, 'GirSomnath-DP-2020.pdf'), 'patan': (2020, 'Patan-DP-2020.pdf'),
+         'rajkot': (2020, 'Rajkot-DP-2020.pdf'), 'botad': (2015, 'Botad-DP-2015.pdf'),
+         'dang': (2015, 'Dang-DP-2015.pdf'), 'jamnagar': (2015, 'Jamnagar-DP-2015.pdf'),
+         'junagadh': (2015, 'Junaghad-DP-2015.pdf')}
+# order dates as the orders print them (pass 2 notes); the rest are not recorded and are left empty
+ORDER_DATES = {'ahmedabad': '2020-10-01', 'rajkot': '2020-10-01', 'patan': '2020-10', 'botad': '2015-09-03',
+               'jamnagar': '2015-09-03', 'junagadh': '2015-09-03', 'dang': '2015-09', 'vadodara': '2026-02-25',
+               'valsad': '2026-03-18'}
+SEAT_COLUMNS = ['seat_id', 'district', 'dp_no', 'dp_name_gu', 'dp_name_latin', 'taluka', 'taluka_gu', 'reservation',
+                'reservation_order', 'order_url', 'order_date', 'order_type', 'delimitation_year', 'tp_seats',
+                'villages', 'villages_count', LISTED_COLUMN, SPLIT_FLAG, 'corrected_boundaries',
+                'older_delimitation', 'preliminary_order']
+TILE_FIELDS = ['district', 'dp_no', 'dp_name_latin', 'dp_name_gu', 'taluka', 'reservation', 'delimitation_year',
+               'order_type']
+VILLAGE_COLUMNS = ['district', 'taluka', 'tp_no', 'tp_name_gu', 'dp_no', 'dp_name_latin', 'lgd_code', 'village',
+                   'village_printed', 'match_status', 'drawn', 'drawn_with_boundary_of', 'delimitation_year',
+                   'order_type']
 
 
 def _read(path: Path) -> list[dict]:
@@ -36,23 +62,103 @@ def _names(slugs: list[str]) -> str:
     return names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
 
 
-def stats(out: Path) -> dict:
-    """Counts for the notes, from the reconciled files of the districts readiness.csv marks ready."""
-    ready = {r['district']: r['status'] for r in _read(out / 'readiness.csv')}
-    summary = {r['district']: r for r in _read(out / 'summary.csv')}
-    included = sorted(d for d in summary if ready.get(d) == 'ready')
-    split = listed = 0
-    for d in included:
+def _no(x) -> int:
+    return int(str(x))
+
+
+def order_meta(slug: str, older: bool, order: str) -> dict:
+    """Where a district's seats come from: the order's URL, date, kind and delimitation year."""
+    year, pdf = OLDER.get(slug, (2026, ''))
+    return {'order_url': f'{SEC}images/pdf/{pdf}' if older else ORDERS_URL, 'order_date': ORDER_DATES.get(slug, ''),
+            'order_type': 'preliminary' if order == 'preliminary' else 'final', 'delimitation_year': year,
+            'older_delimitation': older, 'preliminary_order': order == 'preliminary'}
+
+
+def ready(roots: list[tuple[Path, bool]]) -> list[tuple[str, Path, bool, dict]]:
+    """(district, its reconciled root, older?, its summary row) of every district readiness.csv marks ready."""
+    out = []
+    for root, older in roots:
+        status = {r['district']: r['status'] for r in _read(root / 'readiness.csv')}
+        for s in _read(root / 'summary.csv'):
+            if status.get(s['district']) == 'ready':
+                out.append((s['district'], root, older, s))
+    return sorted(out, key=lambda x: x[0])
+
+
+def drawn(r: dict, polys: set) -> bool:
+    """Whether a row's village is drawn: a code, a polygon in the file (its own, or its partner's when the source
+    swapped the two), and not logged as not drawn."""
+    return bool(r['final_code']) and r['no_polygon'] != 'True' and (r['geometry_from'] or r['final_code']) in polys
+
+
+def _join(items) -> str:
+    return '; '.join(dict.fromkeys(i for i in items if i))
+
+
+def seat_features(roots: list[tuple[Path, bool]], polys: set) -> list[dict]:
+    """GeoJSON features of every seat of the ready districts, with SEAT_COLUMNS only."""
+    feats = []
+    for slug, root, older, summ in ready(roots):
+        meta = order_meta(slug, older, summ['order'])
+        by_dp = defaultdict(list)
+        for r in _read(root / slug / 'villages.csv'):
+            if r['dp_no'] != '':
+                by_dp[_no(r['dp_no'])].append(r)
+        gj = json.loads((root / slug / 'dp_seats.geojson').read_text(encoding='utf-8'))
+        for f in gj['features']:
+            p, rs = f['properties'], by_dp.get(_no(f['properties']['dp_no']), [])
+            props = {'seat_id': f"{slug}-{_no(p['dp_no']):02d}", 'district': NAMES[slug], 'dp_no': _no(p['dp_no']),
+                     'dp_name_gu': p['dp_name_gu'], 'dp_name_latin': p['dp_name_latin'],
+                     'taluka': p['taluka_latin'], 'taluka_gu': p['taluka_gu'], 'reservation': p['reservation'],
+                     'reservation_order': p.get('reservation_order') if older else None,
+                     **{k: meta[k] for k in ('order_url', 'order_date', 'order_type', 'delimitation_year')},
+                     'tp_seats': _join(f"{r['taluka_latin']} {r['tp_no']} {r['tp_name_gu']}" for r in rs),
+                     'villages': _join(f"{r['final_code']} {r['final_name']}" for r in rs if r['final_code']),
+                     'villages_count': len({r['final_code'] for r in rs if r['final_code']}),
+                     LISTED_COLUMN: _join(r['village_latin'] for r in rs if not drawn(r, polys)),
+                     SPLIT_FLAG: bool(p.get(SPLIT_FLAG)),
+                     'corrected_boundaries': _join(r['final_code'] for r in rs if r['geometry_from']),
+                     'older_delimitation': meta['older_delimitation'], 'preliminary_order': meta['preliminary_order']}
+            feats.append({'type': 'Feature', 'geometry': f['geometry'], 'properties': props})
+    return feats
+
+
+def village_rows(roots: list[tuple[Path, bool]], polys: set) -> list[dict]:
+    """The village -> seat table: every printed row of the ready districts (drawn or not), VILLAGE_COLUMNS only."""
+    out = []
+    for slug, root, older, summ in ready(roots):
+        meta = order_meta(slug, older, summ['order'])
+        for r in _read(root / slug / 'villages.csv'):
+            out.append({'district': NAMES[slug], 'taluka': r['taluka_latin'], 'tp_no': _no(r['tp_no']),
+                        'tp_name_gu': r['tp_name_gu'], 'dp_no': _no(r['dp_no']), 'dp_name_latin': r['dp_name_latin'],
+                        'lgd_code': r['final_code'], 'village': r['final_name'], 'village_printed': r['village_gu'],
+                        'match_status': r['status'], 'drawn': drawn(r, polys),
+                        'drawn_with_boundary_of': r['geometry_from'] if drawn(r, polys) else '',
+                        'delimitation_year': meta['delimitation_year'], 'order_type': meta['order_type']})
+    return out
+
+
+def stats(roots: list[tuple[Path, bool]], polys: set) -> dict:
+    """Counts for the notes, from the ready districts of both roots."""
+    rdy = ready(roots)
+    included = [d for d, *_ in rdy]
+    every = sorted({r['district'] for root, _ in roots for r in _read(root / 'summary.csv')})
+    split = not_drawn = 0
+    errors = []
+    for slug, root, _, _ in rdy:
         seats = defaultdict(set)
-        for r in _read(out / d / 'villages.csv'):
-            listed += r['status'] == 'listed_no_geometry'
-            if r['final_code'] and r['no_polygon'] != 'True':
+        for r in _read(root / slug / 'villages.csv'):
+            if drawn(r, polys):
                 seats[r['geometry_from'] or r['final_code']].add(r['dp_no'])
+            elif r['status'] != 'review':
+                not_drawn += 1
         split += sum(len(s) > 1 for s in seats.values())
-    errors = [e for e in _read(out / 'source_errors.csv') if e['district'] in included]
-    return {'included': included, 'checking': sorted(d for d in summary if d not in included),
-            'preliminary': [d for d in included if summary[d]['order'] == 'preliminary'],
-            'seats': sum(int(summary[d]['dp_seats']) for d in included), 'split_villages': split, 'listed': listed,
+    for root, _ in roots:
+        errors += [e for e in _read(root / 'source_errors.csv') if e['district'] in included]
+    return {'included': included, 'checking': [d for d in every if d not in included],
+            'older': {d: OLDER[d][0] for d, _, older, _ in rdy if older},
+            'preliminary': [d for d, _, _, s in rdy if s['order'] == 'preliminary'],
+            'seats': sum(int(s['dp_seats']) for *_, s in rdy), 'split_villages': split, 'not_drawn': not_drawn,
             'corrected': len({(e['district'], e['lgd_code']) for e in errors if e['status'] == 'corrected'}),
             'undrawn': len({(e['district'], e['lgd_code']) for e in errors if e['status'] == 'not drawn'})}
 
@@ -62,42 +168,66 @@ def _plural(n: int, one: str, many: str) -> str:
 
 
 def notes(s: dict) -> str:
-    """Five to seven plain sentences: source and method, coverage, overlaps, what is not drawn, corrections,
-    towns, authority and credit."""
-    prelim = (f" ({_names(s['preliminary'])} from {'its' if len(s['preliminary']) == 1 else 'their'} preliminary "
-              "order)") if s['preliminary'] else ''
-    checking = (f"; {_names(s['checking'])} have orders but are still being checked") if s['checking'] else ''
+    """Five to seven plain sentences: source and method, coverage, older and preliminary orders, overlaps, what is not
+    drawn, corrections, towns, authority and credit."""
+    by_year = defaultdict(list)
+    for d, y in s['older'].items():
+        by_year[y].append(d)
+    older = ' and '.join(f'{_names(sorted(ds))} ({y})' for y, ds in sorted(by_year.items(), reverse=True))
+    prelim = (f" {_names(s['preliminary'])} {'is' if len(s['preliminary']) == 1 else 'are'} drawn from the only "
+              "order published, a preliminary one.") if s['preliminary'] else ''
+    checking = (f" {_names(s['checking'])} are left out while their seats are still being checked.") \
+        if s['checking'] else ''
     return (
-        f"District Panchayat seats ({s['seats']}) from the State Election Commission Gujarat's 2026 delimitation "
-        "orders: each seat is drawn as the union of the LGD village boundaries of the villages its order lists. "
-        f"Included: {_names(s['included'])}{prelim}; {_names(NO_ORDER)} have no 2026 order and are left out"
-        f"{checking}. "
+        f"District Panchayat seats ({s['seats']}) of {_names(s['included'])}, from the State Election Commission "
+        "Gujarat's delimitation orders: each seat is drawn as the union of the LGD village boundaries of the "
+        "villages its order lists."
+        + (f" These districts polled in 2026 on their older delimitation: {older}." if older else '')
+        + prelim + checking + ' '
         f"{_plural(s['split_villages'], 'village', 'villages')} divided between seats by ward "
         f"{'is' if s['split_villages'] == 1 else 'are'} drawn whole in each seat, so those seats overlap "
-        f"({SPLIT_FLAG} marks them). "
-        f"{_plural(s['listed'], 'place', 'places')} the orders list, such as hamlets and submerged villages, "
-        + ('has no boundary of its own and is' if s['listed'] == 1 else 'have no boundary of their own and are')
-        + f" not drawn ({LISTED_COLUMN} names them). "
+        f"({SPLIT_FLAG} marks them), and {_plural(s['not_drawn'], 'place', 'places')} the orders list, such as "
+        f"hamlets, submerged villages and villages with no boundary in the source, "
+        f"{'is' if s['not_drawn'] == 1 else 'are'} named but not drawn ({LISTED_COLUMN}). "
         f"{_plural(s['corrected'], 'village boundary was', 'village boundaries were')} corrected where the source "
-        f"swapped two villages' boundaries, and {s['undrawn']} with a wrong source boundary "
+        f"swapped two villages' boundaries (corrected_boundaries), and {s['undrawn']} with a wrong source boundary "
         f"{'is' if s['undrawn'] == 1 else 'are'} left undrawn. "
-        "Municipal areas are not part of District Panchayats, so towns appear as gaps, and this is not an "
-        "official map: the order's own map remains the authority. "
-        f"Licence {LICENCE}: credit State Election Commission, Gujarat; village boundaries from LGD/NIC.")
+        "Towns are not part of District Panchayats, so they appear as gaps; this is not an official map, and the "
+        "order's own map remains the authority. "
+        f"Licence {LICENCE}: credit the State Election Commission, Gujarat; village boundaries from LGD/NIC via "
+        "ramSeraph.")
 
 
-def catalog_entry(s: dict) -> dict:
-    """The layer's entry (download blocks are added by the register step that uploads the files)."""
-    return {'id': LAYER, 'level': LAYER, 'source': 'SEC Gujarat', 'rows': s['seats'], 'licence': LICENCE,
+def catalog_entry(s: dict, blocks: dict) -> dict:
+    """The layer's entry, with the download blocks of the files the upload step published (requested_by is left
+    out: the requester's credit name is not known yet)."""
+    return {'id': LAYER, 'level': LAYER, 'source': 'SEC Gujarat', 'rows': s['seats'], **blocks, 'licence': LICENCE,
             'attribution': {'primary': {'name': 'State Election Commission, Gujarat', 'url': ORDERS_URL},
-                            'publisher': None},
-            'category': 'people', 'provenance': 'curated', 'fetched_at': s['fetched_at'], 'notes': notes(s)}
+                            'publisher': {'name': 'village boundaries: LGD/NIC via ramSeraph/indian_admin_boundaries',
+                                          'url': 'https://github.com/ramSeraph/indian_admin_boundaries'}},
+            'category': 'people', 'provenance': 'curated', 'fetched_at': s['fetched_at'], 'notes': notes(s),
+            'source_check': {'method': 'manual', 'url': ORDERS_URL,
+                             'reason': 'scanned orders read page by page; re-check the SEC pages for final orders '
+                                       '(Vadodara and Gandhinagar are preliminary) and new delimitations'},
+            'refresh': {'class': 'frozen', 'check': 'monthly', 'rebuild': 'on_change', 'release': 'on_rebuild',
+                        'audit': 'seat count per district equals the order; no Census figure in any file; '
+                                 'flat bbox and Hilbert sort; tiles decode to the seat count',
+                        'audited_at': None, 'next_due': None}}
 
 
-def write_notes(out: Path) -> Path:
-    """reconciled/layer_notes.md: the notes as a user will read them, for the owner."""
-    path = out / 'layer_notes.md'
-    path.write_text('# Gujarat District Panchayat seats 2026: layer notes\n\n'
-                    'Rendered from the reconciled files (districts marked ready only).\n\n' + notes(stats(out)) + '\n',
-                    encoding='utf-8')
+def level_meta(s: dict) -> dict:
+    return {'label': 'Gujarat District Panchayat seats', 'unit': 'seats',
+            'description': (f"{s['seats']} District Panchayat seats of {len(s['included'])} Gujarat districts, drawn "
+                            "from the State Election Commission's delimitation orders with LGD village boundaries."),
+            'source_url': ORDERS_URL, 'source_org': 'State Election Commission, Gujarat',
+            'seo_title': 'Gujarat District Panchayat seat map (Zilla Panchayat constituencies)',
+            'seo_description': ('Map of Gujarat District Panchayat (Zilla Panchayat) seats with their villages, '
+                                'talukas and reservations. Download Parquet, GeoJSON, KML.')}
+
+
+def write_notes(roots: list[tuple[Path, bool]], polys: set, path: Path) -> Path:
+    """The notes as a user will read them, for the owner."""
+    path.write_text('# Gujarat District Panchayat seats: layer notes\n\n'
+                    'Rendered from the reconciled files (districts marked ready only).\n\n'
+                    + notes(stats(roots, polys)) + '\n', encoding='utf-8')
     return path

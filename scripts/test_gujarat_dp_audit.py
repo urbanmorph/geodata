@@ -23,6 +23,7 @@ def test_a_clean_tree_passes(tmp_path):
     d = _tree(tmp_path)
     (d / 'villages.csv').write_text('id,evidence\nA:1:1,population: DP seat 3 closes exactly\n')
     (d / 'checks.json').write_text(json.dumps({'census_source': 'Census 2011 PCA, no licence stated',
+                                               'skipped': {'no_census': 2},    # a count of seats, not a figure
                                                'population_dp': {'off': [['DP 4', 100, 'Census sum above printed '
                                                                                        'by 2-5%']],
                                                                  'off_fields': ['seat', 'printed', 'census_diff_band']}}))

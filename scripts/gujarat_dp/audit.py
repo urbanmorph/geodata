@@ -18,7 +18,7 @@ from pathlib import Path
 from .evidence import diff_band  # noqa: F401  (the band written instead of a figure)
 from .reconcile import census_leaks
 
-NUMBER_KEY = re.compile(r'census(?!_source|_diff_band|2011_code)|diff_pct|^c11$', re.I)
+NUMBER_KEY = re.compile(r'(?<!no_)census(?!_source|_diff_band|2011_code)|diff_pct|^c11$', re.I)
 INTERNAL = re.compile(r'^(review_log|recheck_log|.*_third_look|.*_fragments|progress.*)\.(csv|json)$')
 
 
