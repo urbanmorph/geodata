@@ -209,7 +209,7 @@ def catalog_entry(s: dict, blocks: dict) -> dict:
             'source_check': {'method': 'manual', 'url': ORDERS_URL,
                              'reason': 'scanned orders read page by page; re-check the SEC pages for final orders '
                                        '(Vadodara and Gandhinagar are preliminary) and new delimitations'},
-            'refresh': {'class': 'frozen', 'check': 'monthly', 'rebuild': 'on_change', 'release': 'on_rebuild',
+            'refresh': {'class': 'slow', 'check': 'monthly', 'rebuild': 'on_change', 'release': 'on_rebuild',
                         'audit': 'seat count per district equals the order; no Census figure in any file; '
                                  'flat bbox and Hilbert sort; tiles decode to the seat count',
                         'audited_at': None, 'next_due': None}}
