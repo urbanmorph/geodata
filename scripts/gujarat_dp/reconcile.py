@@ -682,14 +682,18 @@ def printed_tp_populations(p1_dps: list[dict], bb: dict) -> dict[tuple, int]:
     return out
 
 
-def _pop_check(seats: list[dict], pops: dict) -> dict:
-    """checks.population, with the Census totals left out of what is written (they are not republished)."""
-    if not pops:
-        return {'note': 'no census table'}
-    got = checks.population(seats, pops)
-    got['off'] = [(s, printed, round(diff * 100, 1)) for s, printed, _, diff in got['off']]
-    got['off_fields'] = ['seat', 'printed', 'census_diff_pct']
-    return got
+def pop_summary(found: dict, level: str) -> dict:
+    """The seat population check of one level, from evidence.population_seats (each village counted once, a
+    seat sharing a village with another seat not compared): seats compared, within 0.5%, those off (printed
+    figure and percentage difference only: Census totals are not republished), and why the rest were skipped."""
+    got = found['population_seats'].get(level, {})
+    compared = sum(got.get(k, 0) for k in ('exact', 'close', 'off'))
+    prefix = 'DP ' if level == 'dp' else ''
+    return {'compared': compared, 'within': got.get('exact', 0) + got.get('close', 0), 'tolerance': evidence.POP_TOL,
+            'off': [[f"{prefix}{x['seat']}", x['printed'], x['diff_pct']] for x in found['population_off']
+                    if x['level'] == level],
+            'off_fields': ['seat', 'printed', 'census_diff_pct'],
+            'skipped': {k: v for k, v in got.items() if k not in ('exact', 'close', 'off')}}
 
 
 def reconcile_district(slug: str, district: str, ctx: dict) -> dict:
@@ -777,6 +781,8 @@ def reconcile_district(slug: str, district: str, ctx: dict) -> dict:
 
     chk = district_checks(slug, bb, rows, lgd, ctx)
     chk['evidence'] = found
+    chk['population_tp'] = {**pop_summary(found, 'tp'), 'printed_from': 'pass 1 OCR of the main table'}
+    chk['population_dp'] = {**pop_summary(found, 'dp'), 'printed_from': 'pass 2 (checked against grand total)'}
     chk['taluka_map'] = tmap
     chk['pass3'] = {**p3_info, **trust}
     chk['tp_join'] = dict(Counter(j['how'] for j in bb['joins'].values()))
@@ -911,27 +917,12 @@ def district_checks(slug: str, bb: dict, rows: list[dict], lgd: list[dict], ctx:
                               for c, n in un['rural_unassigned']]
     un['rural_unassigned_not_a_review_candidate'] = sum(1 for x in un['rural_unassigned']
                                                         if not x['candidate_in_review_rows'])
-    pop_by_code = census_by_code(lgd, ctx)
-    by_seat = defaultdict(list)
-    for r in rows:
-        if r['status'] != LISTED:
-            by_seat[r['seat']].append((r['final_code'], r['part']))
-    printed = printed_tp_populations(_read_csv(ctx['data'] / 'pass1' / slug / 'dp_seats.csv'), bb)
-    tps = [{'seat': f'{k[0]}:{k[1]}', 'printed': printed.get(k), 'villages': by_seat[f'{k[0]}:{k[1]}']}
-           for k in bb['annex']]
-    dp_v = defaultdict(list)
-    for r in rows:
-        if r['dp_no'] != '' and r['status'] != LISTED:
-            dp_v[r['dp_no']].append((r['final_code'], r['part']))
-    dps = [{'seat': f'DP {n}', 'printed': d['total'], 'villages': dp_v[n]} for n, d in bb['dps'].items()]
     return {
         'tp_in_one_dp': tp1,
         'dp_count': checks.dp_count(len(bb['dps']), bb['annex1_rows'] or 0, None),
         'village_once_tp': once_tp,
         'village_once_dp': once_dp,
         'unassigned': un,
-        'population_tp': {**_pop_check(tps, pop_by_code), 'printed_from': 'pass 1 OCR of the main table'},
-        'population_dp': {**_pop_check(dps, pop_by_code), 'printed_from': 'pass 2 (checked against grand total)'},
         'census_source': census.LICENCE_NOTE,
     }
 

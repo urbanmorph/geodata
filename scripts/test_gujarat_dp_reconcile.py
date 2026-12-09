@@ -457,3 +457,13 @@ def test_json_output_keeps_its_numbers_and_masks_census_figures_only_in_text():
 def test_a_line_break_ends_a_census_clause():
     text = 'Census figures are never written\n25 districts, 40 DP seats, 1234 rows'
     assert rc.scrub_census(text) == text
+
+
+def test_seat_population_summary_comes_from_the_evidence_check():
+    # a village shared with another seat (a hamlet logged on it) makes a seat 'shared': not compared, never 'off'
+    found = {'population_seats': {'dp': {'exact': 3, 'close': 1, 'off': 1, 'shared': 2, 'unresolved': 1}},
+             'population_off': [{'level': 'dp', 'seat': 4, 'printed': 100, 'diff_pct': -3.1},
+                                {'level': 'tp', 'seat': 'x:1', 'printed': 5, 'diff_pct': 9.0}]}
+    got = rc.pop_summary(found, 'dp')
+    assert got['compared'] == 5 and got['within'] == 4
+    assert got['off'] == [['DP 4', 100, -3.1]] and got['skipped'] == {'shared': 2, 'unresolved': 1}
