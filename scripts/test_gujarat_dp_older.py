@@ -129,6 +129,17 @@ def test_polling_lists_are_compared_village_by_village_on_tp_and_dp_seat():
     assert [d['lgd_code'] for d in got['differ']] == ['2']
 
 
+def test_a_split_tp_seat_sends_each_village_to_its_own_dp_seat():
+    bb = {'dps': {1: {'dp_no': 1, 'name_gu': 'આહવા-૧', 'name_latin': 'Ahwa-1'},
+                  2: {'dp_no': 2, 'name_gu': 'આહવા-૨', 'name_latin': 'Ahwa-2'}},
+          'rows': [{'id': 'Ahwa:3:1', 'dp_no': 2, 'dp_name_gu': 'આહવા-૨', 'dp_name_latin': 'Ahwa-2', 'tp_join': 'name'},
+                   {'id': 'Ahwa:3:2', 'dp_no': 2, 'dp_name_gu': 'આહવા-૨', 'dp_name_latin': 'Ahwa-2', 'tp_join': 'name'}]}
+    n = older.apply_splits(bb, [{'district': 'dang', 'row_id': 'Ahwa:3:1', 'dp_no': '1'}])
+    assert n == 1
+    assert (bb['rows'][0]['dp_no'], bb['rows'][0]['dp_name_latin'], bb['rows'][0]['tp_join']) == (1, 'Ahwa-1', 'split')
+    assert bb['rows'][1]['dp_no'] == 2
+
+
 def test_villages_now_urban_are_those_lgd_files_as_urban_or_under_a_city_sub_district():
     lgd = {'1': {'category': 'Urban', 'subdistrict': 'Rajkot'},
            '2': {'category': 'Rural', 'subdistrict': 'Rajkot East'},

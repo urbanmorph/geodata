@@ -240,6 +240,40 @@ def tp_items(slug: str, data: Path, matcher) -> tuple[list[tuple], dict]:
     return items, info
 
 
+# ---------------------------------------------------------------- a TP seat the DP order splits between DP seats
+
+SPLIT_FIELDS = ['district', 'row_id', 'dp_no', 'page', 'evidence']
+
+
+def apply_splits(bb: dict, splits: list[dict]) -> int:
+    """A DP order that splits one TP seat between two DP seats (Dang: Ahwa TP 3 and 11) gives each part's
+    population, not its villages: splits.csv names the DP seat of each printed village of such a seat (worked
+    out from the populations, and logged as inferred). Sets the backbone rows' DP seat; returns rows changed."""
+    by_id = {s['row_id']: s for s in splits}
+    n = 0
+    for r in bb['rows']:
+        s = by_id.get(r['id'])
+        if not s:
+            continue
+        dp = bb['dps'][int(s['dp_no'])]
+        r.update(dp_no=dp['dp_no'], dp_name_gu=dp['name_gu'], dp_name_latin=dp['name_latin'], tp_join='split')
+        n += 1
+    return n
+
+
+def split_backbone(splits: list[dict]):
+    """reconcile.backbone with splits.csv applied (reconcile.py itself is left as it is)."""
+    from . import reconcile
+    original = getattr(reconcile.backbone, 'original', reconcile.backbone)
+
+    def backbone(p2: Path) -> dict:
+        bb = original(p2)
+        apply_splits(bb, [s for s in splits if s['district'] == p2.name])
+        return bb
+    backbone.original = original
+    return backbone
+
+
 def flat_cache(slug: str, data: Path) -> int:
     """pass1/<d>/cache/page-<page id>.json (+ .png link): every source's pages under their district-wide ids,
     where reconcile's review sheet looks for the page a row's crop is cut from."""
@@ -468,7 +502,8 @@ def finish_geojson(slug: str, data: Path) -> int:
 
 
 def run_checks(slugs: list[str], data: Path, lgd_list: Path, log) -> None:
-    res = {}
+    path = data / 'reconciled' / 'older_checks.json'
+    res = json.loads(path.read_text()) if path.exists() else {}
     for d in slugs:
         if not (data / 'pass2' / d / 'raw_dp.txt').exists():
             log(f'checks {d}: no pass B yet')

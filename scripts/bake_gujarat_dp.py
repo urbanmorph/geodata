@@ -260,6 +260,12 @@ def older_main(step: str, names: list[str], minutes: float, rows: list[str] | No
         from gujarat_dp import reconcile
         for d in names:
             older.order_map(d, DATA)
+        # splits.csv is not among reconcile's own inputs: forget these districts' digests so they are redone
+        prog_path = RECONCILED / 'progress.json'
+        if prog_path.exists():
+            prog = json.loads(prog_path.read_text())
+            prog_path.write_text(json.dumps({k: v for k, v in prog.items() if k not in names}, ensure_ascii=False))
+        reconcile.backbone = older.split_backbone(older._csv(DATA / 'splits.csv'))
         reconcile.run({d: OLDER[d] for d in names}, reconcile_ctx(), minutes)
         for d in names:
             reconcile_log(f'{d}: 2026 reservation on {older.finish_geojson(d, DATA)} seats')
