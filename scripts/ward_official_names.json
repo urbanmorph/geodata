@@ -1,0 +1,68 @@
+{
+ "_about": "Official ward names and locality lists merged into the ward-index sidecars (web/public/ward-index/<layer>.json) by scripts/build_wards_derived.py sidecars. Each layer: the names file it reads (under data/wards_derived/, gitignored), the credit shown once under the ward list, the script of its local names, and its sources (url, date, the raw file whose sha256 the manifest records). Government documents, CC-BY-4.0 with credit to the publisher. A layer that carries its own ward names is never overwritten.",
+ "licence": "CC-BY-4.0",
+ "source_check": {"method": "manual", "reason": "scanned gazettes and archived municipal pages: read by hand, no machine-checkable endpoint"},
+ "refresh": {"class": "frozen", "until": "the next ward delimitation of the city (a new delimitation is a new map, with its own names)"},
+ "layers": {
+  "wards_thane": {
+   "file": "official_names/official_ward_names.csv",
+   "credit": "Thane Municipal Corporation, schedule of the final ward formation, notified by the State Election Commission, Maharashtra, 13 May 2022",
+   "lang": "mr",
+   "sources": [
+    {"url": "https://thanecity.gov.in/cache/1/18-May-22/EIPQuickLink/Prabhag_Rachna/1652866853624/%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B6%E0%A4%BF%E0%A4%B7%E0%A5%8D%E0%A4%A0-2%20%E0%A4%87%E0%A5%8D%E0%A4%97%E0%A5%8D%E0%A4%B0%E0%A4%9C%E0%A5%80.pdf", "date": "2022-05-18", "file": "official/wards_thane/raw/parishishta-2_english.pdf"},
+    {"url": "https://thanecity.gov.in/cache/1/19-May-22/EIPQuickLink/Prabhag_Rachna/1652956553200/Final%20Govt%20Gazzet%20_%20Ward%20Formation%20_13052022.pdf", "date": "2022-05-13", "file": "official/wards_thane/raw/gazette_ward_formation_13052022.pdf"}
+   ]
+  },
+  "wards_pcmc": {
+   "file": "official_names/official_ward_names.csv",
+   "credit": "Pimpri Chinchwad Municipal Corporation, list of prabhags of the 2012 ward formation (official website, archived April 2013)",
+   "lang": "mr",
+   "sources": [
+    {"url": "https://web.archive.org/web/20130415104351/http://pcmcindia.gov.in:80/corporator.php", "date": "2013-04-15", "file": "official/wards_pcmc/raw/corporator_en_20130415.html"},
+    {"url": "https://web.archive.org/web/20130428023716/http://www.pcmcindia.gov.in:80/marathi/corporator.php", "date": "2013-04-28", "file": "official/wards_pcmc/raw/corporator_mr_20130428.html"}
+   ]
+  },
+  "wards_kalyan_dombivli": {
+   "file": "official2/kalyan_dombivli/names.csv",
+   "credit": "State Election Commission, Maharashtra, 2015 ward formation (Maharashtra Government Gazette, 8 Sep 2015) and the 2015 election results gazette",
+   "lang": "mr",
+   "sources": [
+    {"url": "https://web.archive.org/web/20151106172844/https://www.kdmc.gov.in/uploadpdf/finalwardarea.pdf", "date": "2015-09-08", "file": "official2/kalyan_dombivli/raw/finalwardarea.pdf"},
+    {"url": "https://web.archive.org/web/20151123001347/https://www.kdmc.gov.in/uploadpdf/Gazette_ELECTION%20RESULT20151446725651.pdf", "date": "2015-11-03", "file": "official2/kalyan_dombivli/raw/Gazette_ELECTION_RESULT20151446725651.pdf"}
+   ]
+  },
+  "wards_mumbai": {
+   "file": "official2/mumbai/names.csv",
+   "credit": "Brihanmumbai Municipal Corporation, ward directory (2026) and Year Book 2025",
+   "sources": [
+    {"url": "https://dm.mcgm.gov.in/ward-directory", "date": "2026", "file": "official2/mumbai/raw/dm_main.js"},
+    {"url": "https://www.mcgm.gov.in/irj/go/km/docs/documents/HomePage%20Data/Whats%20New/English%20Year%20Book%202025%20Portal.pdf", "date": "2025", "file": "official/wards_mumbai/raw/English_Year_Book_2025_Portal.pdf"}
+   ]
+  },
+  "wards_chandigarh": {
+   "file": "official2/chandigarh/names.csv",
+   "credit": "Chandigarh Administration, ward delimitation notification of 25 Oct 2006 (State Election Commission, UT Chandigarh, Election Report 2011)",
+   "bare_number": "Sector ",
+   "sources": [
+    {"url": "https://chandigarh.gov.in/files/documents/election-report-2011.pdf", "date": "2006-10-25", "file": "official2/chandigarh/raw/sec_chandigarh_election_report_2011.pdf"},
+    {"url": "https://chandigarh.gov.in/files/documents/election-report-2006.pdf", "date": "2006-10-25", "file": "official2/chandigarh/raw/sec_chandigarh_election_report_2006.pdf"}
+   ]
+  },
+  "wards_gurugram": {
+   "file": "official2/gurugram/names.csv",
+   "credit": "Municipal Corporation Gurugram, area covered ward wise (2010 delimitation, list of 2014), and Urban Local Bodies Department, Haryana, ward delimitation of 5 Oct 2010",
+   "sources": [
+    {"url": "https://web.archive.org/web/20140512193750/http://www.mcg.gov.in:80/Document/Areagurgaon.pdf", "date": "2010-10-05", "file": "official2/gurugram/raw/mcg_area_covered_wardwise_2014.pdf"},
+    {"url": "https://web.archive.org/web/20120514102643/http://www.mcg.gov.in/MCGPortal/PDF/Wardbandidoc.pdf", "date": "2010-10-05", "file": "official2/gurugram/raw/haryana_ulb_mcg_ward_delimitation_2010_scan.pdf"}
+   ]
+  },
+  "wards_guwahati": {
+   "file": "official2/guwahati/names.csv",
+   "credit": "Guwahati Municipal Corporation, delimitation of 60 wards, 24 Jan 2022 (areas included)",
+   "sources": [
+    {"url": "https://web.archive.org/web/20240930041925/https://gmc.assam.gov.in/sites/default/files/swf_utility_folder/departments/gmc_webcomindia_org_oid_5/this_comm/final-draft-ward-gmc-updated1_0.pdf", "date": "2022-01-24", "file": "official2/guwahati/raw/gmc_final-draft-ward-gmc-updated1_0.pdf"},
+    {"url": "https://web.archive.org/web/20220729182710/https://gmc.assam.gov.in/sites/default/files/swf_utility_folder/departments/gmc_webcomindia_org_oid_5/this_comm/draft_proposal_for_delimitation_0.pdf", "date": "2022-01-07", "file": "official2/guwahati/raw/draft_proposal_for_delimitation_0.pdf"}
+   ]
+  }
+ }
+}

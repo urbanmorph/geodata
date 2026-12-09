@@ -48,6 +48,30 @@ describe('wardListHtml', () => {
   });
 });
 
+describe('official names and localities', () => {
+  const official = {
+    updated: '2026-11-15', nameLocalLang: 'mr',
+    namesSource: { what: 'Ward names', credit: 'State Election Commission, Maharashtra, 2015 ward formation', licence: 'CC-BY-4.0' },
+    rows: [{ no: '1', name: 'Umbarde', nameLocal: 'उंबर्डे' }, { no: '114', name: '', nameLocal: 'भोपर- संदप' },
+      { no: '3', name: '', localities: ['Sector 16', 'Sector 22'], areas: ['Osm'] }],
+  };
+  const html = wardListHtml(official);
+  it('shows a local-script name after the English, marked with its language, and alone when there is no English', () => {
+    expect(html).toContain('<span class="ward-list__name">Umbarde <span class="ward-list__local" lang="mr">उंबर्डे</span></span>');
+    expect(html).toContain('<span class="ward-list__name"><span class="ward-list__local" lang="mr">भोपर- संदप</span></span>');
+  });
+  it('shows official localities before OpenStreetMap areas', () => {
+    expect(html).toContain('<span class="ward-list__name">Sector 16, Sector 22</span>');
+  });
+  it('credits the names once', () => {
+    expect(html.match(/Ward names: State Election Commission, Maharashtra, 2015 ward formation \(CC-BY-4.0\)\./g)).toHaveLength(1);
+  });
+  it('finds a ward by its local name or a locality', () => {
+    expect(wardMatches(official.rows[1], 'संदप')).toBe(true);
+    expect(wardMatches(official.rows[2], 'sector 22')).toBe(true);
+  });
+});
+
 describe('wardMatches', () => {
   const [a, b, c] = idx.rows;
   it('matches everything on an empty box', () => {

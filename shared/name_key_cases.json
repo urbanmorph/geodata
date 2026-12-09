@@ -1,0 +1,18 @@
+{
+  "_about": "Spelling-tolerant name keys: web/src/ward-names.ts nameKey and scripts/build_wards_derived.py name_key must give these (web/tests/name-key-cases.test.ts and scripts/test_wards_derived.py read this file).",
+  "cases": [
+    ["Hussainabad", "husainabad"],
+    ["Husainabad", "husainabad"],
+    ["Ramganj", "ramganj"],
+    ["Ram Ganj", "ramganj"],
+    ["Sector 22-B", "sector22b"],
+    ["Sector 2", "sector2"],
+    ["Shivaji Nagar (East)", "shivajinagareast"],
+    ["Koregaon Park", "koregaonpark"],
+    ["Mulund (W)", "mulundw"],
+    ["Chheharta", "cheharta"],
+    ["Poonamallee", "punamali"],
+    ["St. Mary's Colony", "stmaryscolony"],
+    ["রাজারহাট", ""]
+  ]
+}

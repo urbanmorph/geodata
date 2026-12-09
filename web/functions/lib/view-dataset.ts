@@ -219,8 +219,13 @@ export function wardSeo(seoTitle: string, count: string | null, origDescription?
 }
 
 /** One ward: its number, its name as the layer gives it ('' when none), and, view-only, the OpenStreetMap
- *  places inside it (scripts/fetch_osm_areas.py; never part of the layer or its downloads). */
-export type WardRow = { no: string; name: string; areas?: string[]; zone?: string; group?: string };
+ *  places inside it (scripts/fetch_osm_areas.py; never part of the layer or its downloads). A map that carries only
+ *  numbers may take its name, its name in the local script and its localities from an official list instead
+ *  (scripts/build_wards_derived.py sidecars; credited in namesSource). */
+export type WardRow = {
+  no: string; name: string; areas?: string[]; zone?: string; group?: string;
+  nameLocal?: string; localities?: string[];
+};
 
 // A ward layer's resolved number↔area pairs, baked by scripts/build_ward_index.py
 // (which reads the parquet and maps each layer's idiosyncratic columns down to
@@ -244,12 +249,19 @@ export type WardIndex = {
   groupLabel?: string;
   /** Credit for the rows' `areas`, when they come from OpenStreetMap. */
   areasSource?: { name: string; licence: string; fetched?: string | null };
+  /** Credit for official names and localities: what they are ("Ward names", "Localities"), publisher, document, date. */
+  namesSource?: { what: string; credit: string; licence: string };
+  /** The language of the rows' `nameLocal` ("mr"). */
+  nameLocalLang?: string;
 };
 
-/** The ward list's source line: the snapshot date and, when the rows carry OpenStreetMap areas, their credit.
- *  Shared by the page's table and the map's folded ward list (src/ward-list.ts). Starts with a space. */
-export function wardSourceHtml(idx: Pick<WardIndex, 'updated' | 'areasSource'> & { rows: { areas?: string[] }[] }): string {
+/** The ward list's source line: the snapshot date, the official names' credit and, when the rows carry
+ *  OpenStreetMap areas, their credit. Shared by the page's table and the map's folded ward list (src/ward-list.ts).
+ *  Starts with a space. */
+export function wardSourceHtml(idx: Pick<WardIndex, 'updated' | 'areasSource' | 'namesSource'> & { rows: { areas?: string[] }[] }): string {
   const updated = idx.updated ? ` <span class="ward-index__src">Source snapshot: ${esc(idx.updated)}.</span>` : '';
+  const n = idx.namesSource;
+  const names = n ? ` <span class="ward-index__src">${esc(n.what)}: ${esc(n.credit)} (${esc(n.licence)}).</span>` : '';
   // OSM's places are placed in the ward that contains their point; they are a guide for readers, credited to OSM,
   // and kept out of the layer: its downloads carry only what the source published.
   const src = idx.areasSource;
@@ -257,7 +269,14 @@ export function wardSourceHtml(idx: Pick<WardIndex, 'updated' | 'areasSource'> &
     ? ` <span class="ward-index__src">Areas: places from ${esc(src?.name ?? 'OpenStreetMap contributors')} (${esc(src?.licence ?? 'ODbL-1.0')}), ` +
       `placed in the ward that contains them${src?.fetched ? `, ${esc(src.fetched)}` : ''}; not part of the ward layer or its downloads.</span>`
     : '';
-  return updated + osm;
+  return updated + names + osm;
+}
+
+/** A ward's name with its local-script name after it (alone when there is no English), as HTML. */
+export function wardNameHtml(r: Pick<WardRow, 'name' | 'nameLocal'>, lang?: string, cls = ''): string {
+  const local = r.nameLocal
+    ? `<span${cls ? ` class="${cls}"` : ''}${lang ? ` lang="${esc(lang)}"` : ''}>${esc(r.nameLocal)}</span>` : '';
+  return [r.name ? esc(r.name) : '', local].filter(Boolean).join(' ');
 }
 
 // The crawlable ward#→area answer table. This is the payload for the loudest
@@ -270,11 +289,13 @@ function wardTable(idx: WardIndex | null | undefined): {
   jsonLd: Record<string, unknown> | null;
 } {
   if (!idx || !idx.rows?.length) return { html: '', jsonLd: null };
-  const hasNames = idx.nameLabel != null && idx.rows.some((r) => r.name);
+  const hasNames = idx.nameLabel != null && idx.rows.some((r) => r.name || r.nameLocal);
   const hasAreas = idx.rows.some((r) => r.areas?.length);
+  const hasPlaces = idx.rows.some((r) => r.localities?.length);
   const label = hasNames ? idx.nameLabel! : null;
   const caption = hasNames
-    ? `${idx.place} ward numbers and ${label!.toLowerCase()} names`
+    ? `${idx.place} ward numbers and ${label === 'Name' ? '' : `${label!.toLowerCase()} `}names`
+    : hasPlaces ? `${idx.place} ward numbers and the localities in each`
     : hasAreas
       ? `${idx.place} ward numbers and the areas in each`
       : `${idx.place} ward numbers`;
@@ -282,13 +303,15 @@ function wardTable(idx: WardIndex | null | undefined): {
   const head =
     `<tr>` + (grouped ? `<th scope="col">${esc(idx.groupLabel!)}</th>` : '') + `<th scope="col">Ward</th>` +
     (hasNames ? `<th scope="col">${esc(label!)}</th>` : '') +
+    (hasPlaces ? `<th scope="col">Localities</th>` : '') +
     (hasAreas ? `<th scope="col">Areas (OpenStreetMap)</th>` : '') +
     `</tr>`;
   const body = idx.rows
     .map(
       (r) =>
         `<tr>` + (grouped ? `<td>${esc(r.group ?? '')}</td>` : '') + `<td>${esc(r.no)}</td>` +
-        (hasNames ? `<td>${esc(r.name)}</td>` : '') +
+        (hasNames ? `<td>${wardNameHtml(r, idx.nameLocalLang)}</td>` : '') +
+        (hasPlaces ? `<td>${esc((r.localities ?? []).join(', '))}</td>` : '') +
         (hasAreas ? `<td>${esc((r.areas ?? []).join(', '))}</td>` : '') +
         `</tr>`,
     )
@@ -298,12 +321,13 @@ function wardTable(idx: WardIndex | null | undefined): {
     `<thead>${head}</thead><tbody>${body}</tbody></table>`;
   const listed = idx.rows
     .map((r) => {
-      const parts = [r.name, r.areas?.length ? `${r.areas.join(', ')} (OpenStreetMap)` : ''].filter(Boolean);
+      const parts = [r.name || r.nameLocal || '', (r.localities ?? []).join(', '),
+        r.areas?.length ? `${r.areas.join(', ')} (OpenStreetMap)` : ''].filter(Boolean);
       const no = grouped && r.group ? `${r.no} (${r.group})` : r.no;
       return parts.length ? { no, text: parts.join('; ') } : null;
     })
     .filter((x): x is { no: string; text: string } => x != null);
-  const jsonLd = hasNames || hasAreas
+  const jsonLd = hasNames || hasPlaces || hasAreas
     ? {
         '@context': 'https://schema.org',
         '@type': 'ItemList',

@@ -80,6 +80,14 @@ describe('wardAnswerHtml', () => {
     expect(html).toContain('1 of 48 wards');
   });
 
+  it('a ward with no name says so plainly, never "is <strong></strong>"', () => {
+    const html = wardAnswerHtml({ layerId: 'wards_chandigarh', place: 'Chandigarh', number: '3' }, { number: '3', name: '', total: 26 });
+    expect(html).toContain('Ward 3, Chandigarh');
+    expect(html).not.toContain('<strong></strong>');
+    expect(html).not.toContain(' is ');
+    expect(html).toContain('1 of 26 wards');
+  });
+
   it('escapes names from the data', () => {
     const html = wardAnswerHtml({ layerId: 'wards_x', place: 'X', number: '1' }, { number: '1', name: '<img src=x>', total: 1 });
     expect(html).not.toContain('<img');

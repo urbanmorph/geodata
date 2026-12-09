@@ -79,6 +79,30 @@ describe('finding a ward by its name', () => {
   });
 });
 
+describe('localities from an official list', () => {
+  const loc = buildWardNames([
+    { id: 'wards_c', place: 'C', rows: [{ no: '3', name: '', localities: ['Sector 16', 'Sector 22'] },
+      { no: '4', name: '', localities: ['Sector 22A', 'Kanhai', 'Kanhai Village'] },
+      { no: '5', name: 'Sector 22', localities: ['Sector 22', 'Burail'] }] },
+  ], ['wards_c']);
+  it('are indexed per ward, once, leaving out one that is the ward name again', () => {
+    expect(loc.places).toEqual([[0, '3', 'Sector 16'], [0, '3', 'Sector 22'], [0, '4', 'Sector 22A'], [0, '4', 'Kanhai'],
+      [0, '4', 'Kanhai Village'], [0, '5', 'Burail']]);
+  });
+  it('answer after an exact ward name and before a longer one, a ward once', () => {
+    expect(findWards(loc, 'sector 22').map((h) => [h.no, h.name, h.locality ?? false]))
+      .toEqual([['5', 'Sector 22', false], ['3', 'Sector 22', true], ['4', 'Sector 22A', true]]);
+    expect(findWards(loc, 'kanhai').map((h) => h.no)).toEqual(['4']);
+  });
+  it('read "<locality> is in ward N, <city>"', () => {
+    expect(wardNamesHtml(findWards(loc, 'burail'))).toContain('Burail is in <strong>ward 5</strong>, C');
+  });
+  it('an index without localities still answers', () => {
+    const { places: _, ...old } = loc;
+    expect(findWards(old, 'sector 22').map((h) => h.no)).toEqual(['5']);
+  });
+});
+
 describe('the answer above the results', () => {
   it('names the ward and links its map', () => {
     const html = wardNamesHtml(findWards(idx, 'husainabad'));
