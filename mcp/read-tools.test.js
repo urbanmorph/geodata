@@ -357,3 +357,26 @@ test("the shared instructions name no other server; the npm pointer does", async
   for (const on of [true, false]) assert.ok(!/mugilu|conditions_at/i.test(instructionsCore(on)), "core names another server");
   assert.match(SKY_POINTER, /mugilu\.live\/mcp/);
 });
+
+// A layer's tables (<layer>.<table>, listed by get_layer_detail) go through the same tools: the id is
+// one path segment with one dot at most, so nothing can walk to another endpoint.
+test("get_layer_schema and query_layer take a table id; a dotted path is refused", () => {
+  assert.equal(readToolRequest("get_layer_schema", { layer_id: "gujarat_dp_seats_2026.villages" }).path,
+    "/layers/gujarat_dp_seats_2026.villages/schema");
+  assert.equal(readToolRequest("query_layer", { layer_id: "gujarat_dp_seats_2026.villages", where: { district: "Dang" } }).path,
+    "/layers/gujarat_dp_seats_2026.villages/query");
+  for (const bad of ["..", "a..b", ".a", "a.", "a.b.c", "a/b", "../layers", "a.b/../c"]) {
+    assert.throws(() => readToolRequest("query_layer", { layer_id: bad }), /layer_id/, bad);
+  }
+});
+
+// The ChatGPT app is in review: a change to any tool's text or schema, or to the shared instructions,
+// triggers a rescan. This hash is of the text as published before tables were added (fc471e9); change
+// it only on purpose, for a release that is meant to change what the tools say.
+test("the tools' descriptions, schemas and the shared instructions are unchanged", async () => {
+  const { createHash } = await import("node:crypto");
+  const { FEEDBACK_TOOL, toolsFor, SKY_POINTER } = await import("./read-tools.js");
+  const text = JSON.stringify({ tools: [toolsFor(true), toolsFor(false)], feedback: FEEDBACK_TOOL,
+    core: [instructionsCore(true), instructionsCore(false)], sky: SKY_POINTER });
+  assert.equal(createHash("sha256").update(text).digest("hex"), "010c7fbace7e3e3ed384e6a172f79fa1a94f85f5c2207c5d518e9e87526e4d2e");
+});

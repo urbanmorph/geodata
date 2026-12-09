@@ -39,7 +39,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > counts: f
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > detail@v5 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > detail@v6 1`] = `
 [
   {
     "body": {
@@ -67,6 +67,26 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > 
           {
             "name": "Supporter C",
             "until": "2099-06-30",
+          },
+        ],
+        "tables": [
+          {
+            "description": "Each village and its district",
+            "downloads": {
+              "csv": {
+                "bytes": 120,
+                "url": "https://pub-x.r2.dev/t/villages.csv",
+              },
+              "parquet": {
+                "bytes": 1030,
+                "url": "https://pub-x.r2.dev/t/villages.parquet",
+              },
+            },
+            "id": "dist.villages",
+            "note": "A table without geometry: use its id as the layer id for /schema and /query (get_layer_schema, query_layer). nearby and locate don't apply.",
+            "rows": 4,
+            "schema_url": "/api/v1/layers/dist.villages/schema",
+            "title": "Villages",
           },
         ],
         "versions": [],
@@ -102,6 +122,26 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > 
           {
             "name": "Supporter C",
             "until": "2099-06-30",
+          },
+        ],
+        "tables": [
+          {
+            "description": "Each village and its district",
+            "downloads": {
+              "csv": {
+                "bytes": 120,
+                "url": "https://pub-x.r2.dev/t/villages.csv",
+              },
+              "parquet": {
+                "bytes": 1030,
+                "url": "https://pub-x.r2.dev/t/villages.parquet",
+              },
+            },
+            "id": "dist.villages",
+            "note": "A table without geometry: use its id as the layer id for /schema and /query (get_layer_schema, query_layer). nearby and locate don't apply.",
+            "rows": 4,
+            "schema_url": "/api/v1/layers/dist.villages/schema",
+            "title": "Villages",
           },
         ],
         "versions": [],
@@ -2271,6 +2311,157 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > query > q
     },
     "lookups": true,
     "path": "/api/v1/layers/types/query?limit=2",
+    "status": 200,
+  },
+]
+`;
+
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > schema and query of a layer's table > query:table@v2 1`] = `
+[
+  {
+    "body": {
+      "data": {
+        "columns": [
+          "district",
+          "taluka",
+          "dp_no",
+          "dp_name_latin",
+          "lgd_code",
+          "village",
+          "drawn",
+        ],
+        "rows": [
+          {
+            "district": "Dang",
+            "dp_name_latin": "Ahwa 1",
+            "dp_no": "1",
+            "drawn": "yes",
+            "lgd_code": "524001",
+            "taluka": "Ahwa",
+            "village": "Ahwa",
+          },
+          {
+            "district": "Dang",
+            "dp_name_latin": "Ahwa 1",
+            "dp_no": "1",
+            "drawn": "yes",
+            "lgd_code": "524002",
+            "taluka": "Ahwa",
+            "village": "Gadhvi",
+          },
+          {
+            "district": "Dang",
+            "dp_name_latin": "Subir",
+            "dp_no": "2",
+            "drawn": "no",
+            "lgd_code": "524010",
+            "taluka": "Subir",
+            "village": "Subir",
+          },
+        ],
+        "total": 3,
+        "truncated": false,
+      },
+      "layer_id": "dist.villages",
+    },
+    "lookups": true,
+    "path": "/api/v1/layers/dist.villages/query?district=DANG",
+    "status": 200,
+  },
+  {
+    "body": {
+      "data": {
+        "column": "taluka",
+        "counts": {
+          "Ahwa": 2,
+          "Subir": 1,
+          "Vyara": 1,
+        },
+        "total": 4,
+      },
+      "layer_id": "dist.villages",
+    },
+    "lookups": true,
+    "path": "/api/v1/layers/dist.villages/query?group_by=taluka",
+    "status": 200,
+  },
+]
+`;
+
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > schema and query of a layer's table > schema:table@v1 1`] = `
+[
+  {
+    "body": {
+      "data": {
+        "columns": [
+          {
+            "distinct_values": [
+              "Dang",
+              "Tapi",
+            ],
+            "name": "district",
+            "type": "string",
+          },
+          {
+            "distinct_values": [
+              "Ahwa",
+              "Subir",
+              "Vyara",
+            ],
+            "name": "taluka",
+            "type": "string",
+          },
+          {
+            "distinct_values": [
+              "1",
+              "2",
+            ],
+            "name": "dp_no",
+            "type": "string",
+          },
+          {
+            "distinct_values": [
+              "Ahwa 1",
+              "Subir",
+              "Vyara 1",
+            ],
+            "name": "dp_name_latin",
+            "type": "string",
+          },
+          {
+            "distinct_values": [
+              "524001",
+              "524002",
+              "524010",
+              "524100",
+            ],
+            "name": "lgd_code",
+            "type": "string",
+          },
+          {
+            "distinct_values": [
+              "Ahwa",
+              "Gadhvi",
+              "Kanpura",
+              "Subir",
+            ],
+            "name": "village",
+            "type": "string",
+          },
+          {
+            "distinct_values": [
+              "no",
+              "yes",
+            ],
+            "name": "drawn",
+            "type": "string",
+          },
+        ],
+        "row_count": 4,
+      },
+    },
+    "lookups": true,
+    "path": "/api/v1/layers/dist.villages/schema",
     "status": 200,
   },
 ]

@@ -29,8 +29,10 @@ export type Classified = {
 // only for a real state code and a layer the catalog has: anything else
 // (scanner probes, made-up paths) is not a download and makes no counter row.
 
-type CatalogLike = { layers: ReadonlyArray<{ id: string }> };
+type TableFiles = { id: string; csv?: { url?: string } | null; parquet?: { url?: string } | null };
+type CatalogLike = { layers: ReadonlyArray<{ id: string; tables?: ReadonlyArray<TableFiles> }> };
 const DOWNLOAD_FORMATS = ['parquet', 'geojson', 'kml', 'shapefile', 'pmtiles'] as const;
+const TABLE_FORMATS = ['csv', 'parquet'] as const;
 const EXTRA_FORMATS: Record<string, string> = { parquet: 'parquet', geojson: 'geojson', kml: 'kml', zip: 'shapefile', csv: 'csv' };
 /** LGD state codes run 1 to 38 (two digits in extract keys). */
 const MAX_STATE_CODE = 38;
@@ -49,6 +51,13 @@ function catalogIndex(catalog: CatalogLike): Index {
     for (const format of DOWNLOAD_FORMATS) {
       const key = r2KeyFromUrl(((l as Record<string, unknown>)[format] as { url?: string } | null | undefined)?.url);
       if (key) idx.files.set(key, { layer_id: l.id, state_code: '', format });
+    }
+    // A layer's tables count under their own id (<layer>.<table>), apart from the map's files.
+    for (const t of l.tables ?? []) {
+      for (const format of TABLE_FORMATS) {
+        const key = r2KeyFromUrl(t[format]?.url);
+        if (key) idx.files.set(key, { layer_id: `${l.id}.${t.id}`, state_code: '', format });
+      }
     }
   }
   byCatalog.set(catalog, idx);

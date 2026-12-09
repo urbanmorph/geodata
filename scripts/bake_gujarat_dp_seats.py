@@ -211,16 +211,25 @@ def report() -> Path:
     return path
 
 
+def with_tables(staged: dict, rows: int) -> dict:
+    """The staged entry with the village table as its `tables` (the About panel's downloads; <layer>.villages in
+    the API and MCP)."""
+    files = staged['village_table']
+    return {**staged['entry'],
+            'tables': [layer.village_table(files['village_csv'], files['village_parquet'], rows)]}
+
+
 def entry() -> Path:
     """The entry with the download blocks the upload step will publish -> release/catalog_entry.json."""
     s = json.loads((OUT / 'summary.json').read_text())
     blocks = pipeline.format_blocks(EXT, s['names'], s['sizes'], f'{pipeline.R2_PUBLIC}/{R2_PREFIX}')
-    e = layer.catalog_entry({**s['stats'], 'fetched_at': s['fetched_at']}, blocks)
+    staged = {'entry': layer.catalog_entry({**s['stats'], 'fetched_at': s['fetched_at']}, blocks),
+              'level_meta': layer.level_meta(s['stats']),
+              'village_table': {k: {'url': f"{pipeline.R2_PUBLIC}/{R2_PREFIX}/{s['villages']['names'][k]}",
+                                    'bytes': s['villages']['sizes'][k]} for k in VILLAGE_EXT}}
+    staged['entry'] = with_tables(staged, s['village_rows'])
     path = OUT / 'catalog_entry.json'
-    path.write_text(json.dumps({'entry': e, 'level_meta': layer.level_meta(s['stats']),
-                                'village_table': {k: {'url': f"{pipeline.R2_PUBLIC}/{R2_PREFIX}/{s['villages']['names'][k]}",
-                                                      'bytes': s['villages']['sizes'][k]}
-                                                  for k in VILLAGE_EXT}}, indent=2, ensure_ascii=False))
+    path.write_text(json.dumps(staged, indent=2, ensure_ascii=False))
     pipeline.log(f'{path}')
     return path
 
@@ -239,8 +248,9 @@ def upload() -> None:
 
 def register() -> None:
     staged = json.loads((OUT / 'catalog_entry.json').read_text())
+    rows = json.loads((OUT / 'summary.json').read_text())['village_rows']
     catalog = json.loads(CATALOG.read_text())
-    pipeline.upsert_layer(catalog, staged['entry'], staged['level_meta'])
+    pipeline.upsert_layer(catalog, with_tables(staged, rows), staged['level_meta'])
     pipeline.write_json(CATALOG, catalog)
     pipeline.log(f'{layer.LAYER}: catalog entry written')
 

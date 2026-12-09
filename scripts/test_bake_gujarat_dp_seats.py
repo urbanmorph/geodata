@@ -1,9 +1,11 @@
-"""The Gujarat DP seats release bake: the upstream report's evidence and the release's Census check.
+"""The Gujarat DP seats release bake: the upstream report's evidence, the release's Census check and the entry's
+village table.
 
 Run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest scripts/test_bake_gujarat_dp_seats.py -q
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -29,3 +31,34 @@ def test_release_check_flags_a_census_column_and_an_unlisted_one(tmp_path):
     clean = tmp_path / 'c.csv'
     clean.write_text('district,dp_no\nDang,1\n')
     assert bake.census_check([clean], [{'dp_no': 1}], []) == []
+
+
+STAGED = {'entry': {'id': 'gujarat_dp_seats_2026', 'rows': 3},
+          'level_meta': {'label': 'Gujarat District Panchayat seats'},
+          'village_table': {'village_csv': {'url': 'https://data.bharatlas.com/e/V.1.csv', 'bytes': 10},
+                            'village_parquet': {'url': 'https://data.bharatlas.com/e/V.2.parquet', 'bytes': 5}}}
+
+
+def test_the_village_table_rides_on_the_entry_as_a_table_with_its_files():
+    got = bake.with_tables(STAGED, 12)
+    assert got['id'] == 'gujarat_dp_seats_2026' and got['rows'] == 3
+    assert got['tables'] == [{
+        'id': 'villages', 'title': 'Villages and their seats',
+        'description': ('Each village the orders list, with its LGD code, Taluka Panchayat seat and District '
+                        'Panchayat seat'),
+        'rows': 12, 'csv': {'url': 'https://data.bharatlas.com/e/V.1.csv', 'bytes': 10},
+        'parquet': {'url': 'https://data.bharatlas.com/e/V.2.parquet', 'bytes': 5}}]
+    assert 'tables' not in STAGED['entry']   # the staged entry is not changed in place
+    assert bake.with_tables({**STAGED, 'entry': got}, 12) == got   # idempotent
+
+
+def test_register_writes_the_entry_with_its_table(tmp_path, monkeypatch):
+    (tmp_path / 'catalog_entry.json').write_text(json.dumps(STAGED))
+    (tmp_path / 'summary.json').write_text(json.dumps({'village_rows': 12}))
+    (tmp_path / 'catalog.json').write_text(json.dumps({'layers': []}))
+    seen = []
+    monkeypatch.setattr(bake, 'OUT', tmp_path)
+    monkeypatch.setattr(bake, 'CATALOG', tmp_path / 'catalog.json')
+    monkeypatch.setattr(bake.pipeline, 'upsert_layer', lambda cat, entry, meta: seen.append(entry))
+    bake.register()
+    assert seen[0]['tables'][0]['id'] == 'villages' and seen[0]['tables'][0]['rows'] == 12

@@ -31,6 +31,60 @@ export interface CatalogLayer {
   requested_by?: { name?: string; line?: string; url?: string; logo?: string } | null;
   /** Who supports the layer (shared/requested-by.mjs): each credited as "Supported by" until their year ends. */
   supported_by?: { name?: string; url?: string; until?: string }[] | null;
+  /** Tables without geometry that ship with the layer (a village -> seat list): downloads, and read through
+   *  /schema and /query as <layer id>.<table id> (tableLayer). Never layers of their own. */
+  tables?: LayerTable[];
+}
+
+type FileRef = { url: string; bytes: number | null };
+
+/** A table that ships with a layer: its id is unique within the layer. */
+export interface LayerTable {
+  id: string;
+  title: string;
+  description?: string;
+  rows: number | null;
+  csv?: FileRef | null;
+  parquet?: FileRef | null;
+}
+
+/** A table's id in the API: <layer id>.<table id>. A dot can't occur in a layer id, so the two never clash. */
+const TABLE_ID = /^([a-zA-Z0-9_-]+)\.([a-zA-Z0-9_-]+)$/;
+export const isTableId = (id: string): boolean => TABLE_ID.test(id);
+
+/** The table a <layer id>.<table id> names, read as a layer (its parquet, rows and description, the
+ *  layer's licence and credit) by /schema and /query; null when the id names no table. */
+export function tableLayer(catalog: Pick<CatalogData, 'layers'>, id: string): CatalogLayer | null {
+  const m = TABLE_ID.exec(id);
+  if (!m) return null;
+  const layer = catalog.layers.find((l) => l.id === m[1]);
+  const table = layer?.tables?.find((t) => t.id === m[2]);
+  if (!layer || !table) return null;
+  const { level, source, licence, non_commercial, attribution, category, provenance, fetched_at } = layer;
+  return { id, level, source, licence, non_commercial, attribution, category, provenance, fetched_at,
+    rows: table.rows ?? null, parquet: table.parquet ?? null, notes: table.description };
+}
+
+/** Said when a table id reaches an endpoint that needs a map. */
+export const notAMapError = (id: string): string =>
+  `${id} is a table without geometry, not a map layer: read it with ${schemaPath(id)} and /api/v1/layers/${encodeURIComponent(id)}/query. nearby and locate don't apply.`;
+
+/** A table as the layer's detail lists it: the id to read it by, its downloads and its schema. */
+export type ApiTable = {
+  id: string; title: string; description?: string; rows: number | null;
+  downloads: Record<string, FileRef>; schema_url: string; note: string;
+};
+
+function toApiTable(layer: CatalogLayer, t: LayerTable): ApiTable {
+  const id = `${layer.id}.${t.id}`;
+  const downloads: Record<string, FileRef> = {};
+  for (const fmt of ['csv', 'parquet'] as const) {
+    const d = t[fmt];
+    if (d?.url) downloads[fmt] = { url: d.url, bytes: d.bytes ?? null };
+  }
+  return { id, title: t.title, ...(t.description ? { description: t.description } : {}), rows: t.rows ?? null,
+    downloads, schema_url: schemaPath(id),
+    note: 'A table without geometry: use its id as the layer id for /schema and /query (get_layer_schema, query_layer). nearby and locate don\'t apply.' };
 }
 
 /** One dated release of a layer: cite it by its code, SHA-256 or w3id address. */
@@ -92,6 +146,8 @@ export interface ApiLayer {
   non_commercial?: true;
   licence_notice?: string;
   versions?: LayerVersion[];
+  /** In the detail of a layer that ships tables without geometry (LayerTable). */
+  tables?: ApiTable[];
   /** Set on a layer someone requested: credit them as "Requested by <name>". */
   requested_by?: ApiRequestedBy;
   /** Set while anyone supports the layer: each supporter (until is the last day of their year), credited as
@@ -189,6 +245,7 @@ export function toApiLayer(layer: CatalogLayer, catalog: CatalogData, detail = f
     result.filter_stats = catalog.filter_stats[layer.id];
   }
   if (detail) result.versions = layer.versions ?? [];
+  if (detail && layer.tables?.length) result.tables = layer.tables.map((t) => toApiTable(layer, t));
   return result;
 }
 

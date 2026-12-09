@@ -9,6 +9,7 @@ import { resolveLocateLayers, wardFallbackNeeded, mergeLocateResults, fallbackWa
 import { apiError, json } from '../../lib/http';
 import { parseIndiaPoint } from '../../lib/api-layer';
 import { successorOf } from '../../lib/retired-layers';
+import { notAMapError, tableLayer } from '../../lib/catalog-api';
 
 export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
   const url = new URL(ctx.request.url);
@@ -37,6 +38,8 @@ export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
   if (layersParam?.trim()) {
     const known = new Set(catalog.layers.map((l) => l.id));
     const mapped = [...new Set(layerIds.map((id) => successorOf(id) ?? id))];
+    const table = mapped.find((id) => tableLayer(catalog, id));
+    if (table) return apiError(400, notAMapError(table));
     unknown = mapped.filter((id) => !known.has(id));
     layerIds = mapped.filter((id) => known.has(id));
     if (!layerIds.length) {

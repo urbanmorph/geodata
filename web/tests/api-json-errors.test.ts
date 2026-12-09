@@ -45,8 +45,10 @@ describe('/api/v1/downloads/counts', () => {
 describe('API errors are JSON', () => {
   it('/api/v1/layers/:id: a bad id is a 400, an unknown one a 404', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ layers: [] }))));
-    await isJsonError(await layerRoute(ctx('https://b.test/api/v1/layers/a.b', { params: { id: 'a.b' } })), 400);
+    await isJsonError(await layerRoute(ctx('https://b.test/api/v1/layers/a..b', { params: { id: 'a..b' } })), 400);
     await isJsonError(await layerRoute(ctx('https://b.test/api/v1/layers/nope', { params: { id: 'nope' } })), 404);
+    // one dot names a layer's table (<layer>.<table>): an unknown one is a 404 too
+    await isJsonError(await layerRoute(ctx('https://b.test/api/v1/layers/a.b', { params: { id: 'a.b' } })), 404);
   });
 
   it('/api/v1/releases: the index unavailable', async () => {

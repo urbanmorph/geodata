@@ -408,7 +408,9 @@ export function instructionsCore(pointProfiles) {
 // them must go inside where=.
 export const QUERY_RESERVED = new Set(["select", "group_by", "sum", "limit", "where", "order_by", "include_centroid", "filter", "format", "estimate"]);
 
-const LAYER_ID = /^[a-zA-Z0-9_-]+$/;
+// A layer id, or a layer's table id (<layer>.<table>, from get_layer_detail): one dot at most, never
+// two in a row or at an end, so the id stays one path segment and can't walk to another endpoint.
+const LAYER_ID = /^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)?$/;
 /** A value going into a URL path (e.g. a collect record id): letters, digits, _ and -
  *  only, so a crafted id can't walk to another endpoint (review 2026-11-18). */
 export function idSegment(value, name) {

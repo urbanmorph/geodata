@@ -214,6 +214,15 @@ def catalog_entry(s: dict, blocks: dict) -> dict:
                         'audited_at': None, 'next_due': None}}
 
 
+def village_table(csv_file: dict, parquet_file: dict, rows: int) -> dict:
+    """The village -> seat table as the entry's `tables` lists it: a download beside the map, and queryable through
+    the API and MCP as <layer>.villages (it has no geometry, so it is not a layer of its own)."""
+    return {'id': 'villages', 'title': 'Villages and their seats',
+            'description': ('Each village the orders list, with its LGD code, Taluka Panchayat seat and District '
+                            'Panchayat seat'),
+            'rows': rows, 'csv': dict(csv_file), 'parquet': dict(parquet_file)}
+
+
 def level_meta(s: dict) -> dict:
     return {'label': 'Gujarat District Panchayat seats', 'unit': 'seats',
             'description': (f"{s['seats']} District Panchayat seats of {len(s['included'])} Gujarat districts, drawn "

@@ -15,7 +15,7 @@ export type DownloadEntry = {
 
 type LayerLike = Partial<Record<DownloadFormat, { url: string; bytes: number | null } | null>>;
 
-const HINTS: Record<DownloadFormat, { label: string; hint: string }> = {
+export const HINTS: Record<DownloadFormat, { label: string; hint: string }> = {
   parquet:   { label: 'Parquet',   hint: 'analytics · DuckDB, pandas, R' },
   pmtiles:   { label: 'PMTiles',   hint: 'vector tiles · MapLibre, web maps' },
   geojson:   { label: 'GeoJSON',   hint: 'web maps, QGIS, Earth' },
