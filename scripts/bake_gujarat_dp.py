@@ -14,6 +14,7 @@ Steps:
     python3 -u scripts/bake_gujarat_dp.py reconcile    [districts...]   # pass 1 + pass 2 (+ pass 3) -> reconciled/
     python3 -u scripts/bake_gujarat_dp.py review-sheet [districts...]   # crops of review rows for the third look
     python3 -u scripts/bake_gujarat_dp.py review-sheet <district> --rows <row_id>,...   # crops of any rows
+    python3 -u scripts/bake_gujarat_dp.py layer-notes                # the layer's notes -> reconciled/layer_notes.md
 `reconcile` redoes only districts whose inputs (pass 1/2/3 files, review_log.csv lines, code) changed, so
 re-running it after pass 3 adds polling/<district>/ plugs pass 3 in.
 
@@ -194,6 +195,9 @@ def main(argv: list[str]) -> None:
     if step == 'reconcile':
         from gujarat_dp import reconcile
         reconcile.run({d: DISTRICTS[d] for d in names}, reconcile_ctx(), minutes)
+    if step == 'layer-notes':                # the layer's notes for the ready districts -> reconciled/layer_notes.md
+        from gujarat_dp import layer
+        print(layer.write_notes(RECONCILED), flush=True)
     if step == 'review-sheet':
         from gujarat_dp import reconcile
         for d in names:

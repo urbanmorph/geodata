@@ -931,12 +931,10 @@ def seat_geometry(res: dict, polys: dict, islands: set) -> list[dict]:
     for r in res['rows']:
         if r['dp_no'] != '':
             by_dp[r['dp_no']].append(r)
-    owners, drawn_by = defaultdict(set), defaultdict(set)      # final codes' seats; drawn polygons' seats
+    drawn_by = defaultdict(set)              # the seats each polygon is drawn in
     for r in res['rows']:
-        if r['final_code']:
-            owners[r['final_code']].add(r['dp_no'])
-            if not r.get('no_polygon'):
-                drawn_by[evidence.draw_code(r)].add(r['dp_no'])
+        if r['final_code'] and not r.get('no_polygon'):
+            drawn_by[evidence.draw_code(r)].add(r['dp_no'])
     feats = []
     for no, d in sorted(res['bb']['dps'].items()):
         rs = by_dp.get(no, [])
@@ -944,13 +942,15 @@ def seat_geometry(res: dict, polys: dict, islands: set) -> list[dict]:
         drawn = drawn_codes(rs, polys)
         st = Counter(r['status'] for r in rs)
         fr = fragments(drawn, polys, islands, bridge=[c for c in res['lgd'] if not drawn_by.get(c, set()) - {no}])
-        shares = any(len(owners[c]) > 1 for c in codes)
+        shares = any(len(drawn_by[c]) > 1 for c in drawn)        # a village drawn whole here and in another seat
         geom = unary_union([polys[c].buffer(TOL).buffer(-TOL) for c in drawn]) if drawn else None
         props = {'dp_no': no, 'dp_name_gu': d['name_gu'], 'dp_name_latin': d['name_latin'],
                  'taluka_gu': d['taluka_gu'], 'taluka_latin': d['taluka_latin'], 'reservation': d['reservation'],
                  'population_2011_printed': d['total'], 'villages_listed': len(rs), 'villages_drawn': len(drawn),
                  'villages_without_polygon': len(codes) - len(drawn),
-                 'villages_listed_no_geometry': st[LISTED], 'confirmed': st['confirmed'],
+                 'villages_listed_no_geometry': st[LISTED],
+                 'listed_without_geometry': '; '.join(r['village_latin'] for r in rs if r['status'] == LISTED),
+                 'confirmed': st['confirmed'],
                  'probable': st['probable'], 'review': st['review'], 'shares_a_village': shares,
                  'parts': fr['parts'], 'stray_villages': ';'.join(','.join(s) for s in fr['stray']),
                  'marked': bool(st['review'] or shares)}

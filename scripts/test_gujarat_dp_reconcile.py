@@ -408,3 +408,38 @@ def test_listed_rows_do_not_block_readiness_and_are_counted():
                       'pass3': {'used': False, 'checked': 0, 'villages_with_seat': 0}}}
     got = rc.summary_row('x', res, [{'geometry': 1, 'properties': {'parts': 1, 'marked': False, 'dp_no': 1}}])
     assert got['listed_no_geometry'] == 1 and got['review'] == 0 and got['ready'] is True
+
+
+def test_seat_features_draw_swaps_mark_overlaps_and_name_what_is_not_drawn():
+    from shapely.geometry import box
+    polys = {'1': box(0, 0, 1, 1), '2': box(1, 0, 2, 1), '3': box(2, 0, 3, 1), '4': box(3, 0, 4, 1)}
+
+    def r(i, dp, code, **kw):
+        return {'id': i, 'dp_no': dp, 'final_code': code, 'status': 'confirmed', 'village_latin': i, 'no_polygon': False,
+                'geometry_from': '', **kw}
+    rows = [r('a', 1, '1'), r('b', 1, '2', part=True), r('c', 2, '2', part=True), r('d', 2, '3', geometry_from='4'),
+            r('e', 2, '9', no_polygon=True, shared_ok=True), r('f', 1, '9'),
+            r('h', 2, '', status='listed_no_geometry')]
+    dps = {n: {'name_gu': '', 'name_latin': '', 'taluka_gu': '', 'taluka_latin': '', 'reservation': '', 'total': 1}
+           for n in (1, 2)}
+    got = rc.seat_geometry({'rows': rows, 'bb': {'dps': dps}, 'lgd': {}}, polys, set())
+    feats = {f['properties']['dp_no']: f for f in got}
+    assert feats[1]['properties']['shares_a_village'] and feats[2]['properties']['shares_a_village']
+    assert feats[2]['properties']['listed_without_geometry'] == 'h'
+    assert feats[2]['properties']['villages_listed_no_geometry'] == 1
+    assert feats[2]['properties']['villages_drawn'] == 2          # Kheda-style swap: drawn with 4's polygon
+    from shapely.geometry import shape
+    assert round(shape(feats[2]['geometry']).bounds[2], 6) == 4
+
+
+def test_a_hamlet_kept_undrawn_in_another_seat_is_no_overlap():
+    from shapely.geometry import box
+    polys = {'1': box(0, 0, 1, 1), '2': box(1, 0, 2, 1)}
+    rows = [{'id': 'a', 'dp_no': 1, 'final_code': '1', 'status': 'confirmed', 'village_latin': 'a'},
+            {'id': 'b', 'dp_no': 2, 'final_code': '2', 'status': 'confirmed', 'village_latin': 'b'},
+            {'id': 'c', 'dp_no': 2, 'final_code': '1', 'status': 'probable', 'village_latin': 'c', 'no_polygon': True,
+             'shared_ok': True}]
+    dps = {n: {'name_gu': '', 'name_latin': '', 'taluka_gu': '', 'taluka_latin': '', 'reservation': '', 'total': 1}
+           for n in (1, 2)}
+    feats = rc.seat_geometry({'rows': rows, 'bb': {'dps': dps}, 'lgd': {}}, polys, set())
+    assert not any(f['properties']['shares_a_village'] for f in feats)
