@@ -1,5 +1,5 @@
 // Credits a curated layer can carry besides its sources: who requested it (asked for it to be made; free) and
-// who supports it (each Rs 1,000 supports one layer for a year; any number of supporters per layer, owner
+// who supports it (from Rs 1,000 a layer for a year, more if it is worth more to them; any number of supporters per layer, owner
 // 2026-12-04). Both leave the layer open to everyone.
 //
 // A requested layer: someone asked for it, bharatlas curated it, and it is open to everyone. The list row says
@@ -110,12 +110,13 @@ export function supportedByAboutHtml(layer, now = new Date()) {
     `<span class="about-panel__req-name">${who.join(', ')}</span></p></div>`;
 }
 
-/** The About panel's support line: what upkeep costs and a link that opens the form with the layer picked, on
+/** The About panel's support line: an invitation (from Rs 1,000 a year, an experiment, not a fee) and a link that opens the form with the layer picked, on
  *  any open, curated layer (supported or not: anyone can add support); '' on a non-commercial or community one. */
 export function supportLinkHtml(layer) {
   if (!layer?.id || layerIsNonCommercial(layer) || layer.provenance === 'community') return '';
-  return `<p class="about-panel__support">Keeping this layer current costs about Rs ${SUPPORT_COST.toLocaleString('en-IN')} a year. ` +
-    `<a href="/take-part?support=${encodeURIComponent(layer.id)}#support">Support this layer</a></p>`;
+  return '<p class="about-panel__support">Does this layer matter to you? ' +
+    `<a href="/take-part?support=${encodeURIComponent(layer.id)}#support">Support it</a>, ` +
+    `from Rs ${SUPPORT_COST.toLocaleString('en-IN')} a year.</p>`;
 }
 
 /** /layers opens with the requested layers: each opens its map, with who asked. '' when none.

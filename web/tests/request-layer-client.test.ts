@@ -50,10 +50,10 @@ describe('supporting a current layer', () => {
     expect(prefill('?support=bad%20id').support).toBe('');
   });
 
-  it('totals Rs 1,000 a layer for a year', () => {
+  it('totals from Rs 1,000 a layer for a year: a starting point, not a price', () => {
     expect(supportTotal(0)).toBe('Choose the layers to support');
-    expect(supportTotal(1)).toBe('1 layer for a year: Rs 1,000');
-    expect(supportTotal(12)).toBe('12 layers for a year: Rs 12,000');
+    expect(supportTotal(1)).toBe('1 layer for a year: from Rs 1,000');
+    expect(supportTotal(12)).toBe('12 layers for a year: from Rs 12,000');
   });
 
   it('offers every open, curated layer by its title, supported or not (any number can support one)', () => {
