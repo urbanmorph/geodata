@@ -1425,6 +1425,15 @@
       "description": "India's National Geological Monuments and GSI geo-heritage sites: what each shows, its rock and landform, and the mining or forest mapped around it.",
       "seo_title": "National Geological Monuments of India: map of geo-heritage sites",
       "seo_description": "Map of India's National Geological Monuments and GSI geo-heritage sites with district, rock, landform and nearby mines. Download Parquet, GeoJSON, KML."
+    },
+    "gujarat_dp_seats_2026": {
+      "label": "Gujarat District Panchayat seats",
+      "unit": "seats",
+      "description": "714 District Panchayat seats of 23 Gujarat districts, drawn from the State Election Commission's delimitation orders with LGD village boundaries.",
+      "source_url": "https://sec.gujarat.gov.in/dp-delimination-2026.htm",
+      "source_org": "State Election Commission, Gujarat",
+      "seo_title": "Gujarat District Panchayat seat map (Zilla Panchayat constituencies)",
+      "seo_description": "Map of Gujarat District Panchayat (Zilla Panchayat) seats with their villages, talukas and reservations. Download Parquet, GeoJSON, KML."
     }
   },
   "level_order": [
@@ -1620,7 +1629,8 @@
     "mh_industrial_zones",
     "district_geology",
     "gsi_geomorphology_250k",
-    "geoheritage_sites"
+    "geoheritage_sites",
+    "gujarat_dp_seats_2026"
   ],
   "layers": [
     {
@@ -14030,6 +14040,77 @@
         "audited_at": null,
         "next_due": null
       }
+    },
+    {
+      "id": "gujarat_dp_seats_2026",
+      "level": "gujarat_dp_seats_2026",
+      "source": "SEC Gujarat",
+      "rows": 714,
+      "parquet": {
+        "url": "https://data.bharatlas.com/electoral/gujarat-dp-seats-2026/Gujarat_DP_Seats_2026.29b7de62.parquet",
+        "bytes": 39136975
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/electoral/gujarat-dp-seats-2026/Gujarat_DP_Seats_2026.675fba5a.geojson",
+        "bytes": 124198513
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/electoral/gujarat-dp-seats-2026/Gujarat_DP_Seats_2026.77adac75.kml",
+        "bytes": 106410018
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/electoral/gujarat-dp-seats-2026/Gujarat_DP_Seats_2026.54c4dd7c.shp.zip",
+        "bytes": 32700242
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/electoral/gujarat-dp-seats-2026/Gujarat_DP_Seats_2026.3fe64815.pmtiles",
+        "bytes": 9421814
+      },
+      "licence": "CC-BY-4.0",
+      "attribution": {
+        "primary": {
+          "name": "State Election Commission, Gujarat",
+          "url": "https://sec.gujarat.gov.in/dp-delimination-2026.htm"
+        },
+        "publisher": {
+          "name": "village boundaries: LGD/NIC via ramSeraph/indian_admin_boundaries",
+          "url": "https://github.com/ramSeraph/indian_admin_boundaries"
+        }
+      },
+      "category": "people",
+      "provenance": "curated",
+      "fetched_at": "2026-12-09T06:41:19+00:00",
+      "notes": "District Panchayat seats (714) in 23 Gujarat districts, drawn from the State Election Commission's delimitation orders as the union of the LGD village boundaries each order lists. 9 of them polled in 2026 on older orders (2020 or 2015); 11 districts are left out while their seats are still being checked. Villages split between seats by ward are drawn whole in each seat, so the seats sharing these 7 villages overlap (shares_a_village marks them). 292 places the orders list, mostly forest settlements and hamlets with no boundary of their own, are named but not drawn (listed_without_geometry). 12 boundaries the source had swapped between villages were corrected. Towns are not part of District Panchayats and show as gaps, and this is not an official map: the order's own map is the authority. Licence CC-BY-4.0: credit the State Election Commission, Gujarat; village boundaries from LGD/NIC via ramSeraph.",
+      "source_check": {
+        "method": "manual",
+        "url": "https://sec.gujarat.gov.in/dp-delimination-2026.htm",
+        "reason": "scanned orders read page by page; re-check the SEC pages for final orders (Vadodara and Gandhinagar are preliminary) and new delimitations"
+      },
+      "refresh": {
+        "class": "slow",
+        "check": "monthly",
+        "rebuild": "on_change",
+        "release": "on_rebuild",
+        "audit": "seat count per district equals the order; no Census figure in any file; flat bbox and Hilbert sort; tiles decode to the seat count",
+        "audited_at": null,
+        "next_due": null
+      },
+      "tables": [
+        {
+          "id": "villages",
+          "title": "Villages and their seats",
+          "description": "Each village the orders list, with its LGD code, Taluka Panchayat seat and District Panchayat seat",
+          "rows": 12028,
+          "csv": {
+            "url": "https://data.bharatlas.com/electoral/gujarat-dp-seats-2026/Gujarat_DP_Village_Seats_2026.202a86cb.csv",
+            "bytes": 1427978
+          },
+          "parquet": {
+            "url": "https://data.bharatlas.com/electoral/gujarat-dp-seats-2026/Gujarat_DP_Village_Seats_2026.3db0d93c.parquet",
+            "bytes": 346505
+          }
+        }
+      ]
     }
   ],
   "state_extracts": [],
