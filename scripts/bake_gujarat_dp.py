@@ -237,6 +237,7 @@ GUJARAT_DP_DATA=data/gujarat_dp/older:
     python3 -u scripts/bake_gujarat_dp.py older-ocr   [districts...]   # pass A OCR of every page (cached)
     python3 -u scripts/bake_gujarat_dp.py older-read  [districts...]   # pass A tables -> pass1/<d>/
     python3 -u scripts/bake_gujarat_dp.py older-checks [districts...]  # seat lists, now-urban villages
+    python3 -u scripts/bake_gujarat_dp.py older-merge  [districts...]  # third-look files + now-urban -> log
     python3 -u scripts/bake_gujarat_dp.py reconcile    <districts...>  # as for the 25 (pass 2 = pass B)
     python3 -u scripts/bake_gujarat_dp.py review-sheet <district> [--rows ...]
 """
@@ -254,6 +255,8 @@ def older_main(step: str, names: list[str], minutes: float, rows: list[str] | No
     elif step == 'older-read':
         for d in names:
             older.read_district(d, DATA, LGD_LIST, SHARED / 'census', reconcile_log)
+    elif step == 'older-merge':
+        older.merge_logs(names, DATA, reconcile_log)
     elif step == 'older-checks':
         older.run_checks(names, DATA, LGD_LIST, reconcile_log)
     elif step == 'reconcile':

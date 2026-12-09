@@ -437,9 +437,16 @@ def district_checks(slug: str, data: Path, lgd_list: Path) -> dict:
     _write(out / 'now_urban.csv', urban, URBAN_FIELDS)
     tp_cmp = polling_tp_agreement(rows, poll_rows)
     _write(out / 'polling_tp_check.csv', tp_cmp['differ'], POLL_TP_FIELDS)
+    from . import census
+    pops = census.populations(data / 'pass1' / '_cache' / 'census')
+    c11 = {code: pops[v['census2011']] for code, v in lgd.items() if v['census2011'] in pops}
+    vpop = village_population_check(rows, printed_village_populations((p2 / 'raw_tp.txt').read_text(encoding='utf-8')),
+                                    c11)
+    _write(out / 'village_pop_check.csv', vpop['off'], POP_FIELDS)
     return {'dp_order': len(order), 'dp_rotation_2026': len(rot), 'dp_polling': len(poll),
             'polling_tp_compared': tp_cmp['compared'], 'polling_tp_agree': tp_cmp['agree'],
-            'polling_dp_agree': tp_cmp['dp_agree'],
+            'polling_dp_agree': tp_cmp['dp_agree'], 'village_pop_compared': vpop['compared'],
+            'village_pop_within_2pct': vpop['within'],
             'annex1_rows': raw['annex1_rows'], 'seat_differences': Counter(d['kind'] for d in diffs),
             'reservation_2026': Counter(v['reservation'] for v in rot.values()), 'now_urban': len(urban)}
 
@@ -499,6 +506,112 @@ def finish_geojson(slug: str, data: Path) -> int:
         n += bool(r)
     path.write_text(json.dumps(gj, ensure_ascii=False))
     return n
+
+
+def printed_village_populations(raw_tp: str) -> dict[str, int]:
+    """pass2/<d>/raw_tp.txt -> {row id 'taluka_latin:tp_no:village_order_no': the population pass B wrote after the
+    village as '# <n>'} (the TP order prints each village's population; pass B kept it as a comment)."""
+    out, tal, tp, k = {}, '', 0, 0
+    for ln in raw_tp.splitlines():
+        if not ln.strip():
+            continue
+        if ln.startswith('#TALUKA'):
+            tal = ln[len('#TALUKA'):].split('|')[1].strip()
+        elif ln.startswith('#'):
+            continue
+        elif ln.startswith('@'):
+            tp, k = names.to_int(ln[1:].split('|')[0]), 0
+        else:
+            k += 1
+            m = re.match(r'\s*([0-9૦-૯,]+)', ln.split('#', 1)[1]) if '#' in ln else None
+            n = names.to_int(m.group(1).replace(',', '')) if m else None
+            if n is not None:
+                out[f'{tal}:{tp}:{k}'] = n
+    return out
+
+
+POP_FIELDS = ['id', 'dp_no', 'village_gu', 'final_code', 'final_name', 'status', 'printed', 'census_diff_pct']
+
+
+def village_population_check(rows: list[dict], printed: dict[str, int], census: dict[str, int],
+                             tol: float = 0.02) -> dict:
+    """Each whole village's printed population against Census 2011 for its final code (the order's figures are
+    Census 2011): a mismatch beyond tol is a signal of a wrong code. Parts and shared codes are left out.
+    The Census figure itself is not returned (only the difference)."""
+    from collections import Counter
+    uses = Counter(r['final_code'] for r in rows if r.get('final_code'))
+    out = {'compared': 0, 'within': 0, 'off': []}
+    for r in rows:
+        code, p = r.get('final_code'), printed.get(r['id'])
+        if not code or p is None or code not in census or uses[code] > 1 or str(r.get('part')) == 'True':
+            continue
+        out['compared'] += 1
+        c = census[code]
+        diff = (p - c) / c if c else (0.0 if p == 0 else 1.0)
+        if abs(diff) <= tol:
+            out['within'] += 1
+        else:
+            out['off'].append({**{f: r.get(f, '') for f in POP_FIELDS}, 'printed': p,
+                               'census_diff_pct': round(diff * 100, 1)})
+    return out
+
+
+LOG_FIELDS = ['district', 'row_id', 'page', 'crop', 'reading_gu', 'decision_code', 'decision_name', 'status',
+              'shared_ok', 'note', 'geometry']
+
+
+def new_log_lines(log: list[dict], lines: list[dict]) -> list[dict]:
+    """Lines not already in the review log (same district, row, decision, status, geometry and note): the log is
+    append-only, so merging a third-look file twice adds nothing."""
+    def key(x: dict) -> tuple:
+        return tuple((x.get(f) or '').strip() for f in ('district', 'row_id', 'decision_code', 'status', 'geometry',
+                                                        'note'))
+    have = {key(x) for x in log}
+    out = []
+    for x in lines:
+        if key(x) not in have:
+            have.add(key(x))
+            out.append({f: x.get(f, '') for f in LOG_FIELDS})
+    return out
+
+
+def urban_log_lines(slug: str, urban: list[dict], log: list[dict]) -> list[dict]:
+    """Review-log lines for villages now urban: the row keeps its code and status, and is not drawn
+    (geometry=none). A row the third look decided otherwise since is left alone."""
+    last = {x['row_id']: x for x in log if x['district'] == slug}
+    out = []
+    for r in urban:
+        x = last.get(r['id'])
+        if x and (x.get('decision_code') != r['final_code'] or x.get('geometry') == 'none'):
+            continue
+        out.append({'district': slug, 'row_id': r['id'], 'page': (x or {}).get('page', ''), 'crop': '',
+                    'reading_gu': r['village_gu'], 'decision_code': r['final_code'], 'decision_name': r['final_name'],
+                    'status': r['status'], 'shared_ok': (x or {}).get('shared_ok', ''),
+                    'note': f"now_urban: {r['evidence']}; kept in the seat list, not drawn"
+                            + (f"; {x['note']}" if x else ''), 'geometry': 'none'})
+    return out
+
+
+def merge_logs(slugs: list[str], data: Path, log) -> int:
+    """Third-look files (reconciled/<d>_third_look.csv) and now-urban lines appended to reconciled/review_log.csv."""
+    path = data / 'reconciled' / 'review_log.csv'
+    have = _csv(path)
+    add = []
+    for d in slugs:
+        add += new_log_lines(have + add, _csv(data / 'reconciled' / f'{d}_third_look.csv'))
+    for d in slugs:
+        urban = _csv(data / 'reconciled' / d / 'now_urban.csv')
+        add += new_log_lines(have + add, urban_log_lines(d, urban, have + add))
+    if add:
+        import csv
+        new = not path.exists()
+        with open(path, 'a', newline='', encoding='utf-8') as f:
+            w = csv.DictWriter(f, fieldnames=LOG_FIELDS)
+            if new:
+                w.writeheader()
+            w.writerows(add)
+    log(f'review log: {len(add)} lines added')
+    return len(add)
 
 
 def run_checks(slugs: list[str], data: Path, lgd_list: Path, log) -> None:

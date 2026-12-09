@@ -140,6 +140,38 @@ def test_a_split_tp_seat_sends_each_village_to_its_own_dp_seat():
     assert bb['rows'][1]['dp_no'] == 2
 
 
+def test_log_lines_already_in_the_log_are_not_added_again():
+    line = {'district': 'botad', 'row_id': 'Botad:9:2', 'decision_code': '1;2', 'status': 'probable', 'note': 'x'}
+    assert older.new_log_lines([line], [line, {**line, 'row_id': 'Botad:9:3'}]) == \
+        [{**{f: '' for f in older.LOG_FIELDS}, **line, 'row_id': 'Botad:9:3'}]
+
+
+def test_a_now_urban_row_is_logged_undrawn_unless_the_third_look_changed_it():
+    urban = [{'id': 'a', 'final_code': '1', 'final_name': 'A', 'status': 'confirmed', 'village_gu': 'અ', 'evidence': 'e'},
+             {'id': 'b', 'final_code': '2', 'final_name': 'B', 'status': 'probable', 'village_gu': 'બ', 'evidence': 'e'}]
+    log = [{'district': 'rajkot', 'row_id': 'b', 'decision_code': '9', 'geometry': '', 'note': 'n', 'page': '3'}]
+    got = older.urban_log_lines('rajkot', urban, log)
+    assert [(x['row_id'], x['decision_code'], x['status'], x['geometry']) for x in got] == [('a', '1', 'confirmed', 'none')]
+    assert got[0]['note'].startswith('now_urban: e')
+
+
+def test_printed_village_populations_are_read_from_pass_b_comments():
+    raw = ('#TALUKA રાજકોટ|Rajkot\n# source: x\n@1|આણંદપર-૧  #total 7587 p2\nઆણંદપર  # 5,000\nનાકરાવાડી  # ૨૫૮૭\n'
+           '@2|બેડી  #total 10\nબેડી\n')
+    assert older.printed_village_populations(raw) == {'Rajkot:1:1': 5000, 'Rajkot:1:2': 2587}
+
+
+def test_a_village_whose_printed_population_is_not_its_census_figure_is_listed():
+    rows = [{'id': 'a', 'final_code': '1', 'part': 'False'}, {'id': 'b', 'final_code': '2', 'part': 'False'},
+            {'id': 'c', 'final_code': '3', 'part': 'True'}, {'id': 'd', 'final_code': '4', 'part': 'False'},
+            {'id': 'e', 'final_code': '4', 'part': 'False'}]
+    got = older.village_population_check(rows, {'a': 1000, 'b': 500, 'c': 10, 'd': 1, 'e': 1},
+                                         {'1': 1010, '2': 900, '3': 99, '4': 2})
+    assert (got['compared'], got['within']) == (2, 1)
+    assert [(x['id'], x['printed'], x['census_diff_pct']) for x in got['off']] == [('b', 500, -44.4)]
+    assert 'census' not in {k for x in got['off'] for k in x if k != 'census_diff_pct'}
+
+
 def test_villages_now_urban_are_those_lgd_files_as_urban_or_under_a_city_sub_district():
     lgd = {'1': {'category': 'Urban', 'subdistrict': 'Rajkot'},
            '2': {'category': 'Rural', 'subdistrict': 'Rajkot East'},
