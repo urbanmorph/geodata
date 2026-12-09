@@ -68,9 +68,10 @@ describe('only open, curated layers can be supported', () => {
 });
 
 describe('a way to support a layer from its About panel', () => {
-  const link = (id: string) => '<p class="about-panel__support">Keeping this layer current costs about Rs 1,000 a year. ' +
-    `<a href="/take-part?support=${id}#support">Support this layer</a></p>`;
-  it('says what upkeep costs and links to the form with the layer picked, on any open, curated layer', () => {
+  const link = (id: string) => '<p class="about-panel__support">Does this layer matter to you? ' +
+    `<a href="/take-part?support=${id}#support">Support it</a>, from Rs 1,000 a year.</p>`;
+  // support is an experiment, not a fee (owner, 2026-12-09): never "costs", always "from"
+  it('invites support from Rs 1,000 a year and links to the form with the layer picked, on any open, curated layer', () => {
     expect(supportLinkHtml({ id: 'lgd_states', licence: 'CC0-1.0', provenance: 'curated' })).toBe(link('lgd_states'));
     // supported or requested already: anyone else can still support it
     expect(supportLinkHtml(wards)).toBe(link('wards_bengaluru'));

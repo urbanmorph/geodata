@@ -1,8 +1,8 @@
 // The one form on /take-part: posts to /api/request-layer. Three kinds, one card each: request a new layer
-// (free), support layers (Rs 1,000 a layer for a year, any number of supporters per layer), or a grant or
+// (free), support layers (from Rs 1,000 a layer for a year, any number of supporters per layer), or a grant or
 // partnership. Nothing is paid here; the owner writes back by email. The chosen card is aria-pressed, the URL
 // hash names it (take-part-hash.ts) and the name and email fields say what they are for. A search that found
-// nothing links here with ?q=, which fills in the request; an About panel's "Support this layer" adds
+// nothing links here with ?q=, which fills in the request; an About panel's "Support it" adds
 // ?support=<id>, which opens Support with that layer ticked.
 import { SUPPORT_COST } from '../../shared/requested-by.mjs';
 import { layerIsNonCommercial } from '../../shared/licences.mjs';
@@ -75,7 +75,7 @@ export function supportableLayers(catalog: CatalogLike): { id: string; label: st
 /** The running total under the layer list. */
 export function supportTotal(n: number): string {
   if (!n) return 'Choose the layers to support';
-  return `${n} ${n === 1 ? 'layer' : 'layers'} for a year: Rs ${(n * SUPPORT_COST).toLocaleString('en-IN')}`;
+  return `${n} ${n === 1 ? 'layer' : 'layers'} for a year: from Rs ${(n * SUPPORT_COST).toLocaleString('en-IN')}`;
 }
 
 /** The JSON body /api/request-layer reads: only the fields the kind uses. */
