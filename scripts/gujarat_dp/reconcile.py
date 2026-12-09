@@ -63,9 +63,22 @@ def _strip_note(s: str) -> str:
 
 
 def _census_clauses(text: str):
-    """(clause, names the Census) for each ';'-separated part, separators kept."""
-    for part in re.split(r'(;)', text):
+    """(clause, names the Census) for each part between ';' or line breaks, separators kept."""
+    for part in re.split(r'(;|\n)', text):
         yield part, bool(CENSUS_CLAUSE.search(part))
+
+
+def scrub_json(obj) -> str:
+    """JSON text of obj with Census figures masked in its strings (numbers are left alone)."""
+    def walk(x):
+        if isinstance(x, str):
+            return scrub_census(x)
+        if isinstance(x, dict):
+            return {k: walk(v) for k, v in x.items()}
+        if isinstance(x, (list, tuple, set)):
+            return [walk(v) for v in (sorted(x) if isinstance(x, set) else x)]
+        return x
+    return json.dumps(walk(obj), ensure_ascii=False, indent=1)
 
 
 def census_leaks(text: str) -> list[str]:
@@ -1091,8 +1104,7 @@ def run(districts: dict[str, str], ctx: dict, max_minutes: float = 60) -> None:
         write_csv(out / slug / 'review.csv', review_rows(res, polys), REVIEW_FIELDS)
         write_csv(out / slug / 'source_errors.csv', res['checks']['evidence']['source_errors'], SOURCE_ERROR_FIELDS)
         summary = summary_row(slug, res, feats)
-        (out / slug / 'checks.json').write_text(scrub_census(json.dumps({'summary': summary, **res['checks']},
-                                                                        ensure_ascii=False, indent=1, default=sorted)))
+        (out / slug / 'checks.json').write_text(scrub_json({'summary': summary, **res['checks']}))
         draw_district(slug, district, res, feats, ctx)
         prog[slug] = {'digest': key, 'summary': summary, 'seconds': round(time.monotonic() - t, 1),
                       'updated': time.strftime('%Y-%m-%dT%H:%M:%S')}

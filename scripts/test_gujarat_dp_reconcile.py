@@ -443,3 +443,17 @@ def test_a_hamlet_kept_undrawn_in_another_seat_is_no_overlap():
            for n in (1, 2)}
     feats = rc.seat_geometry({'rows': rows, 'bb': {'dps': dps}, 'lgd': {}}, polys, set())
     assert not any(f['properties']['shares_a_village'] for f in feats)
+
+
+def test_json_output_keeps_its_numbers_and_masks_census_figures_only_in_text():
+    import json
+    obj = {'census_source': 'Census 2011 PCA', 'printed': 36049, 'off': [['DP 3', 28506, 6.3]],
+           'note': ['TP 7 printed 11141 = its Census figure']}
+    got = json.loads(rc.scrub_json(obj))
+    assert got['printed'] == 36049 and got['off'] == [['DP 3', 28506, 6.3]]
+    assert '11141' not in got['note'][0] and got['census_source'] == 'Census 2011 PCA'
+
+
+def test_a_line_break_ends_a_census_clause():
+    text = 'Census figures are never written\n25 districts, 40 DP seats, 1234 rows'
+    assert rc.scrub_census(text) == text
