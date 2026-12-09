@@ -240,6 +240,25 @@ def tp_items(slug: str, data: Path, matcher) -> tuple[list[tuple], dict]:
     return items, info
 
 
+def flat_cache(slug: str, data: Path) -> int:
+    """pass1/<d>/cache/page-<page id>.json (+ .png link): every source's pages under their district-wide ids,
+    where reconcile's review sheet looks for the page a row's crop is cut from."""
+    cache = data / 'pass1' / slug / 'cache'
+    n = 0
+    for k, (_, pdf, _) in enumerate(sources(slug, data)):
+        for rec in _records(cache / pdf.stem, k):
+            pid = rec['page']
+            src = cache / pdf.stem / f'page-{source_page(pid)[1]:03d}.png'
+            rec_path = cache / f'page-{pid:03d}.json'
+            if not rec_path.exists():
+                rec_path.write_text(json.dumps(rec, ensure_ascii=False))
+            png = cache / f'page-{pid:03d}.png'
+            if not png.exists():
+                png.symlink_to(src.relative_to(cache))
+            n += 1
+    return n
+
+
 def read_district(slug: str, data: Path, lgd_list: Path, census_dir: Path, log) -> dict:
     """Pass A for one district: the DP order's main table and schedule (as in 2026) joined to the TP orders'
     seats and villages; writes pass1/<d>/dp_seats.csv, tp_villages.csv, issues.csv, checks.json."""
@@ -247,6 +266,7 @@ def read_district(slug: str, data: Path, lgd_list: Path, census_dir: Path, log) 
     from .match import Matcher, load_aliases
     district = DISTRICTS[slug][0]
     out = data / 'pass1' / slug
+    flat_cache(slug, data)
     lgd = run.lgd_villages(lgd_list, district)
     aliases = load_aliases(district=district)
     items, info = tp_items(slug, data, Matcher(lgd, aliases))
