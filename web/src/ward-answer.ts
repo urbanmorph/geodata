@@ -29,7 +29,7 @@ export function parseWardQuery(q: string, places: Record<string, string>): WardQ
 export function wardAnswer(index: Pick<WardSidecar, 'rows'>, number: string): { number: string; name: string; total: number } | null {
   const want = String(Number(number));
   const hits = index.rows.filter((r) => String(Number(r.no)) === want);
-  return hits.length === 1 ? { number: want, name: hits[0].name, total: index.rows.length } : null;
+  return hits.length === 1 ? { number: want, name: hits[0].name ?? '', total: index.rows.length } : null;
 }
 
 /** Ward layer id -> plain city name, in ward-places order (current map first). */
@@ -39,7 +39,11 @@ export function wardCities(): Record<string, string> {
 
 /** The answer card shown above the search results. */
 export function wardAnswerHtml(q: WardQuery, a: { number: string; name: string; total: number }): string {
-  return `<p class="ward-answer__title">Ward ${escapeHtml(a.number)}, ${escapeHtml(q.place)} is <strong>${escapeHtml(a.name)}</strong></p>` +
+  // A map with ward numbers only (Chandigarh, Kolkata, ...) has no name to give: the ward itself is the answer.
+  const title = (a.name ?? '').trim()
+    ? `Ward ${escapeHtml(a.number)}, ${escapeHtml(q.place)} is <strong>${escapeHtml(a.name)}</strong>`
+    : `<strong>Ward ${escapeHtml(a.number)}, ${escapeHtml(q.place)}</strong>`;
+  return `<p class="ward-answer__title">${title}</p>` +
     `<p class="ward-answer__meta">1 of ${a.total} wards in ${escapeHtml(q.place)}</p>` +
     `<a class="btn btn--fill ward-answer__go" href="/view/${encodeURIComponent(q.layerId)}">View map</a>`;
 }

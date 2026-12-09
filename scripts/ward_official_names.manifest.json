@@ -156,7 +156,7 @@
    "licence": "CC-BY-4.0",
    "names_file": {
     "file": "official_names/official_ward_names.csv",
-    "sha256": "33ef60a3e77431bf1c8f43f78d1f3790b7a2399d8fe161f14403f24bd707fc71"
+    "sha256": "4aa618f4fa8eb4c2ad511ab11123f7e588936b138f3ac7fc7b771097934ef025"
    },
    "refresh": {
     "class": "frozen",
@@ -186,7 +186,7 @@
    "licence": "CC-BY-4.0",
    "names_file": {
     "file": "official_names/official_ward_names.csv",
-    "sha256": "33ef60a3e77431bf1c8f43f78d1f3790b7a2399d8fe161f14403f24bd707fc71"
+    "sha256": "4aa618f4fa8eb4c2ad511ab11123f7e588936b138f3ac7fc7b771097934ef025"
    },
    "refresh": {
     "class": "frozen",
