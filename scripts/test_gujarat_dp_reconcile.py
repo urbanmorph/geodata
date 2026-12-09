@@ -313,3 +313,15 @@ def test_pass_3_folders_spelled_their_own_way_are_found(tmp_path):
     assert rc.polling_dir(tmp_path, 'mahesana').name == 'mehsana'
     assert rc.polling_dir(tmp_path, 'kheda').name == 'kheda'
     assert rc.polling_dir(tmp_path, 'amreli').name == 'amreli'
+
+
+def test_review_sheets_of_named_rows_do_not_overwrite_each_other(tmp_path):
+    # review-sheet --rows a,b and --rows c each get their own file names; the default sheet keeps sheet_NN
+    assert rc.sheet_tag(None) == 'sheet'
+    one, two = rc.sheet_tag(['T:1:2', 'T:1:3']), rc.sheet_tag(['T:4:1'])
+    assert one != two and one.startswith('rows-') and one == rc.sheet_tag(['T:1:3', 'T:1:2'])
+    for name in (f'{one}_00.png', f'{one}-crop000.png', f'{two}_00.png', 'sheet_00.png', 'sheet-crop000.png'):
+        (tmp_path / name).write_text('x')
+    rc.clear_sheet(tmp_path, two)
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(
+        [f'{one}_00.png', f'{one}-crop000.png', 'sheet_00.png', 'sheet-crop000.png'])

@@ -1012,6 +1012,20 @@ def hint_pages(rows: list[dict], i: int, fallback: list[int]) -> list[int]:
     return fallback
 
 
+def sheet_tag(ids: list[str] | None) -> str:
+    """The file name stem of one review-sheet call: 'sheet' for the review rows, 'rows-<digest>' for named rows,
+    so crops of different rows never overwrite each other."""
+    if not ids:
+        return 'sheet'
+    return 'rows-' + hashlib.sha256(','.join(sorted(ids)).encode()).hexdigest()[:8]
+
+
+def clear_sheet(folder: Path, tag: str) -> None:
+    """Remove an earlier call's images of the same tag (and only those)."""
+    for f in list(folder.glob(f'{tag}_*.png')) + list(folder.glob(f'{tag}-crop*.png')):
+        f.unlink()
+
+
 def review_sheet(slug: str, ctx: dict, limit: int = 40, per_image: int = 8, ids: list[str] | None = None) -> list[Path]:
     """Crops of review rows not yet in the review log (or of the rows named in ids, logged or not), stacked a
     few to an image with their row ids, plus a text sheet (sheet.txt) of the candidates, for the third look.
@@ -1035,8 +1049,8 @@ def review_sheet(slug: str, ctx: dict, limit: int = 40, per_image: int = 8, ids:
         i = pos[r['id']] + step
         return allrows[i]['village_gu'] if 0 <= i < len(allrows) else ''
 
-    for f in out.glob('*.png'):
-        f.unlink()
+    tag = sheet_tag(ids)
+    clear_sheet(out, tag)
     lines, crops = [], []
     for n, r in enumerate(todo):
         hint = hint_pages(allrows, pos[r['id']], p1pages)
@@ -1046,7 +1060,7 @@ def review_sheet(slug: str, ctx: dict, limit: int = 40, per_image: int = 8, ids:
             lines.append(f"[{n}] {r['id']}: cell not found")
             continue
         x, y, w, h = crop_box(cell)
-        png = out / f"{n:03d}.png"
+        png = out / f"{tag}-crop{n:03d}.png"
         subprocess.run(['magick', str(cache / f"page-{cell['page']:03d}.png"), '-crop', f'{w}x{h}+{x}+{y}',
                         '+repage', '-resize', '1200x>', '-gravity', 'northwest', '-splice', '0x28', '-font', FONT,
                         '-pointsize', '22', '-annotate', '+6+2', f"[{n}] {r['id']} p{cell['page']}", str(png)],
@@ -1060,10 +1074,10 @@ def review_sheet(slug: str, ctx: dict, limit: int = 40, per_image: int = 8, ids:
                      f"population: {r.get('pop_note', '')} | {r['evidence']} | alts: {r.get('a_alts', '')}")
     images = []
     for i in range(0, len(crops), per_image):
-        img = out / f'sheet_{i // per_image:02d}.png'
+        img = out / f'{tag}_{i // per_image:02d}.png'
         subprocess.run(['magick', *map(str, crops[i:i + per_image]), '-append', str(img)], check=True, timeout=60)
         images.append(img)
-    (out / 'sheet.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    (out / f'{tag}.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     return images
 
 
