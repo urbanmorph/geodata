@@ -220,3 +220,106 @@ def test_a_village_part_printed_in_another_seat_and_kept_undrawn_is_not_a_source
     polys = {'1': box(72.0, 21.0, 72.05, 21.05), '2': box(72.05, 21.0, 72.1, 21.05)}
     rows = [row('a', '1'), row('b', '2', resolved_by='third_look', no_polygon=True, shared_ok=True)]
     assert ev.polygon_sanity(rows, polys, {'1': 'K', '2': 'K'}, 'K', ev.Neighbours(polys)) == []
+
+
+# ---------------------------------------------------------------- swapped polygons (geometry_from)
+
+def test_a_swapped_pair_is_drawn_and_checked_with_each_others_polygon():
+    # Kheda Rampura: each code is right by name and Census, but its polygon lies in the other's seat
+    polys = {'1': box(72.0, 21.0, 72.05, 21.05), '4': box(72.05, 21.0, 72.1, 21.05),
+             '3': box(72.3, 21.0, 72.35, 21.05), '2': box(72.35, 21.0, 72.4, 21.05)}
+    rows = [row('a', '1'), row('b', '2', geometry_from='4', resolved_by='third_look', log_note='swap: map p20'),
+            row('c', '3', seat='T:2', dp=2),
+            row('d', '4', seat='T:2', dp=2, geometry_from='2', resolved_by='third_look', log_note='swap: map p20')]
+    assert ev.draw_code(rows[1]) == '4' and ev.draw_code(rows[0]) == '1'
+    assert ev.mates(rows, rows[0], polys) == {'4'} and ev.mates(rows, rows[2], polys) == {'2'}
+    errs = ev.polygon_sanity(rows, polys, {c: 'Kheda' for c in polys}, 'Kheda', ev.Neighbours(polys))
+    got = {e['row_id']: e for e in errs}
+    assert set(got) == {'b', 'd'} and got['b']['status'] == 'corrected' and got['b']['swapped_with'] == '4'
+    assert got['b']['lgd_code'] == '2' and got['b']['evidence'] == 'swap: map p20'
+    assert rows[1]['no_polygon'] is False
+
+
+def test_the_swapped_pairs_are_listed_once_each_for_reporting_upstream():
+    errs = [{'district': 'kheda', 'row_id': 'b', 'lgd_code': '2', 'lgd_name': 'Rampura', 'status': 'corrected',
+             'swapped_with': '4', 'evidence': 'e1'},
+            {'district': 'kheda', 'row_id': 'd', 'lgd_code': '4', 'lgd_name': 'Rampura (S)', 'status': 'corrected',
+             'swapped_with': '2', 'evidence': 'e2'},
+            {'district': 'kheda', 'row_id': 'x', 'lgd_code': '9', 'lgd_name': 'Far', 'status': 'not drawn',
+             'swapped_with': '', 'evidence': ''}]
+    assert ev.upstream_swaps(errs) == [{'district': 'kheda', 'code_a': '2', 'name_a': 'Rampura', 'row_a': 'b',
+                                        'code_b': '4', 'name_b': 'Rampura (S)', 'row_b': 'd',
+                                        'problem': 'LGD village polygons swapped: each code carries the other '
+                                                   "village's polygon", 'evidence': 'e1'}]
+
+
+def test_an_undrawn_polygon_is_listed_as_not_drawn():
+    polys = {'1': box(72.0, 21.0, 72.05, 21.05), '2': box(72.05, 21.0, 72.1, 21.05)}
+    rows = [row('a', '1'), row('b', '2', resolved_by='third_look', no_polygon=True)]
+    errs = ev.polygon_sanity(rows, polys, {'1': 'K', '2': 'K'}, 'K', ev.Neighbours(polys))
+    assert errs[0]['status'] == 'not drawn' and errs[0]['swapped_with'] == ''
+
+
+# ---------------------------------------------------------------- listed in the order, no polygon of its own
+
+class FakeNb:
+    def __init__(self, touch: dict):
+        self.touch = touch
+
+    def touches(self, code, others):
+        return bool(self.touch.get(code, set()) & set(others))
+
+
+POLYS = {c: box(int(c), 0, int(c) + 1, 1) for c in '123456789'}
+
+
+def test_a_hamlet_with_no_population_and_no_alike_village_is_listed_without_geometry():
+    # Kachchh: વાલાવારી વાંઢ under TP 2; TP 2 closes exactly with its revenue villages
+    rows = [row('a', '1'), row('b', '2'), row('h', '', status='review', village_gu='વાલાવારી વાંઢ',
+                                              latin='valavari vandh')]
+    got = ev.list_unpopulated(rows, {'tp': {'T:1': 3000}, 'dp': {}}, POP, {'h': set()}, FakeNb({}), POLYS)
+    assert got == ['h'] and rows[2]['status'] == ev.LISTED and rows[2]['final_code'] == ''
+    assert 'no polygon of its own' in rows[2]['listed_note'] and 'closes exactly' in rows[2]['evidence']
+    assert 'vandh' in rows[2]['listed_note']
+
+
+def test_a_hamlet_falls_back_to_its_dp_seat_and_every_open_row_of_a_closing_seat_is_listed():
+    rows = [row('a', '1'), row('b', '2', seat='T:2'), row('h', '', status='review', latin='x', village_gu='ક'),
+            row('k', '', seat='T:2', status='review', latin='y', village_gu='ખ')]
+    got = ev.list_unpopulated(rows, {'tp': {}, 'dp': {1: 3000}}, POP, {}, FakeNb({}), POLYS)
+    assert sorted(got) == ['h', 'k']
+
+
+def test_a_row_stays_in_review_when_its_seat_does_not_close():
+    rows = [row('a', '1'), row('b', '2'), row('h', '', status='review', latin='x', village_gu='ક')]
+    assert ev.list_unpopulated(rows, {'tp': {'T:1': 3500}, 'dp': {1: 3500}}, POP, {}, FakeNb({}), POLYS) == []
+    assert rows[2]['status'] == 'review'
+
+
+def test_a_row_stays_in_review_when_an_unassigned_alike_village_has_no_census_population():
+    # Lakhpat ગુનાય: an unassigned LGD village of a like name with Census 0: it may be this place
+    rows = [row('a', '1'), row('b', '2'), row('h', '', status='review', latin='gunay', village_gu='ગુનાય')]
+    got = ev.list_unpopulated(rows, {'tp': {'T:1': 3000}, 'dp': {}}, {**POP, '7': 0}, {'h': {'7'}}, FakeNb({}),
+                              POLYS)
+    assert got == [] and rows[2]['status'] == 'review' and '7' in rows[2]['evidence']
+
+
+def test_a_row_stays_in_review_when_its_candidate_parents_span_two_dp_seats():
+    # a like-named village held by another DP seat touches this seat: the entry may be its part
+    rows = [row('a', '1'), row('b', '2'), row('h', '', status='review', latin='x', village_gu='ક'),
+            row('z', '6', seat='T:9', dp=2)]
+    got = ev.list_unpopulated(rows, {'tp': {'T:1': 3000}, 'dp': {}}, POP, {'h': {'6'}}, FakeNb({'6': {'1'}}), POLYS)
+    assert got == [] and 'DP 2' in rows[2]['evidence']
+
+
+def test_a_ward_part_or_unreadable_row_is_never_listed():
+    rows = [row('a', '1'), row('b', '2'), row('h', '', status='review', latin='', village_gu='?'),
+            row('p', '', status='review', latin='x', village_gu='ક', part=True)]
+    assert ev.list_unpopulated(rows, {'tp': {'T:1': 3000}, 'dp': {}}, POP, {}, FakeNb({}), POLYS) == []
+
+
+def test_listed_rows_count_for_nothing_in_a_seats_population():
+    rows = [row('a', '1'), row('b', '2'), row('h', '', status=ev.LISTED)]
+    got = ev.population_seats(rows, {'T:1': 3000}, POP, 'tp')
+    assert got[0]['result'] == 'exact'
+    assert ev.fill_by_population(rows, {'tp': {'T:1': 3500}, 'dp': {}}, POP, {'h': {'3': 'a'}}, {'3': 'X'}) == []

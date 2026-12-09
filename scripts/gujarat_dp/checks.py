@@ -65,7 +65,7 @@ def population(tps: list[dict], census: dict[str, int], tolerance: float = 0.02)
         if any(not code or code not in census for code, _ in tp['villages']):
             skipped['unmatched_or_no_census'] += 1
             continue
-        total = sum(census[code] for code, _ in tp['villages'])
+        total = sum(census[code] for code in {code for code, _ in tp['villages']})     # each village once
         compared += 1
         diff = (total - tp['printed']) / max(tp['printed'], 1)
         if abs(diff) <= tolerance:

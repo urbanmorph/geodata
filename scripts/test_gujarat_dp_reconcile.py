@@ -295,7 +295,7 @@ def test_readme_states_licences_counts_and_ranks_districts():
              'order': 'preliminary', 'checks_failed': 'tp_in_one_dp'}]
     text = rc.readme(rows)
     assert 'CC-BY-4.0' in text and 'CC0' in text and 'Census' in text
-    assert '15 printed village rows: 9 confirmed, 2 probable, 4 review' in text
+    assert '15 printed village rows: 9 confirmed, 2 probable, 4 review, 0 listed without geometry' in text
     assert text.index('| x |') < text.index('| y |')
 
 
@@ -325,3 +325,86 @@ def test_review_sheets_of_named_rows_do_not_overwrite_each_other(tmp_path):
     rc.clear_sheet(tmp_path, two)
     assert sorted(p.name for p in tmp_path.iterdir()) == sorted(
         [f'{one}_00.png', f'{one}-crop000.png', 'sheet_00.png', 'sheet-crop000.png'])
+
+
+def test_review_log_can_draw_a_code_with_its_swap_partners_polygon():
+    rows = [{'id': 'K:20:3', 'final_code': '', 'status': 'review', 'evidence': '', 'a_code': '50', 'b_code': '50'},
+            {'id': 'K:22:2', 'final_code': '', 'status': 'review', 'evidence': '', 'a_code': '65', 'b_code': '65'}]
+    log = [{'row_id': 'K:20:3', 'decision_code': '50', 'status': 'confirmed', 'reading_gu': 'રામપુરા', 'page': '20',
+            'note': 'swap: map p20', 'shared_ok': '', 'geometry': 'geometry_from=65'},
+           {'row_id': 'K:22:2', 'decision_code': '65', 'status': 'confirmed', 'reading_gu': 'રામપુરા', 'page': '21',
+            'note': 'swap: map p20', 'shared_ok': '', 'geometry': 'geometry_from=50'}]
+    rc.apply_log(rows, log)
+    assert rows[0]['geometry_from'] == '65' and rows[0]['no_polygon'] is False and rows[0]['log_note'] == 'swap: map p20'
+    assert rc.drawn_codes(rows[:1], {'50': 1, '65': 1}) == ['65']
+    assert rc.drawn_codes(rows[:1], {'50': 1}) == []          # a partner without a polygon draws nothing
+
+
+def test_review_log_can_list_a_submerged_village_without_geometry():
+    rows = [{'id': 'Ukai:1:1', 'final_code': '', 'status': 'review', 'evidence': '', 'a_code': '', 'b_code': ''}]
+    log = [{'row_id': 'Ukai:1:1', 'decision_code': '', 'status': 'listed_no_geometry', 'reading_gu': 'જુની સેલ્ટીપાડા',
+            'page': '23', 'note': 'submerged/depopulated: under the Ukai reservoir', 'shared_ok': '', 'geometry': ''}]
+    rc.apply_log(rows, log)
+    assert rows[0]['status'] == 'listed_no_geometry' and rows[0]['final_code'] == ''
+    assert rows[0]['listed_note'] == 'named in the order, no polygon of its own (submerged/depopulated)'
+
+
+OVERRIDES = [{'district': 'panchamahal', 'taluka_gu': 'શ', 'annex_tp': '4', 'village_gu': '', 'dp_no': '2',
+              'main_tp': '4/5', 'note': 'A2 TP 4 + 12 = main TP 4/5'},
+             {'district': 'panchamahal', 'taluka_gu': 'શ', 'annex_tp': '12', 'village_gu': '', 'dp_no': '2',
+              'main_tp': '4/5', 'note': 'A2 TP 4 + 12 = main TP 4/5'},
+             {'district': 'panchamahal', 'taluka_gu': 'શ', 'annex_tp': '11', 'village_gu': 'ભુનીદ્રા', 'dp_no': '5',
+              'main_tp': '13', 'note': 'Bhunidra is main TP 13'}]
+
+
+def test_join_overrides_join_annexure_seats_the_main_table_numbers_its_own_way():
+    joins = {('શ', 14): {'dp_no': 5, 'main_no': 13, 'main_name': 'ખટુકપુર', 'sim': 0.9, 'how': 'name'},
+             ('શ', 11): {'dp_no': 21, 'main_no': '21/22', 'main_name': '', 'sim': 0.0, 'how': 'override'}}
+    left = [(2, 'શ', 4, 'બોડીદ્રા ખુર્દ - ૧'), (2, 'શ', 5, 'બોડીદ્રા ખુર્દ - ૨'), (9, 'ક', 3, 'x')]
+    got, rest = rc.override_joins(joins, left, OVERRIDES)
+    assert got[('શ', 4)]['dp_no'] == 2 and got[('શ', 12)]['how'] == 'override' and rest == [(9, 'ક', 3, 'x')]
+    dps = {2: {'name_gu': 'અ', 'name_latin': 'A'}, 5: {'name_gu': 'બ', 'name_latin': 'B'}}
+    rows = [{'taluka_gu': 'શ', 'tp_no': 11, 'village_gu': 'ભુનીદ્રા', 'dp_no': 21, 'seat': 'શ:11', 'tp_join': 'override'},
+            {'taluka_gu': 'શ', 'tp_no': 11, 'village_gu': 'ગાંગડીયા', 'dp_no': 21, 'seat': 'શ:11', 'tp_join': 'override'},
+            {'taluka_gu': 'શ', 'tp_no': 4, 'village_gu': 'સંભાલી', 'dp_no': 2, 'seat': 'શ:4', 'tp_join': 'override'}]
+    rc.override_rows(rows, got, dps, OVERRIDES)
+    assert (rows[0]['dp_no'], rows[0]['seat'], rows[0]['dp_name_latin']) == (5, 'શ:14', 'B')
+    assert rows[0]['override_note'] == 'Bhunidra is main TP 13' and rows[1]['dp_no'] == 21
+    assert rows[2]['override_note'] == 'A2 TP 4 + 12 = main TP 4/5'
+
+
+def test_join_overrides_file_is_read_per_district(tmp_path):
+    p = tmp_path / 'o.csv'
+    p.write_text('district,taluka_gu,annex_tp,village_gu,dp_no,main_tp,note\npanchamahal,શ,4,,2,4/5,n\n'
+                 'kheda,ક,1,,1,1,m\n', encoding='utf-8')
+    assert [o['note'] for o in rc.load_join_overrides(p, 'panchamahal')] == ['n']
+    assert rc.load_join_overrides(tmp_path / 'missing.csv', 'kheda') == []
+
+
+def test_census_figures_are_masked_in_emitted_text_but_codes_pages_and_seats_stay():
+    s = ('main table p7 prints TP 7 Chhapri 11141 with named village Chhapri 5580 (= its Census figure): short; '
+         'Census population 0; LGD 524137 has Census code 802618; Census 2011 counted it under Valad; DP 6 is 3 short')
+    got = rc.scrub_census(s)
+    assert '11141' not in got and '5580' not in got and 'Census population 0' not in got
+    assert all(x in got for x in ('p7', 'TP 7', '524137', '802618', 'Census 2011 counted', 'DP 6 is 3 short'))
+    assert rc.scrub_census('TP 9 printed 7788 = Kalai 3191 + Pali 2241 (Census 2011) exactly').count('#') == 3
+    assert rc.scrub_census('pop 1234 here') == 'pop # here'
+
+
+def test_no_csv_written_carries_a_census_figure(tmp_path):
+    rows = [{'id': 'a', 'evidence': 'TP 3 printed 7727 = 6433 + 1294 (Census) exactly', 'n': 5}]
+    rc.write_csv(tmp_path / 'v.csv', rows, ['id', 'evidence', 'n'])
+    text = (tmp_path / 'v.csv').read_text()
+    assert not any(x in text for x in ('7727', '6433', '1294')) and rc.census_leaks(text) == []
+    assert rc.census_leaks('named village 5580 (= its Census figure)') == ['5580']
+
+
+def test_listed_rows_do_not_block_readiness_and_are_counted():
+    rows = [{'status': 'confirmed', 'resolved_by': ''}, {'status': 'listed_no_geometry', 'resolved_by': 'third_look'}]
+    res = {'rows': rows, 'bb': {'dps': {1: {}}, 'annex1_rows': 1, 'annex': {('t', 1): 'x'}, 'joins': {('t', 1): {}}},
+           'checks': {'population_tp': {}, 'population_dp': {}, 'tp_join': {}, 'village_once_dp': {'shared_unsplit': {}},
+                      'unassigned': {'rural_unassigned': [], 'rural_unassigned_not_a_review_candidate': 0},
+                      'dp_count': {'ok': True}, 'tp_in_one_dp': {'ok': True},
+                      'pass3': {'used': False, 'checked': 0, 'villages_with_seat': 0}}}
+    got = rc.summary_row('x', res, [{'geometry': 1, 'properties': {'parts': 1, 'marked': False, 'dp_no': 1}}])
+    assert got['listed_no_geometry'] == 1 and got['review'] == 0 and got['ready'] is True

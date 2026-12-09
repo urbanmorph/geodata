@@ -11,6 +11,12 @@
    polygon touching its seat and a like name; both codes are kept (lgd_code_alt).
 3. Polygon sanity. A polygon more than 25 km from the rest of its seat, or lying in another district and
    touching none of the order's district, is not drawn (geometry none) and is listed as a likely source error.
+   Two LGD polygons swapped in the source (each code right by name and Census, each polygon in the other's seat)
+   are drawn the other way round (review log geometry_from=<code>) and listed as corrected.
+4. Listed without geometry. A printed entry with no LGD village of its own (a hamlet, a named part) whose seat
+   closes exactly without it carries no population: it stays in the seat's list, adds no geometry and is not
+   left for review, when no unassigned like-named village could be it and no like-named village of another DP
+   seat touches the seat.
 
 Pure functions (tested in scripts/test_gujarat_dp_evidence.py): rows are reconcile.py's village rows."""
 from __future__ import annotations
@@ -24,9 +30,29 @@ from .names import similarity
 POP_TOL = 0.005
 TOUCH = 0.0005            # degrees (about 50 m): polygons this close touch
 FAR_KM = 25.0
+LISTED = 'listed_no_geometry'      # a row named in the order with no polygon (and no population) of its own
+# markers of a hamlet or a settlement in the orders' names: (Gujarati, how the note names it)
+HAMLET_MARKS = [('વાંઢ', 'vandh'), ('નેસ', 'nes'), ('નેશ', 'nes'), ('ટીમ્બો', 'timbo'), ('ટીંબો', 'timbo'),
+                ('ફળીયા', 'faliya'), ('ફળિયા', 'faliya'), ('ફ.', 'faliya'), ('નગર', '-nagar settlement'),
+                ('કેમ્પ', 'camp'), ('ડુબાણ', 'submerged'), ('પુરા', 'pura')]
 # polygon file district names (dtname) that stand for an order's district: a parent district or another spelling
 DISTRICT_NAMES = {'Vav-Tharad': {'Banas Kantha'}, 'Dahod': {'Dohad'}, 'Dangs': {'Dang'},
                   'Ahmedabad': {'Ahmadabad'}}
+
+
+def draw_code(r: dict) -> str:
+    """The code whose polygon draws a row: its own, or its swap partner's (review log geometry_from)."""
+    return r.get('geometry_from') or r['final_code']
+
+
+def is_open(r: dict) -> bool:
+    """A row still without a village: not resolved, and not listed without geometry."""
+    return not r['final_code'] and r['status'] != LISTED
+
+
+def hamlet_kind(village_gu: str) -> str:
+    """How the printed name marks a hamlet or settlement ('vandh', 'nes', ...), or ''."""
+    return next((kind for mark, kind in HAMLET_MARKS if mark in village_gu), '')
 
 
 def closes(printed: int | None, total: int) -> str:
@@ -51,7 +77,9 @@ def _owners(rows: list[dict], level: str) -> dict[str, set]:
 
 
 def _total(rs: list[dict], pop: dict, owners: dict, seat) -> tuple[int | None, str]:
-    """The Census sum of a seat's villages (each once), or why it cannot be compared."""
+    """The Census sum of a seat's villages (each once), or why it cannot be compared. Rows listed without
+    geometry carry no population."""
+    rs = [r for r in rs if r['status'] != LISTED]
     if any(not r['final_code'] for r in rs):
         return None, 'unresolved'
     codes = {r['final_code'] for r in rs}
@@ -147,7 +175,7 @@ def fill_by_population(rows: list[dict], printed: dict, pop: dict, cands: dict, 
         for level in ('tp', 'dp'):
             owners = _owners(rows, level)
             for seat, rs in _by_seat(rows, level).items():
-                open_ = [r for r in rs if not r['final_code']]
+                open_ = [r for r in rs if is_open(r)]
                 if len(open_) != 1 or not printed[level].get(seat):
                     continue
                 r = open_[0]
@@ -183,7 +211,7 @@ def closing_notes(rows: list[dict], printed: dict, pop: dict, cands: dict, lgd_n
     for level in ('tp', 'dp'):
         owners = _owners(rows, level)
         for seat, rs in _by_seat(rows, level).items():
-            open_ = [r for r in rs if not r['final_code']]
+            open_ = [r for r in rs if is_open(r)]
             p = printed[level].get(seat)
             if len(open_) != 1 or not p:
                 continue
@@ -198,6 +226,7 @@ def closing_notes(rows: list[dict], printed: dict, pop: dict, cands: dict, lgd_n
 def closing_swaps(rs: list[dict], printed: int, pop: dict, cands: dict, strays) -> list[str]:
     """For a resolved seat that does not close: the single substitutions ('row: old -> new') and additions of an
     unassigned village ('add code') that would close it."""
+    rs = [r for r in rs if r['status'] != LISTED]
     codes = {r['final_code'] for r in rs if r['final_code']}
     if any(not r['final_code'] for r in rs) or any(c not in pop for c in codes):
         return []
@@ -237,8 +266,9 @@ class Neighbours:
 
 def seat_mates(rows: list[dict], r: dict, polys: dict) -> list[set]:
     """The drawn villages of a row's TP seat and of its DP seat, other than its own (empty sets left out)."""
-    out = [{x['final_code'] for x in rows if x is not r and x[key] == r[key] and x['final_code'] in polys
-            and x['final_code'] != r['final_code'] and not x.get('no_polygon')} for key in ('seat', 'dp_no')]
+    out = [{draw_code(x) for x in rows if x is not r and x[key] == r[key] and x['final_code']
+            and draw_code(x) in polys and draw_code(x) != draw_code(r) and not x.get('no_polygon')}
+           for key in ('seat', 'dp_no')]
     return [m for m in out if m]
 
 
@@ -304,9 +334,14 @@ def polygon_sanity(rows: list[dict], polys: dict, poly_district: dict, district:
     # their old district touch each other), else the polygons filed under it
     own = own if own is not None else {c for c, d in poly_district.items() if same_district(d or '', district)}
     errors = []
+
+    def error(r: dict, problem: str, status: str = 'not drawn', evidence: str = '') -> dict:
+        return {'row_id': r['id'], 'lgd_code': r['final_code'], 'problem': problem, 'status': status,
+                'swapped_with': r.get('geometry_from', '') if status == 'corrected' else '', 'evidence': evidence}
+
     for r in rows:
-        c = r['final_code']
-        if not c or c not in polys:
+        c = draw_code(r)               # the polygon drawn for the row
+        if not r['final_code'] or c not in polys:
             continue
         problems = []
         # far from its TP seat's other villages and from its DP seat's (a TP seat of two villages, one of them
@@ -320,9 +355,12 @@ def polygon_sanity(rows: list[dict], polys: dict, poly_district: dict, district:
         if not problems:
             # the third look judged this polygon wrong (two polygons swapped); a hamlet or part of a village
             # printed in another seat (shared_ok) is kept undrawn there for a different reason
-            if r.get('no_polygon') and not r.get('shared_ok'):
-                errors.append({'row_id': r['id'], 'lgd_code': c, 'problem': 'polygon judged wrong by the third '
-                               'look (review log geometry=none; see the row evidence)'})
+            if r.get('geometry_from') and not r.get('no_polygon'):
+                errors.append(error(r, f"polygon swapped in the source with {c}'s: drawn with {c}'s polygon",
+                                    'corrected', r.get('log_note', '')))
+            elif r.get('no_polygon') and not r.get('shared_ok'):
+                errors.append(error(r, 'polygon judged wrong by the third look (review log geometry=none; see the '
+                                       'row evidence)', evidence=r.get('log_note', '')))
             continue
         text = '; '.join(problems)
         if (r['status'] != 'confirmed' and r['resolved_by'] != 'third_look' and len(problems) == 1
@@ -333,5 +371,77 @@ def polygon_sanity(rows: list[dict], polys: dict, poly_district: dict, district:
         r['no_polygon'] = True
         r['source_error'] = text
         r['evidence'] = '; '.join(x for x in (r['evidence'], f'{text}: likely a source error, not drawn') if x)
-        errors.append({'row_id': r['id'], 'lgd_code': c, 'problem': text})
+        errors.append(error(r, text))
     return errors
+
+
+def upstream_swaps(errors: list[dict]) -> list[dict]:
+    """The corrected swaps as pairs (each once), for reporting to the source."""
+    out, seen = [], set()
+    for e in errors:
+        if e.get('status') != 'corrected':
+            continue
+        key = (e['district'], frozenset((e['lgd_code'], e['swapped_with'])))
+        if key in seen:
+            continue
+        seen.add(key)
+        b = next((x for x in errors if x.get('status') == 'corrected' and x['district'] == e['district']
+                  and x['lgd_code'] == e['swapped_with']), {})
+        out.append({'district': e['district'], 'code_a': e['lgd_code'], 'name_a': e['lgd_name'], 'row_a': e['row_id'],
+                    'code_b': e['swapped_with'], 'name_b': b.get('lgd_name', ''), 'row_b': b.get('row_id', ''),
+                    'problem': "LGD village polygons swapped: each code carries the other village's polygon",
+                    'evidence': e['evidence']})
+    return out
+
+
+def _listing_blockers(r: dict, rows: list[dict], pop: dict, alike: set, nb, polys: dict, dp_owners: dict) -> list:
+    """Why a row whose seat closes without it may still be a village: an unassigned like-named village with no
+    Census population (it may be this place), or a like-named village of another DP seat touching the seat (the
+    entry may be its part)."""
+    near = mates(rows, r, polys)
+    out = []
+    for c in sorted(alike):
+        held = dp_owners.get(c, set())
+        if not held and not pop.get(c):
+            out.append(f'unassigned LGD {c} of a like name has no Census population: it may be this place')
+        elif held - {r['dp_no']} and nb.touches(c, near):
+            out.append(f"like-named LGD {c} of DP {', '.join(map(str, sorted(held)))} touches the seat: the entry "
+                       f"may be its part")
+    return out
+
+
+def list_unpopulated(rows: list[dict], printed: dict, pop: dict, alike: dict, nb, polys: dict) -> list[str]:
+    """Open rows of a TP seat (or DP seat) that closes exactly without them carry no population of their own:
+    each becomes listed_no_geometry (kept in the seat's list, no geometry, not left for review) unless a
+    blocker says it may be a village after all (`alike`: row id -> like-named LGD codes of the district).
+    Returns the ids listed."""
+    listed = []
+    dp_owners = _owners(rows, 'dp')
+    for level in ('tp', 'dp'):
+        owners = _owners(rows, level)
+        for seat, rs in _by_seat(rows, level).items():
+            p = printed[level].get(seat)
+            open_ = [r for r in rs if is_open(r)]
+            if not p or not open_:
+                continue
+            total, why = _total([r for r in rs if not is_open(r)], pop, owners, seat)
+            if why or total != p:
+                continue
+            for r in open_:
+                if (r['status'] != 'review' or r['part'] or not r.get('latin') or '?' in r.get('village_gu', '')
+                        or r['dp_no'] == '' or r['id'] in listed):
+                    continue
+                block = _listing_blockers(r, rows, pop, alike.get(r['id'], set()), nb, polys, dp_owners)
+                if block:
+                    r['evidence'] = '; '.join(x for x in (r['evidence'], f"{level.upper()} seat {seat} closes "
+                                              f"exactly without it, but {'; '.join(block)}") if x)
+                    continue
+                kind = hamlet_kind(r.get('village_gu', ''))
+                r['status'], r['final_code'] = LISTED, ''
+                r['listed_note'] = 'named in the order, no polygon of its own' + (f' ({kind})' if kind else '')
+                r['evidence'] = '; '.join(x for x in (r['evidence'], (
+                    f'listed without geometry: {level.upper()} seat {seat} closes exactly without it (no population '
+                    f'of its own); no unassigned LGD village of a like name could be it; every candidate parent '
+                    f"lies in DP {r['dp_no']}")) if x)
+                listed.append(r['id'])
+    return listed

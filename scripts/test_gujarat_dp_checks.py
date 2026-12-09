@@ -60,3 +60,10 @@ def test_unassigned_rural_villages_and_towns_are_listed():
     assert r['urban_assigned'] == [('3', 'T')]
     assert r['urban_unassigned'] == []
     assert r['other_unassigned'] == [('4', 'U', 'Unmapped')]
+
+
+def test_population_counts_a_village_once_per_seat():
+    # a hamlet logged on its village repeats the village's code in the seat: it must not be counted twice
+    tps = [{'seat': 'DP 1', 'printed': 1000, 'villages': [('1', False), ('2', False), ('2', False)]}]
+    r = checks.population(tps, {'1': 600, '2': 400})
+    assert r['compared'] == 1 and r['within'] == 1 and r['off'] == []

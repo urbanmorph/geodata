@@ -31,7 +31,7 @@ from .match import CLOSE, WEAK, Matcher, assign, latin_of, load_aliases
 from .names import seat_name_similarity, similarity
 from .translit import translit
 
-VERSION = 2                       # bump when the logic changes: every district is redone
+VERSION = 3                       # bump when the logic changes: every district is redone
 STRONG = ('exact', 'close', 'alias', 'qualifier')
 JOIN_OK = 0.75                    # a main-table TP name this alike to an Annexure-2 name is the same seat
 ALIGN_OK = 0.80                   # a pass 1 village name this alike to the backbone's is the same row
@@ -42,6 +42,15 @@ NUMBER = re.compile(r'[-\s]*[0-9૦-૯]+\s*$')
 PRELIMINARY = {'vadodara', 'gandhinagar'}       # the SEC site has only the preliminary order for these
 FONT = '/System/Library/Fonts/Supplemental/Arial.ttf'     # crop labels (ImageMagick has no default font here)
 NONE = {'code': '', 'name': '', 'score': 0.0, 'method': 'unmatched'}
+LISTED = evidence.LISTED
+OVERRIDES = Path(__file__).with_name('join_overrides.csv')
+# Census figures are used only to check printed figures, never written out: in a clause (between ';') that names
+# the Census (or 'pop'), every 3-5 digit figure is masked, and any number right after a Census label too; LGD and
+# Census codes (6 digits), page, seat and ward numbers, and the year 2011 stay
+CENSUS_CLAUSE = re.compile(r'census|\bpop\b', re.I)
+CENSUS_LABELLED = re.compile(r'(census(?:\s+2011)?(?:\s+(?:population|figure|pop))?\s*[:=]?\s*)(\d+)', re.I)
+FIGURE = re.compile(r'(?<![\d,])(\d{1,3}(?:,\d{3})+|\d{3,5})(?![\d])')
+KEEP = {'2011', '2026'}
 
 
 def _int(s) -> int | None:
@@ -51,6 +60,35 @@ def _int(s) -> int | None:
 
 def _strip_note(s: str) -> str:
     return re.sub(r'\s*#.*$', '', s).strip()
+
+
+def _census_clauses(text: str):
+    """(clause, names the Census) for each ';'-separated part, separators kept."""
+    for part in re.split(r'(;)', text):
+        yield part, bool(CENSUS_CLAUSE.search(part))
+
+
+def census_leaks(text: str) -> list[str]:
+    """The figures in text that scrub_census would mask (an emitted file must have none)."""
+    out = []
+    for part, census_named in _census_clauses(text):
+        if census_named:
+            out += [m.group(2) for m in CENSUS_LABELLED.finditer(part) if m.group(2) not in KEEP]
+            out += [m.group(1) for m in FIGURE.finditer(part) if m.group(1) not in KEEP and m.group(1) not in out]
+    return out
+
+
+def scrub_census(text: str) -> str:
+    """Mask Census population figures in a text written out (notes copied from the review log quote some)."""
+    if not isinstance(text, str) or not CENSUS_CLAUSE.search(text):
+        return text
+    out = []
+    for part, census_named in _census_clauses(text):
+        if census_named:
+            part = CENSUS_LABELLED.sub(lambda m: m.group(1) + (m.group(2) if m.group(2) in KEEP else '#'), part)
+            part = FIGURE.sub(lambda m: m.group(1) if m.group(1) in KEEP else '#', part)
+        out.append(part)
+    return ''.join(out)
 
 
 # ---------------------------------------------------------------- backbone (pass 2)
@@ -163,8 +201,42 @@ def _read_csv(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def backbone(p2: Path) -> dict:
-    """pass2/<d>/ -> DP seats, Annexure-2 TP seats joined to them, and one row per printed village."""
+def load_join_overrides(path: Path, slug: str) -> list[dict]:
+    """join_overrides.csv lines of one district: where Annexure-2's TP list differs from the main table's."""
+    return [o for o in _read_csv(path) if o['district'] == slug]
+
+
+def override_joins(joins: dict, left: list, overrides: list[dict]) -> tuple[dict, list]:
+    """Whole-seat overrides (no village_gu): Annexure-2 TP seat -> DP seat, standing for main-table TP seat(s)
+    main_tp ('4/5'); those main-table seats are then joined, not left over."""
+    joins = dict(joins)
+    for o in overrides:
+        if not o['village_gu']:
+            joins[(o['taluka_gu'], int(o['annex_tp']))] = {
+                'dp_no': int(o['dp_no']), 'main_no': o['main_tp'], 'main_name': '', 'sim': 0.0, 'how': 'override'}
+    covered = {(int(o['dp_no']), o['taluka_gu'], n) for o in overrides for n in o['main_tp'].split('/')}
+    return joins, [x for x in left if (x[0], x[1], str(x[2])) not in covered]
+
+
+def override_rows(rows: list[dict], joins: dict, dps: dict, overrides: list[dict]) -> None:
+    """Village overrides move one printed village to another DP seat and to the Annexure-2 seat joined to the
+    main-table TP seat main_tp; every overridden row carries the override's note."""
+    for o in overrides:
+        t, tp, dp = o['taluka_gu'], int(o['annex_tp']), int(o['dp_no'])
+        target = next((k for k, j in joins.items() if k[0] == t and j['dp_no'] == dp
+                       and str(j['main_no']) == o['main_tp']), None)
+        for r in rows:
+            if r['taluka_gu'] != t or r['tp_no'] != tp or (o['village_gu'] and r['village_gu'] != o['village_gu']):
+                continue
+            if o['village_gu']:
+                r.update(dp_no=dp, dp_name_gu=dps[dp]['name_gu'], dp_name_latin=dps[dp]['name_latin'],
+                         tp_join='override', seat=f'{target[0]}:{target[1]}' if target else r['seat'])
+            r['override_note'] = o['note']
+
+
+def backbone(p2: Path, overrides: list[dict] | None = None) -> dict:
+    """pass2/<d>/ -> DP seats, Annexure-2 TP seats joined to them (join_overrides.csv lines applied), and one row
+    per printed village."""
     raw = parse_raw_dp((p2 / 'raw_dp.txt').read_text(encoding='utf-8'))
     meta = {int(r['dp_no']): r for r in _read_csv(p2 / 'dp_seats.csv')}
     vrows = _read_csv(p2 / 'tp_villages.csv')
@@ -172,6 +244,7 @@ def backbone(p2: Path) -> dict:
     tal_latin = {r['taluka_gu']: r['taluka_latin'] for r in vrows}
     main = [(d['dp_no'], t, no, nm) for d in raw['dps'] for t, no, nm in d['tps']]
     joins, left = join_tps(main, annex)
+    joins, left = override_joins(joins, left, overrides or [])
     dps = {}
     for d in raw['dps']:
         m = meta.get(d['dp_no'], {})
@@ -195,6 +268,7 @@ def backbone(p2: Path) -> dict:
                      'part': r['part'] == 'true' or numbered_split(r['village_gu'], r['tp_name_gu']),
                      'part_inferred': r['part'] != 'true' and numbered_split(r['village_gu'], r['tp_name_gu']),
                      'seat': f"{r['taluka_gu']}:{key[1]}"})
+    override_rows(rows, joins, dps, overrides or [])
     return {'dps': dps, 'annex': annex, 'joins': joins, 'left': left, 'rows': rows,
             'annex1_rows': raw['annex1_rows'], 'grand_total': raw['grand_total']}
 
@@ -335,7 +409,7 @@ def apply_log(rows: list[dict], log: list[dict]) -> None:
             rows[i + 1:i + 1] = extra
     for r in rows:
         r.setdefault('resolved_by', '')
-        r['no_polygon'] = False
+        r.update(no_polygon=False, geometry_from='', log_note='', listed_note='')
         x = by.get(r['id'])
         if not x:
             continue
@@ -343,18 +417,28 @@ def apply_log(rows: list[dict], log: list[dict]) -> None:
         look = f"third look p{x['page']}: read {x['reading_gu']}; {x['note']}"
         r['evidence'] = '; '.join(v for v in (r['evidence'], look) if v)
         r['shared_ok'] = x.get('shared_ok', '') == 'yes'
-        r['no_polygon'] = x.get('geometry', '') == 'none'
-        if x['status'] in ('confirmed', 'probable') and x['decision_code']:
+        geo = x.get('geometry', '') or ''
+        r['no_polygon'] = geo == 'none'
+        # geometry_from=<code>: the row's polygon and its partner's are swapped in the source; draw the partner's
+        r['geometry_from'] = geo.split('=', 1)[1].strip() if geo.startswith('geometry_from=') else ''
+        r['log_note'] = x['note']
+        if x['status'] == LISTED:
+            r['final_code'], r['status'] = '', LISTED
+            r['listed_note'] = 'named in the order, no polygon of its own' + (
+                ' (submerged/depopulated)' if 'submerged/depopulated' in x['note'] else '')
+        elif x['status'] in ('confirmed', 'probable') and x['decision_code']:
             r['final_code'], r['status'] = x['decision_code'], x['status']
         else:
             r['final_code'], r['status'] = '', 'review'
 
 
 def drawn_codes(rows: list[dict], polys: dict) -> list[str]:
-    """A seat's final codes that are drawn: those with a polygon, unless every row carrying the code says its
-    polygon is not to be used (review log geometry=none: the polygon is wrong, e.g. it lies in another district)."""
-    codes = list(dict.fromkeys(r['final_code'] for r in rows if r['final_code']))
-    keep = {r['final_code'] for r in rows if r['final_code'] and not r.get('no_polygon')}
+    """The codes whose polygons draw a seat: each row's final code (or its swap partner's, geometry_from) with a
+    polygon, unless every row carrying it says its polygon is not to be used (review log geometry=none: the
+    polygon is wrong, e.g. it lies in another district)."""
+    draw = evidence.draw_code
+    codes = list(dict.fromkeys(draw(r) for r in rows if r['final_code']))
+    keep = {draw(r) for r in rows if r['final_code'] and not r.get('no_polygon')}
     return [c for c in codes if c in polys and c in keep]
 
 
@@ -490,11 +574,14 @@ VILLAGE_FIELDS = ['id', 'dp_no', 'dp_name_gu', 'dp_name_latin', 'taluka_gu', 'ta
                   'tp_no_main', 'tp_name_gu', 'tp_join', 'village_order_no', 'village_gu', 'village_latin', 'part',
                   'part_inferred', 'ward_range', 'a_code', 'a_name', 'a_score', 'a_method', 'b_code', 'b_name', 'b_score',
                   'b_method', 'b_village_gu', 'b_page', 'c_code', 'c_note', 'final_code', 'final_name', 'status',
-                  'evidence', 'resolved_by', 'no_polygon', 'lgd_code_alt', 'source_error']
+                  'evidence', 'resolved_by', 'no_polygon', 'geometry_from', 'listed_note', 'lgd_code_alt',
+                  'source_error']
 REVIEW_FIELDS = ['id', 'dp_no', 'taluka_latin', 'tp_no', 'tp_name_gu', 'village_gu', 'village_latin', 'b_village_gu',
                  'a_code', 'a_name', 'a_score', 'a_method', 'a_km', 'b_code', 'b_name', 'b_score', 'b_method', 'b_km',
                  'c_note', 'page', 'a_alts', 'pop_note', 'evidence']
-SOURCE_ERROR_FIELDS = ['district', 'row_id', 'lgd_code', 'lgd_name', 'problem']
+SOURCE_ERROR_FIELDS = ['district', 'row_id', 'lgd_code', 'lgd_name', 'problem', 'status', 'swapped_with',
+                       'evidence']
+UPSTREAM_FIELDS = ['district', 'code_a', 'name_a', 'row_a', 'code_b', 'name_b', 'row_b', 'problem', 'evidence']
 LOG_FIELDS = ['district', 'row_id', 'page', 'crop', 'reading_gu', 'decision_code', 'decision_name', 'status',
               'shared_ok', 'note', 'geometry']
 
@@ -597,7 +684,7 @@ def reconcile_district(slug: str, district: str, ctx: dict) -> dict:
     and checks.json; returns the state the draw step needs."""
     data, out = ctx['data'], ctx['out'] / slug
     out.mkdir(parents=True, exist_ok=True)
-    bb = backbone(data / 'pass2' / slug)
+    bb = backbone(data / 'pass2' / slug, load_join_overrides(OVERRIDES, slug))
     rows = bb['rows']
     lgd = lgd_villages(ctx['lgd_list'], district)
     lgd_by = {v['code']: v for v in lgd}
@@ -652,6 +739,8 @@ def reconcile_district(slug: str, district: str, ctx: dict) -> dict:
             code, status, ev = '', 'review', 'pass 2 could not read the name ("?")'
         if r['part_inferred']:
             ev += '; split between seats numbered after the village (inferred, no ward numbers printed)'
+        if r.get('override_note'):
+            ev += f"; joined by join_overrides.csv: {r['override_note']}"
         if r['dp_no'] == '':
             code, status, ev = '', 'review', f'TP seat not joined to a DP seat; {ev}'
         elif r['tp_join'] == 'number_weak' and status == 'confirmed':
@@ -725,6 +814,18 @@ def candidates(rows: list[dict], polys: dict, nb, strays: set) -> dict[str, dict
     return out
 
 
+def alike_codes(rows: list[dict], names_of: dict) -> dict[str, set]:
+    """For each open row: the district's LGD villages of a like name (its matches, the matcher's alike villages,
+    and any village whose name is alike, >= 0.70)."""
+    out = {}
+    for r in rows:
+        if evidence.is_open(r) and r.get('latin'):
+            got = {c for c in (r['a_code'], r['b_code'], *r.get('alt_codes', [])) if c}
+            got |= {c for c, n in names_of.items() if evidence.name_likeness(r['latin'], n) >= WEAK}
+            out[r['id']] = got
+    return out
+
+
 def apply_evidence(slug: str, district: str, bb: dict, rows: list[dict], lgd_by: dict, ctx: dict) -> dict:
     """evidence.py on a district's classified rows: duplicate codes, polygon sanity, population fill and raise.
     Returns what it found, for checks.json (codes and printed figures only)."""
@@ -742,6 +843,7 @@ def apply_evidence(slug: str, district: str, bb: dict, rows: list[dict], lgd_by:
     filled = evidence.fill_by_population(rows, printed, pop, candidates(rows, polys, nb, strays()), names_of)
     flag_shared(rows)
     _clear_review(rows)
+    listed = evidence.list_unpopulated(rows, printed, pop, alike_codes(rows, names_of), nb, polys)
     seats = (evidence.population_seats(rows, printed['tp'], pop, 'tp')
              + evidence.population_seats(rows, printed['dp'], pop, 'dp'))
     raised = evidence.raise_by_population(rows, seats)
@@ -762,6 +864,7 @@ def apply_evidence(slug: str, district: str, bb: dict, rows: list[dict], lgd_by:
     for e in errors:
         e.update(district=slug, lgd_name=names_of.get(e['lgd_code'], ''))
     return {'duplicate_code_moves': moved, 'source_errors': errors, 'population_filled': filled,
+            'listed_no_geometry': listed,
             'population_raised': raised,
             'population_seats': {lv: dict(Counter(s['result'] for s in seats if s['level'] == lv))
                                  for lv in ('tp', 'dp')},
@@ -798,12 +901,14 @@ def district_checks(slug: str, bb: dict, rows: list[dict], lgd: list[dict], ctx:
     pop_by_code = census_by_code(lgd, ctx)
     by_seat = defaultdict(list)
     for r in rows:
-        by_seat[(r['taluka_gu'], r['tp_no'])].append((r['final_code'], r['part']))
+        if r['status'] != LISTED:
+            by_seat[r['seat']].append((r['final_code'], r['part']))
     printed = printed_tp_populations(_read_csv(ctx['data'] / 'pass1' / slug / 'dp_seats.csv'), bb)
-    tps = [{'seat': f'{k[0]}:{k[1]}', 'printed': printed.get(k), 'villages': by_seat[k]} for k in bb['annex']]
+    tps = [{'seat': f'{k[0]}:{k[1]}', 'printed': printed.get(k), 'villages': by_seat[f'{k[0]}:{k[1]}']}
+           for k in bb['annex']]
     dp_v = defaultdict(list)
     for r in rows:
-        if r['dp_no'] != '':
+        if r['dp_no'] != '' and r['status'] != LISTED:
             dp_v[r['dp_no']].append((r['final_code'], r['part']))
     dps = [{'seat': f'DP {n}', 'printed': d['total'], 'villages': dp_v[n]} for n, d in bb['dps'].items()]
     return {
@@ -826,23 +931,26 @@ def seat_geometry(res: dict, polys: dict, islands: set) -> list[dict]:
     for r in res['rows']:
         if r['dp_no'] != '':
             by_dp[r['dp_no']].append(r)
-    owners = defaultdict(set)
+    owners, drawn_by = defaultdict(set), defaultdict(set)      # final codes' seats; drawn polygons' seats
     for r in res['rows']:
         if r['final_code']:
             owners[r['final_code']].add(r['dp_no'])
+            if not r.get('no_polygon'):
+                drawn_by[evidence.draw_code(r)].add(r['dp_no'])
     feats = []
     for no, d in sorted(res['bb']['dps'].items()):
         rs = by_dp.get(no, [])
         codes = list(dict.fromkeys(r['final_code'] for r in rs if r['final_code']))
         drawn = drawn_codes(rs, polys)
         st = Counter(r['status'] for r in rs)
-        fr = fragments(drawn, polys, islands, bridge=[c for c in res['lgd'] if not owners.get(c, set()) - {no}])
+        fr = fragments(drawn, polys, islands, bridge=[c for c in res['lgd'] if not drawn_by.get(c, set()) - {no}])
         shares = any(len(owners[c]) > 1 for c in codes)
         geom = unary_union([polys[c].buffer(TOL).buffer(-TOL) for c in drawn]) if drawn else None
         props = {'dp_no': no, 'dp_name_gu': d['name_gu'], 'dp_name_latin': d['name_latin'],
                  'taluka_gu': d['taluka_gu'], 'taluka_latin': d['taluka_latin'], 'reservation': d['reservation'],
                  'population_2011_printed': d['total'], 'villages_listed': len(rs), 'villages_drawn': len(drawn),
-                 'villages_without_polygon': len(codes) - len(drawn), 'confirmed': st['confirmed'],
+                 'villages_without_polygon': len(codes) - len(drawn),
+                 'villages_listed_no_geometry': st[LISTED], 'confirmed': st['confirmed'],
                  'probable': st['probable'], 'review': st['review'], 'shares_a_village': shares,
                  'parts': fr['parts'], 'stray_villages': ';'.join(','.join(s) for s in fr['stray']),
                  'marked': bool(st['review'] or shares)}
@@ -874,11 +982,12 @@ def draw_district(slug: str, district: str, res: dict, feats: list[dict], ctx: d
 
 
 def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
+    """Atomic CSV write; Census figures in any text are masked (scrub_census)."""
     part = path.with_suffix(path.suffix + '.part')
     with open(part, 'w', newline='', encoding='utf-8') as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore')
         w.writeheader()
-        w.writerows(rows)
+        w.writerows({k: scrub_census(r.get(k, '')) for k in fields} for r in rows)
     part.replace(path)
 
 
@@ -911,7 +1020,8 @@ def summary_row(slug: str, res: dict, feats: list[dict]) -> dict:
             'tp_seats': len(res['bb']['annex']), 'tp_joined': len(res['bb']['joins']),
             'tp_join_by_name': c['tp_join'].get('name', 0), 'villages': len(rows),
             'confirmed': st['confirmed'], 'probable': st['probable'], 'review': st['review'],
-            'third_look_rows': len(third), 'third_look_resolved': sum(r['status'] != 'review' for r in third),
+            'listed_no_geometry': st[LISTED], 'third_look_rows': len(third),
+            'third_look_resolved': sum(r['status'] != 'review' for r in third),
             'shared_unsplit_dp': len(c['village_once_dp']['shared_unsplit']),
             'rural_unassigned': len(c['unassigned']['rural_unassigned']),
             'rural_unassigned_not_candidate': c['unassigned']['rural_unassigned_not_a_review_candidate'],
@@ -927,7 +1037,8 @@ def summary_row(slug: str, res: dict, feats: list[dict]) -> dict:
 
 
 SUMMARY_FIELDS = ['district', 'order', 'dp_seats', 'dp_annexure1', 'tp_seats', 'tp_joined', 'tp_join_by_name',
-                  'villages', 'confirmed', 'probable', 'review', 'third_look_rows', 'third_look_resolved',
+                  'villages', 'confirmed', 'probable', 'review', 'listed_no_geometry', 'third_look_rows',
+                  'third_look_resolved',
                   'shared_unsplit_dp', 'rural_unassigned', 'rural_unassigned_not_candidate', 'tp_pop_compared',
                   'tp_pop_within_2pct', 'dp_pop_compared', 'dp_pop_within_2pct', 'seats_drawn', 'fragmented_seats',
                   'fragmented', 'seats_marked', 'pass3', 'checks_failed', 'ready']
@@ -938,7 +1049,8 @@ def inputs_of(slug: str, ctx: dict) -> list[Path]:
     return [d / 'pass2' / slug / f for f in ('raw_dp.txt', 'dp_seats.csv', 'tp_villages.csv')] + \
         [d / 'pass1' / slug / f for f in ('tp_villages.csv', 'dp_seats.csv')] + \
         [polling_dir(d, slug) / f for f in ('village_seat.csv', 'stations.csv')] + \
-        [Path(__file__)] + [Path(__file__).with_name(f) for f in ('match.py', 'draw.py', 'evidence.py', 'names.py')]
+        [Path(__file__), OVERRIDES] + \
+        [Path(__file__).with_name(f) for f in ('match.py', 'draw.py', 'evidence.py', 'names.py', 'checks.py')]
 
 
 def run(districts: dict[str, str], ctx: dict, max_minutes: float = 60) -> None:
@@ -979,8 +1091,8 @@ def run(districts: dict[str, str], ctx: dict, max_minutes: float = 60) -> None:
         write_csv(out / slug / 'review.csv', review_rows(res, polys), REVIEW_FIELDS)
         write_csv(out / slug / 'source_errors.csv', res['checks']['evidence']['source_errors'], SOURCE_ERROR_FIELDS)
         summary = summary_row(slug, res, feats)
-        (out / slug / 'checks.json').write_text(json.dumps({'summary': summary, **res['checks']},
-                                                           ensure_ascii=False, indent=1, default=sorted))
+        (out / slug / 'checks.json').write_text(scrub_census(json.dumps({'summary': summary, **res['checks']},
+                                                                        ensure_ascii=False, indent=1, default=sorted)))
         draw_district(slug, district, res, feats, ctx)
         prog[slug] = {'digest': key, 'summary': summary, 'seconds': round(time.monotonic() - t, 1),
                       'updated': time.strftime('%Y-%m-%dT%H:%M:%S')}
@@ -992,7 +1104,8 @@ def run(districts: dict[str, str], ctx: dict, max_minutes: float = 60) -> None:
     write_csv(out / 'summary.csv', rows, SUMMARY_FIELDS)
     errors = [e for s in sorted(prog) for e in _read_csv(out / s / 'source_errors.csv')]
     write_csv(out / 'source_errors.csv', errors, SOURCE_ERROR_FIELDS)
-    (out / 'README.md').write_text(readme(rows), encoding='utf-8')
+    write_csv(out / 'upstream_swaps.csv', evidence.upstream_swaps(errors), UPSTREAM_FIELDS)
+    (out / 'README.md').write_text(scrub_census(readme(rows)), encoding='utf-8')
     ctx['log'](f'summary.csv: {len(rows)} districts')
 
 
@@ -1094,14 +1207,17 @@ nothing here is uploaded or published.
   **preliminary** orders (the only versions on the SEC site).
 - Village codes and geometry: LGD / NIC village boundaries via ramSeraph (CC0).
 - Census 2011 PCA (ORGI) village populations: used **only** to check printed seat populations; no Census figure
-  is written to any output (checks.json keeps the printed figure and the percentage difference).
+  is written to any output (checks.json keeps the printed figure and the percentage difference; notes copied
+  from the review log have Census figures masked as `#`).
 
 ## Method
 
 1. Backbone = pass 2 (page images read by agents): DP seat -> TP seats (main table) -> villages as printed
    (Annexure-2). Main-table TP seats are joined to Annexure-2 by **name**, the same number breaking ties (some
    orders number Annexure-2 their own way). Where a taluka's two tables number alike (80% of joins), a leftover
-   pair with the same number and a related name is joined as `number_weak` (rows capped at probable).
+   pair with the same number and a related name is joined as `number_weak` (rows capped at probable). Where the
+   two tables group villages differently, `gujarat_dp/join_overrides.csv` joins Annexure-2 seats (or one printed
+   village) to the main table's seat, with its reason (`tp_join=override`).
 2. Each village row gets an LGD code three ways: (a) pass 2's Gujarati through pass 1's matcher; (b) pass 1's
    own OCR match for the same row, aligned by taluka, village and TP seat name; (c) pass 3, the polling-station
    lists (`polling/<district>/`), used for a district only when it agrees with 80% of the rows (a) and (b) agree
@@ -1123,12 +1239,20 @@ nothing here is uploaded or published.
    DP) population exactly, when its name is alike (`resolved_by=population`; probable and "inferred" below 0.85
    likeness); seats whose printed total equals the Census sum (or within 0.5%) raise their probable whole-village
    rows to confirmed. `review.csv`'s `pop_note` lists the candidates that would close a seat.
+   A printed entry with no LGD village of its own whose TP (or DP) seat closes exactly without it carries no
+   population: it becomes `listed_no_geometry` (kept in the seat's list as "named in the order, no polygon of its
+   own", `listed_note`; adds no geometry; not a review row), unless an unassigned like-named village with no
+   Census population could be it, or a like-named village of another DP seat touches the seat (then review).
+   The review log can list a row the same way (status `listed_no_geometry`, e.g. submerged/depopulated villages).
 5. Third look (`review_log.csv`): review rows' cells are cropped from the page (`bake_gujarat_dp.py review-sheet
    <district>`), read, and the decision logged with its page; applied on the next run (`resolved_by`). Decisions
    resting on a spelling variant, an LGD qualifier or distance say "inferred" and are `probable`. Notes say when
    the crop was not viewed. A hamlet (no LGD polygon of its own) is logged with the village it belongs to and
    `shared_ok=yes`: it adds no geometry. `geometry=none` keeps a row's code but not its polygon (the polygon is
-   wrong, e.g. it lies in another district); the seat is drawn without it (`no_polygon`). A decision of two codes
+   wrong, e.g. it lies in another district); the seat is drawn without it (`no_polygon`).
+   `geometry=geometry_from=<code>` draws the row with its partner's polygon: two LGD polygons swapped in the source
+   (codes right by name and Census, each polygon in the other's seat); listed in `source_errors.csv` as
+   `corrected`, and once per pair in `upstream_swaps.csv` for reporting to the source. A decision of two codes
    (`A;B`) is one printed entry naming two villages: the row takes A and a sibling row (`<id>/2`) B. The log is
    append-only: a later line for the same row supersedes an earlier one.
 6. Checks (`<district>/checks.json`): TP seat in exactly one DP seat; DP count = Annexure-1; no LGD village in
@@ -1144,7 +1268,7 @@ nothing here is uploaded or published.
 ## Counts
 
 {n} districts, {dp} DP seats, {tp} Annexure-2 TP seats ({tpj} joined to a DP seat).
-{v} printed village rows: {c} confirmed, {p} probable, {r} review.
+{v} printed village rows: {c} confirmed, {p} probable, {r} review, {ls} listed without geometry.
 Third look: {tl} rows logged, {tlr} resolved. Fragmented seats: {fr}.
 
 Districts, fewest review rows first ("ready" needs no review row, no fragmented seat and no failed check):
@@ -1156,12 +1280,13 @@ Districts, fewest review rows first ("ready" needs no review row, no fragmented 
 
 
 def readme(rows: list[dict]) -> str:
-    keys = ('dp_seats', 'tp_seats', 'tp_joined', 'villages', 'confirmed', 'probable', 'review', 'third_look_rows',
-            'third_look_resolved', 'fragmented_seats')
-    t = {k: sum(int(r[k]) for r in rows) for k in keys}
+    keys = ('dp_seats', 'tp_seats', 'tp_joined', 'villages', 'confirmed', 'probable', 'review', 'listed_no_geometry',
+            'third_look_rows', 'third_look_resolved', 'fragmented_seats')
+    t = {k: sum(int(r.get(k) or 0) for r in rows) for k in keys}
     order = sorted(rows, key=lambda r: (int(r['review']) / max(int(r['villages']), 1), int(r['fragmented_seats'])))
     table = '\n'.join(f"| {r['district']} | {r['order']} | {r['villages']} | {r['confirmed']} | {r['probable']} | "
                       f"{r['review']} | {r['fragmented_seats']} | {r['checks_failed']} |" for r in order)
     return README.format(n=len(rows), dp=t['dp_seats'], tp=t['tp_seats'], tpj=t['tp_joined'], v=t['villages'],
-                         c=t['confirmed'], p=t['probable'], r=t['review'], tl=t['third_look_rows'],
+                         c=t['confirmed'], p=t['probable'], r=t['review'], ls=t['listed_no_geometry'],
+                         tl=t['third_look_rows'],
                          tlr=t['third_look_resolved'], fr=t['fragmented_seats'], table=table)
