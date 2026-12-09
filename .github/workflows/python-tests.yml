@@ -58,7 +58,7 @@ jobs:
           exit 1
 
       - name: install Python packages
-        run: python3 -m pip install --quiet 'duckdb==1.5.2' boto3 pyarrow pytest fonttools flake8
+        run: python3 -m pip install --quiet 'duckdb==1.5.2' boto3 pyarrow pytest fonttools flake8 shapely
 
       - name: lint
         run: python3 -m flake8 scripts  # config: .flake8
