@@ -160,20 +160,11 @@ describe('/layers names contributing one way: Add a map', () => {
   });
 });
 
-describe('/layers shows what the community added', () => {
-  it('lists the newest community layers above the themes, with an "Add a map" card', () => {
-    const at = layers.indexOf('id="community"');
-    expect(at).toBeLessThan(layers.indexOf('id="catalog-grid"'));
-    const strip = layers.slice(at, layers.indexOf('</section>', at));
-    // the build's community layers (the fixture in npm test, D1 otherwise), each with who and when, then the invitation
-    const items = [...strip.matchAll(/<a class="req-strip__item" href="([^"]+)">.*?<span class="req-strip__by">([^<]*)<\/span><\/a>/g)];
-    expect(items.length).toBeLessThanOrEqual(7);
-    expect(items.at(-1)![1]).toBe('/preview');
-    expect(strip).toContain('<span class="req-strip__name">Add a map</span>');
-    for (const [, href, by] of items.slice(0, -1)) {
-      expect(href).toMatch(/^\/c\/[A-Za-z0-9_-]+$/);
-      expect(by).toMatch(/^Contributed by .+ · [A-Z][a-z]{2} \d{4}$/);
-    }
+describe('/layers opens straight into the themes', () => {
+  it('has no strip of requested or community layers at the top (owner, 2026-12-09: a redesign is coming)', () => {
+    expect(layers).not.toContain('id="requested"');
+    expect(layers).not.toContain('id="community"');
+    expect(layers).not.toContain('req-strip');
   });
 });
 

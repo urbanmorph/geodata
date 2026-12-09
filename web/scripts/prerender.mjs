@@ -31,7 +31,7 @@ import { seoHead, crumbs, HEAD_ICONS } from './seo-head.mjs';
 import { trailOf } from '../../shared/breadcrumbs.mjs';
 import { fetchUsageTotals, usageBlockHtml, homeUsageSuffix } from './usage-totals.mjs';
 import { docsStats, layerTotal } from './docs-stats.mjs';
-import { renderCommunityActions, channelOf, CHANNEL_LABEL, communityStripHtml } from './community-card.mjs';
+import { renderCommunityActions, channelOf, CHANNEL_LABEL } from './community-card.mjs';
 import { expandAliases, buildBodyHaystack } from '../src/search-aliases.mjs';
 import { publicCatalogJson } from './public-catalog.mjs';
 import { availableDownloads } from '../src/format-hints.ts';
@@ -787,7 +787,6 @@ await writeFile(
     LAYER_TOTAL: String(totalLayers),
     THEME_TOTAL: String(sectionCats.length),
     USAGE_BLOCK: usageBlockHtml(siteUse),
-    COMMUNITY_STRIP: communityStripHtml(community),
   }))),
 );
 await writeFile(resolve(WEB, 'public', 'layer-index.json'), JSON.stringify(layerIndex));
