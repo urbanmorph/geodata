@@ -198,13 +198,15 @@ def notes(s: dict) -> str:
 
 
 def catalog_entry(s: dict, blocks: dict) -> dict:
-    """The layer's entry, with the download blocks of the files the upload step published (requested_by is left
-    out: the requester's credit name is not known yet)."""
+    """The layer's entry, with the download blocks of the files the upload step published. It was requested
+    through Take part, and the requester gave no credit name, so the request is anonymous: listed and sorted as a
+    requested layer, credited as plain "Requested"."""
     return {'id': LAYER, 'level': LAYER, 'source': 'SEC Gujarat', 'rows': s['seats'], **blocks, 'licence': LICENCE,
             'attribution': {'primary': {'name': 'State Election Commission, Gujarat', 'url': ORDERS_URL},
                             'publisher': {'name': 'village boundaries: LGD/NIC via ramSeraph/indian_admin_boundaries',
                                           'url': 'https://github.com/ramSeraph/indian_admin_boundaries'}},
-            'category': 'people', 'provenance': 'curated', 'fetched_at': s['fetched_at'], 'notes': notes(s),
+            'category': 'people', 'provenance': 'curated', 'requested_by': {'anonymous': True},
+            'fetched_at': s['fetched_at'], 'notes': notes(s),
             'source_check': {'method': 'manual', 'url': ORDERS_URL,
                              'reason': 'scanned orders read page by page; re-check the SEC pages for final orders '
                                        '(Vadodara and Gandhinagar are preliminary) and new delimitations'},

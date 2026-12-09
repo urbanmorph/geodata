@@ -156,12 +156,13 @@ export interface ApiLayer {
 }
 
 /** The requester's credit: a line, link and logo (an absolute URL to our SVG) only when given. */
-type ApiRequestedBy = { name: string; line?: string; url?: string; logo?: string };
+type ApiRequestedBy = { name: string; line?: string; url?: string; logo?: string } | { anonymous: true };
 
-const credit = (c: { name: string; line: string; url: string; logo: string }): ApiRequestedBy => ({
-  name: c.name, ...(c.line ? { line: c.line } : {}), ...(c.url ? { url: c.url } : {}),
-  ...(c.logo ? { logo: `${SITE_ORIGIN}${c.logo}` } : {}),
-});
+const credit = (c: { name: string; line: string; url: string; logo: string; anonymous?: boolean }): ApiRequestedBy =>
+  c.anonymous ? { anonymous: true } : {
+    name: c.name, ...(c.line ? { line: c.line } : {}), ...(c.url ? { url: c.url } : {}),
+    ...(c.logo ? { logo: `${SITE_ORIGIN}${c.logo}` } : {}),
+  };
 
 function requestedFields(layer: CatalogLayer): Pick<ApiLayer, 'requested_by' | 'supported_by'> {
   const r = requestedBy(layer);

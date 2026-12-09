@@ -149,7 +149,7 @@ def test_catalog_entry_credits_the_commission_and_lgd_and_names_no_requester(tmp
     assert 'State Election Commission' in e['attribution']['primary']['name']
     assert 'ramSeraph' in e['attribution']['publisher']['name']
     assert e['category'] == 'people' and e['source_check']['method'] == 'manual' and e['refresh']['class']
-    assert 'requested_by' not in e
+    assert e['requested_by'] == {'anonymous': True}     # a request through Take part, no credit name given
     assert e['notes'] == layer.notes(s) and e['fetched_at'] == '2026-12-09T00:00:00+00:00'
     assert '—' not in json.dumps(e, ensure_ascii=False)
 

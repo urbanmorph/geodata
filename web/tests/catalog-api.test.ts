@@ -245,3 +245,12 @@ describe('non-commercial layers in the API', () => {
     expect(ncFields(SAMPLE_CATALOG.layers[0])).toEqual({});
   });
 });
+
+describe('a request whose requester gave no name', () => {
+  it('reports requested_by as { anonymous: true }, never an empty name', () => {
+    const layer = { ...SAMPLE_CATALOG.layers[0], requested_by: { anonymous: true } } as typeof SAMPLE_CATALOG.layers[0];
+    expect(toApiLayer(layer, SAMPLE_CATALOG).requested_by).toEqual({ anonymous: true });
+    const named = { ...SAMPLE_CATALOG.layers[0], requested_by: { name: 'A' } } as typeof SAMPLE_CATALOG.layers[0];
+    expect(toApiLayer(named, SAMPLE_CATALOG).requested_by).toEqual({ name: 'A' });
+  });
+});
