@@ -19,8 +19,6 @@ const input = document.getElementById('catalog-search') as HTMLInputElement | nu
 const grid = document.getElementById('catalog-grid');
 const empty = document.getElementById('catalog-empty');
 const meta = document.getElementById('search-meta');
-// The requested layers and the community's newest open the page: a starting point that a search hides.
-const strips = Array.from(document.querySelectorAll<HTMLElement>('#requested, #community'));
 // Each row's download links load when it opens (layer-downloads.ts).
 if (grid) wireLazyDownloads(grid);
 // The theme chips scroll sideways on phones: fade the right edge until the end is in view.
@@ -131,7 +129,6 @@ if (input && grid) {
       if (realm) perSection.set(realm, (perSection.get(realm) ?? 0) + (perSection.get(sec) ?? 0));
     }
     for (const realm of realms) realm.hidden = !perSection.get(realm);
-    for (const s of strips) s.hidden = !!query;
     showCounts(result ? perSection : null);
     showEmpty(result && result.totalMatches === 0 ? query : null);
     if (meta) meta.textContent = result ? matchLine(result.totalLayers, query) : '';

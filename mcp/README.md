@@ -7,7 +7,9 @@ Ask questions about India's geo data in natural language. This MCP server connec
 
 ## Install
 
-No install needed for the ten read tools: they also run hosted at `https://bharatlas.com/mcp` (Streamable HTTP, read-only), e.g. `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`, and the hosted server also has `layer_feedback`. Install this package for all 20 tools, including collect authoring.
+**Where it works:** any MCP-capable assistant. The hosted server, `https://bharatlas.com/mcp` (Streamable HTTP, no key), is listed in Claude's connector directory; in ChatGPT, add it as a custom connector in developer mode (the ChatGPT plugin is in review); in Claude Code, install the plugin with `/plugin marketplace add urbanmorph/geodata`, then `/plugin install bharatlas@bharatlas`. This package is also in the MCP Registry as `io.github.sathya-sankaran/bharatlas-mcp`.
+
+No install needed for the ten read tools: they also run hosted at `https://bharatlas.com/mcp`, e.g. `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`. The hosted server has 11 tools: the ten read tools plus `layer_feedback`. It reads, and sends only the feedback the user asks for. Install this package for all 20 tools: the same 11, plus 9 collect tools that edit and publish collect maps you hold a link to.
 
 Add to your MCP client config:
 
@@ -37,13 +39,13 @@ Add to your MCP client config:
 | Tool | What it does |
 |------|-------------|
 | **list_layers** | Discover layers by category, realm (below, ground, air), level, source, or text search |
-| **get_layer_schema** | Column names, types and values: every value of a column with at most 20, the count of distinct values, and up to 50 values with their row counts. Call before querying. |
+| **get_layer_schema** | Column names, types and values: every value of a column with at most 20, the count of distinct values, and up to 50 values with their row counts. Call before querying. Also takes a layer's table id (`<layer>.<table>`, e.g. `gujarat_dp_seats_2026.villages`), as does `query_layer`. |
 | **query_layer** | Select any column; filter (exact, case-insensitive) and group_by on flat columns, with per-group sums of numeric columns. Runtime parquet reads. |
 | **locate** | Point-in-polygon: what state, district, ward, zone is this point in? |
 | **nearby** | Find features within a radius. Works for points, polygons, and lines: lines and polygons are measured to the nearest part of their shape. |
 | **get_layer_detail** | Download URLs for the formats a layer has (parquet and pmtiles always; geojson, kml and shapefile for most), its attribution, licence and dated versions to cite |
 | **list_categories** | Browse themes with layer counts |
-| **list_submissions** | Community-contributed layers under open licenses |
+| **list_submissions** | Community-contributed layers under open licences |
 | **layer_feedback** | Hosted server and this package (1.9.0). The user's own feedback on a layer: useful, or a problem with an optional point. The assistant may ask once after answering from a layer, and sends only what the user says |
 
 ### Point profiles
@@ -58,6 +60,22 @@ Both take `sections` and `layers` (arrays, or comma-separated strings) to read o
 Each part of the answer names its source, licence, scale and year (or "not dated by the source", with the date bharatlas fetched it), and says `found`, `none_within_radius` or `not_covered` (the layer does not reach the point). Non-commercial layers carry `non_commercial: true` and their licence notice; `open_only: true` leaves them out. Both answers carry a disclaimer: screening information, not for site, engineering or legal decisions. `BHARATLAS_POINT_PROFILES=off` hides both tools.
 
 List arguments (`select` and `sum` on `query_layer`, `layers` on `locate`) take an array of strings or one comma-separated string: `["dtname", "dist_lgd"]` or `"dtname,dist_lgd"`. `where` takes an object, `{"stname": "KERALA", "type": "PHC"}`, or a string, `"stname=KERALA, type=PHC"`. An argument of the wrong shape, or a column the layer does not have, comes back as an error that names it (with the layer's columns), so the model can correct itself.
+
+### Collect (this package only)
+
+Nine tools for [collect.bharatlas.com](https://collect.bharatlas.com) maps. Each works on a map you hold a share link to; the token in the link sets what it may do (admin, collect or view).
+
+| Tool | What it does |
+|------|-------------|
+| **register_map** | Register a collect map from its share link, so the tools below can act on it |
+| **list_my_maps** | The maps you have registered here, each with its scope |
+| **get_map** | A map's details and record counts, and a link to open it |
+| **get_records** | A map's records as GeoJSON (admin can also read pending and rejected ones) |
+| **moderate_record** | Approve or reject one pending point (admin link) |
+| **import_points** | Bulk-import points you already hold, with a named source and rights confirmed (admin link) |
+| **edit_map** | Change a map's name, description, purpose, category, data year or basemap (admin link) |
+| **publish** | Submit a map's approved points to bharatlas for review as a community layer (admin link) |
+| **create_map** | Create a map programmatically (needs `COLLECT_API_KEY`; maps made online need no key) |
 
 ## What you can ask
 

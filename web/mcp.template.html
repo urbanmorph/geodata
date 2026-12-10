@@ -26,14 +26,19 @@
 
     <main id="main" class="sheet">
       <h1 class="page-title">MCP Server <span class="badge badge--stable">v1</span></h1>
-      <p>Ask questions about India's geo data in natural language. The bharatlas MCP server connects LLMs (Claude, GPT, Gemini, Cursor, etc.) to curated geo layers plus community submissions.</p>
+      <p>Ask questions about India's geo data in natural language. The bharatlas MCP server connects AI assistants (Claude, ChatGPT, Cursor, VS Code or any MCP client) to curated geo layers plus community submissions.</p>
 
       <h2>Install</h2>
-      <p>Works with any LLM client that supports MCP: Claude, GPT, Gemini, Llama, Mistral, or local models via Cursor, Continue, Cline, Windsurf, etc.</p>
+      <p>Works with any MCP-capable assistant: Claude, ChatGPT, Cursor, VS Code or any MCP client, including local models through Continue, Cline or Windsurf.</p>
 
       <div class="note install-box">
         <h3>Connect by URL (nothing to install)</h3>
-        <p>The read tools run at <code>https://bharatlas.com/mcp</code> (Streamable HTTP, no key). Add it as a custom connector in Claude.ai or ChatGPT, or from a terminal:</p>
+        <p>The hosted server runs at <code>https://bharatlas.com/mcp</code> (Streamable HTTP, no key), with 11 tools: the ten read tools and <code>layer_feedback</code>. It reads, and sends only the feedback the user asks for.</p>
+        <ul>
+          <li><strong>Claude:</strong> it is listed in Claude's connector directory; or add the URL as a custom connector.</li>
+          <li><strong>ChatGPT:</strong> add the URL as a custom connector in developer mode. The ChatGPT plugin is in review.</li>
+          <li><strong>Claude Code:</strong> install the plugin (below), or add the URL from a terminal.</li>
+        </ul>
         <pre><code># Claude Code
 claude mcp add --transport http bharatlas https://bharatlas.com/mcp
 
@@ -47,7 +52,7 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
 
       <div class="note install-box">
         <h3>Install the package (adds map authoring)</h3>
-        <p>The npm package has the same query tools plus the <a href="#collect">collect</a> authoring tools, which keep your share links on your own machine. Add this to your MCP client's config:</p>
+        <p>The npm package <code>bharatlas-mcp</code> has 20 tools: the same 11, plus 9 <a href="#collect">collect</a> tools that edit and publish collect maps you hold a link to, keeping your share links on your own machine. It is also in the MCP Registry as <code>io.github.sathya-sankaran/bharatlas-mcp</code>. Add this to your MCP client's config:</p>
         <pre><code>{
   "mcpServers": {
     "bharatlas": {
@@ -56,6 +61,13 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
     }
   }
 }</code></pre>
+      </div>
+
+      <div class="note install-box">
+        <h3>Claude Code plugin</h3>
+        <p>The plugin brings the package and a skill that knows the workflows:</p>
+        <pre><code>/plugin marketplace add urbanmorph/geodata
+/plugin install bharatlas@bharatlas</code></pre>
       </div>
 
       <div class="note install-box">
@@ -84,22 +96,22 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
 
       <h2>Read tools</h2>
       <ul>
-        <li><strong>list_layers</strong> -- discover layers by theme, level, source, or text search</li>
-        <li><strong>get_layer_schema</strong> -- column names, types, distinct values (call before querying)</li>
-        <li><strong>query_layer</strong> -- filter, select, group by any column (with per-group sums of numeric columns, e.g. block areas rolled up to districts); results include <code>_lat</code>/<code>_lng</code> for spatial layers</li>
-        <li><strong>locate</strong> -- point-in-polygon across all admin layers + zones at once</li>
-        <li><strong>nearby</strong> -- find features within a radius (works for points, polygons, and lines)</li>
-        <li><strong>get_layer_detail</strong> -- download URLs for the formats the layer has (parquet and pmtiles always; geojson, kml and shapefile for most)</li>
-        <li><strong>list_categories</strong> -- browse themes, with layer counts</li>
-        <li><strong>list_submissions</strong> -- community-contributed layers under open licenses</li>
+        <li><strong>list_layers</strong>: discover layers by theme, level, source, or text search</li>
+        <li><strong>get_layer_schema</strong>: column names, types, distinct values (call before querying)</li>
+        <li><strong>query_layer</strong>: filter, select, group by any column (with per-group sums of numeric columns, e.g. block areas rolled up to districts); results include <code>_lat</code>/<code>_lng</code> for spatial layers</li>
+        <li><strong>locate</strong>: point-in-polygon across all admin layers + zones at once</li>
+        <li><strong>nearby</strong>: find features within a radius (works for points, polygons, and lines)</li>
+        <li><strong>get_layer_detail</strong>: download URLs for the formats the layer has (parquet and pmtiles always; geojson, kml and shapefile for most)</li>
+        <li><strong>list_categories</strong>: browse themes, with layer counts</li>
+        <li><strong>list_submissions</strong>: community-contributed layers under open licences</li>
 <!-- point-profiles -->
-        <li><strong>ground_at</strong> -- what is below a point, in one call: seismic zone, faults, rock, aquifer, groundwater, soil, subsidence</li>
-        <li><strong>surface_at</strong> -- what is on the ground at a point, in one call: place, land, water, hazards, protected areas, access, services</li>
+        <li><strong>ground_at</strong>: what is below a point, in one call: seismic zone, faults, rock, aquifer, groundwater, soil, subsidence</li>
+        <li><strong>surface_at</strong>: what is on the ground at a point, in one call: place, land, water, hazards, protected areas, access, services</li>
 <!-- /point-profiles -->
       </ul>
       <h2>Feedback</h2>
       <ul>
-        <li><strong>layer_feedback</strong> -- the user's own feedback on a layer: useful, or a problem with an optional point. The assistant may ask once after answering from a layer and sends only what the user says, in their words. It reaches the same queue as the Report a problem form on each map.</li>
+        <li><strong>layer_feedback</strong>: the user's own feedback on a layer: useful, or a problem with an optional point. The assistant may ask once after answering from a layer and sends only what the user says, in their words. It reaches the same queue as the Report a problem form on each map.</li>
       </ul>
 
       <h2 id="collect">Author your own maps (collect)</h2>
@@ -121,7 +133,7 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
       <p style="font-size:var(--fs-sm);color:var(--muted)">Authoring tools: register_map, list_my_maps, get_map, get_records, edit_map, moderate_record, import_points, publish (plus optional create_map). It is deliberately not a bulk-contribution surface: human field contributors are the source, and published maps show up here via <code>list_submissions</code> once a maintainer approves them.</p>
 
       <h2>How it works</h2>
-      <p>Both the hosted server and the npm package are thin wrappers over the <a href="/docs">bharatlas REST API</a>, sharing one set of tool definitions. It translates LLM tool calls into API requests and returns structured JSON. No API key needed. Everything is read-only. Open data, credited to its source. A few layers are for non-commercial use only and say so.</p>
+      <p>Both the hosted server and the npm package are thin wrappers over the <a href="/docs">bharatlas REST API</a>, sharing one set of tool definitions. It translates LLM tool calls into API requests and returns structured JSON. No API key needed. The read tools only read; <code>layer_feedback</code> sends only the feedback the user asks for; the collect tools (npm package only) edit and publish collect maps you hold a link to. Open data, credited to its source. A few layers are for non-commercial use only and say so.</p>
       <p>The server sends instructions to the LLM at connection time that teach it:</p>
       <ul>
         <li>Schema-first pattern (check column names before querying)</li>
