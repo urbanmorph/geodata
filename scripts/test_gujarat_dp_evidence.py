@@ -231,6 +231,13 @@ def test_a_village_part_printed_in_another_seat_and_kept_undrawn_is_not_a_source
     assert ev.polygon_sanity(rows, polys, {'1': 'K', '2': 'K'}, 'K', ev.Neighbours(polys)) == []
 
 
+def test_a_village_printed_in_two_orders_kept_undrawn_here_is_not_a_source_error():
+    # Sabarkantha prints Lokhan, which LGD files under Aravalli and Aravalli's order also prints: drawn there only
+    polys = {'1': box(72.0, 21.0, 72.05, 21.05), '2': box(73.0, 22.0, 73.05, 22.05)}
+    rows = [row('a', '1'), row('b', '2', resolved_by='third_look', no_polygon=True, shared_ok=True)]
+    assert ev.polygon_sanity(rows, polys, {'1': 'K', '2': 'A'}, 'K', ev.Neighbours(polys)) == []
+
+
 # ---------------------------------------------------------------- swapped polygons (geometry_from)
 
 def test_a_swapped_pair_is_drawn_and_checked_with_each_others_polygon():
