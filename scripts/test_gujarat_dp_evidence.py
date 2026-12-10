@@ -99,6 +99,12 @@ def test_a_row_the_population_chose_is_not_raised_by_the_same_figure():
     assert ev.raise_by_population(rows, ev.population_seats(rows, {'T:1': 1300}, POP, 'tp')) == 0
 
 
+def test_a_row_the_owner_ruled_probable_stays_probable():
+    rows = [row('a', '1'), row('b', '5', status='probable', resolved_by='third_look', owner_probable=True)]
+    assert ev.raise_by_population(rows, ev.population_seats(rows, {'T:1': 1300}, POP, 'tp')) == 0
+    assert rows[1]['status'] == 'probable'
+
+
 def test_closing_notes_list_every_candidate_that_would_close_a_seat_for_the_third_look():
     rows = [row('a', '1'), row('b', '', status='review', latin='kotda')]
     cands = {'b': {'3': 'stray touching the seat', '7': 'a'}}

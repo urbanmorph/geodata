@@ -132,7 +132,7 @@ def population_seats(rows: list[dict], printed: dict, pop: dict, level: str) -> 
 
 def raise_by_population(rows: list[dict], seats: list[dict]) -> int:
     """Probable whole-village rows of seats whose printed total closes become confirmed (a hamlet logged on its
-    village, shared_ok, stays as it is). Returns how many were raised."""
+    village, shared_ok, or a row the owner ruled probable, stays as it is). Returns how many were raised."""
     by_id = {r['id']: r for r in rows}
     n = 0
     for s in seats:
@@ -143,7 +143,7 @@ def raise_by_population(rows: list[dict], seats: list[dict]) -> int:
             r = by_id[i]
             # a row the population itself chose (fill_by_population) is not raised by the same figure
             if (r['status'] == 'probable' and not r['part'] and not r.get('shared_ok')
-                    and r['resolved_by'] != 'population'):
+                    and r['resolved_by'] != 'population' and not r.get('owner_probable')):
                 r['status'] = 'confirmed'
                 r['evidence'] = '; '.join(x for x in (r['evidence'], f"population: {s['level'].upper()} seat "
                                                       f"{s['seat']} printed total equals the Census 2011 sum of its "
