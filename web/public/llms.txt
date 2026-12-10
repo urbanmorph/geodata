@@ -8,7 +8,7 @@ bharatlas is an atlas, REST API, and MCP server for India's geospatial data. Ope
 
 Hosted (no install, no key, 11 tools: the 10 read tools and layer_feedback; it reads, and sends only the feedback the user asks for): https://bharatlas.com/mcp (Streamable HTTP). Claude Code: `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`
 
-Where it works: any MCP-capable assistant. The hosted server is listed in Claude's connector directory; in ChatGPT, add it as a custom connector in developer mode; in Claude Code, install the plugin: `/plugin marketplace add urbanmorph/geodata`, then `/plugin install bharatlas@bharatlas`. The npm package is also in the MCP Registry as io.github.sathya-sankaran/bharatlas-mcp.
+Where it works: any MCP-capable assistant. Find bharatlas in Claude's connector directory; install bharatlas from ChatGPT's plugin directory: https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393; in any other MCP client, add https://bharatlas.com/mcp as a custom connector (no key); in Claude Code, install the plugin: `/plugin marketplace add urbanmorph/geodata`, then `/plugin install bharatlas@bharatlas`. The npm package is also in the MCP Registry as io.github.sathya-sankaran/bharatlas-mcp.
 
 Install (all 20 tools, including collect authoring): `npx bharatlas-mcp@latest`
 

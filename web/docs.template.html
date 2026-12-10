@@ -75,7 +75,7 @@ seismic zone  Zone II</code></pre>
         </div>
         <div class="card">
           <h3>MCP server</h3>
-          <p>For any MCP-capable assistant. The hosted server reads layers with no key or install: it is in Claude's connector directory, a custom connector in ChatGPT's developer mode, and a Claude Code plugin. The npm package adds collect maps. <a href="/mcp">Set it up</a>.</p>
+          <p>For any MCP-capable assistant. The hosted server reads layers with no key or install: it is in Claude's connector directory, in <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393">ChatGPT's plugin directory</a>, a custom connector in any other MCP client, and a Claude Code plugin. The npm package adds collect maps. <a href="/mcp">Set it up</a>.</p>
           <p><code>https://bharatlas.com/mcp</code></p>
         </div>
         <div class="card">
@@ -113,7 +113,7 @@ layer = requests.get("https://bharatlas.com/api/v1/layers/lgd_blocks").json()["d
 url = layer["downloads"]["parquet"]["url"]          # all of India in one file
 duckdb.sql(f"SELECT block_name, block_lgd FROM '{url}' WHERE dist_lgd = 525").show()</code></pre>
       <h3>An AI assistant</h3>
-      <p>Connect the hosted server, <code>https://bharatlas.com/mcp</code> (no key, no install): pick bharatlas in Claude's connector directory, add the URL as a custom connector in ChatGPT's developer mode, or in Claude Code install the plugin or add the URL.</p>
+      <p>Connect the hosted server, <code>https://bharatlas.com/mcp</code> (no key, no install): find bharatlas in Claude's connector directory, install it from <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393">ChatGPT's plugin directory</a>, add the URL as a custom connector in any other MCP client, or in Claude Code install the plugin or add the URL.</p>
       <pre><code># Claude Code: the plugin
 /plugin marketplace add urbanmorph/geodata
 /plugin install bharatlas@bharatlas
@@ -527,7 +527,7 @@ curl -X POST https://collect.bharatlas.com/api/collect/v1/collections/ID/publish
 
 <!-- DOCS_FAQ_HTML -->
       <h2>For LLMs</h2>
-      <p>Use the <a href="/mcp">bharatlas MCP server</a> to connect Claude, ChatGPT, Cursor, VS Code or any MCP client directly to this API: the hosted server at <code>https://bharatlas.com/mcp</code> (in Claude's connector directory, a custom connector in ChatGPT's developer mode, or the Claude Code plugin), or the npm package (<code>npx bharatlas-mcp@latest</code>). Its tools come with built-in instructions: read tools (schema-first querying, spatial joins, multi-source awareness<!-- point-profiles -->, and point lookups: what is below and on the ground at a point<!-- /point-profiles -->), plus <code>layer_feedback</code>, plus 9 for collect (npm package only).</p>
+      <p>Use the <a href="/mcp">bharatlas MCP server</a> to connect Claude, ChatGPT, Cursor, VS Code or any MCP client directly to this API: the hosted server at <code>https://bharatlas.com/mcp</code> (in Claude's connector directory, in <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393">ChatGPT's plugin directory</a>, a custom connector in any other MCP client, or the Claude Code plugin), or the npm package (<code>npx bharatlas-mcp@latest</code>). Its tools come with built-in instructions: read tools (schema-first querying, spatial joins, multi-source awareness<!-- point-profiles -->, and point lookups: what is below and on the ground at a point<!-- /point-profiles -->), plus <code>layer_feedback</code>, plus 9 for collect (npm package only).</p>
       <p class="back-to-top"><a href="#contents">Back to contents</a></p>
     </main>
 

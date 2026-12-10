@@ -1088,7 +1088,7 @@ const DOCS_FAQ = [
   },
   {
     q: 'How do I connect an LLM to the bharatlas API?',
-    a: 'Use the bharatlas MCP server. The hosted server, https://bharatlas.com/mcp (Streamable HTTP, no key), is listed in Claude\'s connector directory; in ChatGPT, add it as a custom connector in developer mode; in Claude Code, install the plugin (/plugin marketplace add urbanmorph/geodata, then /plugin install bharatlas@bharatlas). For collect authoring too, add the npm package (npx -y bharatlas-mcp@latest) to any MCP client. It works with any MCP-capable assistant: schema-first querying, spatial joins and, with a collect share link, authoring your own maps.',
+    a: 'Use the bharatlas MCP server. The hosted server, https://bharatlas.com/mcp (Streamable HTTP, no key), is in Claude\'s connector directory; install bharatlas from ChatGPT\'s plugin directory (https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393); in any other MCP client, add the URL as a custom connector (no key); in Claude Code, install the plugin (/plugin marketplace add urbanmorph/geodata, then /plugin install bharatlas@bharatlas). For collect authoring too, add the npm package (npx -y bharatlas-mcp@latest) to any MCP client. It works with any MCP-capable assistant: schema-first querying, spatial joins and, with a collect share link, authoring your own maps.',
   },
   {
     q: 'How do I collect map data from the field with a shared form?',

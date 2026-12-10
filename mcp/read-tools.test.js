@@ -370,8 +370,8 @@ test("get_layer_schema and query_layer take a table id; a dotted path is refused
   }
 });
 
-// The ChatGPT app is in review: a change to any tool's text or schema, or to the shared instructions,
-// triggers a rescan. This hash is of the text as published before tables were added (fc471e9); change
+// The ChatGPT plugin was reviewed and published with this text: a change to any tool's text or schema,
+// or to the shared instructions, triggers a rescan. This hash is of the text as published before tables were added (fc471e9); change
 // it only on purpose, for a release that is meant to change what the tools say.
 test("the tools' descriptions, schemas and the shared instructions are unchanged", async () => {
   const { createHash } = await import("node:crypto");
