@@ -7,7 +7,7 @@ Ask questions about India's geo data in natural language. This MCP server connec
 
 ## Install
 
-**Where it works:** any MCP-capable assistant. The hosted server, `https://bharatlas.com/mcp` (Streamable HTTP, no key), is listed in Claude's connector directory; in ChatGPT, add it as a custom connector in developer mode (the ChatGPT plugin is in review); in Claude Code, install the plugin with `/plugin marketplace add urbanmorph/geodata`, then `/plugin install bharatlas@bharatlas`. This package is also in the MCP Registry as `io.github.sathya-sankaran/bharatlas-mcp`.
+**Where it works:** any MCP-capable assistant. The hosted server, `https://bharatlas.com/mcp` (Streamable HTTP, no key), is in Claude's connector directory; install bharatlas from [ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393); in any other MCP client, add the URL as a custom connector (no key); in Claude Code, install the plugin with `/plugin marketplace add urbanmorph/geodata`, then `/plugin install bharatlas@bharatlas`. This package is also in the MCP Registry as `io.github.sathya-sankaran/bharatlas-mcp`.
 
 No install needed for the ten read tools: they also run hosted at `https://bharatlas.com/mcp`, e.g. `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`. The hosted server has 11 tools: the ten read tools plus `layer_feedback`. It reads, and sends only the feedback the user asks for. Install this package for all 20 tools: the same 11, plus 9 collect tools that edit and publish collect maps you hold a link to.
 
