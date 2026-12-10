@@ -130,7 +130,7 @@ describe('the page', () => {
 
   it('heads with the title and lede, in the page type scale', () => {
     expect(t).toContain('<h1 class="page-title">Take part in India’s open atlas</h1>');
-    expect(t).toContain('Everything on bharatlas is open to everyone. Add a map you have, ask for one you need, or help keep the layers current.');
+    expect(t).toContain('Everything on bharatlas is open to everyone. Add a map you have, ask for one you need, or support the layers you rely on.');
   });
 
   it('has four cards: Add a map is a link to /preview with a file picker; the rest are pressed buttons', () => {

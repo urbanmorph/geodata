@@ -48,7 +48,7 @@ describe('an organisation credit: link and logo, both optional', () => {
 
   it('links the name as a paid link and shows the logo on the About panel', () => {
     const html = requestedByAboutHtml(altmo);
-    expect(html).toContain('at the request of <span class="about-panel__req-name"><a href="https://www.altmo.app" target="_blank" rel="sponsored noopener">Altmo</a></span>');
+    expect(html).toContain('at the request of <span class="about-panel__req-name"><a href="https://www.altmo.app" target="_blank" rel="noopener">Altmo</a></span>');
     // the name is already in the text, so the logo is decorative and not a second link to the same place
     expect(html).toMatch(/<img class="about-panel__req-logo" src="\/requesters\/altmo.svg" alt="" [^>]*>/);
     expect(html.match(/href="https:\/\/www.altmo.app"/g)).toHaveLength(1);

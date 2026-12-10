@@ -138,7 +138,7 @@
     <p>Everything here is open to everyone. You can help keep it that way:</p>
     <ul class="pairs">
       <li><span class="k">Add a map</span> <span>Upload a file under an open licence. It's reviewed, then published with your name on it.</span></li>
-      <li><span class="k">Request a layer</span> <span>Tell us what you need and where. It's free: we check that an open source exists, build the layer, keep it current and publish it for everyone, with "Requested by" and your name on it.</span></li>
+      <li><span class="k">Request a layer</span> <span>Tell us what you need and where. It's free: we check that an open source exists, build the layer, keep it current and publish it for everyone. The credit is yours to choose and required: "Requested by" your name, organisation or handle, or "Requested anonymously".</span></li>
       <li><span class="k">Support layers</span> <span>An experiment: support the layers you rely on, from Rs 1,000 a year each, or more if they are worth more to you; any number of people can support the same layer, and each supporter is shown as "Supported by" for a year. Support never changes a layer's data or licence.</span></li>
       <li><span class="k">Grants</span> <span>Organisations can fund maintainership, new development or a whole sector's layers through grants and partnerships.</span></li>
       <li><span class="k">Feedback</span> <span>Every layer's map page has <strong>Useful</strong> and <strong>Report a problem</strong> (with an optional pin on the map), and after a download we ask once whether it was useful. Users, not bharatlas, judge the layers.</span></li>
@@ -165,6 +165,7 @@
     <h2 id="api">API and MCP</h2>
     <ul class="leads">
       <li><strong>No key, no account.</strong> Read endpoints allow 120 requests a minute per IP; locating a point<!-- point-profiles -->, <code>/ground</code> and <code>/surface</code><!-- /point-profiles --> 60 a minute; submissions 5 an hour and 20 a day. Over a limit you get <code>429</code> with a <code>retry-after</code> header. For bulk work, download the layer. See <a href="/docs#limits">Limits and promises</a>.</li>
+      <li><strong>Any AI assistant.</strong> The hosted MCP server, <code>https://bharatlas.com/mcp</code>, works with any MCP-capable assistant and needs no key: it is listed in Claude's connector directory, adds to ChatGPT as a custom connector in developer mode, and installs in Claude Code as a plugin. The npm package <code>bharatlas-mcp</code> adds collect maps. See <a href="/mcp">MCP server</a>.</li>
       <li><strong>The MCP server is hosted.</strong> Add <code>https://bharatlas.com/mcp</code> as a connector in Claude or ChatGPT, nothing to install. The npm package (<code>npx bharatlas-mcp@latest</code>) has the same tools plus authoring for collect maps. See <a href="/mcp">MCP server</a>.</li>
     </ul>
     </section>
@@ -188,7 +189,7 @@
     <ul class="leads">
       <li><strong>Curated layers reflect the upstream source at fetch time.</strong> See the Updated date on each layer. Upstream sources change; bharatlas can lag.</li>
       <li><strong>Community layers are reviewed by a curator before they appear.</strong> Licence, format and basic geometry validity are checked automatically, and a curator approves each submission before it goes live; accuracy and authorship are not independently verified. Check the source link on each layer before relying on community data.</li>
-      <li><strong>Boundaries and place names render exactly as the upstream source publishes them.</strong> bharatlas does not edit, correct or editorialize. Where you disagree with a depiction (including for J&amp;K, the Line of Actual Control or any disputed territory), raise it with the source; where another source maps the same boundary, you can compare the two. See <a href="/terms#liability">Limitation of liability</a> for the warranty disclaimer, damages cap and full terms.</li>
+      <li><strong>Boundaries and place names render exactly as the upstream source publishes them.</strong> bharatlas does not edit, correct or editorialize. Where you disagree with a depiction (including for J&amp;K, the Line of Actual Control or any disputed territory), raise it with the source; where another source maps the same boundary, you can compare the two. Derived layers, which bharatlas builds from named sources (such as Gujarat District Panchayat seats), say so in their notes, with every change made. See <a href="/terms#liability">Limitation of liability</a> for the warranty disclaimer, damages cap and full terms.</li>
     </ul>
 
     </section>
@@ -225,7 +226,7 @@
       <a href="https://github.com/urbanmorph/geodata/blob/main/PDGI.md">scorecard</a> says how each
       principle is met and where it still falls short.
     </p>
-    <p class="about-updated">Last updated <time datetime="2026-12-05">5 December 2026</time>. Newest layer data: <!-- ABOUT_UPDATED -->.</p>
+    <p class="about-updated">Last updated <time datetime="2026-12-10">10 December 2026</time>. Newest layer data: <!-- ABOUT_UPDATED -->.</p>
     </section>
     </main>
     <div class="attr-block" style="margin-top:var(--sp-5);color:var(--muted);font-size:var(--fs-xs);line-height:1.6">

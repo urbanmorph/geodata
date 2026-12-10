@@ -17,7 +17,8 @@ export interface ColumnSchema {
   name: string;
   type: string;
   distinct_values?: unknown[];
-  /** Baked answers only (lib/baked-schema.ts): distinct values in the whole file. */
+  /** Distinct values in the whole file: baked answers (lib/baked-schema.ts) and
+   *  files read whole (SCHEMA_FULL_READ_ROWS). */
   distinct_count?: number;
   /** Baked answers only: the most common values and their row counts, for a
    *  column with more than MAX_DISTINCT_SAMPLE values (up to 50 of them). */
@@ -197,7 +198,12 @@ export function sampleSpans(metadata: FileMetaData): Array<{ start: number; end:
   return [...picks].map((i) => ({ start: spans[i].start, end: Math.min(spans[i].end, spans[i].start + SAMPLE_ROWS_PER_GROUP) }));
 }
 
-export async function getSchema(file: AsyncBuffer): Promise<LayerSchema> {
+/** Files of at most this many rows are read whole for /schema: every value of
+ *  each flat column, one column at a time. A layer's table (12,028 villages)
+ *  had no baked stats, and its sample listed one district of 23. */
+export const SCHEMA_FULL_READ_ROWS = 20_000;
+
+export async function getSchema(file: AsyncBuffer, opts: { fullReadRows?: number } = {}): Promise<LayerSchema> {
   const metadata = await cachedMetadata(file);
   const rowCount = metadata.row_groups.reduce((s, rg) => s + Number(rg.num_rows), 0);
 
@@ -207,26 +213,39 @@ export async function getSchema(file: AsyncBuffer): Promise<LayerSchema> {
     columns.push({ name, type: nested ? 'nested' : schemaType(el.type, el.converted_type) });
   }
 
-  // Distinct-value samples from a few row groups spread through the file
-  // (flat columns only: nested values would stringify as "[object Object]").
+  // Flat columns only: nested values would stringify as "[object Object]".
   const flatCols = columns.filter((c) => c.type !== 'nested');
-  if (rowCount > 0 && flatCols.length > 0) {
+  if (rowCount === 0 || flatCols.length === 0) return { row_count: rowCount, columns };
+
+  const distinctOf = (rows: Record<string, unknown>[], col: string, cap = Infinity) => {
+    const distinct = new Set<string>();
+    for (const r of rows) {
+      const v = r[col];
+      if (v !== null && v !== undefined) distinct.add(String(v));
+      if (distinct.size > cap) break;
+    }
+    return distinct;
+  };
+  const listSmall = (col: ColumnSchema, distinct: Set<string>) => {
+    if (distinct.size > 0 && distinct.size <= MAX_DISTINCT_SAMPLE) col.distinct_values = [...distinct].sort();
+  };
+
+  if (rowCount <= (opts.fullReadRows ?? SCHEMA_FULL_READ_ROWS)) {
+    // Whole file, a column at a time (one column's values in memory at once):
+    // every value of a column with at most 20, and each column's distinct count.
+    await mapConcurrent(flatCols, R2_CONCURRENCY, async (col) => {
+      const rows = await parquetReadObjects({ file, metadata, compressors, columns: [col.name] }) as Record<string, unknown>[];
+      const distinct = distinctOf(rows, col.name);
+      listSmall(col, distinct);
+      col.distinct_count = distinct.size;
+    });
+  } else {
+    // Distinct-value samples from a few row groups spread through the file.
     const colNames = flatCols.map((c) => c.name);
     const sampleRows = (await mapConcurrent(sampleSpans(metadata), R2_CONCURRENCY, (span) => parquetReadObjects({
       file, metadata, compressors, columns: colNames, rowStart: span.start, rowEnd: span.end,
     }) as Promise<Record<string, unknown>[]>)).flat();
-
-    for (const col of flatCols) {
-      const distinct = new Set<string>();
-      for (const r of sampleRows) {
-        const v = r[col.name];
-        if (v !== null && v !== undefined) distinct.add(String(v));
-        if (distinct.size > MAX_DISTINCT_SAMPLE) break;
-      }
-      if (distinct.size > 0 && distinct.size <= MAX_DISTINCT_SAMPLE) {
-        col.distinct_values = [...distinct].sort();
-      }
-    }
+    for (const col of flatCols) listSmall(col, distinctOf(sampleRows, col.name, MAX_DISTINCT_SAMPLE));
   }
 
   return { row_count: rowCount, columns };

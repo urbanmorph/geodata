@@ -76,8 +76,34 @@ describe('schema samples rows from row groups spread through the file', () => {
     ]);
   });
 
-  it('getSchema reads its sample from more than the first row group', async () => {
-    await getSchema(file);
+  it('getSchema, past the whole-read limit, reads its sample from more than the first row group', async () => {
+    await getSchema(file, { fullReadRows: 1000 });
     expect(decoded('id')).toEqual([[0, 50], [2048, 2098], [4096, 4146], [6144, 6194]]);
+  });
+});
+
+// A layer's table (gujarat_dp_seats_2026.villages, 12,028 rows) has no baked
+// stats file, and its sample (the first 50 rows of each row group) listed one
+// district of 23. Fixture: 3 row groups x 2048 rows; district is 'A' in the
+// first 50 rows of each group and B0, B1, B2 in the rest.
+describe('a small file\'s schema reads every row', () => {
+  const late = readFileSync(new URL('./fixtures/schema-late-values.parquet', import.meta.url));
+  const lateFile = {
+    byteLength: late.byteLength,
+    slice: async (start: number, end?: number) =>
+      late.buffer.slice(late.byteOffset + start, late.byteOffset + (end ?? late.byteLength)) as ArrayBuffer,
+  };
+  it('lists every value of a column with at most 20, and how many each column has', async () => {
+    const by = Object.fromEntries((await getSchema(lateFile)).columns.map((c) => [c.name, c]));
+    expect(by.district.distinct_values).toEqual(['A', 'B0', 'B1', 'B2']);
+    expect(by.district.distinct_count).toBe(4);
+    expect(by.id.distinct_values).toBeUndefined();
+    expect(by.id.distinct_count).toBe(6144);
+    expect(by.never.distinct_count).toBe(0);
+  });
+  it('past the limit, samples as before, with no count', async () => {
+    const by = Object.fromEntries((await getSchema(lateFile, { fullReadRows: 100 })).columns.map((c) => [c.name, c]));
+    expect(by.district.distinct_values).toEqual(['A']);
+    expect(by.district.distinct_count).toBeUndefined();
   });
 });

@@ -44,12 +44,12 @@ const BASE = {
     summary: "India's open geo layers as JSON: locate a point, query, filter and download layers.",
     description:
       'Public, read-only and free. No key, no sign-up; CORS is open. `/v1` only grows: fields are added, never renamed or removed, and every response carries `x-api-version: v1`. ' +
-      'Open data, credited to its source; a few layers are for non-commercial use only and say so (`non_commercial`). Each layer keeps the licence its source published it under: read `licence` and `attribution` from `/layers/{id}` and credit the source when you use the data. ' +
+      'Open data, credited to its source; a few layers are for non-commercial use only and say so (`non_commercial`). Each layer states its licence: the source’s own where it gives one; data taken straight from a government source that states none carries CC-BY-4.0 with credit; derived layers state theirs. Read `licence` and `attribution` from `/layers/{id}` and credit the source when you use the data. ' +
       "Please send a `User-Agent` that names your app (for example `my-app/1.0`). We read it only to tell apps, AI tools and crawlers apart, so our counts of how each mode is used stay honest. We don't store it, and we don't track who you are. For each call we also keep how long it took, which Cloudflare data centre answered and, for the bharatlas MCP, its version number: never your IP or the point you asked about. " +
       'Rate limits: 120 requests a minute per IP, 60 a minute for the locate endpoints; over the limit you get 429 with `retry-after`. ' +
       'Authoring maps is a separate API on collect.bharatlas.com (`/api/collect/v1`, behind a map’s share link, not described here). Its bulk import, `POST /collections/{id}/import` (admin link), takes up to 5000 `records` of `{geometry, properties, client_id?}`: `client_id` is your own stable id for the row (text, 1–128 characters, unique within the map). Re-importing a row with the same `client_id` updates that record in place if its data changed and otherwise leaves it alone, so running the same import twice adds nothing; the response counts `added`, `updated` and `unchanged` overall and per batch of 100 (`batches`). Rows without `client_id` are added again on every run.',
     contact: { name: 'bharatlas', url: 'https://bharatlas.com/docs' },
-    license: { name: 'API code: MIT. Data: each layer keeps its source licence (see `licence` on every layer).', identifier: 'MIT' },
+    license: { name: 'API code: MIT. Data: each layer states its licence (see `licence` on every layer).', identifier: 'MIT' },
   },
   servers: [{ url: 'https://bharatlas.com/api/v1' }],
   externalDocs: { description: 'Developer guide', url: 'https://bharatlas.com/docs' },
@@ -58,7 +58,7 @@ const BASE = {
     { name: 'Layers', description: 'The catalogue and each layer’s rows' },
     { name: 'Catalogue', description: 'Categories, levels and download counts' },
     { name: 'Community', description: 'Layers people contributed' },
-    { name: 'Releases', description: 'Dated, immutable releases pinned by SHA-256: the Census 2011 ↔ LGD crosswalks and the catalogue record' },
+    { name: 'Releases', description: 'Dated, immutable releases pinned by SHA-256: the Census 2011 ↔ LGD crosswalks, the catalogue record, and each layer’s own dated releases (`versions` on `/layers/{id}`)' },
   ],
   paths: {
     '/locate': {
@@ -406,7 +406,8 @@ const BASE = {
           },
         },
       },
-      Credit: { type: 'object', properties: { name: { type: 'string' }, url: { type: 'string', format: 'uri' } } },
+      Credit: { type: 'object', properties: { name: { type: 'string' }, url: { type: 'string', format: 'uri' },
+        role: { type: 'string', description: 'On a publisher: the part it gave a layer bharatlas built, e.g. "village boundaries".' } } },
       ReleaseIndex: {
         type: 'object',
         properties: {

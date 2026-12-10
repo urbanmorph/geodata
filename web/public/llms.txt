@@ -6,13 +6,15 @@ bharatlas is an atlas, REST API, and MCP server for India's geospatial data. Ope
 
 ## MCP server
 
-Hosted (no install, the 10 read tools and layer_feedback): https://bharatlas.com/mcp (Streamable HTTP). Claude Code: `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`
+Hosted (no install, no key, 11 tools: the 10 read tools and layer_feedback; it reads, and sends only the feedback the user asks for): https://bharatlas.com/mcp (Streamable HTTP). Claude Code: `claude mcp add --transport http bharatlas https://bharatlas.com/mcp`
 
-Install (all 19 tools, including collect authoring): `npx bharatlas-mcp@latest`
+Where it works: any MCP-capable assistant. The hosted server is listed in Claude's connector directory; in ChatGPT, add it as a custom connector in developer mode; in Claude Code, install the plugin: `/plugin marketplace add urbanmorph/geodata`, then `/plugin install bharatlas@bharatlas`. The npm package is also in the MCP Registry as io.github.sathya-sankaran/bharatlas-mcp.
+
+Install (all 20 tools, including collect authoring): `npx bharatlas-mcp@latest`
 
 We count MCP calls per layer, and keep nothing about the caller.
 
-19 tools. Read (10): list_layers, get_layer_schema, query_layer, locate, nearby, get_layer_detail, list_categories, list_submissions, ground_at (what is below a point: seismic zone, faults, rock, aquifer, groundwater, soil, subsidence), surface_at (what is on the ground at a point: place, land, water, hazards, protected areas, access, services). Authoring collect maps (9): register_map, list_my_maps, get_map, get_records, edit_map, moderate_record, import_points, publish, create_map (optional). The hosted server also offers layer_feedback: the user's own feedback on a layer (useful, or a problem), sent only when they say so; the npm package gets it in its next release.
+20 tools in the npm package. Read (10): list_layers, get_layer_schema, query_layer, locate, nearby, get_layer_detail, list_categories, list_submissions, ground_at (what is below a point: seismic zone, faults, rock, aquifer, groundwater, soil, subsidence), surface_at (what is on the ground at a point: place, land, water, hazards, protected areas, access, services). Authoring collect maps (9): register_map, list_my_maps, get_map, get_records, edit_map, moderate_record, import_points, publish, create_map (optional). Feedback (1, on both the hosted server and the npm package since 1.9.0): layer_feedback, the user's own feedback on a layer (useful, or a problem), sent only when they say so.
 
 Configuration:
 ```json
@@ -32,8 +34,9 @@ Rate limits: 120 requests/minute per IP; 60/minute for the locate endpoints, /gr
 Endpoints:
 - GET /api/v1/layers: list layers with ?category, ?level, ?source, ?q, ?limit, ?offset; each layer with a parquet gives its schema_url
 - GET /api/v1/layers/:id: single layer detail with download URLs, attribution, licence and dated versions to cite
-- GET /api/v1/layers/:id/schema: column names, types (nested columns marked), distinct values (all of them when there are at most 20; curated layers also give distinct_count and, up to 50 values, top_values with counts unless every value appears once). Read it before querying.
+- GET /api/v1/layers/:id/schema: column names, types (nested columns marked), distinct values (all of them when there are at most 20; curated layers and their tables also give distinct_count and, up to 50 values, top_values with counts unless every value appears once; other files of up to 20,000 rows give distinct_count too). Read it before querying.
 - GET /api/v1/layers/:id/query: select any column; filter (where for exact, case-insensitive matches; filter as a JSON list for in, range, search and bool) and group_by with sum on flat columns. An unknown column, or a where pair without "=", is a 400 that says what to fix; a filter that matches nothing adds a hint naming the layer's schema.
+- Tables: a layer may ship tables without geometry, listed under tables in its detail with CSV and Parquet downloads (e.g. gujarat_dp_seats_2026.villages, each village with its District Panchayat seat). Use the table id <layer>.<table> with /layers/:id/schema and /query (MCP: get_layer_schema, query_layer); /nearby, /locate and /export answer 400 for it.
 - GET /api/v1/layers/:id/export: the rows matching a filter, with their shapes, as GeoJSON, KML or CSV (format=; estimate=1 for the count and size only; at most 50,000 rows)
 - GET /api/v1/layers/:id/counts: feature counts with optional grouping (deprecated: use /query with group_by)
 - GET /api/v1/locate: point-in-polygon across admin layers and zones, with LGD codes (and the city ward where covered); ids in layers= that are not layers come back in unknown_layers
@@ -73,9 +76,9 @@ Persistent addresses (w3id): https://w3id.org/bharatlas lists the releases; http
 
 ## Data sources
 
-LGD (Local Government Directory), SOI (Survey of India), Bhuvan and NDEM (NRSC/ISRO), OpenCity/Oorvani Foundation, DataMeet, PMGSY, PM GatiShakti, Bharatmaps (NIC), NIC HealthGIS, Forest Survey of India, Geological Survey of India, CGWB, CWC (India-WRIS), Ministry of Jal Shakti (Minor Irrigation and Water Bodies Census), SLUSI, ISRO VEDAS, Swachh Bharat Mission (Urban), UDISE, CityFinance, CoRE Stack, ramSeraph/indianopenmaps, OpenStreetMap contributors, Overture Maps Foundation, bharatviz, geoBoundaries, data.gov.in.
+LGD (Local Government Directory), SOI (Survey of India), Bhuvan and NDEM (NRSC/ISRO), OpenCity/Oorvani Foundation, DataMeet, PMGSY, PM GatiShakti, Bharatmaps (NIC), NIC HealthGIS, Forest Survey of India, Geological Survey of India, CGWB, CWC (India-WRIS), Ministry of Jal Shakti (Minor Irrigation and Water Bodies Census), SLUSI, ISRO VEDAS, Swachh Bharat Mission (Urban), UDISE, CityFinance, CoRE Stack, ramSeraph/indianopenmaps, State Election Commissions (seat delimitation orders), OpenStreetMap contributors, Overture Maps Foundation, bharatviz, geoBoundaries, data.gov.in.
 
-Open data, credited to its source. A few layers are for non-commercial use only and say so. Each layer names its licence: CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-SA-2.5-IN, ODbL-1.0, GODL-India, MIT, CDLA-Permissive-2.0 / Apache-2.0 (some layers are dual-licensed, e.g. CC0-1.0 / CC-BY-4.0). Layers marked non_commercial are for non-commercial use only. Credit the source when you use a layer: each /view page's Dataset JSON-LD carries a creditText to reproduce.
+Open data, credited to its source. A few layers are for non-commercial use only and say so. Each layer names its licence: CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-SA-2.5-IN, ODbL-1.0, GODL-India, MIT, CDLA-Permissive-2.0 / Apache-2.0 (some layers are dual-licensed, e.g. CC0-1.0 / CC-BY-4.0). Layers marked non_commercial are for non-commercial use only. Data taken straight from a government source that states no licence (LGD, NIC, GSDL, a State Election Commission) carries CC-BY-4.0 with credit; a republished copy keeps the republisher's licence (e.g. CC0 from ramSeraph's indianopenmaps). Derived layers, built by bharatlas from named sources (e.g. gujarat_dp_seats_2026, Gujarat District Panchayat seats from the State Election Commission's orders on LGD village boundaries), state their licence and say in their notes how they were made and every change made. Credit the source when you use a layer: each /view page's Dataset JSON-LD carries a creditText to reproduce.
 
 ## Downloads
 

@@ -7,7 +7,7 @@ license: MIT
 
 # bharatlas: India's open geo atlas via MCP
 
-bharatlas (bharatlas.com) is India's open geo atlas: open data layers you can map, query and download. This skill drives 19 MCP tools: a read side over curated layers plus community submissions, and an authoring side for collect maps.
+bharatlas (bharatlas.com) is India's open geo atlas: open data layers you can map, query and download. This skill drives 20 MCP tools: 10 read tools over curated layers plus community submissions, layer_feedback, and 9 authoring tools for collect maps.
 
 ## When to use
 
@@ -64,7 +64,7 @@ The link is the credential; a tool that needs more than your scope will tell you
 
 ## Tool reference
 
-**Read:** list_layers, list_categories, get_layer_schema, query_layer, locate, nearby, get_layer_detail, list_submissions.
+**Read:** list_layers, list_categories, get_layer_schema, query_layer, locate, nearby, ground_at, surface_at, get_layer_detail, list_submissions.
 **Feedback:** layer_feedback, only when the user says a layer was useful or wrong, in their words; ask at most once per layer.
 
 **Author:** register_map, list_my_maps, get_map, get_records, moderate_record, import_points, edit_map, publish, create_map.

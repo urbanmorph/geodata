@@ -1,5 +1,5 @@
 // Live download counts and useful votes from D1, patched into whatever the page
-// shows: per-format counts on /layers rows, the home page's total, votes on
+// shows: per-format counts on /layers rows, the total on home, /layers and /docs, votes on
 // community cards. Baked values stay if a fetch fails. Once per page load.
 import { fmtCount } from './format-hints';
 import { usefulCount } from '../../shared/useful.mjs';
@@ -66,6 +66,13 @@ export function refreshLiveCounts(): void {
     if (slot && total > 0) {
       slot.innerHTML = ` · <span class="search-meta__count">${fmtCount(total)}</span> downloads`;
     }
+    // /layers' usage block shows the same total: the same live number, the same formatter, so the
+    // two pages never disagree between deploys.
+    const usage = document.querySelector('.usage-block__item--downloads strong');
+    if (usage && total > 0) usage.textContent = fmtCount(total);
+    // And /docs' "N downloads so far." line.
+    const docsTotal = document.getElementById('docs-dl-total');
+    if (docsTotal && total > 0) docsTotal.textContent = fmtCount(total);
   }).catch(() => {});
 
   // Useful votes on community cards (only where there are any): patches each

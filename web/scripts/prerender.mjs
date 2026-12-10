@@ -860,7 +860,7 @@ const ABOUT_FAQ = [
     q: `What data sources does bharatlas use?`,
     a: `
         <p>Each layer names its source and links to it. Grouped by what they cover:</p>
-        <p><strong>Boundaries.</strong> Local Government Directory (LGD), Survey of India, NRSC/ISRO Bhuvan, geoBoundaries, PMGSY (Ministry of Rural Development), Swachh Bharat Mission (Urban), and DataMeet and other open-data republishers. Scheduled Areas are compiled by bharatlas from the Presidential orders and state lists.</p>
+        <p><strong>Boundaries.</strong> Local Government Directory (LGD), Survey of India, NRSC/ISRO Bhuvan, geoBoundaries, PMGSY (Ministry of Rural Development), Swachh Bharat Mission (Urban), and DataMeet and other open-data republishers. Scheduled Areas are compiled by bharatlas from the Presidential orders and state lists. Election seats come from State Election Commissions (seat delimitation orders), drawn on LGD village boundaries.</p>
         <p><strong>City wards.</strong> OpenCity (Oorvani Foundation), DataMeet, city corporations and smart-city portals, state GIS agencies (TNGIS, APSAC, TGRAC, i-Bhugoal Bihar, Geospatial Delhi), West Bengal AMRUT, and OpenStreetMap.</p>
         <p><strong>Below ground and water.</strong> Geological Survey of India (NGDR, Bhukosh), Central Water Commission and India-WRIS, Central Ground Water Board, Soil and Land Use Survey of India, the Minor Irrigation Census and Atal Bhujal Yojana (Ministry of Jal Shakti), CoRE Stack, the GEM Global Active Faults database, GLHYMPS 2.0, and city subsidence data from Ohenhen et al. 2025.</p>
         <p><strong>Environment and hazards.</strong> Forest Survey of India, PARIVESH and the National Centre for Sustainable Coastal Management (MoEFCC), Wildlife Institute of India, ICAR-NBSS&amp;LUP, NRSC (NDEM and the Landslide Atlas), and the India Flood Inventory.</p>
@@ -879,7 +879,7 @@ const ABOUT_FAQ = [
     a: `
         <p>Curated layers come from Indian government bodies (central, state and city), public institutions, open-data communities such as DataMeet and OpenCity, and openly licensed research and industry datasets. We favour data you can't get from a map app: official boundaries and jurisdictions, regulatory zones, and measured or surveyed records.</p>
         <p><strong>Government data.</strong> Publicly funded geospatial data is meant to be freely available (National Geospatial Guidelines 2021, National Geospatial Policy 2022). We republish it with full credit to the publishing department, including where a portal's general website terms ask visitors to seek permission. A few layers carry a non-commercial licence: they are marked <strong>Non-commercial only</strong> on their card, on their map page and in every API and MCP answer, so check before using them in a product or for a client. We leave out privately owned data without an open licence, and personal data.</p>
-        <p><strong>Licence labels.</strong> Where the publisher states an open licence (for example GODL-India or CC BY), the layer carries it. Where the publisher states none, the layer carries the licence of the open-data republisher we took it from (for example CC0 from DataMeet's indianopenmaps), and the card and notes credit both.</p>
+        <p><strong>Licence labels.</strong> Where the publisher states an open licence (for example GODL-India or CC BY), the layer carries it. Data taken straight from a government source that states no licence (such as LGD, NIC or a State Election Commission) carries CC-BY-4.0, with credit to that source. A copy taken from an open-data republisher keeps the republisher's licence (for example CC0 from ramSeraph's indianopenmaps), and the card and notes credit both. Derived layers, which bharatlas builds from named sources, state their licence and say how they were made in their notes.</p>
 ${POINT_PROFILES ? POINT_PROFILE_CREDITS : ''}
         <p><strong>Changes and removal.</strong> If you publish a dataset shown here and want it corrected, credited differently or removed, email <a href="mailto:sathya@urbanmorph.com">sathya@urbanmorph.com</a> or open a <a href="https://github.com/urbanmorph/geodata/issues">GitHub issue</a>. We act on publisher requests promptly.</p>
       `,
@@ -1088,7 +1088,7 @@ const DOCS_FAQ = [
   },
   {
     q: 'How do I connect an LLM to the bharatlas API?',
-    a: 'Use the bharatlas MCP server: add bharatlas-mcp to your MCP client config and run npx -y bharatlas-mcp@latest. Connects Claude, GPT, Gemini or any MCP-compatible LLM to query the layers (schema-first querying, spatial joins) and, with a collect share link, to author your own maps.',
+    a: 'Use the bharatlas MCP server. The hosted server, https://bharatlas.com/mcp (Streamable HTTP, no key), is listed in Claude\'s connector directory; in ChatGPT, add it as a custom connector in developer mode; in Claude Code, install the plugin (/plugin marketplace add urbanmorph/geodata, then /plugin install bharatlas@bharatlas). For collect authoring too, add the npm package (npx -y bharatlas-mcp@latest) to any MCP client. It works with any MCP-capable assistant: schema-first querying, spatial joins and, with a collect share link, authoring your own maps.',
   },
   {
     q: 'How do I collect map data from the field with a shared form?',
@@ -1136,7 +1136,7 @@ await renderPage('docs', {
   DOCS_FAQ_HTML: docsFaqHtml,
   DOCS_LAYERS: String(docs.layers),
   DOCS_LOCATE_N: String(LOCATE_N),
-  DOCS_DOWNLOADS: docs.downloads > 0 ? `${fmtInt(docs.downloads)} downloads so far.` : '',
+  DOCS_DOWNLOADS: docs.downloads > 0 ? `<span id="docs-dl-total">${fmtCount(docs.downloads)}</span> downloads so far.` : '',
   DOCS_LICENCES: docs.licences
     .map(([lic, n]) => `<li><b>${n}</b>${esc(lic)}</li>`)
     .join(''),
@@ -1200,7 +1200,7 @@ const mcpFaqHtml = MCP_FAQ.map(({ group, q, a }) =>
 await renderPage('mcp', {
   title: 'MCP Server',
   description:
-    `Ask questions about India's geo data in natural language. Connect Claude, GPT, or any LLM to ${totalLayers} geo layers via the bharatlas MCP server.`,
+    `Ask questions about India's geo data in natural language. Connect Claude, ChatGPT, Cursor, VS Code or any MCP client to ${totalLayers} geo layers via the bharatlas MCP server.`,
   url: ORIGIN + '/mcp',
   structuredData: {
     '@context': 'https://schema.org',
@@ -1210,13 +1210,13 @@ await renderPage('mcp', {
         '@type': 'SoftwareApplication',
         name: 'bharatlas-mcp',
         description: POINT_PROFILES
-          ? "MCP server for India's open geo data. 19 tools for LLMs: 10 for reading (list, schema, query, locate, nearby, themes, submissions, downloads, and what is below and on the ground at a point) plus 9 for authoring collect maps (register, create, edit, moderate, import, publish and more)."
-          : "MCP server for India's open geo data. 17 tools for LLMs: 8 for reading (list, schema, query, locate, nearby, themes, submissions, downloads) plus 9 for authoring collect maps (register, create, edit, moderate, import, publish and more).",
+          ? "MCP server for India's open geo data. 20 tools in the npm package: 10 for reading (list, schema, query, locate, nearby, themes, submissions, downloads, and what is below and on the ground at a point), layer_feedback, and 9 for authoring collect maps (register, create, edit, moderate, import, publish and more). The hosted server at https://bharatlas.com/mcp has the 10 read tools and layer_feedback."
+          : "MCP server for India's open geo data. 18 tools in the npm package: 8 for reading (list, schema, query, locate, nearby, themes, submissions, downloads), layer_feedback, and 9 for authoring collect maps (register, create, edit, moderate, import, publish and more). The hosted server at https://bharatlas.com/mcp has the 8 read tools and layer_feedback.",
         url: ORIGIN + '/mcp',
         applicationCategory: 'DeveloperApplication',
         operatingSystem: 'Any',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        softwareRequirements: 'Node.js, any MCP-compatible LLM client',
+        softwareRequirements: 'Any MCP client. None for the hosted server (https://bharatlas.com/mcp); Node.js for the npm package.',
       },
       faqPage(MCP_FAQ.map(({ q, a }) => ({ q, text: a }))),
     ],

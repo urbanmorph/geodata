@@ -106,9 +106,9 @@ export function requestedByAboutHtml(layer) {
     return '<div class="about-panel__req"><p class="about-panel__req-who">' +
       'Curated by bharatlas for a requester who chose to stay anonymous</p></div>';
   }
-  // The link is paid for, so it is marked sponsored. The name already says who, so the logo is decorative
-  // (alt="") and not a second link to the same place.
-  const who = r.url ? `<a href="${esc(r.url)}" target="_blank" rel="sponsored noopener">${whoHtml(r)}</a>` : whoHtml(r);
+  // A request is free, so the link is not sponsored (a supporter's is). The name already says who, so the logo
+  // is decorative (alt="") and not a second link to the same place.
+  const who = r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${whoHtml(r)}</a>` : whoHtml(r);
   return `<div class="about-panel__req">` +
     (r.logo ? `<img class="about-panel__req-logo" src="${esc(r.logo)}" alt="" height="24" loading="lazy">` : '') +
     `<p class="about-panel__req-who">Curated by bharatlas at the request of <span class="about-panel__req-name">${who}</span></p>` +
@@ -119,6 +119,7 @@ export function requestedByAboutHtml(layer) {
 export function supportedByAboutHtml(layer, now = new Date()) {
   const s = supportedBy(layer, now);
   if (!s.length) return '';
+  // Support is paid for, so a supporter's link is marked sponsored.
   const who = s.map((x) => (x.url ? `<a href="${esc(x.url)}" target="_blank" rel="sponsored noopener">${esc(x.name)}</a>` : esc(x.name)));
   return `<div class="about-panel__req"><p class="about-panel__req-who">Supported by ` +
     `<span class="about-panel__req-name">${who.join(', ')}</span></p></div>`;

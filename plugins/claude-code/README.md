@@ -4,7 +4,7 @@ Wraps the [bharatlas-mcp](https://www.npmjs.com/package/bharatlas-mcp) server as
 
 ## What it does
 
-Adds 19 MCP tools in two halves:
+Adds 20 MCP tools: 10 read tools, layer_feedback, and 9 for collect:
 
 **Read (no auth):** query curated geo layers (state to village boundaries, city wards, forests, wildlife, rivers, reservoirs, hospitals, highways, airports, floods, seismic and eco zones, pincodes) and community submissions; locate any lat/lng across all admin levels and zones; ask what is below or on the ground at a point in one call (`ground_at`, `surface_at`); find nearby features; download in Parquet, PMTiles, GeoJSON, KML or Shapefile.
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Column stats for every curated layer with a parquet, one static file each:
-web/public/api-data/filter-stats/<id>.json (kept out of catalog.json, which
+web/public/api-data/filter-stats/<id>.json (a layer's table:
+<layer id>.<table id>.json) (kept out of catalog.json, which
 every visitor downloads).
 
 Two readers:
@@ -72,6 +73,18 @@ def curated_layers(catalog: dict) -> list[dict]:
             if (layer.get('parquet') or {}).get('url') and not layer['id'].startswith('c_')]
 
 
+def stats_targets(catalog: dict) -> list[dict]:
+    """Each curated layer with a parquet, then each of its tables with one, as
+    {'id': '<layer>.<table>', 'parquet': ...}: /schema reads a table by that
+    id (catalog-api.ts tableLayer), so it needs its own file."""
+    out = []
+    for layer in curated_layers(catalog):
+        out.append(layer)
+        out += [{'id': f"{layer['id']}.{t['id']}", 'parquet': t['parquet']}
+                for t in layer.get('tables') or [] if (t.get('parquet') or {}).get('url')]
+    return out
+
+
 def source_of(layer: dict) -> dict:
     """The parquet a stats file is baked from, as the catalog names it."""
     return {'url': layer['parquet']['url'], 'bytes': layer['parquet'].get('bytes')}
@@ -124,8 +137,8 @@ def write_stats(path: Path, stats: dict) -> None:
 
 def bake(catalog_path: Path = CATALOG, stats_dir: Path = STATS_DIR, threshold: int | None = None,
          minutes: float = 600) -> list[str]:
-    """A stats file for each curated parquet layer whose file is missing or
-    stale. Returns the ids computed."""
+    """A stats file for each curated parquet layer (and table) whose file is
+    missing or stale. Returns the ids computed."""
     threshold = large_filter_bytes() if threshold is None else threshold
     catalog = json.loads(catalog_path.read_text())
     in_catalog = catalog.get('filter_stats') or {}
@@ -137,7 +150,7 @@ def bake(catalog_path: Path = CATALOG, stats_dir: Path = STATS_DIR, threshold: i
 
     end = time.monotonic() + minutes * 60
     done = []
-    todo = [layer for layer in curated_layers(catalog) if not is_fresh(stats_dir / f"{layer['id']}.json", layer)]
+    todo = [layer for layer in stats_targets(catalog) if not is_fresh(stats_dir / f"{layer['id']}.json", layer)]
     log(f'{len(todo)} layer(s) to bake ({sum(layer["parquet"].get("bytes") or 0 for layer in todo) / 1e9:,.2f} GB of parquet)')
     for i, layer in enumerate(todo, 1):
         if time.monotonic() >= end:
