@@ -10,8 +10,8 @@
       <!-- TOKENS -->
       p, li { font-size: var(--fs-base); color: var(--muted); }
       ul { padding-left: var(--sp-5); }
-      /* One column: text, cards, the table, code and the details all end on the same line. */
-      main.sheet { --mcp-col: 880px; }
+      /* One column, the full width of the sheet: text, cards, the table, code and the details all end on the same line. */
+      main.sheet { --mcp-col: 100%; }   /* fill the sheet: no empty strip on the right (owner, 2026-12-10) */
       main.sheet > * { max-width: var(--mcp-col); }
       .page main.sheet :is(p, ul, ol) { max-width: var(--mcp-col); }
       .mcp-lead { margin: 0 0 var(--sp-5); font-size: var(--fs-lg); color: var(--muted-strong); }
