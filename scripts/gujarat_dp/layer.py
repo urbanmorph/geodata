@@ -203,7 +203,7 @@ def catalog_entry(s: dict, blocks: dict) -> dict:
     anonymous": a choice to stay anonymous, credited as "Requested anonymously"."""
     return {'id': LAYER, 'level': LAYER, 'source': 'SEC Gujarat', 'rows': s['seats'], **blocks, 'licence': LICENCE,
             'attribution': {'primary': {'name': 'State Election Commission, Gujarat', 'url': ORDERS_URL},
-                            'publisher': {'name': 'village boundaries: LGD/NIC via ramSeraph/indian_admin_boundaries',
+                            'publisher': {'name': 'LGD/NIC via ramSeraph', 'role': 'village boundaries',
                                           'url': 'https://github.com/ramSeraph/indian_admin_boundaries'}},
             'category': 'people', 'provenance': 'curated', 'requested_by': {'anonymous': True},
             'fetched_at': s['fetched_at'], 'notes': notes(s),

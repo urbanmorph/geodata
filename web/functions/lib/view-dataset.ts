@@ -25,7 +25,7 @@ export type CatalogLayer = Omit<ApiCatalogLayer, 'level' | 'category' | 'provena
   provenance?: string;
   category?: string;
   /** Who to credit: the original source, and the republisher bharatlas took it from. */
-  attribution?: { primary?: NamedLink | null; publisher?: NamedLink | null } | string | null;
+  attribution?: { primary?: NamedLink | null; publisher?: (NamedLink & { role?: string | null }) | null } | string | null;
 };
 
 type NamedLink = { name?: string | null; url?: string | null };
@@ -150,12 +150,15 @@ const attributionOf = (layer: CatalogLayer) =>
   typeof layer.attribution === 'object' ? layer.attribution : null;
 
 /** The credit to reproduce: the source by its own name, and the republisher
- *  bharatlas took it from (unless that is bharatlas itself). */
+ *  bharatlas took it from (unless that is bharatlas itself). A publisher with a
+ *  role gave one part of a layer bharatlas built (a derived layer's village
+ *  boundaries): "<source>; <role> from <publisher>". */
 function creditLine(layer: CatalogLayer): string {
   const a = attributionOf(layer);
   const source = a?.primary?.name?.trim() || layer.source;
   const via = a?.publisher?.name?.trim();
-  const credit = via && via !== PUBLISHER_LD.name ? `${source}, via ${via}` : source;
+  const role = a?.publisher?.role?.trim();
+  const credit = !via || via === PUBLISHER_LD.name ? source : role ? `${source}; ${role} from ${via}` : `${source}, via ${via}`;
   return `Source: ${credit}. Published via bharatlas (bharatlas.com).${layer.licence ? ` Licence: ${layer.licence}.` : ''}`;
 }
 

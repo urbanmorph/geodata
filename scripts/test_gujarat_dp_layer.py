@@ -147,7 +147,10 @@ def test_catalog_entry_credits_the_commission_and_lgd_and_names_no_requester(tmp
     e = layer.catalog_entry(s, blocks)
     assert e['id'] == layer.LAYER and e['licence'] == 'CC-BY-4.0' and e['rows'] == 6 and e['parquet'] == blocks['parquet']
     assert 'State Election Commission' in e['attribution']['primary']['name']
-    assert 'ramSeraph' in e['attribution']['publisher']['name']
+    # The Dataset JSON-LD reads it as "Source: State Election Commission, Gujarat; village boundaries from
+    # LGD/NIC via ramSeraph." (view-dataset.ts creditLine), not "... via village boundaries: LGD/NIC via ...".
+    assert e['attribution']['publisher'] == {'name': 'LGD/NIC via ramSeraph', 'role': 'village boundaries',
+                                             'url': 'https://github.com/ramSeraph/indian_admin_boundaries'}
     assert e['category'] == 'people' and e['source_check']['method'] == 'manual' and e['refresh']['class']
     assert e['requested_by'] == {'anonymous': True}     # a request through Take part, no credit name given
     assert e['notes'] == layer.notes(s) and e['fetched_at'] == '2026-12-09T00:00:00+00:00'

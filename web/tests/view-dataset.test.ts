@@ -191,6 +191,15 @@ describe('buildViewDataset — Dataset distribution (Google Dataset Search)', ()
     expect(v.jsonLd.conditionsOfAccess).toBe('Free and open. No account or API key required.');
     expect(v.jsonLd.usageInfo).toBe(`${ORIGIN}/terms`);
   });
+
+  it('credits a second source by what it gave, not as a republisher (a derived layer)', () => {
+    const v = buildViewDataset({ ...layer, source: 'SEC Gujarat', licence: 'CC-BY-4.0', attribution: {
+      primary: { name: 'State Election Commission, Gujarat', url: 'https://sec.example' },
+      publisher: { name: 'LGD/NIC via ramSeraph', url: 'https://github.com/ramSeraph/indian_admin_boundaries', role: 'village boundaries' },
+    } }, { label: 'X' }, ORIGIN);
+    expect(v.jsonLd.creditText).toBe('Source: State Election Commission, Gujarat; village boundaries from LGD/NIC via ramSeraph. '
+      + 'Published via bharatlas (bharatlas.com). Licence: CC-BY-4.0.');
+  });
 });
 
 describe('resolveLevelMeta', () => {

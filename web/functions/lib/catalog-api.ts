@@ -19,7 +19,8 @@ export interface CatalogLayer {
   licence?: string;
   /** Set for terms that forbid commercial use but aren't a licence id (e.g. "no commercial purposes"). */
   non_commercial?: boolean;
-  attribution?: { primary?: { name: string; url: string }; publisher?: { name: string; url: string } | null };
+  /** publisher.role: the part a second source gave a layer bharatlas built ("village boundaries"). */
+  attribution?: { primary?: { name: string; url: string }; publisher?: { name: string; url: string; role?: string } | null };
   category: string;
   provenance: string;
   notes?: string;

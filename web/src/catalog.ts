@@ -8,7 +8,7 @@ export type Layer = CatalogLayer & {
   /** Value layers: colour polygons by one column (shared/choropleth.mjs). */
   choropleth?: ChoroplethSpec;
   fetched_at?: string;
-  attribution?: { primary?: { name: string; url: string }; publisher?: { name: string; url: string } | null };
+  attribution?: { primary?: { name: string; url: string }; publisher?: { name: string; url: string; role?: string } | null };
 };
 
 // v4.2: per-layer column statistics baked at build time (commit 3) so the

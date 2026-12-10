@@ -14073,7 +14073,8 @@
           "url": "https://sec.gujarat.gov.in/dp-delimination-2026.htm"
         },
         "publisher": {
-          "name": "village boundaries: LGD/NIC via ramSeraph/indian_admin_boundaries",
+          "name": "LGD/NIC via ramSeraph",
+          "role": "village boundaries",
           "url": "https://github.com/ramSeraph/indian_admin_boundaries"
         }
       },
