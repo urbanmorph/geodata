@@ -74,3 +74,27 @@ describe('live download total on /layers', () => {
     expect(document.querySelector('.usage-block__item--api strong')!.textContent).toBe('22.9k');
   });
 });
+
+// Owner, 2026-12-10: /docs's "N downloads so far." matches home and /layers: the compact format (53.3k, not
+// 53,342), baked into its own slot and patched live with the same total and formatter.
+describe('live download total on /docs', () => {
+  it('replaces the /docs total with the live one, formatted as the home line formats it', async () => {
+    vi.resetModules();
+    const { refreshLiveCounts: refresh } = await import('../src/live-counts');
+    const { fmtCount } = await import('../../shared/format.mjs');
+    document.body.innerHTML = '<p>Whole layers. <span id="docs-dl-total">41.2k</span> downloads so far.</p>';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ _total: 53342 }))));
+    refresh();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(document.getElementById('docs-dl-total')!.textContent).toBe(fmtCount(53342));
+    expect(document.body.textContent).toBe('Whole layers. 53.3k downloads so far.');
+  });
+
+  it('the baked line uses the compact format in its own slot, and /docs loads the live refresh', () => {
+    const prerender = read('scripts/prerender.mjs');
+    expect(prerender).toMatch(/DOCS_DOWNLOADS: [^\n]*<span id="docs-dl-total">\$\{fmtCount\(docs\.downloads\)\}<\/span> downloads so far\./);
+    expect(prerender).not.toMatch(/fmtInt\(docs\.downloads\)/);
+    expect(read('src/docs-redirect.ts')).toMatch(/refreshLiveCounts\(\)/);
+  });
+});

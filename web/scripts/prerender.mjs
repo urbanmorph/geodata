@@ -1136,7 +1136,7 @@ await renderPage('docs', {
   DOCS_FAQ_HTML: docsFaqHtml,
   DOCS_LAYERS: String(docs.layers),
   DOCS_LOCATE_N: String(LOCATE_N),
-  DOCS_DOWNLOADS: docs.downloads > 0 ? `${fmtInt(docs.downloads)} downloads so far.` : '',
+  DOCS_DOWNLOADS: docs.downloads > 0 ? `<span id="docs-dl-total">${fmtCount(docs.downloads)}</span> downloads so far.` : '',
   DOCS_LICENCES: docs.licences
     .map(([lic, n]) => `<li><b>${n}</b>${esc(lic)}</li>`)
     .join(''),
