@@ -10,14 +10,48 @@
       <!-- TOKENS -->
       p, li { font-size: var(--fs-base); color: var(--muted); }
       ul { padding-left: var(--sp-5); }
+      /* One column: text, cards, the table, code and the details all end on the same line. */
+      main.sheet { --mcp-col: 880px; }
+      main.sheet > * { max-width: var(--mcp-col); }
+      .page main.sheet :is(p, ul, ol) { max-width: var(--mcp-col); }
+      .mcp-lead { margin: 0 0 var(--sp-5); font-size: var(--fs-lg); color: var(--muted-strong); }
+      /* The three ways in: ruled cells, as the /docs cards. */
+      .mcp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: var(--border-edge); border-left: var(--border-edge); }
+      .mcp-card { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); background: var(--bg-elevated); border-right: var(--border-edge); border-bottom: var(--border-edge); }
+      main.sheet .mcp-card h2 { margin: 0; font-size: var(--fs-lg); letter-spacing: 0; }
+      .mcp-card p { margin: 0; }
+      .mcp-card .btn { align-self: flex-start; margin-top: auto; }
+      .mcp-url { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: auto; }
+      .mcp-url code { font-size: var(--fs-base) !important; padding: var(--sp-1) var(--sp-2) !important; }
+      .mcp-url .btn { margin-top: 0; min-height: 44px; padding: 0 var(--sp-4); font-size: var(--fs-base); }
+      /* Try asking: the questions as a two-column list, not a Q and A wall. */
+      .asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
+      .asks li { margin: 0; padding: var(--sp-2-5) var(--sp-3); color: var(--fg); background: var(--bg-card); box-shadow: inset 3px 0 0 var(--brand-green); border-radius: var(--radius-sm); }
+      .tools td:first-child { white-space: nowrap; }
+      .tools td code { font-size: var(--fs-sm); }
+      /* More: collapsed, one ruled row each; the summary is a 44px target with a visible focus ring. */
+      .more { margin-top: 44px; border-top: var(--border-edge); }
+      details { border-bottom: var(--border-line); }
+      details > summary { display: flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: var(--sp-2) 0; font-size: var(--fs-md); font-weight: 750; color: var(--fg); cursor: pointer; list-style: none; }
+      details > summary::-webkit-details-marker { display: none; }
+      details > summary::before { content: "+"; flex: none; width: 1.25em; font: 700 var(--fs-lg) var(--font-mono); color: var(--brand-green); }
+      details[open] > summary::before { content: "\2212"; }
+      details > summary:hover { color: var(--accent); }
+      details > summary:focus-visible { outline: var(--border-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+      details > :not(summary) { margin-top: 0; }
+      details > :last-child { margin-bottom: var(--sp-4); }
+      details h3 { margin: var(--sp-4) 0 var(--sp-1); }
       .question { font-size: var(--fs-base); font-weight: 600; color: var(--fg); margin: var(--sp-3) 0 var(--sp-1); }
       .answer { font-size: var(--fs-base); color: var(--muted); margin: 0 0 var(--sp-3); padding-left: var(--sp-4); border-left: 2px solid var(--line); }
-      .install-box { margin: var(--sp-4) 0; }
-      .install-box h3 { margin-top: 0; }
-      /* Phones: the code is its own box; the install steps drop the box around it (two boxes deep at 360 px). */
+      .small { font-size: var(--fs-sm); }
+      @media (max-width: 760px) {
+        .mcp-cards, .asks { grid-template-columns: minmax(0, 1fr); }
+      }
+      /* Phones: each tool's name sits above its answer, so the answer gets the full width. */
       @media (max-width: 640px) {
-        .note.install-box { padding: 0; background: none; border: 0; }
-        .install-box + .install-box { padding-top: var(--sp-4); border-top: var(--border-line); }
+        .tools thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .tools tr, .tools td { display: block; }
+        .tools td:first-child { padding-bottom: 0; border-bottom: 0; }
       }
     </style>
   </head>
@@ -26,21 +60,69 @@
 
     <main id="main" class="sheet">
       <h1 class="page-title">MCP Server <span class="badge badge--stable">v1</span></h1>
-      <p>Ask questions about India's geo data in natural language. The bharatlas MCP server connects AI assistants (Claude, ChatGPT, Cursor, VS Code or any MCP client) to curated geo layers plus community submissions.</p>
+      <p class="mcp-lead">Ask your AI assistant about India's geo data in plain words. bharatlas answers from curated layers and community submissions.</p>
 
-      <h2>Install</h2>
-      <p>Works with any MCP-capable assistant: Claude, ChatGPT, Cursor, VS Code or any MCP client, including local models through Continue, Cline or Windsurf.</p>
+      <div class="mcp-cards">
+        <article class="mcp-card" aria-labelledby="card-chatgpt">
+          <h2 id="card-chatgpt" class="unnumbered">ChatGPT</h2>
+          <p>Install bharatlas from ChatGPT's plugin directory.</p>
+          <a class="btn btn--fill" href="https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393">Install in ChatGPT</a>
+        </article>
+        <article class="mcp-card" aria-labelledby="card-claude">
+          <h2 id="card-claude" class="unnumbered">Claude</h2>
+          <p>Find bharatlas in Claude's connector directory: open Settings &gt; Connectors.</p>
+          <p class="small">Or add the URL as a custom connector.</p>
+        </article>
+        <article class="mcp-card" aria-labelledby="card-any">
+          <h2 id="card-any" class="unnumbered">Any other assistant</h2>
+          <p>Add this URL as a custom connector. No key. Streamable HTTP.</p>
+          <div class="mcp-url" aria-live="polite">
+            <code>https://bharatlas.com/mcp</code>
+            <button type="button" class="btn btn--line" data-copy="https://bharatlas.com/mcp">Copy</button>
+          </div>
+        </article>
+      </div>
 
-      <div class="note install-box">
-        <h3>Connect by URL (nothing to install)</h3>
-        <p>The hosted server runs at <code>https://bharatlas.com/mcp</code> (Streamable HTTP, no key), with 11 tools: the ten read tools and <code>layer_feedback</code>. It reads, and sends only the feedback the user asks for.</p>
-        <ul>
-          <li><strong>Claude:</strong> it is listed in Claude's connector directory; or add the URL as a custom connector.</li>
-          <li><strong>ChatGPT:</strong> install bharatlas from <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393">ChatGPT's plugin directory</a>.</li>
-          <li><strong>Claude Code:</strong> install the plugin (below), or add the URL from a terminal.</li>
-          <li><strong>Any other MCP client:</strong> add the URL as a custom connector (no key).</li>
-        </ul>
-        <pre><code># Claude Code
+      <h2>Try asking</h2>
+      <ul class="asks">
+        <li>Which ward is 12.9716, 77.5946 in?</li>
+        <li>What seismic zone is Bengaluru in?</li>
+        <li>How many national parks and wildlife sanctuaries does India have?</li>
+        <li>Which hospitals are nearest to MG Road, Bengaluru?</li>
+<!-- point-profiles -->
+        <li>What is below the ground at 28.525, 77.085?</li>
+<!-- /point-profiles -->
+        <li>Which Gujarat district panchayat seat is Akru village in?</li>
+      </ul>
+
+      <h2>Tools</h2>
+      <p>The hosted server has 11 tools. It reads, and sends only the feedback the user asks for.</p>
+      <div class="table-wrap">
+        <table class="tools">
+          <thead><tr><th scope="col">Tool</th><th scope="col">What it answers</th></tr></thead>
+          <tbody>
+            <tr><td><code>list_layers</code></td><td>Which layers are there? By theme, level, source or text search.</td></tr>
+            <tr><td><code>list_categories</code></td><td>Which themes are there, and how many layers each has.</td></tr>
+            <tr><td><code>get_layer_schema</code></td><td>A layer's columns, types and values. The assistant calls it before querying.</td></tr>
+            <tr><td><code>query_layer</code></td><td>Filter, count and group a layer by any column, with sums of numeric columns per group.</td></tr>
+            <tr><td><code>locate</code></td><td>Which state, district, block, constituency, ward and zone a point is in, in one call.</td></tr>
+            <tr><td><code>nearby</code></td><td>A layer's features nearest a point, within a radius (points, lines and polygons).</td></tr>
+<!-- point-profiles -->
+            <tr><td><code>ground_at</code></td><td>What is below a point: seismic zone, faults, rock, aquifer, groundwater, soil, subsidence.</td></tr>
+            <tr><td><code>surface_at</code></td><td>What is on the ground at a point: place, land, water, hazards, protected areas, access, services.</td></tr>
+<!-- /point-profiles -->
+            <tr><td><code>get_layer_detail</code></td><td>Download links for a layer: parquet and pmtiles always; geojson, kml and shapefile for most.</td></tr>
+            <tr><td><code>list_submissions</code></td><td>Community layers, each under its own licence.</td></tr>
+            <tr><td><code>layer_feedback</code></td><td>The user's own feedback on a layer: useful, or a problem. Sent only when the user says so, in their words, to the same queue as Report a problem on each map.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="more">
+        <details>
+          <summary>Set up by hand: config files by client</summary>
+          <p>Claude Code takes the URL from a terminal; most other clients take it in a JSON config.</p>
+          <pre><code># Claude Code
 claude mcp add --transport http bharatlas https://bharatlas.com/mcp
 
 # Any client that takes a URL (Cursor, VS Code, Windsurf)
@@ -49,31 +131,8 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
     "bharatlas": { "url": "https://bharatlas.com/mcp" }
   }
 }</code></pre>
-      </div>
-
-      <div class="note install-box">
-        <h3>Install the package (adds map authoring)</h3>
-        <p>The npm package <code>bharatlas-mcp</code> has 20 tools: the same 11, plus 9 <a href="#collect">collect</a> tools that edit and publish collect maps you hold a link to, keeping your share links on your own machine. It is also in the MCP Registry as <code>io.github.sathya-sankaran/bharatlas-mcp</code>. Add this to your MCP client's config:</p>
-        <pre><code>{
-  "mcpServers": {
-    "bharatlas": {
-      "command": "npx",
-      "args": ["-y", "bharatlas-mcp@latest"]
-    }
-  }
-}</code></pre>
-      </div>
-
-      <div class="note install-box">
-        <h3>Claude Code plugin</h3>
-        <p>The plugin brings the package and a skill that knows the workflows:</p>
-        <pre><code>/plugin marketplace add urbanmorph/geodata
-/plugin install bharatlas@bharatlas</code></pre>
-      </div>
-
-      <div class="note install-box">
-        <h3>Config file locations by client</h3>
-        <pre><code># Claude Code
+          <p>Where each client keeps its config:</p>
+          <pre><code># Claude Code
 .mcp.json (project root) or ~/.claude.json
 
 # Claude Desktop
@@ -87,74 +146,75 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
 
 # VS Code (Copilot / Continue / Cline)
 .vscode/mcp.json (project) or settings.json</code></pre>
-      </div>
+          <p class="small">Local models work too, through Continue, Cline or Windsurf. Developers: test tools without an LLM via <code>npx @modelcontextprotocol/inspector npx bharatlas-mcp@latest</code></p>
+        </details>
 
-      <p style="font-size:var(--fs-sm);color:var(--muted)">Developers: test tools without an LLM via <code>npx @modelcontextprotocol/inspector npx bharatlas-mcp@latest</code></p>
-
-      <h2>What you can ask</h2>
-
-<!-- MCP_FAQ -->
-
-      <h2>Read tools</h2>
-      <ul>
-        <li><strong>list_layers</strong>: discover layers by theme, level, source, or text search</li>
-        <li><strong>get_layer_schema</strong>: column names, types, distinct values (call before querying)</li>
-        <li><strong>query_layer</strong>: filter, select, group by any column (with per-group sums of numeric columns, e.g. block areas rolled up to districts); results include <code>_lat</code>/<code>_lng</code> for spatial layers</li>
-        <li><strong>locate</strong>: point-in-polygon across all admin layers + zones at once</li>
-        <li><strong>nearby</strong>: find features within a radius (works for points, polygons, and lines)</li>
-        <li><strong>get_layer_detail</strong>: download URLs for the formats the layer has (parquet and pmtiles always; geojson, kml and shapefile for most)</li>
-        <li><strong>list_categories</strong>: browse themes, with layer counts</li>
-        <li><strong>list_submissions</strong>: community-contributed layers under open licences</li>
-<!-- point-profiles -->
-        <li><strong>ground_at</strong>: what is below a point, in one call: seismic zone, faults, rock, aquifer, groundwater, soil, subsidence</li>
-        <li><strong>surface_at</strong>: what is on the ground at a point, in one call: place, land, water, hazards, protected areas, access, services</li>
-<!-- /point-profiles -->
-      </ul>
-      <h2>Feedback</h2>
-      <ul>
-        <li><strong>layer_feedback</strong>: the user's own feedback on a layer: useful, or a problem with an optional point. The assistant may ask once after answering from a layer and sends only what the user says, in their words. It reaches the same queue as the Report a problem form on each map.</li>
-      </ul>
-
-      <h2 id="collect">Author your own maps (collect)</h2>
-      <p>The npm package <code>bharatlas-mcp</code> (not the hosted URL, which reads and sends only feedback the user asks for) also drives <a href="https://collect.bharatlas.com">collect</a>, the crowd map-capture tool. Read stays the default; authoring is opt-in per map. You <strong>create maps online</strong> at collect.bharatlas.com (no account, no key), then paste a share link into the MCP with <code>register_map</code>. The link's token scope sets what you can do:</p>
-      <ul>
-        <li><strong>view link</strong> &rarr; read / query / export that map's published points (<code>get_map</code>, <code>get_records</code>)</li>
-        <li><strong>collect link</strong> &rarr; the above; field capture itself is a tap in the browser on a phone</li>
-        <li><strong>admin link</strong> &rarr; <code>edit_map</code>, <code>moderate_record</code>, <code>import_points</code>, and <code>publish</code></li>
-      </ul>
-      <p><code>publish</code> submits your approved points to bharatlas for review; a maintainer approves the submission before it goes live, after which it is queryable via <code>list_submissions</code> / <code>query_layer</code> above: gather &rarr; moderate &rarr; publish &rarr; review &rarr; query, all in one server. The link is the credential, so the server can only touch maps you hold a link to. No config change is needed for authoring; creating a map <em>programmatically</em> (instead of online) is optional and needs a request-only <code>COLLECT_API_KEY</code>:</p>
-      <div class="note install-box">
-        <pre><code>// same "bharatlas" server as Install above; add an env key only to create headlessly
+        <details id="collect">
+          <summary>The npm package and Claude Code plugin: author your own maps</summary>
+          <p>The npm package <code>bharatlas-mcp</code> has 20 tools: the same 11, plus 9 tools that author <a href="https://collect.bharatlas.com">collect</a> maps, keeping your share links on your own machine. It is also in the MCP Registry as <code>io.github.sathya-sankaran/bharatlas-mcp</code>. Add it to your MCP client's config:</p>
+          <pre><code>{
+  "mcpServers": {
+    "bharatlas": {
+      "command": "npx",
+      "args": ["-y", "bharatlas-mcp@latest"]
+    }
+  }
+}</code></pre>
+          <p>In Claude Code, the plugin brings the package and a skill that knows the workflows:</p>
+          <pre><code>/plugin marketplace add urbanmorph/geodata
+/plugin install bharatlas@bharatlas</code></pre>
+          <h3>Collect: map authoring</h3>
+          <p>collect is the crowd map-capture tool. Read stays the default; authoring is opt-in per map. You <strong>create maps online</strong> at collect.bharatlas.com (no account, no key), then paste a share link into the MCP with <code>register_map</code>. The link's scope sets what you can do:</p>
+          <ul>
+            <li><strong>view link</strong>: read, query and export that map's published points (<code>get_map</code>, <code>get_records</code>)</li>
+            <li><strong>collect link</strong>: the same; field capture itself is a tap in the browser on a phone</li>
+            <li><strong>admin link</strong>: <code>edit_map</code>, <code>moderate_record</code>, <code>import_points</code> and <code>publish</code></li>
+          </ul>
+          <p><code>publish</code> submits your approved points to bharatlas for review. A maintainer approves the submission before it goes live; then it is queryable via <code>list_submissions</code> and <code>query_layer</code>: gather, moderate, publish, review, query, all in one server. The link is the credential, so the server can only touch maps you hold a link to. Creating a map <em>programmatically</em> (instead of online) is optional and needs a request-only <code>COLLECT_API_KEY</code>:</p>
+          <pre><code>// same "bharatlas" server as above; add an env key only to create headlessly
 "bharatlas": {
   "command": "npx",
   "args": ["-y", "bharatlas-mcp@latest"],
   "env": { "COLLECT_API_KEY": "cak_…" }
 }</code></pre>
+          <p>The 9 collect tools: <code>register_map</code>, <code>list_my_maps</code>, <code>create_map</code>, <code>get_map</code>, <code>get_records</code>, <code>edit_map</code>, <code>moderate_record</code>, <code>import_points</code>, <code>publish</code>. It is deliberately not a bulk-contribution surface: human field contributors are the source.</p>
+        </details>
+
+        <details>
+          <summary>More questions, with answers</summary>
+<!-- MCP_FAQ -->
+        </details>
+
+        <details>
+          <summary>How it works</summary>
+          <p>Both the hosted server and the npm package are thin wrappers over the <a href="/docs">bharatlas REST API</a>, sharing one set of tool definitions. They turn the assistant's tool calls into API requests and return structured JSON. No API key needed. The read tools only read; <code>layer_feedback</code> sends only the feedback the user asks for; the collect tools (npm package only) edit and publish collect maps you hold a link to.</p>
+          <p>At connection time the server tells the assistant:</p>
+          <ul>
+            <li>Schema first: check column names before querying</li>
+            <li>Source preference: LGD for admin boundaries, several sources for wards</li>
+            <li>Spatial joins: locate for context, query for data, then combine</li>
+            <li>Concepts to layers: "water bodies" means rivers, reservoirs, wetlands and Ramsar sites</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Data and licences</summary>
+          <p>Curated layers across many themes: admin boundaries (state to village), city wards, forests, wildlife, eco-zones, rivers, reservoirs, dams, seismic zones, floods, highways, airports, health facilities, pincodes and electoral constituencies. Plus community submissions.</p>
+          <p>Sources: LGD, SOI, Bhuvan, OpenCity, DataMeet, PMGSY, GatiShakti, Bharatmaps, bharatviz, CWC, data.gov.in. Open data, credited to its source. A few layers are for non-commercial use only and say so. Each layer carries its source's licence; the non-commercial ones (NRSC's Bhuvan and NDEM layers) say so in every answer.</p>
+        </details>
+
+        <details>
+          <summary>Links</summary>
+          <ul>
+            <li><a href="https://www.npmjs.com/package/bharatlas-mcp">npm: bharatlas-mcp</a></li>
+            <li><a href="/docs">REST API reference</a></li>
+            <li><a href="https://github.com/urbanmorph/geodata/tree/main/mcp">GitHub source</a></li>
+          </ul>
+        </details>
       </div>
-      <p style="font-size:var(--fs-sm);color:var(--muted)">Authoring tools: register_map, list_my_maps, get_map, get_records, edit_map, moderate_record, import_points, publish (plus optional create_map). It is deliberately not a bulk-contribution surface: human field contributors are the source, and published maps show up here via <code>list_submissions</code> once a maintainer approves them.</p>
-
-      <h2>How it works</h2>
-      <p>Both the hosted server and the npm package are thin wrappers over the <a href="/docs">bharatlas REST API</a>, sharing one set of tool definitions. It translates LLM tool calls into API requests and returns structured JSON. No API key needed. The read tools only read; <code>layer_feedback</code> sends only the feedback the user asks for; the collect tools (npm package only) edit and publish collect maps you hold a link to. Open data, credited to its source. A few layers are for non-commercial use only and say so.</p>
-      <p>The server sends instructions to the LLM at connection time that teach it:</p>
-      <ul>
-        <li>Schema-first pattern (check column names before querying)</li>
-        <li>Source preference (LGD for admin boundaries, multiple sources for wards)</li>
-        <li>Spatial join workflow (locate for context, query for data, combine)</li>
-        <li>Concept-to-layer mapping ("water bodies" = rivers + reservoirs + wetlands + ramsar)</li>
-      </ul>
-
-      <h2>Data</h2>
-      <p>Curated layers across multiple categories: admin boundaries (state to village), city wards, forests, wildlife, eco-zones, rivers, reservoirs, dams, seismic zones, floods, highways, airports, health facilities, pincodes, electoral constituencies. Plus community submissions.</p>
-      <p>Sources: LGD, SOI, Bhuvan, OpenCity, DataMeet, PMGSY, GatiShakti, Bharatmaps, bharatviz, CWC, data.gov.in. Each layer carries its source's licence; the few that are non-commercial only (NRSC's Bhuvan and NDEM layers) say so in every answer.</p>
-
-      <h2>Links</h2>
-      <ul>
-        <li><a href="https://www.npmjs.com/package/bharatlas-mcp">npm: bharatlas-mcp</a></li>
-        <li><a href="/docs">REST API reference</a></li>
-        <li><a href="https://github.com/urbanmorph/geodata/tree/main/mcp">GitHub source</a></li>
-      </ul>
     </main>
 
     <!-- FOOTER -->
+    <script type="module" src="/src/mcp-page.ts"></script>
   </body>
 </html>
