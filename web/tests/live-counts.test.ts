@@ -53,3 +53,24 @@ describe('the search match line', () => {
     expect(main).toMatch(/searchMatch\.innerHTML = matchSummaryHtml\(/);
   });
 });
+
+// Owner, 2026-12-10: home and /layers must show the same total, rounded the same way. Both now take the live
+// total and the one shared formatter (fmtCount), so they can't drift apart between deploys.
+describe('live download total on /layers', () => {
+  it('replaces the usage block total with the live one, formatted as the home line formats it', async () => {
+    vi.resetModules();
+    const { refreshLiveCounts: refresh } = await import('../src/live-counts');
+    const { fmtCount } = await import('../../shared/format.mjs');
+    document.body.innerHTML =
+      '<ul class="usage-block"><li class="usage-block__item usage-block__item--downloads"><strong>41.2k</strong> <span>downloads</span></li>' +
+      '<li class="usage-block__item usage-block__item--api"><strong>22.9k</strong> <span>API queries</span></li></ul>';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ _total: 53342 }))));
+    refresh();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    const dl = document.querySelector('.usage-block__item--downloads strong')!.textContent;
+    expect(dl).toBe(fmtCount(53342));
+    expect(dl).toBe('53.3k');
+    expect(document.querySelector('.usage-block__item--api strong')!.textContent).toBe('22.9k');
+  });
+});

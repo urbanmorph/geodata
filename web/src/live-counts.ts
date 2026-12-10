@@ -66,6 +66,10 @@ export function refreshLiveCounts(): void {
     if (slot && total > 0) {
       slot.innerHTML = ` · <span class="search-meta__count">${fmtCount(total)}</span> downloads`;
     }
+    // /layers' usage block shows the same total: the same live number, the same formatter, so the
+    // two pages never disagree between deploys.
+    const usage = document.querySelector('.usage-block__item--downloads strong');
+    if (usage && total > 0) usage.textContent = fmtCount(total);
   }).catch(() => {});
 
   // Useful votes on community cards (only where there are any): patches each
