@@ -175,3 +175,22 @@ def test_the_time_limit_stops_before_the_next_layer(served, tmp_path):
     _catalog(cat, served)
     assert b.bake(cat, out, threshold=100 * MB, minutes=0) == []
     assert b.bake(cat, out, threshold=100 * MB) == ['big', 'small']  # the rerun continues
+
+
+def test_a_layers_tables_are_baked_as_layer_dot_table(served, tmp_path):
+    # /api/v1/layers/<layer>.<table>/schema reads the table as a layer
+    # (catalog-api.ts tableLayer): it needs its own stats file, or it samples
+    # the first rows (gujarat_dp_seats_2026.villages listed one district of 23).
+    cat, out = tmp_path / 'catalog.json', tmp_path / 'filter-stats'
+    cat.write_text(json.dumps({'layers': [
+        {'id': 'seats', 'parquet': {'url': served, 'bytes': 1},
+         'tables': [{'id': 'villages', 'parquet': {'url': served, 'bytes': 3}},
+                    {'id': 'csv_only', 'csv': {'url': served, 'bytes': 2}}]},
+        {'id': 'c_abc', 'parquet': {'url': served, 'bytes': 1},
+         'tables': [{'id': 't', 'parquet': {'url': served, 'bytes': 1}}]},   # community: live
+    ]}))
+    assert [x['id'] for x in b.stats_targets(json.loads(cat.read_text()))] == ['seats', 'seats.villages']
+    assert b.bake(cat, out, threshold=100 * MB) == ['seats', 'seats.villages']
+    table = json.loads((out / 'seats.villages.json').read_text())
+    assert table['parquet'] == {'url': served, 'bytes': 3} and table['row_count'] == 20
+    assert b.bake(cat, out, threshold=100 * MB) == []

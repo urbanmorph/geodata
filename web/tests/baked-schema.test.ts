@@ -79,11 +79,14 @@ describe('a baked file is used only while it matches the catalog\'s parquet', ()
 
 describe('every curated layer\'s stats file matches its parquet', () => {
   const catalog = JSON.parse(readFileSync(new URL('../../catalog.json', import.meta.url), 'utf8')) as {
-    layers: Array<{ id: string; parquet?: { url: string; bytes: number | null } | null }>;
+    layers: Array<{ id: string; parquet?: { url: string; bytes: number | null } | null;
+      tables?: Array<{ id: string; parquet?: { url: string; bytes: number | null } | null }> }>;
   };
+  // A layer's tables too, as <layer>.<table>: /schema reads them by that id.
+  const targets = catalog.layers.flatMap((l) => [l, ...(l.id.startsWith('c_') ? [] : (l.tables ?? []).map((t) => ({ ...t, id: `${l.id}.${t.id}` })))]);
   it('none missing, none stale (else rerun: python3 -u scripts/bake_filter_stats.py)', () => {
     const problems: string[] = [];
-    for (const l of catalog.layers) {
+    for (const l of targets) {
       if (!l.parquet?.url || l.id.startsWith('c_')) continue;
       const path = new URL(`../public/api-data/filter-stats/${l.id}.json`, import.meta.url);
       if (!existsSync(path)) { problems.push(`${l.id}: no stats file`); continue; }
@@ -98,7 +101,8 @@ describe('GET /api/v1/layers/{id}/schema', () => {
   const layer = (id: string, bytes = STATS.parquet!.bytes) => ({
     id, level: 'district', category: 'boundaries', source: 'x', rows: 30, parquet: { url: STATS.parquet!.url, bytes },
   });
-  const CATALOG = { categories: {}, level_meta: {}, levels: {}, layers: [layer('baked'), layer('stale', 1), layer('c_comm')] };
+  const CATALOG = { categories: {}, level_meta: {}, levels: {}, layers: [
+    { ...layer('baked'), tables: [{ id: 't', title: 'T', parquet: { ...STATS.parquet! } }] }, layer('stale', 1), layer('c_comm')] };
   let r2Reads = 0;
   const r2 = {
     async head() { r2Reads++; return { size: PARQUET.byteLength, etag: 'e1' }; },
@@ -112,7 +116,7 @@ describe('GET /api/v1/layers/{id}/schema', () => {
     fetch: vi.fn(async (url: string) => {
       const path = new URL(url).pathname;
       if (path === '/catalog.json') return new Response(JSON.stringify(CATALOG));
-      if (/^\/api-data\/filter-stats\/(baked|stale|c_comm)\.json$/.test(path)) return new Response(JSON.stringify(STATS));
+      if (/^\/api-data\/filter-stats\/(baked|baked\.t|stale|c_comm)\.json$/.test(path)) return new Response(JSON.stringify(STATS));
       return new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }); // Pages' SPA fallback
     }),
   };
@@ -144,6 +148,14 @@ describe('GET /api/v1/layers/{id}/schema', () => {
     const body = await res.json() as { data: { row_count: number; columns: ColumnSchema[] } };
     expect(body.data.row_count).toBe(30);
     expect(core(body.data.columns)).toEqual(core((await getSchema(file)).columns));
+    expect(res.headers.get('etag')).toMatch(/-baked"$/);
+  });
+
+  it('a layer\'s table answers from its own baked file, <layer>.<table>.json', async () => {
+    const res = await call('baked.t');
+    expect(res.status).toBe(200);
+    expect(r2Reads).toBe(0);
+    expect(res.headers.get('etag')).toMatch(/-baked"$/);
   });
 
   it('a stale file, or a community layer, is read live from R2', async () => {
@@ -152,8 +164,7 @@ describe('GET /api/v1/layers/{id}/schema', () => {
       const res = await call(id);
       expect(res.status, id).toBe(200);
       expect(r2Reads, id).toBeGreaterThan(0);
-      const body = await res.json() as { data: { columns: ColumnSchema[] } };
-      expect(body.data.columns[0].distinct_count, id).toBeUndefined();
+      expect(res.headers.get('etag'), id).not.toMatch(/-baked"$/);
     }
   });
 });
