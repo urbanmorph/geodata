@@ -56,7 +56,7 @@ const POINT_PROFILES = process.env.POINT_PROFILES === 'on';
 
 const catalogPath = resolve(ROOT, 'catalog.json');
 if (!existsSync(catalogPath)) {
-  console.error('catalog.json not found at', catalogPath, '(run scripts/build_catalog.py first)');
+  console.error('catalog.json not found at', catalogPath, '(the tracked catalog.json at the repo root)');
   process.exit(1);
 }
 const catalog = JSON.parse(await readFile(catalogPath, 'utf8'));

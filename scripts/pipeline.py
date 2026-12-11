@@ -460,10 +460,10 @@ def _head_md5(head: dict) -> str | None:
     return head.get('Metadata', {}).get('md5') or head.get('ETag', '').strip('"') or None
 
 
-def _remote_has(s3, key: str, md5: str, new_only: bool = False) -> bool:
+def _remote_has(s3, key: str, md5: str, new_only: bool = True) -> bool:
     """True (skip the upload) when the remote holds the same bytes. With
-    `new_only`, raise KeyTaken when it holds other bytes: the key is published
-    and served immutable, so it must never be overwritten."""
+    `new_only` (the default), raise KeyTaken when it holds other bytes: the key
+    is published and served immutable, so it must never be overwritten."""
     remote = _remote_md5(s3, key)
     if remote == md5:
         log(f'  R2 skip (md5 match): s3://{BUCKET}/{key}')
@@ -498,10 +498,12 @@ def r2_verify(s3, local: Path, key: str) -> None:
                            f'md5 {remote} vs {md5}')
 
 
-def r2_upload(s3, local: Path, key: str, new_only: bool = False) -> None:
+def r2_upload(s3, local: Path, key: str, new_only: bool = True) -> None:
     """Upload `local` to `key` unless R2 holds the same bytes (md5), under the
-    host-wide upload lock. `new_only`: raise KeyTaken rather than overwrite
-    other bytes (for keys that are not content-versioned)."""
+    host-wide upload lock. `new_only` (the default): raise KeyTaken rather than
+    overwrite other bytes, since every object is served immutable; publish new
+    bytes under a new key (tile_keys.versioned_key). new_only=False overwrites,
+    for the rare key that is not served as a download."""
     from boto3.s3.transfer import TransferConfig
     md5 = file_md5(local)
     if _remote_has(s3, key, md5, new_only):
@@ -513,7 +515,7 @@ def r2_upload(s3, local: Path, key: str, new_only: bool = False) -> None:
 
 
 def r2_upload_resumable(s3, local: Path, key: str, state_dir: Path, part_size: int = 64 * 1024 * 1024,
-                        tries: int = 8, wait: Callable[[int], None] | None = None, new_only: bool = False) -> None:
+                        tries: int = 8, wait: Callable[[int], None] | None = None, new_only: bool = True) -> None:
     """r2_upload for multi-GB files on a flaky link. The multipart upload id is
     saved in state_dir, so a dropped or killed run resumes from the parts R2
     already holds (list_parts) instead of starting over; each part retries with
@@ -603,16 +605,15 @@ def patient_r2_client():
 
 
 def r2_upload_retrying(s3, local: Path, key: str, state_dir: Path | None = None,
-                       retries: int = 5, backoff: float = 30.0, new_only: bool = False) -> None:
+                       retries: int = 5, backoff: float = 30.0, new_only: bool = True) -> None:
     """r2_upload_resumable (md5-skips unchanged files; its multipart id saved so
     a killed run resumes from the parts R2 holds; logs each part) retried with
     backoff: a dropped TLS connection mid-multipart killed a 316 MB upload once.
     KeyTaken (new_only) is not retried."""
     from botocore.exceptions import BotoCoreError, ClientError
-    kw = {'new_only': True} if new_only else {}
     for attempt in range(retries + 1):
         try:
-            return r2_upload_resumable(s3, local, key, state_dir or UPLOAD_STATE, **kw)
+            return r2_upload_resumable(s3, local, key, state_dir or UPLOAD_STATE, new_only=new_only)
         except (BotoCoreError, ClientError, OSError) as e:
             if attempt == retries:
                 raise

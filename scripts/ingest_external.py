@@ -10,8 +10,10 @@ Pipeline per dataset (files land at data/baked/<r2_prefix>/<id>.<ext>):
      tileset's max zoom; -zg once stopped at z4)
   4. Parquet -> GeoJSON, KML (Placemarks named by kml_name_field) and a
      zipped Shapefile, longitude first
-  5. Upload every file to R2 (skips on a matching md5) and merge the layer
-     rows into scripts/external-ingested.json by id
+  5. Upload every file to R2 under <r2_prefix>/<id>.<md5[:8]>.<ext> (R2 serves
+     objects immutable, so a key never gets new bytes; an unchanged file keeps
+     its key and is skipped) and merge the layer rows, naming those keys, into
+     scripts/external-ingested.json by id
 
 Idempotent: a dataset whose outputs are all newer than its source is skipped.
 
@@ -30,6 +32,7 @@ import os
 import shutil
 import sys
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 import duckdb
@@ -41,6 +44,7 @@ from pipeline import (  # noqa: E402
     geojson_to_parquet,
     r2_client,
     r2_upload,
+    upload_versioned,
     upsert_by_id,
     TOOL_TIMEOUT_S,
     atomic_output,
@@ -732,7 +736,8 @@ FORMATS = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'km
 
 
 def outputs(ds: Dataset, out_root: Path = OUT) -> dict[str, Path]:
-    """Where each of the layer's files is built: its R2 key under out_root."""
+    """Where each of the layer's files is built: under its R2 prefix in out_root (published under a
+    content-versioned name, upload_versioned)."""
     return {fmt: out_root / ds.r2_prefix / f'{ds.id}.{ext}' for fmt, ext in FORMATS.items()}
 
 
@@ -792,7 +797,9 @@ def build(ds: Dataset, out_root: Path = OUT) -> dict[str, Path]:
     return files
 
 
-def manifest_row(ds: Dataset, files: dict[str, Path]) -> dict:
+def manifest_row(ds: Dataset, files: dict[str, Path], names: dict[str, str] | None = None) -> dict:
+    """The manifest row; `names`: {fmt: the content-versioned file name each file was published under}."""
+    names = names or {fmt: f.name for fmt, f in files.items()}
     (n,) = duckdb.connect().execute(f"SELECT COUNT(*) FROM '{files['parquet']}'").fetchone()
     return {
         'id': ds.id,
@@ -805,9 +812,9 @@ def manifest_row(ds: Dataset, files: dict[str, Path]) -> dict:
         'features': n,
         'license': ds.license,
         'r2_prefix': ds.r2_prefix,
-        'parquet_file': files['parquet'].name,
+        'parquet_file': names['parquet'],
         'parquet_bytes': files['parquet'].stat().st_size,
-        'pmtiles_file': files['pmtiles'].name,
+        'pmtiles_file': names['pmtiles'],
         'pmtiles_bytes': files['pmtiles'].stat().st_size,
         'source_url': ds.source_url,
         'source_org': ds.source_org,
@@ -848,15 +855,18 @@ def main(argv: list[str]) -> int:
         except Exception as e:
             print(f'    FAIL  {ds.id}: {e}', flush=True)
             continue
+        names = None
         if s3:
-            for f in files.values():
-                r2_upload(s3, f, f'{ds.r2_prefix}/{f.name}')
-        rows.append(manifest_row(ds, files))
+            # R2 serves every object immutable: new bytes get a new key (<id>.<md5:8>.<ext>), never an old one.
+            names = upload_versioned(s3, files, ds.r2_prefix, put=partial(r2_upload, new_only=True))
+            for fmt, name in names.items():
+                print(f'    {fmt:<9} {ds.r2_prefix}/{name}', flush=True)
+        rows.append(manifest_row(ds, files, names))
 
     if s3:
         save_manifest(rows)
-        print(f'\nmerged {len(rows)}/{len(todo)} row(s) into {MANIFEST.relative_to(ROOT)}', flush=True)
-        print('Next: patch catalog.json for these layers (patch in place; do not rebuild).', flush=True)
+        print(f'\nmerged {len(rows)}/{len(todo)} row(s) into {MANIFEST.name}', flush=True)
+        print('Next: patch catalog.json in place for these layers, to the keys printed above.', flush=True)
     else:
         print(f'\nbuilt {len(rows)}/{len(todo)} locally; R2 and {MANIFEST.name} untouched', flush=True)
     return 0 if len(rows) == len(todo) else 1

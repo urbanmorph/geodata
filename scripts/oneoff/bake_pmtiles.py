@@ -12,9 +12,8 @@ Pipeline per layer:
   3. Write output to sources/india-geodata/<NAME>.pmtiles
   4. Print actual row count + output size for catalog update
 
-After running, update scripts/build_catalog.py LAYERS to fill in the
-5th tuple slot (pmtiles filename) for each baked layer, then run
-build_catalog.py and upload_r2.sh to publish.
+Historical: it was followed by build_catalog.py's rebuild and upload_r2.sh,
+both retired. Publish under content-versioned keys and patch catalog.json in place.
 
 Run:
     python3 scripts/oneoff/bake_pmtiles.py            # all 8 layers

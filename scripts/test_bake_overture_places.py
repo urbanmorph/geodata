@@ -357,3 +357,52 @@ def test_a_finished_file_is_not_fetched_again(tmp_path, ranges_url):
     dest.write_bytes(b'done')
     b.download_ranged(ranges_url, dest)
     assert _Ranges.got == []
+
+
+# ── the bake publishes the point-read layout itself (audit 2026-12-12 B1) ──
+
+def _overture_release(src: Path, n: int = 40) -> None:
+    """A tiny Overture-shaped places file: nested names/addresses/bbox, the contact
+    columns the clip drops, points inside one district polygon."""
+    from pipeline import make_con
+    src.mkdir(parents=True, exist_ok=True)
+    make_con().execute(f"""COPY (
+        SELECT 'p' || i AS id, {{'primary': 'Place ' || i}} AS names,
+               ['shop', 'cafe'][1 + i % 2] AS basic_category, 0.5 + (i % 5) / 10 AS confidence,
+               'open' AS operating_status, 1 AS version,
+               [{{'freeform': i || ' MG Road', 'locality': 'Bengaluru', 'postcode': '560001', 'region': 'KA',
+                  'country': 'IN'}}] AS addresses,
+               ['x@example.com'] AS emails, ['+91'] AS phones, ['s'] AS socials,
+               {{'xmin': 77.5 + i * 0.001, 'xmax': 77.5 + i * 0.001, 'ymin': 12.9, 'ymax': 12.9}} AS bbox,
+               ST_Point(77.5 + i * 0.001, 12.9) AS geometry
+        FROM range({n}) t(i)) TO '{src / 'part-0.parquet'}' (FORMAT PARQUET)""")
+
+
+def test_bake_writes_the_point_read_layout_rebake_point_reads_plans(tmp_path, monkeypatch):
+    # rebake_point_reads gave the live parquet the layout that stopped /nearby running out of
+    # memory; the monthly refresh must publish it too, not DuckDB's default row groups.
+    import rebake_point_reads as rpr
+    from pipeline import make_con
+    from test_rebake_point_reads import assert_point_read_layout
+    small = rpr.Layout(**{**rpr.asdict(rpr.PLAN[b.LAYER_ID]), 'rows_per_group': 8, 'page_bytes': 64})
+    monkeypatch.setitem(rpr.PLAN, b.LAYER_ID, small)
+    _overture_release(tmp_path / 'src')
+
+    def districts(catalog, lid, fmt, dest):
+        make_con().execute("COPY (SELECT 'KARNATAKA' AS stname, "
+                           "ST_GeomFromText('POLYGON((77 12, 78 12, 78 13.5, 77 13.5, 77 12))') AS geometry) "
+                           f"TO '{dest}' (FORMAT PARQUET)")
+        return dest
+    monkeypatch.setattr(b.bake_formats, 'fetch_layer_file', districts)
+    out = tmp_path / 'out'
+    out.mkdir()
+    for fmt in ('pmtiles', 'geojson', 'shapefile'):  # the other formats are not what is checked here
+        (out / f'{b.LAYER_ID}.{b.FORMATS[fmt]}').write_bytes(b'x')
+    summary = b.bake('2026-12-17.0', tmp_path / 'src', out)
+    parquet = out / f'{b.LAYER_ID}.parquet'
+    assert summary['rows'] == 40
+    assert_point_read_layout(parquet, small)
+    cols = [r[0] for r in make_con().execute(f"DESCRIBE SELECT * FROM read_parquet('{parquet}')").fetchall()]
+    assert {'xmin', 'ymin', 'xmax', 'ymax'} <= set(cols) and not set(b.PERSONAL_COLUMNS) & set(cols)
+    left = sorted(p.name for p in out.glob('*.parquet'))
+    assert left == ['lgd_districts.parquet', 'overture_places_india.parquet', 'place_states.parquet']  # no intermediates

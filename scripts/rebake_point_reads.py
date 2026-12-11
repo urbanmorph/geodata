@@ -54,8 +54,8 @@ import pyarrow.parquet as pq
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from pipeline import (  # noqa: E402
-    Deadline, OutOfTime, _remote_has, cached, download, file_md5, log, make_con, patient_r2_client,
-    r2_upload_retrying, upload_lock, work_dir,
+    Deadline, OutOfTime, _remote_has, atomic_output, cached, download, file_md5, is_fresh, log, make_con,
+    patient_r2_client, r2_upload_retrying, upload_lock, work_dir,
 )
 from rebake_layer import CATALOG, find_layer, patch_catalog, r2_key_from_url  # noqa: E402
 from tile_keys import versioned_key  # noqa: E402
@@ -148,6 +148,24 @@ def rewrite(src: Path, dst: Path, layout: Layout) -> None:
         # off pyarrow writes none of its own, and without `geo` geometry reads as BLOB.
         if f.metadata.metadata:
             w.add_key_value_metadata(f.metadata.metadata)
+
+
+def laid_out(lid: str, src: Path) -> Path:
+    """`src` (a layer's freshly baked parquet) in layer `lid`'s PLAN layout, verified to
+    hold the same data, as <stem>.point_reads.parquet beside it (rebuilt only when
+    missing or older than `src`); `src` itself for a layer with no plan. Every bake
+    that publishes a PLAN layer's parquet goes through this, so a refresh keeps the
+    layout /nearby and the point reads need (audit 2026-12-12 B1)."""
+    layout = PLAN.get(lid)
+    if layout is None:
+        return src
+    dst = src.with_name(f'{src.stem}.point_reads.parquet')
+    if not is_fresh(dst, src):
+        with atomic_output(dst) as part:
+            rewrite(src, part, layout)
+            verify(src, part)
+        log(f'  {lid}: laid out for point reads ({describe(dst)["row_groups"]} row groups)')
+    return dst
 
 
 def describe(path: Path) -> dict:

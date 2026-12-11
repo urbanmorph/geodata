@@ -26,7 +26,8 @@ Outputs:
   data/baked/<R2-path>/<basename>.kml
   data/baked/<R2-path>/<basename>.shp.zip
 
-Run after fetch.sh; before build_catalog.py + upload_r2.sh.
+Run after fetch.sh; then upload_baked.py (each new file goes up under a
+content-versioned key, printed) and patch catalog.json in place to those keys.
 """
 
 from __future__ import annotations
@@ -321,8 +322,8 @@ def curated_layers() -> list[tuple[str, str, str, int]]:
 # ---------------------------------------------------------------------------
 
 def set_aside_if_over_limit(fmt: str, path: Path) -> bool:
-    """Rename a baked file over its download limit to <name>.over-limit, so upload_r2.sh and
-    build_catalog never publish it (the viewer's Filter & export serves that format instead)."""
+    """Rename a baked file over its download limit to <name>.over-limit, so upload_baked.py
+    never publishes it (the viewer's Filter & export serves that format instead)."""
     if not path.exists() or not over_format_limit(fmt, path.stat().st_size):
         return False
     path.replace(path.with_name(path.name + '.over-limit'))

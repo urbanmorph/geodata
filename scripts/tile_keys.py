@@ -6,8 +6,7 @@ key, so a re-run uploads nothing. rebake_tiles.py publishes <stem>.<md5[:8]>.pmt
 oneoff/rebake_locate_tiles.py published <stem>.z12.pmtiles (still recognised)
 and rebake_layer.py <stem>.<md5[:8]>.parquet.
 Old keys stay on R2: a published URL never breaks, and only r2_prune.py prunes
-(old tiles only). build_catalog.py, ingest_ramseraph.py and the bakes'
-register steps keep a rebaked block while the data under it is unchanged
+(old tiles only). ingest_ramseraph.py and the bakes' register steps keep a rebaked block while the data under it is unchanged
 (keep_rebaked, pinned by test_tile_keys.py).
 """
 from __future__ import annotations

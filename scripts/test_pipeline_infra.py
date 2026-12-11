@@ -252,7 +252,8 @@ def test_upload_retries_a_dropped_connection(tmp_path, monkeypatch):
     from botocore.exceptions import SSLError
     calls = []
 
-    def flaky(s3, local, key, state_dir):
+    def flaky(s3, local, key, state_dir, new_only):
+        assert new_only  # the default: a published key is never overwritten
         calls.append((key, state_dir))
         if len(calls) == 1:
             raise SSLError(endpoint_url='https://r2', error='EOF occurred in violation of protocol')
