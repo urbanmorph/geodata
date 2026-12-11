@@ -17,7 +17,7 @@ const fnBody = (file: string, name: string) => {
 const code = (f: string) => src(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 
 describe('map filter: matches off screen keep the filter', () => {
-  const body = fnBody('src/map.ts', 'applyActiveFilters');
+  const body = fnBody('src/map-filter-ui.ts', 'applyActiveFilters');
   it('decides column presence from the tile properties, not from what is on screen', () => {
     expect(body).toContain('filterColumnsInTiles(');
     expect(body).toContain('tilePropertyKeys(');

@@ -27,17 +27,17 @@ describe('map toolbar toggles', () => {
   }
 
   it('the panels built in script carry the ids the buttons point at', () => {
-    expect(read('src/map.ts')).toMatch(/panel\.id = 'map-about-panel'/);
+    expect(read('src/map-toolbar.ts')).toMatch(/panel\.id = 'map-about-panel'/);
     expect(read('src/filter.ts')).toMatch(/panel\.id = 'map-filter-panel'/);
   });
 
   it('no menu roles or aria-haspopup on the viewer (they promise arrow-key menus it does not have)', () => {
-    for (const f of ['index.template.html', 'src/map.ts', 'src/filter.ts', 'src/locate.ts']) {
+    for (const f of ['index.template.html', 'src/map.ts', 'src/map-toolbar.ts', 'src/map-filter-ui.ts', 'src/filter.ts', 'src/locate.ts']) {
       expect(read(f), f).not.toMatch(/aria-haspopup|role="menu|menuitem/);
     }
   });
 
   it('the base map picker marks the chosen map pressed', () => {
-    expect(read('src/map.ts')).toMatch(/aria-pressed="\$\{b\.id === activeBasemap\}"/);
+    expect(read('src/map-toolbar.ts')).toMatch(/aria-pressed="\$\{b\.id === activeBasemap\}"/);
   });
 });

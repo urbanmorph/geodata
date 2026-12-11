@@ -46,3 +46,11 @@ export function paddingForPanelRect(
   }
   return { top: base, bottom: base, left: base, right: base, [side]: base + r.width };
 }
+
+/** The larger of each side of two paddings. */
+export function maxPadding(a: Padding, b: Padding): Padding {
+  return {
+    top: Math.max(a.top, b.top), bottom: Math.max(a.bottom, b.bottom),
+    left: Math.max(a.left, b.left), right: Math.max(a.right, b.right),
+  };
+}

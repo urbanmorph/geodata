@@ -27,7 +27,7 @@ describe('type scale', () => {
   });
 
   const files = [
-    'src/map.ts', 'index.template.html', 'layers.template.html', 'about.template.html', 'docs.template.html', 'mcp.template.html',
+    'src/map.ts', 'src/map-toolbar.ts', 'src/map-filter-ui.ts', 'index.template.html', 'layers.template.html', 'about.template.html', 'docs.template.html', 'mcp.template.html',
     'preview.template.html', 'privacy.template.html', 'terms.template.html', 'releases.template.html', '404.template.html',
     'design.template.html', 'scripts/shared-chrome.mjs', 'scripts/design-page.mjs', 'functions/lib/render-view.ts',
     'functions/lib/not-found.ts', 'public/offline/index.html',
