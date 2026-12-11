@@ -73,7 +73,7 @@ def mean_random_pair_distance(path: Path, sample: int = 500) -> float:
 def test_rebake_flatten_bbox_spatially_clusters_rows(tmp_path: Path) -> None:
     """The acceptance test: after rebake, consecutive rows are geographically
     much closer than random pairs. Without spatial sort this would be ~1.0."""
-    from ingest_ramseraph import rebake_flatten_bbox
+    from pipeline import rebake_flatten_bbox
 
     src = tmp_path / 'src.parquet'
     dst = tmp_path / 'dst.parquet'
@@ -93,7 +93,7 @@ def test_rebake_flatten_bbox_spatially_clusters_rows(tmp_path: Path) -> None:
 
 
 def test_rebake_preserves_row_count(tmp_path: Path) -> None:
-    from ingest_ramseraph import rebake_flatten_bbox
+    from pipeline import rebake_flatten_bbox
 
     src = tmp_path / 'src.parquet'
     dst = tmp_path / 'dst.parquet'
@@ -107,7 +107,7 @@ def test_rebake_handles_geometry_typed_column(tmp_path: Path) -> None:
     """ramSeraph parquet stores `geometry` as the GEOMETRY logical type, not
     raw BLOB. Earlier impl wrapped it in ST_GeomFromWKB which broke on the
     real file shape. Regression test for that."""
-    from ingest_ramseraph import rebake_flatten_bbox
+    from pipeline import rebake_flatten_bbox
 
     src = tmp_path / 'src.parquet'
     dst = tmp_path / 'dst.parquet'
@@ -141,7 +141,7 @@ def test_row_group_size_for_scales_with_density() -> None:
     Hilbert curve outlier spanning half of west India), exhausting the Workers
     CPU budget. 20k keeps every metro under ~120k post-prune rows.
     """
-    from ingest_ramseraph import row_group_size_for
+    from pipeline import row_group_size_for
     assert row_group_size_for(100) is None         # single group is fine
     assert row_group_size_for(9_999) is None
     assert row_group_size_for(50_000) == 5_000     # ~10 groups
@@ -155,7 +155,7 @@ def test_row_group_size_for_scales_with_density() -> None:
 def test_rebake_uses_tight_row_groups_for_dense_layers(tmp_path: Path) -> None:
     """End-to-end: a dense layer should end up with many small row groups
     after rebake, so /api/v1/nearby's bbox prune can be effective."""
-    from ingest_ramseraph import rebake_flatten_bbox
+    from pipeline import rebake_flatten_bbox
     import pyarrow.parquet as pq
 
     src = tmp_path / 'src.parquet'
@@ -185,7 +185,7 @@ def test_rebake_synthesizes_bbox_cols_when_absent(tmp_path: Path) -> None:
     """Own-bake layers (LGD villages/panchayats etc.) ship without any bbox
     representation. rebake should synthesise flat xmin/ymin/xmax/ymax from
     the geometry so /api/v1/nearby's bbox-prune path can work on them."""
-    from ingest_ramseraph import rebake_flatten_bbox
+    from pipeline import rebake_flatten_bbox
 
     src = tmp_path / 'src.parquet'
     dst = tmp_path / 'dst.parquet'
@@ -206,7 +206,7 @@ def test_rebake_synthesizes_bbox_cols_when_absent(tmp_path: Path) -> None:
 
 def test_rebake_accepts_a_caller_connection(tmp_path):
     """Big bakes pass a connection with temp_directory / preserve_insertion_order set."""
-    from ingest_ramseraph import rebake_flatten_bbox
+    from pipeline import rebake_flatten_bbox
     src = tmp_path / 'src.parquet'
     con = duckdb.connect()
     con.execute('INSTALL spatial; LOAD spatial;')

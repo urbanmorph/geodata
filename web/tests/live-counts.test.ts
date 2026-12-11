@@ -45,6 +45,30 @@ describe('per-format counts on /layers rows', () => {
   });
 });
 
+describe('a failed counts fetch', () => {
+  it('is not kept for the page: the next row that loads its links tries again', async () => {
+    vi.resetModules();
+    const { patchDownloadCounts } = await import('../src/live-counts');
+    const row = () => {
+      document.body.innerHTML = '<section class="row" data-id="a"><p><a href="/x" download data-fmt="parquet">parquet</a><span class="size">1 KB</span></p></section>';
+      return document.querySelector<HTMLElement>('.row')!;
+    };
+    const fetchMock = vi.fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(new Response('', { status: 503 }))
+      .mockResolvedValue(new Response(JSON.stringify({ a: { parquet: 7 } })));
+    vi.stubGlobal('fetch', fetchMock);
+    await patchDownloadCounts(row());
+    expect(document.querySelector('.count')).toBeNull();
+    await patchDownloadCounts(row());
+    expect(document.querySelector('.count')).toBeNull();
+    await patchDownloadCounts(row());
+    expect(document.querySelector('.count')!.textContent).toBe('7');
+    await patchDownloadCounts(row());
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+});
+
 describe('the search match line', () => {
   it('has its own slot; the idle line is hidden, never swapped out and restored', () => {
     expect(read('index.template.html')).toMatch(/<span id="search-meta-idle">[\s\S]*<\/span><span id="search-meta-match" hidden><\/span><\/p>/);

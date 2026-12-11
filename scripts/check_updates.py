@@ -75,7 +75,6 @@ GH_API = 'https://api.github.com'
 WORKERS = 4
 HOST_DELAY_S = 1.0
 TIMEOUT_S = 30
-ISSUE_TITLE = 'Source updates'
 DATAGOV_HOSTS = ('data.gov.in', 'www.data.gov.in', 'api.data.gov.in')
 LOCAL_COMMAND = 'python3 scripts/check_updates.py --max-age-hours 0'
 

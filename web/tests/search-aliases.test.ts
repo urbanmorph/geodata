@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 // Pure search-haystack helpers, shared by the build-time prerender and tested
 // here. Extracted from prerender.mjs so the alias map has a red-green contract.
-import { expandAliases, SEARCH_ALIASES, buildBodyHaystack } from '../src/search-aliases.mjs';
+import { expandAliases, SEARCH_ALIASES, buildBodyHaystack } from '../../shared/search.mjs';
 
 describe('expandAliases — existing behaviour preserved', () => {
   it('leaves text with no alias key unchanged', () => {

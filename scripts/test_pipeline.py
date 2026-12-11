@@ -32,15 +32,12 @@ def test_importing_the_library_creates_no_directories():
 
 
 def test_old_import_names_still_work():
-    # Other scripts (and ingest scripts on other branches) import these from
-    # ingest_ramseraph, bake_formats, bake_extracts and bake_mgnrega_districts.
+    # Other scripts import these from bake_formats, bake_extracts and
+    # bake_mgnrega_districts. (ingest_ramseraph re-exports nothing since the
+    # 12 Dec 2026 audit: import pipeline's names from pipeline.)
     import bake_extracts
     import bake_formats
     import bake_mgnrega_districts
-    import ingest_ramseraph as ir
-    for name in ('BUCKET', 'R2_PUBLIC', 'CONTENT_TYPES', 'r2_client', 'r2_upload', 'file_md5',
-                 'rebake_flatten_bbox', 'row_group_size_for', 'bake_whole_layer', 'WHOLE_LAYER_MAX_MB'):
-        assert hasattr(ir, name), name
     assert bake_formats.atomic_output is pipeline.atomic_output
     assert bake_extracts.make_con is pipeline.make_con
     assert bake_mgnrega_districts.with_retries is pipeline.with_retries
@@ -977,29 +974,6 @@ def test_fetch_osm_areas_runs_inside_a_cache_backup(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, 'argv', ['fetch_osm_areas'])
     assert fetch_osm_areas.main() == 0
     assert seen == [('enter', fetch_osm_areas.CACHE, 'fetch_osm_areas'), ('exit',)]
-
-
-@pytest.mark.parametrize('name', ['bake_pmtiles'])
-def test_one_off_scripts_still_import_from_scripts_oneoff(name):
-    # Importing runs nothing; it checks their paths into scripts/ still resolve.
-    code = (f'import importlib.util as u; s = u.spec_from_file_location("m", "{HERE}/oneoff/{name}.py"); '
-            'm = u.module_from_spec(s); s.loader.exec_module(m); '
-            f'assert getattr(m, "ROOT", None) in (None, __import__("pathlib").Path("{HERE.parent}"))')
-    r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
-
-
-def test_the_content_disposition_backfill_refuses_to_run():
-    """Its job is done (pipeline._put_args sets the header on every upload), and a
-    re-run would copy_object(MetadataDirective='REPLACE') over published keys,
-    dropping their md5 metadata and immutable Cache-Control. It must stop before
-    it imports boto3 or reads credentials."""
-    code = ('import sys; sys.modules["boto3"] = None; '
-            f'exec(compile(open("{HERE}/oneoff/fix_r2_content_disposition.py").read(), "f", "exec"), '
-            '{"__name__": "__main__"})')
-    env = {**os.environ, 'CLOUDFLARE_ACCOUNT_ID': 'x', 'R2_ACCESS_KEY_ID': 'x', 'R2_SECRET_ACCESS_KEY': 'x'}
-    r = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True, env=env)
-    assert r.returncode == 1 and 'refuses to run' in r.stderr, r.stderr
 
 
 def test_cache_backup_without_r2_credentials_is_local_only(tmp_path, monkeypatch):

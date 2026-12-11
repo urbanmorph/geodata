@@ -1,18 +1,22 @@
 // Live download counts and useful votes from D1, patched into whatever the page
 // shows: per-format counts on /layers rows, the total on home, /layers and /docs, votes on
-// community cards. Baked values stay if a fetch fails. Once per page load.
+// community cards. Baked values stay if a fetch fails. Once per page load (a failed
+// counts fetch is tried again by the next caller).
 import { fmtCount } from './format-hints';
 import { usefulCount } from '../../shared/useful.mjs';
+import { memoRetry } from './memo-retry';
 
 type Counts = Record<string, Record<string, number> | number>;
 
 // One fetch per page: the load-time refresh and every /layers row that loads
-// its links later (layer-downloads.ts) share it.
-let counts: Promise<Counts | null> | null = null;
-const liveCounts = (): Promise<Counts | null> =>
-  (counts ??= fetch('/api/dl/counts')
-    .then((r) => (r.ok ? (r.json() as Promise<Counts>) : null))
-    .catch(() => null));
+// its links later (layer-downloads.ts) share it. A failed fetch is not kept, so
+// the next caller tries again (null meanwhile: the baked values stay).
+const loadCounts = memoRetry(async (): Promise<Counts> => {
+  const r = await fetch('/api/dl/counts');
+  if (!r.ok) throw new Error(`/api/dl/counts ${r.status}`);
+  return r.json() as Promise<Counts>;
+});
+const liveCounts = (): Promise<Counts | null> => loadCounts().catch(() => null);
 
 // Per-format badges, <span class="count" title="N downloads">N</span>, on the
 // download links of one card with data-id="<layer_id>". The "compare sources"
