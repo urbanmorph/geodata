@@ -7,7 +7,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync, execFileSync } from 'node:child_process';
 import { TOKENS, MAP_TOKENS, renderNav, FOOTER, DROP_OVERLAY_CSS } from './shared-chrome.mjs';
-import { escapeHtml as esc, fmtBytes, fmtCount, fmtDate, fmtInt } from '../../shared/format.mjs';
+import { escapeHtml as esc, fmtBytes, fmtCount, fmtDate, fmtInt, plural, unescapeHtml } from '../../shared/format.mjs';
 import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL, OPEN_DATA_NOTE } from '../../shared/licences.mjs';
 import { usefulButtonHtml } from '../../shared/useful.mjs';
 import { requestedByTagHtml, requestedFirst } from '../../shared/requested-by.mjs';
@@ -892,12 +892,10 @@ async function renderPage(name, seoOpts, extra = {}, navKey = name) {
 
 // FAQ answers written as HTML are shown as written; their FAQPage JSON-LD carries
 // the same words as plain text (Google wants the markup to match the page).
-const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
 function htmlToText(html) {
-  return html
+  return unescapeHtml(html
     .replace(/<\/?(p|br)\b[^>]*>/gi, ' ')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&(amp|lt|gt|quot|#39);/g, (m) => ENTITIES[m])
+    .replace(/<[^>]+>/g, ''))
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -973,7 +971,6 @@ const aboutRealmsHtml = realmBlocks
   .join('\n');
 const ncLayers = catalog.layers.filter(layerIsNonCommercial);
 const ncLicences = [...new Set(ncLayers.map((l) => l.licence).filter(Boolean))];
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const aboutLicences = docsStats(catalog, 0, community).licences.map(([lic, n]) => `${esc(lic)} (${n})`).join(', ');
 const aboutNc = ncLayers.length
   ? `The ${plural(ncLayers.length, 'layer')} under ${ncLicences.map(esc).join(', ')}${ncLicences.includes('NRSC terms') ? ' (data from ISRO\'s National Remote Sensing Centre, through Bhuvan and NDEM)' : ''} ${ncLayers.length === 1 ? 'is' : 'are'} for non-commercial use only, marked <strong>${NC_LABEL}</strong> wherever they appear.`

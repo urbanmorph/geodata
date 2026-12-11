@@ -278,7 +278,8 @@ def level_meta() -> dict:
 
 
 TAGS = ['MGNREGA', 'NREGA', 'rural employment', 'jobs scheme', 'wages', 'persondays', 'job cards',
-        'rural development', 'public spending', 'district', 'economy', 'finance']
+        'rural development', 'public spending', 'district', 'economy', 'finance', '100 days work', 'employment guarantee',
+        'mahatma gandhi nrega', 'mnrega', 'narega']
 
 
 def catalog_entry(rows: int, sizes: dict, fetched_at: str, r2_public: str, unmatched: list[str],

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { sqliteD1 } from '../../collect/tests/functions/helpers/sqlite-d1';
+import { sqliteD1 } from './helpers/sqlite-d1';
 import { onRequestGet, onRequestPost } from '../functions/api/c/[id]/rate';
 import { onRequestGet as usefulCounts } from '../functions/api/c/useful-counts';
 

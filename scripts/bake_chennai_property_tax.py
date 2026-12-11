@@ -151,7 +151,7 @@ def bake(out_dir: Path, src: Path = SRC) -> dict:
 # ── catalog ──────────────────────────────────────────────────────────────
 
 TAGS = ['property tax', 'municipal finance', 'ward', 'Chennai', 'Greater Chennai Corporation', 'GCC',
-        'tax collection', 'tax demand', 'Smart Cities Mission']
+        'tax collection', 'tax demand', 'Smart Cities Mission', 'house tax']
 
 CHOROPLETH = {'column': LATEST_RES, 'label': 'Residential property tax collected, 2017-18', 'unit': 'INR crore'}
 

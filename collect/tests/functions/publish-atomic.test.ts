@@ -3,7 +3,7 @@
 // D1) or nothing, and every outcome is logged with a reference. The old code
 // wrote six things one after another with no rollback and no failure log.
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { req, j, makeMap } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import type { Env } from '../../functions/types';

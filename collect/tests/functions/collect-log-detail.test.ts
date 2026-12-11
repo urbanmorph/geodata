@@ -1,7 +1,7 @@
 // The collect attempt log keeps working (base columns, with a warning) when
 // migration 0013 has not run yet, and records the detail columns when it has.
 import { it, expect, vi, afterEach } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { logCollectAttempt } from '../../functions/lib/collect-log';
 
 afterEach(() => vi.restoreAllMocks());

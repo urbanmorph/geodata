@@ -1,7 +1,7 @@
 // The owner's list of every record (all statuses, newest first) reads an index
 // in that order instead of sorting the whole map on every page.
 import { describe, it, expect } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 
 describe('records index for the all-status list', () => {
   it('serves ORDER BY created_at DESC, id DESC without a sort step', () => {

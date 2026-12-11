@@ -3,7 +3,7 @@
 // photos, rate limits that don't race, the landing counter cached, and the
 // router answering JSON when something throws.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { req, j, makeMap } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import * as ph from '../../functions/lib/photos';

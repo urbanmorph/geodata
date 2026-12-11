@@ -2,7 +2,7 @@
 // box that filters by number or name, and each ward a button that flies the map
 // to it (map.ts). The full crawlable table is the page's own server-rendered
 // article (functions/lib/view-dataset.ts buildWardTable), not this.
-import { escapeHtml as esc } from '../../shared/format.mjs';
+import { escapeHtml as esc, plural } from '../../shared/format.mjs';
 import { wardNameHtml, wardSourceHtml, type WardIndex, type WardRow } from '../functions/lib/view-dataset';
 
 type Row = Pick<WardRow, 'no' | 'name' | 'areas' | 'group' | 'nameLocal' | 'localities'>;
@@ -30,7 +30,7 @@ export function wardListHtml(
     .join('');
   const n = rows.length;
   const src = wardSourceHtml({ ...idx, rows }).trim();
-  return `<details class="ward-list"><summary class="ward-list__sum">All ${n} ward${n === 1 ? '' : 's'}</summary>` +
+  return `<details class="ward-list"><summary class="ward-list__sum">All ${plural(n, 'ward')}</summary>` +
     `<label class="ward-list__find">Find a ward <input type="search" class="ward-list__input" data-ward-filter ` +
     `placeholder="Number or name" autocomplete="off" enterkeyhint="search"></label>` +
     `<p class="ward-list__count" data-ward-count aria-live="polite"></p>` +

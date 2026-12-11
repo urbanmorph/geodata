@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { sqliteD1 } from '../../collect/tests/functions/helpers/sqlite-d1';
+import { sqliteD1 } from './helpers/sqlite-d1';
 import { onRequestPost } from '../functions/api/submit';
 
 // End to end through the real /api/submit handler, against the real schema.

@@ -3,17 +3,9 @@ import { readFileSync } from 'node:fs';
 import { answerKey, cached, cacheKey, NO_STORE, type EdgeCache } from '../functions/lib/edge-cache';
 import { ANSWER_V } from '../functions/lib/answer-versions';
 import { settle } from './helpers/fake-clock';
+import { memoryCache } from './helpers/edge-cache';
 
 /** An in-memory stand-in for caches.default (which vitest's node env lacks). */
-function memoryCache() {
-  const store = new Map<string, Response>();
-  const cache: EdgeCache = {
-    async match(key) { return store.get(key)?.clone(); },
-    async put(key, res) { store.set(key, res); },
-  };
-  return { cache, store };
-}
-
 function ctxFor(url: string, headers: Record<string, string> = {}) {
   const pending: Promise<unknown>[] = [];
   return {

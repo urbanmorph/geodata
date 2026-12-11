@@ -15,25 +15,13 @@
 
 import type { SubmissionView } from './submissions';
 import { MAP_TOKENS, renderNav } from '../../scripts/shared-chrome.mjs';
-import { escapeHtml as esc, fmtBytes, ldJsonScript } from '../../../shared/format.mjs';
+import { escapeHtml as esc, fmtBytes, ldJsonScript, relativeTime } from '../../../shared/format.mjs';
 import { licenceUrl } from '../../../shared/licences.mjs';
 import { footerHtml } from '../../../shared/footer.mjs';
 import { usefulButtonHtml } from '../../../shared/useful.mjs';
 import { breadcrumbList, type Trail } from '../../../shared/breadcrumbs.mjs';
 import { SITE_ORIGIN } from '../../../shared/brand.mjs';
 import { mimeFor } from '../../../shared/mime.mjs';
-
-
-function relativeTime(iso: string, now: Date = new Date()): string {
-  const t = new Date(iso).getTime();
-  const diffMs = now.getTime() - t;
-  const days = Math.floor(diffMs / 86_400_000);
-  if (days < 1) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days < 30) return `${days} days ago`;
-  if (days < 365) return `${Math.floor(days / 30)} months ago`;
-  return `${Math.floor(days / 365)} years ago`;
-}
 
 export type RenderOpts = {
   submission: SubmissionView;

@@ -3,20 +3,12 @@ import { coloBucket, coloCache, coloOf, withColoReads } from '../functions/lib/c
 import { noteCall, timedCall } from '../functions/lib/api-calls';
 import type { EdgeCache } from '../functions/lib/edge-cache';
 import { settle } from './helpers/fake-clock';
+import { memoryCache } from './helpers/edge-cache';
 
 // A point lookup on a fresh isolate re-read every layer's metadata from R2 (95 of
 // its 127 reads) and re-decoded the bbox columns (most of its CPU); production
 // spreads lookups over many short-lived isolates, so the isolate's own caches
 // rarely helped. The colo's cache keeps them for every isolate in the data centre.
-
-function memoryCache() {
-  const store = new Map<string, Response>();
-  const cache: EdgeCache = {
-    async match(key) { return store.get(String(key))?.clone(); },
-    async put(key, res) { store.set(String(key), res); },
-  };
-  return { cache, store };
-}
 
 function deferred() {
   const pending: Promise<unknown>[] = [];
