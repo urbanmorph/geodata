@@ -178,7 +178,7 @@ if (findWardBtn && findWardStatus) {
 const quickNav = document.querySelector<HTMLElement>('.quick-search');
 if (quickNav) fitQuickSearch(quickNav);
 // "all 665 wildlife areas, all 10,843 hospitals": two picked at random each visit, like the pills.
-const fullLine = document.querySelector<HTMLElement>('.hero__full');
+const fullLine = document.querySelector<HTMLElement>('.limits');
 if (fullLine) rotateFullExamples(fullLine);
 const openFile = document.getElementById('open-file') as HTMLAnchorElement | null;
 const openFileInput = document.getElementById('open-file-input') as HTMLInputElement | null;

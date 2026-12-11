@@ -24,8 +24,17 @@
       .home-hero__inner { min-width: 0; }
       .hero__title { font-size: var(--fs-display); line-height: .98; font-weight: 850; letter-spacing: -.035em; margin: 0 0 var(--sp-5); text-wrap: balance; }
       .hero__sub { color: var(--muted); margin: 0; max-width: 560px; font-size: var(--fs-lg); line-height: 1.55; }
-      /* What the map does that a 5 MB / 2,000-row tool can't: every layer in full (prerender FULL_LAYERS). */
-      .hero__full { margin: var(--sp-4) 0 0; max-width: 560px; font-size: var(--fs-base); line-height: var(--lh-base); color: var(--muted-strong); }
+      /* Google My Maps' limit beside the maps here, as a small block under the pills (prerender FULL_LAYERS_BLOCK). */
+      .limits { margin: var(--sp-5) 0 0; max-width: 560px; padding: var(--sp-3) var(--sp-4); border: var(--border-edge); border-radius: var(--radius-md); background: var(--bg-elevated); box-shadow: var(--shadow-sm); font-size: var(--fs-sm); line-height: var(--lh-base); }
+      .limits__rows { margin: 0; }
+      .limits__row { display: grid; grid-template-columns: 8.5rem 1fr; gap: var(--sp-3); padding: var(--sp-1-5) 0; }
+      .limits__row + .limits__row { border-top: var(--border-line); }
+      .limits__row dt { font-weight: 750; color: var(--muted-strong); }
+      .limits__row dd { margin: 0; color: var(--muted-strong); }
+      .limits__row--here dt, .limits__row--here dd { color: var(--fg); }
+      .limits__row--here strong { color: var(--brand-green); }
+      .limits__note { margin: var(--sp-2) 0 0; color: var(--muted); }
+      @media (max-width: 480px) { .limits__row { grid-template-columns: 1fr; gap: 0; } }
 
       /* The India map (scripts/india-map.mjs, src/india-map.ts). */
       .india-map { margin: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
@@ -923,7 +932,7 @@
         <p class="find-ward__status" id="find-ward-status" role="status" hidden></p>
         <!-- QUICK_SEARCH -->
         <p class="search-meta" id="search-meta"><span id="search-meta-idle"><span class="search-meta__layers"><!-- LAYER_TOTAL --> layers</span><span id="dl-total"><!-- DOWNLOAD_TOTAL --></span><span id="api-total"><!-- API_TOTAL --></span> · <span class="search-meta__updated">updated <!-- UPDATED --></span></span><span id="search-meta-match" hidden></span></p>
-        <p class="hero__full" data-pool="<!-- FULL_LAYERS_POOL -->"><!-- FULL_LAYERS --></p>
+        <aside class="limits" aria-label="How big a map can be" data-pool="<!-- FULL_LAYERS_POOL -->"><!-- FULL_LAYERS_BLOCK --></aside>
       </div>
       <!-- INDIA_MAP -->
     </section>

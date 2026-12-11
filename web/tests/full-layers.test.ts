@@ -15,18 +15,29 @@ const html = (name: string) => readFileSync(page(name), 'utf8');
 const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 describe.runIf(built)('every layer in full: the My Maps limits, said plainly', () => {
-  for (const name of ['index.html', 'about.html']) {
-    it(name, () => {
-      const h = html(name);
-      expect(h).not.toContain('<!-- FULL_LAYERS -->');
-      expect(h).toContain('Google My Maps officially opens files of up to 5 MB and 2,000 rows.');
-      expect(h).toContain('The maps here have no such limit');
-      expect(h).toContain(`<a data-full-ex href="/view/gs_wildlife">${fmt(rows('gs_wildlife'))} wildlife areas</a>`);
-      expect(h).toContain(`<a data-full-ex href="/view/nhp_hospitals">${fmt(rows('nhp_hospitals'))} hospitals</a>`);
-    });
-  }
+  const examples = (h: string) => {
+    expect(h).toContain(`<a data-full-ex href="/view/gs_wildlife">${fmt(rows('gs_wildlife'))} wildlife areas</a>`);
+    expect(h).toContain(`<a data-full-ex href="/view/nhp_hospitals">${fmt(rows('nhp_hospitals'))} hospitals</a>`);
+  };
+  it('/about: one sentence', () => {
+    const h = html('about.html');
+    expect(h).not.toContain('<!-- FULL_LAYERS -->');
+    expect(h).toContain('Google My Maps officially opens files of up to 5 MB and 2,000 rows.');
+    expect(h).toContain('The maps here have no such limit');
+    examples(h);
+  });
+  it('home: a block under the pills, My Maps\' limit beside the maps here, not a run of text', () => {
+    const h = html('index.html');
+    expect(h).not.toContain('<!-- FULL_LAYERS_BLOCK -->');
+    const block = h.slice(h.indexOf('<aside class="limits"'), h.indexOf('</aside>', h.indexOf('<aside class="limits"')));
+    expect(block).toMatch(/<dt>Google My Maps<\/dt><dd>Up to 5 MB and 2,000 rows a file<\/dd>/);
+    expect(block).toMatch(/<div class="limits__row limits__row--here"><dt>Maps here<\/dt><dd><strong>No limit\.<\/strong>/);
+    expect(block).toContain('Filter a map down to a part and download that.');
+    examples(block);
+    expect(h.indexOf('class="quick-search"')).toBeLessThan(h.indexOf('<aside class="limits"')); // below the pills
+  });
   it('the home page carries a pool to pick two examples from, each a layer too big for My Maps, no wards', () => {
-    const m = html('index.html').match(/<p class="hero__full" data-pool="([^"]*)"/);
+    const m = html('index.html').match(/<aside class="limits"[^>]*data-pool="([^"]*)"/);
     const pool: { href: string; text: string }[] = JSON.parse(m![1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'"));
     expect(pool.length).toBeGreaterThanOrEqual(4);
     for (const ex of pool) {
