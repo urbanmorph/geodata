@@ -10,12 +10,7 @@ import { asyncBufferFromR2, openParquet, clearHeadCache, clearMetadataCache, Sta
 import { fakeR2 } from './helpers/fake-r2';
 import { coloBucket, coloCache } from '../functions/lib/colo-cache';
 import { queryFailure } from '../functions/lib/parquet-query';
-import type { EdgeCache } from '../functions/lib/edge-cache';
-
-function memoryCache(): EdgeCache {
-  const store = new Map<string, Response>();
-  return { async match(k) { return store.get(String(k))?.clone(); }, async put(k, r) { store.set(String(k), r); } };
-}
+import { memoryCache } from './helpers/edge-cache';
 
 const A = readFileSync(new URL('./fixtures/value-index.parquet', import.meta.url));
 const B = readFileSync(new URL('./fixtures/nearby-points-rounded.parquet', import.meta.url));
@@ -60,7 +55,7 @@ describe('range reads are pinned to the object the footer came from', () => {
 describe('through the colo\'s cache', () => {
   it('a footer kept in the colo from before an overwrite is not used again once a read finds the object changed', async () => {
     const objects: Record<string, Buffer> = { 't/y.parquet': A };
-    const cache = memoryCache();
+    const { cache } = memoryCache();
     const open = async () => {
       const waits: Promise<unknown>[] = [];
       const colo = coloCache(cache, (p) => waits.push(p));
@@ -93,7 +88,7 @@ describe('the caller is told to retry', () => {
 describe('keys that did not change keep their colo copies', () => {
   it('a stale read of one key does not stop another key, or the new upload, being served from the colo', async () => {
     const objects: Record<string, Buffer> = { 't/a.parquet': A, 't/b.parquet': A };
-    const cache = memoryCache();
+    const { cache } = memoryCache();
     let gets = 0;
     const base = fakeR2(objects);
     const counting = { ...base, head: base.head, get: (k: string, o?: unknown) => { gets++; return base.get(k, o as never); } } as unknown as R2Bucket;

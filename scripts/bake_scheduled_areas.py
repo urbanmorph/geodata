@@ -187,9 +187,11 @@ ORDERS = ('C.O.9 and C.O.26 (1950), C.O.30 (1951), C.O.50 (1955), C.O.102 (1975)
 LABEL = {'scheduled_areas_fifth': 'Scheduled Areas, Fifth Schedule (PESA)',
          'scheduled_areas_sixth': 'Tribal Areas, Sixth Schedule (autonomous councils)'}
 TAGS = {'scheduled_areas_fifth': ['Scheduled Areas', 'Fifth Schedule', 'PESA', 'tribal', 'Adivasi', 'gram sabha',
-                                  'panchayat', 'village', 'boundaries'],
+                                  'panchayat', 'village', 'boundaries', '5th schedule', 'pesa act', 'schedule v',
+                                  'scheduled tribes'],
         'scheduled_areas_sixth': ['Sixth Schedule', 'autonomous district council', 'tribal areas', 'Bodoland',
-                                  'TTAADC', 'Khasi Hills', 'Garo Hills', 'Karbi Anglong', 'boundaries']}
+                                  'TTAADC', 'Khasi Hills', 'Garo Hills', 'Karbi Anglong', 'boundaries', '6th schedule',
+                                  'adc', 'btc', 'schedule vi', 'scheduled tribes']}
 
 
 # Who asked for the layer (shown as "Requested by"; owner, 2026-11-28). A requested layer is never NC.

@@ -2,7 +2,7 @@
 // until the point is approved, deleted with it. And the model's notes: written
 // after upload within a daily allowance, kept apart until a person accepts them.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { O, req, j, makeMap } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import * as ph from '../../functions/lib/photos';

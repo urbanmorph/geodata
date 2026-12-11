@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sqliteD1 } from '../../collect/tests/functions/helpers/sqlite-d1';
+import { sqliteD1 } from './helpers/sqlite-d1';
 import { persistSubmission, type StoredFile } from '../functions/lib/persist-submission';
 import type { SubmissionRow } from '../functions/lib/submissions';
 

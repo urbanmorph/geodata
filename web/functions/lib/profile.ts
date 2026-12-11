@@ -16,6 +16,7 @@ import { nearbyFromTiles } from './nearby-tiles';
 import { R2_CONCURRENCY, turns } from './concurrency';
 import { logFailure } from './http';
 import { licenceUrl } from '../../../shared/licences.mjs';
+import { unescapeHtml } from '../../../shared/format.mjs';
 
 export type Props = Record<string, unknown>;
 
@@ -81,15 +82,12 @@ export const num = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
-
 /** A value as summary text, cleaned for reading only (the data stays as published):
  *  line breaks collapse, "-" or "NA" is missing, entities decode, a number loses
  *  trailing zeros, and a range whose ends match ("05 °C To 05 °C") says it once. */
 export function cleanText(v: unknown): string | null {
   if (v === null || v === undefined) return null;
-  let s = (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim()) ? String(Number(v)) : String(v))
-    .replace(/&(amp|lt|gt|quot|#39);/g, (m) => ENTITIES[m])
+  let s = unescapeHtml(typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim()) ? String(Number(v)) : String(v))
     .replace(/\s+/g, ' ').trim();
   const range = s.match(/^(.+?)\s+to\s+(.+)$/i);
   if (range && range[1].replace(/^0+(?=\d)/, '') === range[2].replace(/^0+(?=\d)/, '')) s = range[1].replace(/^0+(?=\d)/, '');

@@ -65,7 +65,7 @@ VIA = {'name': 'CoRE Stack', 'url': 'https://core-stack.org/'}
 TILE_FIELDS = ('Well_ID', 'Site_Name', 'TYPE', 'Well_Depth (meters)',
                'Pre-monsoon_2022 (meters below ground level)', 'Post-monsoon_2022 (meters below ground level)')
 TAGS = ['groundwater', 'groundwater level', 'water table', 'wells', 'borewells', 'piezometers',
-        'Atal Bhujal Yojana', 'Atal Jal', 'CGWB', 'depth to water']
+        'Atal Bhujal Yojana', 'Atal Jal', 'CGWB', 'depth to water', 'observation wells']
 
 
 # ── pull ─────────────────────────────────────────────────────────────────────

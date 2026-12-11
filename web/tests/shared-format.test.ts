@@ -1,7 +1,7 @@
 // One implementation of escaping and number/date formatting, shared by the
 // prerender, the edge functions, the web app and collect (shared/format.mjs).
 import { describe, it, expect } from 'vitest';
-import { escapeHtml, fmtBytes, fmtCount, fmtDate, fmtInt, ldJsonScript } from '../../shared/format.mjs';
+import { escapeHtml, fmtBytes, fmtCount, fmtDate, fmtInt, ldJsonScript, plural, relativeTime, unescapeHtml } from '../../shared/format.mjs';
 
 describe('ldJsonScript', () => {
   it('wraps JSON-LD in its script tag, safe inside HTML, and parses back to the same value', () => {
@@ -51,5 +51,39 @@ describe('fmtDate', () => {
   it('formats an ISO date or timestamp as "26 May 2026" in UTC', () => {
     expect(fmtDate('2026-05-26')).toBe('26 May 2026');
     expect(fmtDate('2026-05-26T23:30:00Z')).toBe('26 May 2026');
+  });
+});
+
+describe('plural', () => {
+  it('adds an s unless the count is one, or takes the irregular plural', () => {
+    expect(plural(1, 'layer')).toBe('1 layer');
+    expect(plural(3, 'layer')).toBe('3 layers');
+    expect(plural(2, 'city', 'cities')).toBe('2 cities');
+    expect(plural(1, 'city', 'cities')).toBe('1 city');
+  });
+});
+
+describe('relativeTime (one wording for /preview and /c/<id>)', () => {
+  const now = Date.parse('2026-12-12T12:00:00Z');
+  const ago = (days: number) => now - days * 86_400_000;
+  it('says today, yesterday, then days, months and years in full words', () => {
+    expect(relativeTime(ago(0.5), now)).toBe('today');
+    expect(relativeTime(ago(1), now)).toBe('yesterday');
+    expect(relativeTime(ago(3), now)).toBe('3 days ago');
+    expect(relativeTime(ago(45), now)).toBe('1 month ago');
+    expect(relativeTime(ago(90), now)).toBe('3 months ago');
+    expect(relativeTime(ago(400), now)).toBe('1 year ago');
+    expect(relativeTime(ago(800), now)).toBe('2 years ago');
+  });
+  it('takes an ISO string or a Date, and a time ahead of now reads as today', () => {
+    expect(relativeTime('2026-12-09T12:00:00Z', new Date(now))).toBe('3 days ago');
+    expect(relativeTime(now + 3_600_000, now)).toBe('today');
+  });
+});
+
+describe('unescapeHtml', () => {
+  it('decodes the five entities escapeHtml writes, and only those', () => {
+    expect(unescapeHtml('&lt;b&gt; &amp; &quot;x&quot; &#39;y&#39; &nbsp;')).toBe(`<b> & "x" 'y' &nbsp;`);
+    expect(unescapeHtml(escapeHtml(`a<b>&"c'`))).toBe(`a<b>&"c'`);
   });
 });

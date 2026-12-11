@@ -2,7 +2,7 @@
 // A missing TURNSTILE_SECRET must not switch captcha off outside local dev, and a
 // missing IP_SALT is reported the way web reports it (shared ipSalt helper).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { j, makeMap } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import { collectIpHash } from '../../functions/lib/reuse';

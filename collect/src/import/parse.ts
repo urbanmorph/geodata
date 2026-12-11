@@ -1,6 +1,9 @@
 // Parse an uploaded file into a common shape for the import mapping step.
 // GeoJSON + CSV are pure (unit-tested in node); KML uses DOMParser (browser).
 
+import { kml } from '@tmcw/togeojson';
+import { readXmlGeo } from '../../../shared/geo-xml';
+
 export type ImportFormat = 'geojson' | 'csv' | 'kml';
 
 export interface ParsedFeature {
@@ -18,6 +21,8 @@ export function detectFormat(filename: string): ImportFormat | null {
   return null;
 }
 
+/** A feature's own id, when it has a usable one. */
+const idOf = (id: unknown): string | undefined => (typeof id === 'string' || typeof id === 'number' ? String(id) : undefined);
 const asStr = (v: unknown): string => (v == null ? '' : Array.isArray(v) ? v.join('|') : String(v));
 
 export function parseGeoJSON(text: string): Parsed {
@@ -27,7 +32,7 @@ export function parseGeoJSON(text: string): Parsed {
   const features: ParsedFeature[] = (feats as Array<{ id?: unknown; geometry?: unknown; properties?: Record<string, unknown> }>).map((f) => {
     const props: Record<string, string> = {};
     for (const [k, v] of Object.entries(f.properties || {})) { columns.add(k); props[k] = asStr(v); }
-    const id = typeof f.id === 'string' || typeof f.id === 'number' ? String(f.id) : undefined;
+    const id = idOf(f.id);
     return { geometry: f.geometry ?? null, props, ...(id !== undefined ? { id } : {}) };
   });
   return { columns: [...columns], features };
@@ -66,36 +71,42 @@ export function parseCSV(text: string): Parsed {
   return { columns: header, features };
 }
 
-// KML via DOMParser (browser only). Point / LineString / Polygon; ExtendedData
-// Data names + <name> become columns.
-export function parseKML(text: string): Parsed {
-  const doc = new DOMParser().parseFromString(text, 'application/xml');
-  const columns = new Set<string>();
-  const features: ParsedFeature[] = [];
-  doc.querySelectorAll('Placemark').forEach((pm) => {
-    const props: Record<string, string> = {};
-    const nm = pm.querySelector(':scope > name')?.textContent?.trim();
-    if (nm) { columns.add('name'); props.name = nm; }
-    pm.querySelectorAll('ExtendedData > Data').forEach((d) => {
-      const k = d.getAttribute('name');
-      if (k) { columns.add(k); props[k] = d.querySelector('value')?.textContent?.trim() || ''; }
-    });
-    features.push({ geometry: kmlGeometry(pm), props });
-  });
-  return { columns: [...columns], features };
+// KML through @tmcw/togeojson, the parser web's /preview uses (shared/geo-xml.ts).
+// <name>, <description>, Data and SimpleData become columns; the style keys
+// togeojson adds do not. A MultiGeometry of one kind becomes its Multi shape.
+const STYLE_KEY = /^(styleUrl|styleHash|styleMapHash|visibility|open|coordinateProperties)$|^(stroke|fill|icon)(-|$)|^label-/;
+
+const cell = (v: unknown): string =>
+  v != null && typeof v === 'object' && !Array.isArray(v)
+    ? ('value' in v ? asStr((v as { value: unknown }).value) : JSON.stringify(v)) // an HTML description; a timespan
+    : asStr(v);
+
+const MULTI: Record<string, string> = { Point: 'MultiPoint', LineString: 'MultiLineString', Polygon: 'MultiPolygon' };
+type Geom = { type: string; coordinates?: unknown; geometries?: Geom[] };
+
+/** A GeometryCollection whose parts are all one kind, as its Multi shape; anything else as it is. */
+function collapse(g: Geom | null): Geom | null {
+  if (g?.type !== 'GeometryCollection' || !g.geometries?.length) return g;
+  const parts = g.geometries.map(collapse) as Geom[];
+  const kind = parts[0].type.replace(/^Multi/, '');
+  if (!MULTI[kind] || !parts.every((p) => p.type.replace(/^Multi/, '') === kind)) return g;
+  return { type: MULTI[kind], coordinates: parts.flatMap((p) => (p.type === kind ? [p.coordinates] : p.coordinates as unknown[])) };
 }
 
-function coordsText(t: string | null | undefined): number[][] {
-  return (t || '').trim().split(/\s+/).filter(Boolean).map((pair) => pair.split(',').slice(0, 2).map(Number));
-}
-function kmlGeometry(pm: Element): unknown | null {
-  const pt = pm.querySelector('Point > coordinates');
-  if (pt) { const c = coordsText(pt.textContent)[0]; return c ? { type: 'Point', coordinates: c } : null; }
-  const ls = pm.querySelector('LineString > coordinates');
-  if (ls) return { type: 'LineString', coordinates: coordsText(ls.textContent) };
-  const pg = pm.querySelector('Polygon outerBoundaryIs > LinearRing > coordinates');
-  if (pg) return { type: 'Polygon', coordinates: [coordsText(pg.textContent)] };
-  return null;
+export function parseKML(text: string): Parsed {
+  const fc = readXmlGeo(text, kml);
+  const columns = new Set<string>();
+  const features: ParsedFeature[] = fc.features.map((f) => {
+    const props: Record<string, string> = {};
+    for (const [k, v] of Object.entries(f.properties || {})) {
+      if (STYLE_KEY.test(k) || v == null) continue;
+      columns.add(k);
+      props[k] = cell(v).trim();
+    }
+    const id = idOf(f.id);
+    return { geometry: collapse(f.geometry as Geom | null), props, ...(id !== undefined ? { id } : {}) };
+  });
+  return { columns: [...columns], features };
 }
 
 export function parseImport(text: string, format: ImportFormat): Parsed {

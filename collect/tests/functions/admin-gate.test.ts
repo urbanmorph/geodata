@@ -1,7 +1,7 @@
 // The admin gate every admin call starts with: 401 for anything but the map's
 // admin link, 404 for a map that is gone, else the map itself.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { req, makeMap } from './helpers/api';
 import { adminMap, isAdmin } from '../../functions/lib/auth';
 import type { Env } from '../../functions/types';

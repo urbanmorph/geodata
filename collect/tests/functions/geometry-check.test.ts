@@ -1,7 +1,7 @@
 // Audit 2026-12-12 B1: every path that stores a geometry (add, edit, import)
 // refuses a shape that is not valid GeoJSON, and every JSON body has a size cap.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { req, j, makeMap } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import { MAX_JSON_BYTES, MAX_IMPORT_BYTES } from '../../functions/lib/http';

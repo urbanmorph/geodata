@@ -3,7 +3,7 @@
 // the write key (stored hashed); concurrent writes get a 409 so the client can
 // merge; keyrings unused for 12 months are deleted.
 import { describe, it, expect, beforeEach } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { j } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import type { Env } from '../../functions/types';

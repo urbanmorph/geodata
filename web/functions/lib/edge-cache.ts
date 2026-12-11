@@ -13,6 +13,7 @@ import { apiError, logFailure } from './http';
 import { withTimeout } from './isolate-cache';
 import { ANSWER_V, type AnswerEndpoint } from './answer-versions';
 import { countedHost } from './usage';
+import { sha256Hex } from './crypto';
 
 export type EdgeCache = Pick<Cache, 'match' | 'put'>;
 /** A KV namespace, as far as the durable second level uses it. */
@@ -160,10 +161,7 @@ function store(ctx: CacheCtx, cache: EdgeCache, key: string, ttl: number, res: R
 type KvMeta = { t: number; ct: string | null; cc: string | null; etag: string | null };
 const ANSWER_PREFIX = `${KEY_ORIGIN}a/`;
 
-async function kvKey(key: string): Promise<string> {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
-  return `a1:${[...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
-}
+const kvKey = async (key: string): Promise<string> => `a1:${await sha256Hex(key)}`;
 
 /** The answer kept in KV for `key`, rebuilt as a response with when it was made; null otherwise. */
 async function fromKv(kv: AnswersKv, key: string, ms: number): Promise<{ res: Response; at: number } | null> {

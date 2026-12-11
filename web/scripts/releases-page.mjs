@@ -8,7 +8,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOKENS, renderNav, FOOTER } from './shared-chrome.mjs';
 import { fillTemplate } from './fill-template.mjs';
-import { escapeHtml as esc, fmtBytes, fmtDate, fmtInt } from '../../shared/format.mjs';
+import { escapeHtml as esc, fmtBytes, fmtDate, fmtInt, plural } from '../../shared/format.mjs';
 import { PUBLISHER_LD } from '../../shared/brand.mjs';
 import { seoHead, crumbs, HEAD_ICONS } from './seo-head.mjs';
 import { SITE_ORIGIN } from '../../shared/brand.mjs';
@@ -18,7 +18,6 @@ const TEMPLATE = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'release
 const bare = (url) => String(url).replace(/^https?:\/\//, '');
 const version = (code) => code.slice(code.lastIndexOf('-') + 1);
 const pair = (k, v) => `<li><span class="k">${k}</span><span>${v}</span></li>`;
-const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** {dataset: [release, ...]} newest first, datasets by their newest release (newest first). */
 function byDataset(index) {

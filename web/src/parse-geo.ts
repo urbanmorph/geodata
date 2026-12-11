@@ -4,6 +4,7 @@
 
 import { kml as kmlToGeoJSON, gpx as gpxToGeoJSON, tcx as tcxToGeoJSON } from '@tmcw/togeojson';
 import { normaliseFC, type FC } from './validate';
+import { readXmlGeo } from '../../shared/geo-xml';
 
 export type Format = 'geojson' | 'json' | 'kml' | 'kmz' | 'gpx' | 'tcx' | 'parquet';
 
@@ -25,20 +26,17 @@ export async function fileToFC(file: File, opts: ParseOpts = {}): Promise<Parsed
 
   if (name.endsWith('.kml')) {
     opts.onPhase?.('parsing');
-    const xml = new DOMParser().parseFromString(await file.text(), 'text/xml');
-    return { fc: kmlToGeoJSON(xml) as FC, format: 'kml' };
+    return { fc: readXmlGeo(await file.text(), kmlToGeoJSON) as FC, format: 'kml' };
   }
 
   if (name.endsWith('.gpx')) {
     opts.onPhase?.('parsing');
-    const xml = new DOMParser().parseFromString(await file.text(), 'text/xml');
-    return { fc: gpxToGeoJSON(xml) as FC, format: 'gpx' };
+    return { fc: readXmlGeo(await file.text(), gpxToGeoJSON) as FC, format: 'gpx' };
   }
 
   if (name.endsWith('.tcx')) {
     opts.onPhase?.('parsing');
-    const xml = new DOMParser().parseFromString(await file.text(), 'text/xml');
-    return { fc: tcxToGeoJSON(xml) as FC, format: 'tcx' };
+    return { fc: readXmlGeo(await file.text(), tcxToGeoJSON) as FC, format: 'tcx' };
   }
 
   if (name.endsWith('.kmz')) {
@@ -47,8 +45,7 @@ export async function fileToFC(file: File, opts: ParseOpts = {}): Promise<Parsed
     const zip = await JSZip.loadAsync(await file.arrayBuffer());
     const kmlEntry = Object.values(zip.files).find((f) => /\.kml$/i.test(f.name) && !f.dir);
     if (!kmlEntry) throw new Error('KMZ contains no .kml file');
-    const xml = new DOMParser().parseFromString(await kmlEntry.async('text'), 'text/xml');
-    return { fc: kmlToGeoJSON(xml) as FC, format: 'kmz' };
+    return { fc: readXmlGeo(await kmlEntry.async('text'), kmlToGeoJSON) as FC, format: 'kmz' };
   }
 
   if (name.endsWith('.parquet')) {

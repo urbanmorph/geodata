@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { sqliteD1 } from '../../collect/tests/functions/helpers/sqlite-d1';
+import { sqliteD1 } from './helpers/sqlite-d1';
 import { logAttempt, type AttemptRow } from '../functions/lib/submit-log';
 
 // "Even if something happens I need to know what happened": every attempt is

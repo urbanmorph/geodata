@@ -261,7 +261,8 @@ def level_meta() -> dict:
 
 
 TAGS = ['GSDP', 'NSDP', 'per capita income', 'state debt', 'GST', 'direct tax', 'Mudra', 'Kisan Credit Card',
-        'KCC', 'Jan Dhan', 'PMJDY', 'financial inclusion', 'public finance', 'state', 'economy', 'finance']
+        'KCC', 'Jan Dhan', 'PMJDY', 'financial inclusion', 'public finance', 'state', 'economy', 'finance', 'gdp',
+        'mudra loans', 'state budget', 'state gdp', 'tax collection']
 
 
 def catalog_entry(rows: int, sizes: dict, fetched_at: str, r2_public: str, unmatched: list[str],

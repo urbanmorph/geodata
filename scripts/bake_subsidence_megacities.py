@@ -67,7 +67,7 @@ ATTRIBUTION = {'name': 'Sadhasivam, Ohenhen, Khorrami, Werth and Shirzaei (Virgi
 TILE_FIELDS = ('city', 'VLM_cm_per_yr')
 TILE_MAXZOOM = 14   # InSAR points tens of metres apart: z14 tiles are ~10 m steps
 TAGS = ['subsidence', 'land subsidence', 'vertical land motion', 'InSAR', 'sinking cities',
-        'Delhi', 'Mumbai', 'Bengaluru', 'Chennai', 'Kolkata', 'Nature Sustainability']
+        'Delhi', 'Mumbai', 'Bengaluru', 'Chennai', 'Kolkata', 'Nature Sustainability', 'ground sinking']
 
 
 # ── pull ─────────────────────────────────────────────────────────────────────

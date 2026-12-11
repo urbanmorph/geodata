@@ -1,6 +1,6 @@
 // Fixes from the code review of the data-aware forms change.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { req, j, createMap } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import type { Env } from '../../functions/types';

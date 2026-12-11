@@ -4,7 +4,7 @@
 // edit token, since only the hash of the first one is stored. Additive: callers
 // without client_id (the MCP, older clients) are unchanged.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { req, j, makeMap } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import type { Env } from '../../functions/types';

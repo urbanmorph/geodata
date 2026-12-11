@@ -1,5 +1,5 @@
 import { WARD_PLACES, mugiluUrl, yellideUrl } from './ward-places';
-import { escapeHtml as esc, fmtBytes } from '../../../shared/format.mjs';
+import { escapeHtml as esc, fmtBytes, plural } from '../../../shared/format.mjs';
 import { licenceUrl, licenceBadgeHtml, layerIsNonCommercial } from '../../../shared/licences.mjs';
 import { LEVEL_META, pickPrimary, type LevelMeta } from '../../../shared/level-meta.mjs';
 import { PUBLISHER_LD } from '../../../shared/brand.mjs';
@@ -346,7 +346,6 @@ function wardTable(idx: WardIndex | null | undefined): {
   return { html, jsonLd };
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // "1" reads "Zone 1"; a value that names itself ("North Zone", "Zone-3") stays as the source writes it.
 const zoneLabel = (z: string) => (/zone/i.test(z) ? z : `Zone ${z}`);
 const wardItem = (r: WardRow) => `<li>Ward ${esc(r.no)}${r.name && r.name !== r.zone ? ` ${esc(r.name)}` : ''}</li>`;

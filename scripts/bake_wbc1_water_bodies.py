@@ -380,7 +380,7 @@ def level_meta() -> dict:
 
 
 TAGS = ['water bodies', 'ponds', 'tanks', 'lakes', 'reservoirs', 'check dams', 'census of water bodies',
-        'encroachment', 'irrigation', 'Jal Shakti', 'minor irrigation']
+        'encroachment', 'irrigation', 'Jal Shakti', 'minor irrigation', 'talab']
 
 
 def catalog_entry(s: dict, fetched_at: str, r2_public: str, names: dict[str, str] | None = None) -> dict:

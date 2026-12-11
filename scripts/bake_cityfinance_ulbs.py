@@ -495,7 +495,8 @@ def bake(out_dir: Path, raw: Path = RAW) -> dict:
 
 TAGS = ['municipal finance', 'urban local body', 'ULB', 'city finance', 'property tax', 'tax revenue',
         'own revenue', 'income statement', 'expenditure', 'municipal corporation', 'municipality',
-        'nagar panchayat', 'NMAM', 'MoHUA']
+        'nagar panchayat', 'NMAM', 'MoHUA', 'city budget', 'corporation budget', 'municipal budget', 'nagar nigam',
+        'nagar palika']
 
 
 def description() -> str:

@@ -108,7 +108,7 @@ SOURCE = 'India-WRIS'
 LICENCE = 'India-WRIS terms'
 ATTRIBUTION = {'name': 'India-WRIS / CGWB and state ground water departments', 'url': PORTAL}
 TAGS = ['groundwater', 'groundwater level', 'water table', 'depth to water', 'wells', 'piezometers',
-        'observation wells', 'DWLR', 'telemetry', 'India-WRIS', 'CGWB', 'monsoon']
+        'observation wells', 'DWLR', 'telemetry', 'India-WRIS', 'CGWB', 'monsoon', 'borewell']
 TILE_FIELDS = ('station_code', 'station_name', 'agency_name', 'district_name', 'last_reading', 'last_depth_m',
                'premonsoon_depth_m', 'premonsoon_year', 'premonsoon_trend_m_per_yr')
 SUMMARY_COLUMNS = ('first_reading', 'last_reading', 'n_readings', 'years_of_record', 'last_depth_m',

@@ -1,93 +1,45 @@
 // Browser side of the opt-in keyring sync (see keyring.ts for the crypto).
 // Holds the secret in localStorage on each device that joined, syncs on page
 // load and shortly after any change to "Your maps", and turns off cleanly.
-import { deriveKeys, newSecret, syncNow, SyncGone } from './keyring';
-import { keyringHttp } from '../../shared/keyring';
+// The state, sync round, passkey and turn-off are shared with bharatlas's
+// "Your submissions" (shared/keyring-sync.ts).
+import { mapsCodec } from './keyring';
+import { COLLECT_LABEL, keyringHttp } from '../../shared/keyring';
+import { createKeyringSync, type SyncState } from '../../shared/keyring-sync';
 import { myMaps, replaceMaps, MAPS_CHANGED } from './maps-store';
-import { createPasskeyPrf, passkeyPrf, storeWrappedSecret, recoverSecret, type PasskeyHandle } from './passkey';
+import { createPasskeyPrf, passkeyPrf } from './passkey';
 
-const KEY = 'collect:keyring';
-export interface SyncState { secret: string; synced_at?: string; passkey?: PasskeyHandle; }
-
-export { SyncGone };
-
-export function syncState(): SyncState | null {
-  try { return JSON.parse(localStorage.getItem(KEY) || 'null') as SyncState | null; } catch { return null; }
-}
-function saveState(s: SyncState | null): void {
-  try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* best effort */ }
-}
-
-const http = keyringHttp('/api/collect/v1');
+export type { SyncState };
+export { SyncGone } from './keyring';
 
 let applying = false; // our own replaceMaps must not schedule another push
 
-// One round: pull, merge, push, then store the merged list locally.
-export async function syncDevice(): Promise<void> {
-  const st = syncState();
-  if (!st) return;
-  try {
-    // Joined before (or unlocked by passkey): a missing copy means it was turned off.
-    const out = await syncNow(await deriveKeys(st.secret), myMaps(), http, { joined: !!st.synced_at || !!st.passkey });
-    applying = true;
-    replaceMaps(out.maps);
-    applying = false;
-    saveState({ ...st, synced_at: new Date().toISOString() });
-  } catch (e) {
-    applying = false;
-    if (e instanceof SyncGone) {
-      if (st.passkey) await deleteBlob(st.passkey).catch(() => {}); // the passkey would only unlock a dead copy
-      saveState(null);
-    }
-    throw e;
-  }
-}
+// Made on first use: localStorage is the browser's (and happy-dom's in tests).
+let made: ReturnType<typeof make> | undefined;
+const make = () => createKeyringSync({
+  label: COLLECT_LABEL,
+  storageKey: 'collect:keyring',
+  storage: localStorage,
+  api: keyringHttp('/api/collect/v1'),
+  codec: mapsCodec,
+  list: myMaps,
+  apply: (maps) => { applying = true; try { replaceMaps(maps); } finally { applying = false; } },
+  passkey: { create: () => createPasskeyPrf(), get: () => passkeyPrf() },
+  // collect's copy always exists behind its passkey, and turning off removes the passkey's copy too.
+  ownsPasskey: true,
+});
+const sync = () => (made ??= make());
 
-const deleteBlob = (k: { id: string; writeKey: string }) => http.delete(k.id, k.writeKey);
-
-// "Set up on this device": sync on and a passkey, in one step. A device that is
-// already syncing (an older copy with no passkey) keeps its copy and gains the
-// passkey. If the passkey isn't made (cancelled, unsupported), a fresh setup is
-// undone, so no device is left with a copy no passkey can open.
-export async function setUpSync(): Promise<void> {
-  const fresh = !syncState();
-  if (fresh) {
-    saveState({ secret: newSecret() });
-    await syncDevice(); // create the copy first: a device with a passkey counts as joined
-  }
-  const st = syncState()!;
-  try {
-    const handle = await storeWrappedSecret(await createPasskeyPrf(), st.secret, http);
-    saveState({ ...st, passkey: handle });
-  } catch (e) {
-    if (fresh) {
-      await deleteBlob(await deriveKeys(st.secret)).catch(() => {});
-      saveState(null);
-    }
-    throw e;
-  }
-}
-
-// Turn off everywhere: delete the server copy (and this device's passkey
-// wrapper), then forget the secret here. Other devices learn on their next
-// sync (410 / missing copy) and stop too.
-export async function turnOffSync(): Promise<void> {
-  const st = syncState();
-  if (!st) return;
-  await deleteBlob(await deriveKeys(st.secret));
-  if (st.passkey) await deleteBlob(st.passkey).catch(() => {});
-  saveState(null);
-}
-
-// "I've set this up already": the passkey recovers the shared copy's secret and
-// this device joins it. Its own maps are merged in (a union), including when it
-// had started a separate copy of its own, so nothing on it is lost.
-export async function unlockWithPasskey(): Promise<void> {
-  const found = await recoverSecret(await passkeyPrf(), http);
-  if (!found) throw new Error('no synced copy for this passkey (it may have been turned off)');
-  saveState({ secret: found.secret, passkey: found.handle });
-  await syncDevice();
-}
+export const syncState = (): SyncState | null => sync().state();
+/** One round: pull, merge, push, then store the merged list locally. */
+export const syncDevice = (): Promise<void> => sync().syncNow();
+/** "Set up on this device": sync on and a passkey, in one step. */
+export const setUpSync = (): Promise<void> => sync().setUp();
+/** Turn off everywhere: delete the server copy and this device's passkey wrapper. */
+export const turnOffSync = (): Promise<void> => sync().turnOff();
+/** "I've set this up already": the passkey recovers the shared copy's secret and
+ *  this device's maps are merged in, even if it had started a separate copy. */
+export const unlockWithPasskey = (): Promise<void> => sync().unlockWithPasskey();
 
 // Push local changes ~2s after they settle. Errors are quiet here; the landing
 // shows sync status and retries on the next load.

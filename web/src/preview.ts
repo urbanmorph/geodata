@@ -33,6 +33,7 @@ import {
 } from './my-submissions';
 import { parseAdminUrl } from './paste-back';
 import { contributeNameFrom } from '../../shared/requested-by.mjs';
+import { relativeTime } from '../../shared/format.mjs';
 
 type SuccessPayload = {
   id: string;
@@ -626,17 +627,6 @@ function renderSuccess(payload: SuccessPayload): void {
 }
 
 // ---------- Your submissions panel ---------------------------------------
-function relativeTime(then: number, now: number = Date.now()): string {
-  const d = Math.max(0, now - then);
-  const day = 86_400_000;
-  if (d < day) return 'today';
-  const days = Math.floor(d / day);
-  if (days < 7) return `${days}d ago`;
-  if (days < 30) return `${Math.floor(days / 7)}w ago`;
-  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
-  return `${Math.floor(days / 365)}y ago`;
-}
-
 function renderMySubmissions(): void {
   const panel = document.getElementById('my-subs');
   const listEl = document.getElementById('my-subs-list');

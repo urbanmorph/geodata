@@ -4,7 +4,7 @@
 // the current basemap ids, a geometry-only record list for the capture map, and
 // publish refusing (not truncating) a map too large to publish at once.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { O, req, j, createMap, makeMap } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import * as ph from '../../functions/lib/photos';

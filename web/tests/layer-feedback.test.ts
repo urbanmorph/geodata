@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { sqliteD1 } from '../../collect/tests/functions/helpers/sqlite-d1';
+import { sqliteD1 } from './helpers/sqlite-d1';
 import { onRequestGet, onRequestPost } from '../functions/api/layer-feedback/[id]';
 import { validateProblem } from '../functions/lib/layer-feedback';
 import { __resetCatalogForTest } from '../functions/lib/catalog-loader';

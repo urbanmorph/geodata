@@ -2,7 +2,7 @@
 // off every old one for that map in the same transaction. Anyone still holding
 // an old admin link (another device, the MCP's saved token) gets a plain 401.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { O, req, j, makeMap } from './helpers/api';
 import { onRequest } from '../../functions/api/collect/[[path]]';
 import type { Env } from '../../functions/types';

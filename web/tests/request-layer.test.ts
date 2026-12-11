@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { sqliteD1 } from '../../collect/tests/functions/helpers/sqlite-d1';
+import { sqliteD1 } from './helpers/sqlite-d1';
 import { onRequestPost, validateRequest } from '../functions/api/request-layer';
 
 // POST /api/request-layer: a layer request is saved with a reference, or refused with nothing kept. The

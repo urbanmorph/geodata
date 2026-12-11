@@ -3,7 +3,7 @@
 // one off without changing anyone else's. All additive: existing calls and
 // responses keep working unchanged (the bharatlas MCP depends on them).
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { O, req, j, makeMap } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import type { Env } from '../../functions/types';

@@ -300,7 +300,7 @@ def bake(out_dir: Path, raw: Path = RAW) -> dict:
 
 TAGS = ['municipal finance', 'urban local body', 'ULB', 'city finance', 'balance sheet', 'assets',
         'liabilities', 'municipal debt', 'loans', 'reserves', 'fixed assets', 'receivables',
-        'municipal corporation', 'municipality', 'nagar panchayat', 'NMAM', 'MoHUA']
+        'municipal corporation', 'municipality', 'nagar panchayat', 'NMAM', 'MoHUA', 'municipal borrowing', 'nagar nigam']
 
 CHOROPLETH = {'column': 'total_assets', 'label': 'Total assets (latest year)', 'unit': 'INR'}
 

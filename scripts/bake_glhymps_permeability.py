@@ -66,7 +66,7 @@ ATTRIBUTION = {'name': 'Huscroft, Gleeson, Hartmann and Börker 2018, GLHYMPS 2.
 TILE_FIELDS = ('logK_Ferr_', 'logK_Ice_x', 'Porosity_x')
 PAD_DEG = 1.0  # the bbox prefilter, in degrees around India; the exact intersection test follows
 TAGS = ['groundwater', 'hydrogeology', 'permeability', 'porosity', 'hydraulic conductivity', 'aquifer',
-        'subsurface', 'GLHYMPS', 'unconsolidated sediments', 'permafrost']
+        'subsurface', 'GLHYMPS', 'unconsolidated sediments', 'permafrost', 'soil permeability']
 
 
 # ── pull ─────────────────────────────────────────────────────────────────────
