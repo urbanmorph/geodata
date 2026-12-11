@@ -12,11 +12,13 @@ import { focusOnSlash } from './search-pop';
 import { markLargeViews } from './large-load';
 import { wireLazyDownloads } from './layer-downloads';
 import { markScrollEnd } from './scroll-end';
+import { wireKmlCheck } from './kml-check';
 
 // The ?q= this page opened with: the home page's search, counted there.
 const arrivedQuery = new URLSearchParams(location.search).get('q')?.trim() ?? '';
 
 refreshLiveCounts();
+wireKmlCheck(); // a KML too big for Google My Maps asks before it downloads
 markLargeViews(document);
 
 const input = document.getElementById('catalog-search') as HTMLInputElement | null;

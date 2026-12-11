@@ -26,9 +26,13 @@ export type AboutLayer = {
 };
 export type AboutMeta = { description?: string } | undefined;
 
-type DownloadRow = { url: string; label: string; bytes: number | null; hint: string; recommended?: boolean };
+type DownloadRow = { fmt?: string; url: string; label: string; bytes: number | null; hint: string; recommended?: boolean; rows?: number | null };
+// A KML carries its size and rows, so one too big for Google My Maps is asked about first (kml-check.ts).
+const kmlAttrs = (d: DownloadRow): string =>
+  d.fmt === 'kml' ? ` data-fmt="kml" data-bytes="${d.bytes ?? ''}" data-rows="${d.rows ?? ''}"` : '';
+
 const downloadRowHtml = (d: DownloadRow): string =>
-  `<a class="map-popover__item" href="${esc(d.url)}" download>` +
+  `<a class="map-popover__item" href="${esc(d.url)}" download${kmlAttrs(d)}>` +
   `<span class="map-popover__fmt">${esc(d.label)}${d.recommended ? ' <em class="dl-rec">recommended</em>' : ''}</span>` +
   `<span class="map-popover__size">${esc(fmtBytes(d.bytes))}</span>` +
   `<span class="map-popover__hint">${esc(d.hint)}</span></a>`;
@@ -36,7 +40,7 @@ const downloadRowHtml = (d: DownloadRow): string =>
 /** The layer's downloads as rows (format, size, what it opens in), Parquet
  *  marked recommended: the one list the About panel and the Download menu show. */
 export function downloadListHtml(layer: AboutLayer): string {
-  return availableDownloads(layer).map((d) => downloadRowHtml({ ...d, recommended: d.fmt === 'parquet' })).join('');
+  return availableDownloads(layer).map((d) => downloadRowHtml({ ...d, recommended: d.fmt === 'parquet', rows: layer.rows })).join('');
 }
 
 const TABLE_FORMATS = [
