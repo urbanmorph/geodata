@@ -26,8 +26,8 @@ export function kmlOverMyMaps(bytes: number | null, rows: number | null): Over |
 export function kmlNoteHtml({ bytes, rows, mapHref }: Info): string {
   const size = [bytes != null ? fmtBytes(bytes) : '', rows != null ? `${fmtInt(rows)} rows` : ''].filter(Boolean).join(' with ');
   const map = mapHref
-    ? `<a href="${esc(mapHref)}">The map on bharatlas</a> shows all of it, with every field, and can filter it to a part (one state, say) that you can download for My Maps.`
-    : 'This map shows all of it, with every field. To take part of it to My Maps, filter it here (one state, say) and download that.';
+    ? `<a href="${esc(mapHref)}">View map</a> on bharatlas shows all of it, with every field, and can filter it to a part (one state, say) that you can download for My Maps.`
+    : 'View map on bharatlas (this page) shows all of it, with every field. To take part of it to My Maps, filter it here (one state, say) and download that.';
   return `<p>This KML is ${esc(size)}. Google My Maps opens a KML of up to 5 MB and 2,000 rows, so it won't open there.</p><p>${map}</p>`;
 }
 

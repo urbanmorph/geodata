@@ -600,9 +600,9 @@ const fullLayersHtml = (() => {
   const wild = rowsOf('gs_wildlife'), hosp = rowsOf('nhp_hospitals');
   if (!wild || !hosp) throw new Error('FULL_LAYERS: gs_wildlife or nhp_hospitals has no rows in the catalog');
   return 'Google My Maps officially opens files of up to 5 MB and 2,000 rows. ' +
-    `<strong>The maps here have no such limit:</strong> all <a data-full-ex href="/view/gs_wildlife">${fmtInt(wild)} wildlife areas</a>, ` +
+    `<strong>View map on bharatlas has no such limit:</strong> all <a data-full-ex href="/view/gs_wildlife">${fmtInt(wild)} wildlife areas</a>, ` +
     `all <a data-full-ex href="/view/nhp_hospitals">${fmtInt(hosp)} hospitals</a> and every ward open in full, with every field. ` +
-    'Filter one down to take a part to My Maps.';
+    'Filter one down in View map to take a part to My Maps.';
 })();
 // The home page says the same as a block under the "Try:" pills (owner, 2026-12-11: "not just a lot of
 // text"): My Maps' limit, then the maps here with two examples (rotated, below), then what to do for My Maps.
@@ -610,10 +610,10 @@ const fullLayersBlockHtml = (() => {
   const wild = rowsOf('gs_wildlife'), hosp = rowsOf('nhp_hospitals');
   return '<dl class="limits__rows">' +
     '<div class="limits__row"><dt>Google My Maps</dt><dd>Up to 5 MB and 2,000 rows a file</dd></div>' +
-    '<div class="limits__row limits__row--here"><dt>Maps here</dt><dd><strong>No limit.</strong> ' +
+    '<div class="limits__row limits__row--here"><dt>View map on bharatlas</dt><dd><strong>No limit.</strong> ' +
     `All <a data-full-ex href="/view/gs_wildlife">${fmtInt(wild)} wildlife areas</a>, ` +
     `all <a data-full-ex href="/view/nhp_hospitals">${fmtInt(hosp)} hospitals</a> and every ward, with every field</dd></div>` +
-    '</dl><p class="limits__note">Need it in My Maps? Filter a map down to a part and download that.</p>';
+    '</dl><p class="limits__note">Need it in My Maps? Filter it in View map and download that part.</p>';
 })();
 // The examples the home page picks two from on each visit (home-hero.ts rotateFullExamples), like the
 // "Try:" pills: every viewable curated layer too big for My Maps, in its own unit ("665 protected areas").
@@ -930,7 +930,7 @@ ${sourcesByThemeHtml}
   },
   {
     q: `Why won't some KML files open in Google My Maps?`,
-    a: `Google My Maps opens a KML of up to 5 MB and 2,000 rows, and a KMZ counts the KML inside it. Many layers are bigger: the wildlife areas KML is ${fmtBytes(catalog.layers.find((l) => l.id === 'gs_wildlife')?.kml?.bytes)}, and the hospitals layer has ${fmtInt(rowsOf('nhp_hospitals'))} rows. When a KML is over either limit, bharatlas asks before downloading it. To take part of a layer to My Maps, filter it on the map (one state, say) and download that. The map here shows the whole layer.`,
+    a: `Google My Maps opens a KML of up to 5 MB and 2,000 rows, and a KMZ counts the KML inside it. Many layers are bigger: the wildlife areas KML is ${fmtBytes(catalog.layers.find((l) => l.id === 'gs_wildlife')?.kml?.bytes)}, and the hospitals layer has ${fmtInt(rowsOf('nhp_hospitals'))} rows. When a KML is over either limit, bharatlas asks before downloading it. To take part of a layer to My Maps, filter it in View map (one state, say) and download that. View map on bharatlas shows the whole layer.`,
   },
   {
     q: `What licences apply?`,
