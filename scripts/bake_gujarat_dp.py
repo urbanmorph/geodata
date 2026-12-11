@@ -26,8 +26,11 @@ pass1/progress.json and pass1/run.log. Shared downloads (village polygons, Censu
 
 Idempotent and restartable: every page's OCR record is saved as it is made (cache/page-NNN.json) and skipped
 on the next run; the read and draw steps rewrite the same files from the same inputs. `--max-minutes` stops the
-OCR step cleanly between pages. Nothing is uploaded: this pass writes local files only (the whole OCR of all 25
-orders takes about 6 minutes on 12 cores, so no durable remote cache is kept).
+OCR step cleanly between pages (default 600: a slow machine can take hours). The OCR records are also kept on
+R2 (cache/gujarat_dp/..., ocr_backup): restored before the OCR step starts, saved about every 10 minutes and on
+exit, a failure or SIGTERM included, so a run on another machine or after a lost disk continues. Without R2
+credentials in the env the cache is local only. Page renders (page-NNN.png) stay local: pdftoppm remakes one in
+seconds. Nothing else is uploaded.
 """
 from __future__ import annotations
 
@@ -98,7 +101,22 @@ def _ocr_page(args: tuple) -> tuple:
     return d, page, len(rec['tables']), round(time.monotonic() - t, 1)
 
 
+OCR_RECORDS = 'page-*.json'   # what the OCR costs hours to make; the renders beside them are cheap to redo
+
+
+def ocr_backup(prefix: str):
+    """The OCR records under pass1/ kept on R2 at cache/<prefix>/ while a step runs (pipeline.cache_backup):
+    restored on entry, saved every CHECKPOINT_EVERY_S and on exit, failure included. Local only without R2
+    credentials in the env."""
+    return pipeline.cache_backup(PASS, prefix, pattern=OCR_RECORDS)
+
+
 def step_ocr(districts: list[str], max_minutes: float = 600, workers: int = 12) -> None:
+    with ocr_backup('gujarat_dp/pass1'):
+        _ocr(districts, max_minutes, workers)
+
+
+def _ocr(districts: list[str], max_minutes: float, workers: int) -> None:
     deadline = pipeline.Deadline(max_minutes)
     jobs, totals, done = [], {}, {}
     for d in districts:
@@ -261,7 +279,8 @@ def older_main(step: str, names: list[str], minutes: float, rows: list[str] | No
     if step == 'older-fetch':
         older.fetch_all(RAW, reconcile_log)
     elif step == 'older-ocr':
-        older.ocr_all(names, DATA, reconcile_log, max_minutes=minutes)
+        with ocr_backup('gujarat_dp/older/pass1'):
+            older.ocr_all(names, DATA, reconcile_log, max_minutes=minutes)
     elif step == 'older-read':
         for d in names:
             older.read_district(d, DATA, LGD_LIST, SHARED / 'census', reconcile_log)

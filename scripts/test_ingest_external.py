@@ -186,3 +186,31 @@ def test_upload_publishes_every_file_under_a_content_versioned_key(tmp_path, mon
     assert sent == [(f'{ds.r2_prefix}/{names[fmt]}', {'new_only': True}) for fmt in files]
     row, = json.loads((tmp_path / 'manifest.json').read_text())
     assert (row['parquet_file'], row['pmtiles_file']) == (names['parquet'], names['pmtiles'])
+
+
+# ── sources in other projects (notf, BDA): their folders come from NOTF_DIR / BDA_DIR ──
+
+def test_the_notf_and_bda_folders_come_from_their_env_vars(monkeypatch, tmp_path):
+    import importlib
+    monkeypatch.setenv('NOTF_DIR', str(tmp_path / 'notf'))
+    monkeypatch.setenv('BDA_DIR', str(tmp_path / 'bda'))
+    try:
+        mod = importlib.reload(ie)
+        srcs = {d.id: Path(d.src) for d in mod.DATASETS}
+        assert srcs['wards_bengaluru_gba'].is_relative_to(tmp_path / 'notf')
+        assert any(p.is_relative_to(tmp_path / 'bda') for p in srcs.values())
+        assert not any(p.is_relative_to(Path.home() / 'GitHub/notf') for p in srcs.values())
+    finally:
+        monkeypatch.delenv('NOTF_DIR')
+        monkeypatch.delenv('BDA_DIR')
+        importlib.reload(ie)
+
+
+def test_a_missing_source_names_the_variable_for_its_folder(monkeypatch, tmp_path):
+    monkeypatch.setitem(ie.SOURCE_DIRS, 'NOTF_DIR', tmp_path / 'notf')
+    d = ie.Dataset(id='wards_x', name='X', src=str(tmp_path / 'notf' / 'x.kml'), category='city-wards',
+                   level='wards_x', description='t', source_org='t', source_url='t', license='CC0-1.0',
+                   r2_prefix='admin/wards-x')
+    with pytest.raises(FileNotFoundError, match='NOTF_DIR'):
+        ie.build(d, tmp_path / 'baked')
+    assert ie.missing_source(tmp_path / 'elsewhere.kml') == f'{tmp_path / "elsewhere.kml"} not found'

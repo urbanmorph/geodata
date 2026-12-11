@@ -42,7 +42,7 @@ LAYER_ID = 'property_tax_chennai_wards'
 BASENAME = 'property_tax_chennai_wards'
 R2_PREFIX = 'economy/property-tax-chennai-wards'
 WARD_LAYER = 'wards_chennai'
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 SUMMARY = ROOT / 'data' / f'{LAYER_ID}.summary.json'
 
 YEARS = ['2013-14', '2014-15', '2015-16', '2016-17', '2017-18']
@@ -173,10 +173,6 @@ def notes() -> str:
             'not included.')
 
 
-def level_meta() -> dict:
-    return {'label': 'Chennai Property Tax by Ward (2013-18)', 'unit': 'wards', 'description': description()}
-
-
 def catalog_entry(rows: int, sizes: dict[str, int], fetched_at: str, r2_public: str,
                   names: dict[str, str] | None = None) -> dict:
     names = names or pipeline.plain_names(BASENAME, EXT)
@@ -197,42 +193,28 @@ def catalog_entry(rows: int, sizes: dict[str, int], fetched_at: str, r2_public: 
     return entry
 
 
-def manifest_entry(rows: int, sizes: dict[str, int], names: dict[str, str] | None = None) -> dict:
-    names = names or pipeline.plain_names(BASENAME, EXT)
-    return {
-        'id': LAYER_ID, 'name': level_meta()['label'], 'level': LAYER_ID, 'category': 'economy',
-        'source': SOURCE, 'description': description(), 'unit': 'wards', 'features': rows,
-        'license': 'GODL-India', 'r2_prefix': R2_PREFIX,
-        **pipeline.manifest_files(names, sizes),
-        'source_url': ATTRIBUTION['url'], 'source_org': ATTRIBUTION['name'],
-        'notes': notes(), 'tags': TAGS,
-    }
-
-
-def upload(out_dir: Path) -> dict[str, str]:
-    """Upload every format to its content-versioned key (<BASENAME>.<md5[:8]>.<ext>):
-    changed bytes get a new key, unchanged files keep theirs (md5-skipped)."""
-    return pipeline.upload_layer(out_dir, BASENAME, EXT, R2_PREFIX)
+SPEC = pipeline.LayerSpec(LAYER_ID, 'Chennai Property Tax by Ward (2013-18)', 'wards', description(), 'economy',
+                          SOURCE, 'GODL-India', ATTRIBUTION, BASENAME, R2_PREFIX, TAGS)
+upload = SPEC.upload
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
              summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
-    """Patch catalog.json + external-ingested.json in place (never rebuild the
-    catalog). Idempotent: the layer keeps its place, its first fetched_at and
-    any rebaked tiles (pipeline.register_layer)."""
-    summary = json.loads(summary_path.read_text())
-    names = pipeline.summary_names(summary)
-    fetched_at = datetime.now(timezone.utc).date().isoformat()
-    entry = catalog_entry(summary['rows'], summary['sizes'], fetched_at, r2_public or pipeline.R2_PUBLIC, names=names)
-    pipeline.register_layer(catalog_path, manifest_path, entry,
-                            manifest_entry(summary['rows'], summary['sizes'], names=names),
-                            level_meta(), attribution=(SOURCE, ATTRIBUTION))
+    """Patch catalog.json + the manifest in place (never rebuild). Idempotent: the layer keeps its place,
+    its first fetched_at and any rebaked tiles (pipeline.register_layer)."""
+    def entry(s: dict, prev: dict, r2: str) -> dict:
+        return catalog_entry(s['rows'], s['sizes'], today(), r2, names=s['names'])
+    SPEC.register(entry, lambda s, r2: SPEC.manifest_row(s, notes()),
+                  catalog_path, manifest_path, summary_path, r2_public)
+
+
+def today() -> str:
+    return datetime.now(timezone.utc).date().isoformat()
 
 
 def main() -> None:
-    pipeline.step_cli(__doc__, {'bake': lambda a: log(json.dumps(bake(a.out), indent=2)),
-                                'upload': lambda a: upload(a.out), 'register': lambda a: register()},
-                      ('--out', {'type': Path, 'default': ROOT / 'data' / 'baked' / R2_PREFIX}))
+    pipeline.run_cli(SPEC, {'bake': lambda a: log(json.dumps(bake(a.out), indent=2)), 'register': lambda a: register()},
+                     ('--out', {'type': Path, 'default': SPEC.out_dir}), doc=__doc__)
 
 
 if __name__ == '__main__':

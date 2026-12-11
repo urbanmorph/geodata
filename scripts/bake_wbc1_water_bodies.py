@@ -6,7 +6,7 @@ Bake wbc1_water_bodies: one point per water body, 1st Census of Water Bodies
 Source: data.gov.in catalogue "First Census of Water Bodies Data"
 (32f2ec95-ddca-4254-86c6-449d4471efe1), one resource per State/UT, GODL-India.
 The files themselves need a login, so rows come from the OGD API (key
-OGD_API_KEY, else ~/Projects/rural/shc/.env; never printed or logged).
+OGD_API_KEY, else the .env file DATAGOV_ENV_FILE names; never printed or logged).
 
 Every published column is kept under its published name; columns whose every
 value is a number are cast to numbers ("NA" -> null); unique_id and
@@ -43,6 +43,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pipeline import log  # noqa: E402
 import pipeline  # noqa: E402
+from build_catalog import ATTR  # noqa: E402
 from pipeline import with_retries  # noqa: E402
 from pipeline import cache_backup  # noqa: E402
 
@@ -61,7 +62,7 @@ MANIFEST = ROOT / 'scripts' / 'external-ingested.json'
 OUT_DIR = ROOT / 'data' / 'baked' / R2_PREFIX
 SUMMARY = ROOT / 'data' / f'{LAYER_ID}.summary.json'
 WORK = ROOT / 'data'                                 # scratch space, outside data/baked/ (uploaded wholesale)
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 SOURCE = 'MIWing'
 PUBLISHER = {'name': 'Open Government Data Platform India', 'url': CATALOG_PAGE}
 
@@ -375,45 +376,18 @@ def notes(s: dict) -> str:
             'same features.')
 
 
-def level_meta() -> dict:
-    return {'label': 'Water Bodies (1st Census, 2017-18)', 'unit': 'water bodies', 'description': description()}
-
-
 TAGS = ['water bodies', 'ponds', 'tanks', 'lakes', 'reservoirs', 'check dams', 'census of water bodies',
         'encroachment', 'irrigation', 'Jal Shakti', 'minor irrigation', 'talab']
 
 
 def catalog_entry(s: dict, fetched_at: str, r2_public: str, names: dict[str, str] | None = None) -> dict:
     names = names or pipeline.plain_names(BASENAME, EXT)
-    from build_catalog import ATTR
     entry = {'id': LAYER_ID, 'level': LAYER_ID, 'source': SOURCE, 'rows': s['rows'],
              **pipeline.format_blocks(EXT, names, s['sizes'], f'{r2_public}/{R2_PREFIX}')}
     entry.update({'licence': 'GODL-India', 'attribution': {'primary': dict(ATTR[SOURCE]), 'publisher': dict(PUBLISHER)},
                   'category': 'water', 'provenance': 'curated', 'fetched_at': fetched_at,
                   'notes': notes(s), 'tags': TAGS})
     return entry
-
-
-def manifest_entry(s: dict, names: dict[str, str] | None = None) -> dict:
-    names = names or pipeline.plain_names(BASENAME, EXT)
-    from build_catalog import ATTR
-    return {'id': LAYER_ID, 'name': level_meta()['label'], 'level': LAYER_ID, 'category': 'water',
-            'source': SOURCE, 'description': description(), 'unit': 'water bodies', 'features': s['rows'],
-            'license': 'GODL-India', 'r2_prefix': R2_PREFIX,
-            **pipeline.manifest_files(names, s['sizes']),
-            'source_url': CATALOG_PAGE, 'source_org': ATTR[SOURCE]['name'], 'notes': notes(s), 'tags': TAGS}
-
-
-def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
-             summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
-    """Patch catalog.json + the manifest in place (never rebuild). Idempotent.
-    Run only once every file is on R2 (the upload step)."""
-    from build_catalog import ATTR
-    s = json.loads(summary_path.read_text())
-    names = pipeline.summary_names(s)
-    entry = catalog_entry(s, s['fetched_at'], r2_public or pipeline.R2_PUBLIC, names=names)
-    pipeline.register_layer(catalog_path, manifest_path, entry, manifest_entry(s, names=names), level_meta(),
-                            attribution=(SOURCE, ATTR[SOURCE]))
 
 
 # ── bake ─────────────────────────────────────────────────────────────────────
@@ -525,25 +499,40 @@ def bake(out_dir: Path = OUT_DIR, force: bool = False) -> dict:
     return summary
 
 
+SPEC = pipeline.LayerSpec(LAYER_ID, 'Water Bodies (1st Census, 2017-18)', 'water bodies', description(), 'water',
+                          SOURCE, 'GODL-India', ATTR[SOURCE], BASENAME, R2_PREFIX, TAGS, source_url=CATALOG_PAGE)
+
+
 def upload(out_dir: Path = OUT_DIR) -> dict[str, str]:
     """Every format to its content-versioned key, by resumable multipart uploads:
     the multi-GB GeoJSON/KML kept losing the connection, and a plain upload
     starts over each time."""
     s3 = pipeline.r2_client(read_timeout=300, connect_timeout=60, retries={'max_attempts': 5, 'mode': 'standard'})
-    return pipeline.upload_layer(out_dir, BASENAME, EXT, R2_PREFIX, s3, put=lambda s3, local, key:
-                                 pipeline.r2_upload_resumable(s3, local, key, WORK / 'r2-uploads'))
+    return SPEC.upload(out_dir, s3, put=lambda s3, local, key:
+                       pipeline.r2_upload_resumable(s3, local, key, WORK / 'r2-uploads'))
+
+
+def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
+             summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
+    """Patch catalog.json + the manifest in place (never rebuild). Idempotent: the layer keeps its place,
+    its first fetched_at and any rebaked tiles (pipeline.register_layer). Run only once every file is on R2
+    (the upload step)."""
+    def entry(s: dict, prev: dict, r2: str) -> dict:
+        return catalog_entry(s, s['fetched_at'], r2, names=s['names'])
+    SPEC.register(entry, lambda s, r2: SPEC.manifest_row(s, notes(s)),
+                  catalog_path, manifest_path, summary_path, r2_public)
 
 
 def main() -> None:
     def pull_step(a) -> None:
         with cache_backup(RAW, 'bake_wbc1_water_bodies'):
             pull(a.refresh, a.max_minutes, a.workers)
-    pipeline.step_cli(__doc__, {'pull': pull_step, 'bake': lambda a: bake(force=a.force),
-                                'upload': lambda a: upload(), 'register': lambda a: register()},
-                      ('--refresh', {'action': 'store_true', 'help': 'refetch the listing and every page'}),
-                      ('--max-minutes', {'type': float, 'default': 50, 'help': 'pull stops cleanly after this long'}),
-                      ('--workers', {'type': int, 'default': 4, 'help': 'resources pulled at once'}),
-                      ('--force', {'action': 'store_true', 'help': 'rebake even if inputs are unchanged'}))
+    pipeline.run_cli(SPEC, {'pull': pull_step, 'bake': lambda a: bake(force=a.force), 'upload': lambda a: upload(),
+                            'register': lambda a: register()},
+                     ('--refresh', {'action': 'store_true', 'help': 'refetch the listing and every page'}),
+                     ('--max-minutes', {'type': float, 'default': 50, 'help': 'pull stops cleanly after this long'}),
+                     ('--workers', {'type': int, 'default': 4, 'help': 'resources pulled at once'}),
+                     ('--force', {'action': 'store_true', 'help': 'rebake even if inputs are unchanged'}), doc=__doc__)
 
 
 if __name__ == '__main__':

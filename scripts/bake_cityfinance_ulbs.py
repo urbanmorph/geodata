@@ -49,7 +49,7 @@ CACHE_NAME = 'cityfinance'  # R2 cache/cityfinance/: both CityFinance bakes shar
 LAYER_ID = 'cityfinance_ulbs'
 BASENAME = 'CityFinance_ULBs'
 R2_PREFIX = 'economy/cityfinance-ulbs'
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 # Outside data/baked/: upload_baked.py mirrors that whole tree to the public bucket.
 SUMMARY = ROOT / 'data' / f'{LAYER_ID}.summary.json'
 UNMATCHED = ROOT / 'data' / f'{LAYER_ID}.unmatched.csv'
@@ -523,10 +523,6 @@ def notes() -> str:
             'CityFinance states no licence; treated here as GODL-India.')
 
 
-def level_meta() -> dict:
-    return {'label': 'City Finances (CityFinance.in)', 'unit': 'ULBs', 'description': description()}
-
-
 def catalog_entry(rows: int, sizes: dict[str, int], fetched_at: str, r2_public: str,
                   names: dict[str, str] | None = None) -> dict:
     names = names or pipeline.plain_names(BASENAME, EXT)
@@ -544,35 +540,19 @@ def catalog_entry(rows: int, sizes: dict[str, int], fetched_at: str, r2_public: 
     return entry
 
 
-def manifest_entry(rows: int, sizes: dict[str, int], names: dict[str, str] | None = None) -> dict:
-    names = names or pipeline.plain_names(BASENAME, EXT)
-    return {
-        'id': LAYER_ID, 'name': level_meta()['label'], 'level': LAYER_ID, 'category': 'economy',
-        'source': SOURCE, 'description': description(), 'unit': 'ULBs', 'features': rows,
-        'license': 'GODL-India', 'r2_prefix': R2_PREFIX,
-        **pipeline.manifest_files(names, sizes),
-        'source_url': ATTRIBUTION['url'], 'source_org': ATTRIBUTION['name'],
-        'notes': notes(), 'tags': TAGS,
-    }
-
-
-def upload(out_dir: Path) -> dict[str, str]:
-    """Upload every format to its content-versioned key (<BASENAME>.<md5[:8]>.<ext>):
-    changed bytes get a new key, unchanged files keep theirs (md5-skipped)."""
-    return pipeline.upload_layer(out_dir, BASENAME, EXT, R2_PREFIX)
+SPEC = pipeline.LayerSpec(LAYER_ID, 'City Finances (CityFinance.in)', 'ULBs', description(), 'economy', SOURCE,
+                          'GODL-India', ATTRIBUTION, BASENAME, R2_PREFIX, TAGS)
+upload = SPEC.upload
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
              summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
-    """Patch catalog.json + external-ingested.json in place (never rebuild the
-    catalog). Idempotent: the layer keeps its place and first fetched_at."""
-    summary = json.loads(summary_path.read_text())
-    names = pipeline.summary_names(summary)
-    entry = catalog_entry(summary['rows'], summary['sizes'], pipeline.now_iso(), r2_public or pipeline.R2_PUBLIC,
-                          names=names)
-    pipeline.register_layer(catalog_path, manifest_path, entry,
-                            manifest_entry(summary['rows'], summary['sizes'], names=names),
-                            level_meta(), attribution=(SOURCE, ATTRIBUTION))
+    """Patch catalog.json + the manifest in place (never rebuild). Idempotent: the layer keeps its place,
+    its first fetched_at and any rebaked tiles (pipeline.register_layer)."""
+    def entry(s: dict, prev: dict, r2: str) -> dict:
+        return catalog_entry(s['rows'], s['sizes'], pipeline.now_iso(), r2, names=s['names'])
+    SPEC.register(entry, lambda s, r2: SPEC.manifest_row(s, notes()),
+                  catalog_path, manifest_path, summary_path, r2_public)
 
 
 def main() -> None:
@@ -580,10 +560,10 @@ def main() -> None:
         with cache_backup(RAW, CACHE_NAME):
             done = pull(max_minutes=a.max_minutes)
         sys.exit(0 if done else 3)
-    pipeline.step_cli(__doc__, {'pull': pull_step, 'bake': lambda a: log(json.dumps(bake(a.out), indent=2)),
-                                'upload': lambda a: upload(a.out), 'register': lambda a: register()},
-                      ('--max-minutes', {'type': float, 'default': 20}),
-                      ('--out', {'type': Path, 'default': ROOT / 'data' / 'baked' / R2_PREFIX}))
+    pipeline.run_cli(SPEC, {'pull': pull_step, 'bake': lambda a: log(json.dumps(bake(a.out), indent=2)),
+                            'register': lambda a: register()},
+                     ('--max-minutes', {'type': float, 'default': 20}),
+                     ('--out', {'type': Path, 'default': SPEC.out_dir}), doc=__doc__)
 
 
 if __name__ == '__main__':

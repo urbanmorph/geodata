@@ -58,7 +58,7 @@ CATALOG = ROOT / 'catalog.json'
 MANIFEST = ROOT / 'scripts' / 'external-ingested.json'
 OUT_DIR = ROOT / 'data' / 'baked' / R2_PREFIX
 SUMMARY = ROOT / 'data' / f'{LAYER_ID}.summary.json'
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 SOURCE = 'GLHYMPS 2.0 (Huscroft et al. 2018)'
 LICENCE = 'CC-BY-4.0'
 ATTRIBUTION = {'name': 'Huscroft, Gleeson, Hartmann and Börker 2018, GLHYMPS 2.0 (Geophysical Research Letters)',
@@ -107,14 +107,7 @@ def pull(raw: Path, get_json: Callable[[str], dict], download: Callable[..., obj
     got = {'doi': DOI, 'version': VERSION, 'licence': LICENCE_STATED, 'file_id': ZIP_FILE_ID, 'md5': ZIP_MD5,
            'sha256': sha256(zip_path), 'path': str(zip_path),
            'boundary': {'url': b_url, 'path': str(b_path), 'sha256': sha256(b_path)}}
-    record = raw / 'pull.json'
-    prev = json.loads(record.read_text()) if record.exists() else {}
-    if {k: v for k, v in prev.items() if k != 'pulled_at'} == got:
-        return prev
-    got['pulled_at'] = now or pipeline.now_iso()
-    raw.mkdir(parents=True, exist_ok=True)
-    pipeline.write_json(record, got)
-    return got
+    return pipeline.save_pull_record(raw / 'pull.json', got, now)
 
 
 # ── bake ─────────────────────────────────────────────────────────────────────
@@ -186,11 +179,6 @@ def bake(out_dir: Path = OUT_DIR) -> dict:
     return summary
 
 
-def upload(out_dir: Path = OUT_DIR) -> dict[str, str]:
-    """Every format to its content-versioned key: unchanged files keep theirs (md5-skipped)."""
-    return pipeline.upload_layer(out_dir, BASENAME, EXT, R2_PREFIX)
-
-
 # ── register ─────────────────────────────────────────────────────────────────
 
 def description() -> str:
@@ -216,10 +204,6 @@ def notes() -> str:
             'patterns, not for a single site.')
 
 
-def level_meta() -> dict:
-    return {'label': 'Permeability and porosity (GLHYMPS 2.0)', 'unit': 'polygons', 'description': description()}
-
-
 def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
     from populate_refresh import refresh_block
     from populate_source_check import override
@@ -235,31 +219,24 @@ def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
     return entry
 
 
-def manifest_entry(summ: dict) -> dict:
-    names, sizes = summ['names'], summ['sizes']
-    return {'id': LAYER_ID, 'name': level_meta()['label'], 'level': LEVEL, 'category': CATEGORY,
-            'source': SOURCE, 'description': description(), 'unit': 'polygons', 'features': summ['rows'],
-            'license': LICENCE, 'r2_prefix': R2_PREFIX,
-            **pipeline.manifest_files(names, sizes),
-            'source_url': DOI_URL, 'source_org': 'Huscroft, Gleeson, Hartmann and Börker (Borealis)',
-            'source_version': f'Borealis {DOI} v{summ["pull"]["version"]}', 'notes': notes(), 'tags': TAGS}
+SPEC = pipeline.LayerSpec(LAYER_ID, 'Permeability and porosity (GLHYMPS 2.0)', 'polygons', description(), CATEGORY,
+                          SOURCE, LICENCE, ATTRIBUTION, BASENAME, R2_PREFIX, TAGS, level=LEVEL, source_url=DOI_URL,
+                          source_org='Huscroft, Gleeson, Hartmann and Börker (Borealis)', as_built=True)
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
              summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
     """Patch catalog.json + the manifest in place (never rebuild). Idempotent."""
-    summ = json.loads(summary_path.read_text())
-    pipeline.summary_names(summ)
-    pipeline.register_layer(catalog_path, manifest_path,
-                            lambda prev: catalog_entry(summ, prev, r2_public or pipeline.R2_PUBLIC),
-                            manifest_entry(summ), level_meta(), as_built=True, level=LEVEL,
-                            attribution=(SOURCE, ATTRIBUTION))
+    def row(summ: dict, _r2: str) -> dict:
+        return SPEC.manifest_row(summ, notes(),
+                                 version={'source_version': f'Borealis {DOI} v{summ["pull"]["version"]}'})
+    SPEC.register(catalog_entry, row, catalog_path, manifest_path, summary_path, r2_public)
 
 
 def main() -> None:
-    pipeline.step_cli(__doc__, {
+    pipeline.run_cli(SPEC, {
         'pull': lambda a: log(json.dumps(pull(RAW, pipeline.get_json, pipeline.download), indent=2)),
-        'bake': lambda a: bake(), 'upload': lambda a: upload(), 'register': lambda a: register()})
+        'bake': lambda a: bake(), 'register': lambda a: register()}, doc=__doc__)
 
 
 if __name__ == '__main__':

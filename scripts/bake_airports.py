@@ -50,7 +50,7 @@ CATALOG = ROOT / 'catalog.json'
 MANIFEST = ROOT / 'scripts' / 'external-ingested.json'
 OUT_DIR = ROOT / 'data' / 'baked' / R2_PREFIX
 SUMMARY = ROOT / 'data' / f'{LAYER_ID}.summary.json'
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 SOURCE = 'OurAirports'
 LICENCE = 'Unlicense'
 ATTRIBUTION = {'name': 'OurAirports', 'url': 'https://ourairports.com/data/'}
@@ -153,11 +153,6 @@ def bake(out_dir: Path = OUT_DIR) -> dict:
     return summary
 
 
-def upload(out_dir: Path = OUT_DIR) -> dict[str, str]:
-    """Every format to its content-versioned key: unchanged files keep theirs (md5-skipped)."""
-    return pipeline.upload_layer(out_dir, BASENAME, EXT, R2_PREFIX)
-
-
 # ── register ─────────────────────────────────────────────────────────────────
 
 def description() -> str:
@@ -172,10 +167,6 @@ def notes() -> str:
             'dist_lgd from LGD districts: the district containing the point, else the nearest within '
             f'{NEAREST_KM} km for islands the LGD outline leaves out (lgd_match says which; null when neither). '
             'Replaced the data.gov.in airports shapefile (151 airports, last changed September 2022) on 20 Nov 2026.')
-
-
-def level_meta() -> dict:
-    return {'label': 'Airports, airfields and heliports', 'unit': 'airports', 'description': description()}
 
 
 def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
@@ -195,32 +186,23 @@ def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
     return entry
 
 
-def manifest_entry(summ: dict) -> dict:
-    names, sizes = summ['names'], summ['sizes']
-    return {'id': LAYER_ID, 'name': level_meta()['label'], 'level': LEVEL, 'category': 'transport',
-            'source': SOURCE, 'description': description(), 'unit': 'airports', 'features': summ['rows'],
-            'license': LICENCE, 'r2_prefix': R2_PREFIX,
-            **pipeline.manifest_files(names, sizes),
-            'source_url': ATTRIBUTION['url'], 'source_org': ATTRIBUTION['name'],
-            'source_commit': summ['pull']['sha'], 'notes': notes(), 'tags': TAGS}
+SPEC = pipeline.LayerSpec(LAYER_ID, 'Airports, airfields and heliports', 'airports', description(), 'transport',
+                          SOURCE, LICENCE, ATTRIBUTION, BASENAME, R2_PREFIX, TAGS, level=LEVEL, as_built=True)
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
              summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
     """Patch catalog.json + the manifest in place (never rebuild). Idempotent. The
     entry's fetched_at is this build's pull: a rebuild is a refresh."""
-    summ = json.loads(summary_path.read_text())
-    pipeline.summary_names(summ)
-    pipeline.register_layer(catalog_path, manifest_path,
-                            lambda prev: catalog_entry(summ, prev, r2_public or pipeline.R2_PUBLIC),
-                            manifest_entry(summ), level_meta(), as_built=True, level=LEVEL,
-                            attribution=(SOURCE, ATTRIBUTION))
+    def row(summ: dict, _r2: str) -> dict:
+        return SPEC.manifest_row(summ, notes(), version={'source_commit': summ['pull']['sha']})
+    SPEC.register(catalog_entry, row, catalog_path, manifest_path, summary_path, r2_public)
 
 
 def main() -> None:
-    pipeline.step_cli(__doc__, {
+    pipeline.run_cli(SPEC, {
         'pull': lambda a: log(json.dumps(pull(RAW, github_json, pipeline.download), indent=2)),
-        'bake': lambda a: bake(), 'upload': lambda a: upload(), 'register': lambda a: register()})
+        'bake': lambda a: bake(), 'register': lambda a: register()}, doc=__doc__)
 
 
 if __name__ == '__main__':

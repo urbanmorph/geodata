@@ -57,7 +57,7 @@ CATALOG = ROOT / 'catalog.json'
 MANIFEST = ROOT / 'scripts' / 'external-ingested.json'
 OUT_DIR = ROOT / 'data' / 'baked' / R2_PREFIX
 SUMMARY = ROOT / 'data' / f'{LAYER_ID}.summary.json'
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 SOURCE = 'Atal Bhujal Yojana (data.gov.in)'
 LICENCE = 'GODL-India'
 ATTRIBUTION = {'name': 'Atal Bhujal Yojana, Ministry of Jal Shakti (data.gov.in)', 'url': DATAGOV_URL}
@@ -81,14 +81,7 @@ def pull(raw: Path, get_json: Callable[[str], dict], download: Callable[[str, Pa
     if not path.exists():
         download(DOWNLOAD_URL, path)
     got = {'drive_id': DRIVE_ID, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'path': str(path)}
-    record = raw / 'pull.json'
-    prev = json.loads(record.read_text()) if record.exists() else {}
-    if {k: v for k, v in prev.items() if k != 'pulled_at'} == got:
-        return prev
-    got['pulled_at'] = now or pipeline.now_iso()
-    raw.mkdir(parents=True, exist_ok=True)
-    pipeline.write_json(record, got)
-    return got
+    return pipeline.save_pull_record(raw / 'pull.json', got, now)
 
 
 # ── bake ─────────────────────────────────────────────────────────────────────
@@ -144,11 +137,6 @@ def bake(out_dir: Path = OUT_DIR) -> dict:
     return summary
 
 
-def upload(out_dir: Path = OUT_DIR) -> dict[str, str]:
-    """Every format to its content-versioned key: unchanged files keep theirs (md5-skipped)."""
-    return pipeline.upload_layer(out_dir, BASENAME, EXT, R2_PREFIX)
-
-
 # ── register ─────────────────────────────────────────────────────────────────
 
 def description() -> str:
@@ -167,11 +155,6 @@ def notes() -> str:
             'The States are Gujarat, Haryana, Karnataka, Madhya Pradesh, Maharashtra, Rajasthan and Uttar Pradesh.')
 
 
-def level_meta() -> dict:
-    return {'label': 'Groundwater levels, Atal Bhujal wells (2015-2022)', 'unit': 'wells',
-            'description': description()}
-
-
 def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
     from populate_refresh import refresh_block
     from populate_source_check import override
@@ -187,32 +170,24 @@ def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
     return entry
 
 
-def manifest_entry(summ: dict) -> dict:
-    names, sizes = summ['names'], summ['sizes']
-    return {'id': LAYER_ID, 'name': level_meta()['label'], 'level': LEVEL, 'category': CATEGORY,
-            'source': SOURCE, 'description': description(), 'unit': 'wells', 'features': summ['rows'],
-            'license': LICENCE, 'r2_prefix': R2_PREFIX,
-            **pipeline.manifest_files(names, sizes),
-            'source_url': DATAGOV_URL,
-            'source_org': 'Ministry of Jal Shakti (Atal Bhujal Yojana), via CoRE Stack',
-            'source_version': f'sha256 {summ["pull"]["sha256"][:12]}', 'notes': notes(), 'tags': TAGS}
+SPEC = pipeline.LayerSpec(LAYER_ID, 'Groundwater levels, Atal Bhujal wells (2015-2022)', 'wells', description(),
+                          CATEGORY, SOURCE, LICENCE, ATTRIBUTION, BASENAME, R2_PREFIX, TAGS, level=LEVEL,
+                          source_url=DATAGOV_URL,
+                          source_org='Ministry of Jal Shakti (Atal Bhujal Yojana), via CoRE Stack', as_built=True)
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
              summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
     """Patch catalog.json + the manifest in place (never rebuild). Idempotent."""
-    summ = json.loads(summary_path.read_text())
-    pipeline.summary_names(summ)
-    pipeline.register_layer(catalog_path, manifest_path,
-                            lambda prev: catalog_entry(summ, prev, r2_public or pipeline.R2_PUBLIC),
-                            manifest_entry(summ), level_meta(), as_built=True, level=LEVEL,
-                            attribution=(SOURCE, ATTRIBUTION))
+    def row(summ: dict, _r2: str) -> dict:
+        return SPEC.manifest_row(summ, notes(), version={'source_version': f'sha256 {summ["pull"]["sha256"][:12]}'})
+    SPEC.register(catalog_entry, row, catalog_path, manifest_path, summary_path, r2_public)
 
 
 def main() -> None:
-    pipeline.step_cli(__doc__, {
+    pipeline.run_cli(SPEC, {
         'pull': lambda a: log(json.dumps(pull(RAW, pipeline.get_json, lambda url, dest: pipeline.download(url, dest)), indent=2)),
-        'bake': lambda a: bake(), 'upload': lambda a: upload(), 'register': lambda a: register()})
+        'bake': lambda a: bake(), 'register': lambda a: register()}, doc=__doc__)
 
 
 if __name__ == '__main__':

@@ -15,7 +15,7 @@ skipped on purpose are explained there, and two rows landing on one state fail
 loudly unless the figure is additive (GST reports Dadra and Nagar Haveli and
 Daman and Diu separately; the merged UT gets their sum).
 
-Pull: data.gov.in API (key OGD_API_KEY, else ~/Projects/rural/shc/.env; never
+Pull: data.gov.in API (key OGD_API_KEY, else the .env file DATAGOV_ENV_FILE names; never
 printed). Each table is cached under data/raw/state-finance/ as it arrives, so
 a stopped run resumes and a second run fetches nothing (--refresh refetches).
 
@@ -48,7 +48,7 @@ CATALOG = ROOT / 'catalog.json'
 MANIFEST = ROOT / 'scripts' / 'external-ingested.json'
 OUT_DIR = ROOT / 'data' / 'baked' / R2_PREFIX
 SUMMARY = ROOT / 'data' / f'{LAYER_ID}.summary.json'
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 CATEGORY = ('economy', 'Economy & finance')
 SOURCE = 'data.gov.in (Rajya Sabha)'
 ATTRIBUTION = {'name': 'Rajya Sabha answers (MoSPI, RBI, Ministry of Finance, Income Tax Department, '
@@ -256,10 +256,6 @@ def notes(unmatched: list[str]) -> str:
             + f" Source rows with no LGD state: {'; '.join(unmatched) or 'none'}.")
 
 
-def level_meta() -> dict:
-    return {'label': 'State Economy & Finance', 'unit': 'states', 'description': description()}
-
-
 TAGS = ['GSDP', 'NSDP', 'per capita income', 'state debt', 'GST', 'direct tax', 'Mudra', 'Kisan Credit Card',
         'KCC', 'Jan Dhan', 'PMJDY', 'financial inclusion', 'public finance', 'state', 'economy', 'finance', 'gdp',
         'mudra loans', 'state budget', 'state gdp', 'tax collection']
@@ -274,28 +270,6 @@ def catalog_entry(rows: int, sizes: dict, fetched_at: str, r2_public: str, unmat
                   'category': CATEGORY[0], 'provenance': 'curated', 'fetched_at': fetched_at,
                   'notes': notes(unmatched), 'tags': TAGS})
     return entry
-
-
-def manifest_entry(rows: int, sizes: dict, unmatched: list[str], names: dict[str, str] | None = None) -> dict:
-    names = names or pipeline.plain_names(BASENAME, EXT)
-    return {'id': LAYER_ID, 'name': level_meta()['label'], 'level': LAYER_ID, 'category': CATEGORY[0],
-            'source': SOURCE, 'description': description(), 'unit': 'states', 'features': rows,
-            'license': 'GODL-India', 'r2_prefix': R2_PREFIX,
-            **pipeline.manifest_files(names, sizes),
-            'source_url': ATTRIBUTION['url'], 'source_org': ATTRIBUTION['name'],
-            'notes': notes(unmatched), 'tags': TAGS}
-
-
-def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
-             summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
-    """Patch catalog.json + the manifest in place (never rebuild). Idempotent."""
-    summ = json.loads(summary_path.read_text())
-    names = pipeline.summary_names(summ)
-    entry = catalog_entry(summ['rows'], summ['sizes'], pipeline.now_iso(), r2_public or pipeline.R2_PUBLIC,
-                          summ['unmatched'], names=names)
-    pipeline.register_layer(catalog_path, manifest_path, entry,
-                            manifest_entry(summ['rows'], summ['sizes'], summ['unmatched'], names=names),
-                            level_meta(), attribution=(SOURCE, ATTRIBUTION), category=CATEGORY)
 
 
 # ── bake ─────────────────────────────────────────────────────────────────────
@@ -334,12 +308,6 @@ def bake(out_dir: Path = OUT_DIR) -> dict:
     return summary
 
 
-def upload(out_dir: Path = OUT_DIR) -> dict[str, str]:
-    """Upload every format to its content-versioned key (<BASENAME>.<md5[:8]>.<ext>):
-    changed bytes get a new key, unchanged files keep theirs (md5-skipped)."""
-    return pipeline.upload_layer(out_dir, BASENAME, EXT, R2_PREFIX)
-
-
 def pull(refresh: bool = False) -> None:
     ids = [r['id'] for r in RESOURCES]
     try:
@@ -349,13 +317,27 @@ def pull(refresh: bool = False) -> None:
     log(f'pulled {len(got)} of {len(ids)} tables')
 
 
+SPEC = pipeline.LayerSpec(LAYER_ID, 'State Economy & Finance', 'states', description(), CATEGORY[0], SOURCE,
+                          'GODL-India', ATTRIBUTION, BASENAME, R2_PREFIX, TAGS, category_title=CATEGORY[1])
+upload = SPEC.upload
+
+
+def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
+             summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
+    """Patch catalog.json + the manifest in place (never rebuild). Idempotent: the layer keeps its place,
+    its first fetched_at and any rebaked tiles (pipeline.register_layer)."""
+    def entry(s: dict, prev: dict, r2: str) -> dict:
+        return catalog_entry(s['rows'], s['sizes'], pipeline.now_iso(), r2, s['unmatched'], names=s['names'])
+    SPEC.register(entry, lambda s, r2: SPEC.manifest_row(s, notes(s['unmatched'])),
+                  catalog_path, manifest_path, summary_path, r2_public)
+
+
 def main() -> None:
     def pull_step(a) -> None:
         with cache_backup(RAW, 'bake_state_finance'):
             pull(a.refresh)
-    pipeline.step_cli(__doc__, {'pull': pull_step, 'bake': lambda a: bake(), 'upload': lambda a: upload(),
-                                'register': lambda a: register()},
-                      ('--refresh', {'action': 'store_true', 'help': 'refetch every table'}))
+    pipeline.run_cli(SPEC, {'pull': pull_step, 'bake': lambda a: bake(), 'register': lambda a: register()},
+                     ('--refresh', {'action': 'store_true', 'help': 'refetch every table'}), doc=__doc__)
 
 
 if __name__ == '__main__':

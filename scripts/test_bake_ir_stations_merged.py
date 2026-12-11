@@ -264,7 +264,7 @@ def test_register_patches_in_place_and_is_idempotent(tmp_path):
 
 def test_the_only_stations_layer_has_a_plain_title():
     # It replaced the IRGIS-only layer, so "merged" no longer distinguishes it.
-    assert b.level_meta()['label'] == 'Railway stations'
+    assert b.SPEC.level_meta()['label'] == 'Railway stations'
 
 
 def test_register_keeps_rebaked_tiles(tmp_path):

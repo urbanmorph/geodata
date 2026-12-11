@@ -285,13 +285,7 @@ def pull(spec: Spec, raw: Path = RAW, get: Callable[[str], bytes] = http_get, mi
     got = {'tehsils': len(ok), 'unavailable': len(recs) - len(ok),
            'features': sum(r['features'] for r in ok),
            'sha256': hashlib.sha256(''.join(sorted(r['sha256'] for r in ok)).encode()).hexdigest()}
-    record = raw / f'{spec.id}.pull.json'
-    prev = json.loads(record.read_text()) if record.exists() else {}
-    if {k: v for k, v in prev.items() if k != 'pulled_at'} == got:
-        return prev
-    got['pulled_at'] = now or pipeline.now_iso()
-    pipeline.write_json(record, got)
-    return got
+    return pipeline.save_pull_record(raw / f'{spec.id}.pull.json', got, now)
 
 
 # ── bake ─────────────────────────────────────────────────────────────────────
