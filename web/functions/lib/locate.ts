@@ -171,7 +171,7 @@ export async function tilesAt(pm: PMTiles, key: string, z: number, coords: Array
   const header = await pm.getHeader();
   const ids = coords.map(({ x, y }) => `${key}/${z}/${x}/${y}`);
   const out = ids.map((id) => tiles.get(id));
-  const missing = coords.map((c, i) => i).filter((i) => out[i] === undefined);
+  const missing = coords.map((_, i) => i).filter((i) => out[i] === undefined);
   if (header.specVersion < 3) {
     await Promise.all(missing.map(async (i) => { out[i] = await tileAt(pm, key, z, coords[i].x, coords[i].y); }));
     return out as Array<ArrayBuffer | null>;

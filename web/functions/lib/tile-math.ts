@@ -17,3 +17,26 @@ export function tilePointToLngLat(z: number, x: number, y: number, px: number, p
 function tileToLat(y: number, n: number): number {
   return (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI;
 }
+
+type Ring = [number, number][];
+
+/** Twice a ring's signed area (shoelace): negative for an outer ring of an MVT polygon once
+ *  its points are in lng/lat (clockwise in tile space, where y points down). */
+function signedArea(ring: Ring): number {
+  let sum = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) sum += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1]);
+  return sum;
+}
+
+/** An MVT polygon feature's flat ring list (in lng/lat) as polygons. The spec (4.3.4.4)
+ *  makes the first ring an exterior ring, so it always starts a polygon, even when an
+ *  encoder wound it the wrong way; after it, each outer ring starts the next polygon and
+ *  every other ring is a hole of the polygon before it. Used by locate and nearby alike. */
+export function polygonsOfRings(rings: Ring[]): Ring[][] {
+  const polys: Ring[][] = [];
+  for (const ring of rings) {
+    if (!polys.length || signedArea(ring) < 0) polys.push([ring]);
+    else polys[polys.length - 1].push(ring);
+  }
+  return polys;
+}

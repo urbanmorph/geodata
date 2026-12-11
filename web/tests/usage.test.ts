@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { usageChannel, incrementApiUse, shapeUsage, usageLine, endpointUsageId, countedHost, countApiUse } from '../functions/lib/usage';
+import { usageChannel, incrementApiUse, shapeUsage, usageLine, endpointUsageId, countedHost, countApiUse, API_USES_PER_DAY } from '../functions/lib/usage';
 import { availableDownloads } from '../src/format-hints';
 
 const read = (f: string) => readFileSync(resolve(__dirname, '..', f), 'utf8');
@@ -55,6 +55,49 @@ describe('only the live site counts (owner, 2026-11-22)', () => {
     expect(waited).toHaveLength(1);
   });
   it('/api/dl skips the counter off the live site', () => {
+    expect(read('functions/api/dl/[[path]].ts')).toMatch(/isCountedRequest\(ctx\.request\)/);
+  });
+});
+
+describe('countApiUse: each client counts at most API_USES_PER_DAY a day on one layer (audit 2026-12-12)', () => {
+  // The 120/min API limit alone let one script add ~172k "API queries" a day to a layer's
+  // public count. Past the cap the call is still answered; only the counting stops.
+  const live = (allowed: boolean) => {
+    const runs: { sql: string; args: unknown[] }[] = [];
+    const batches: unknown[] = [];
+    const waited: Promise<unknown>[] = [];
+    const db = {
+      prepare: (sql: string) => ({ bind: (...args: unknown[]) => ({ sql, args, run: async () => { runs.push({ sql, args }); return { meta: { changes: allowed ? 1 : 0 } }; } }) }),
+      batch: async (stmts: unknown[]) => { batches.push(stmts); return []; },
+    };
+    const request = new Request('https://bharatlas.com/api/v1/layers/lgd_states/query', { headers: { 'user-agent': 'curl/8', 'cf-connecting-ip': '203.0.113.9' } });
+    const ctx = { request, env: { DB: db as never }, waitUntil: (p: Promise<unknown>) => waited.push(p) };
+    return { ctx, runs, batches, waited };
+  };
+  it('takes one from the client\'s daily allowance for that layer, then counts', async () => {
+    const { ctx, runs, batches, waited } = live(true);
+    countApiUse(ctx, 'lgd_states');
+    await Promise.all(waited);
+    expect(runs).toHaveLength(1);
+    expect(runs[0].sql).toMatch(/INSERT INTO rate_limits/);
+    expect(String(runs[0].args[0])).toMatch(/^use:lgd_states:[0-9a-f]{64}$/);
+    expect(runs[0].args.at(-1)).toBe(API_USES_PER_DAY);
+    expect(batches).toHaveLength(1);
+  });
+  it('past the allowance the call is not counted', async () => {
+    const { ctx, batches, waited } = live(false);
+    countApiUse(ctx, 'lgd_states');
+    await Promise.all(waited);
+    expect(batches).toHaveLength(0);
+  });
+  it('the cap stays far above one person\'s or agent\'s day and far below the 120/min limit\'s 172,800', () => {
+    expect(API_USES_PER_DAY).toBeGreaterThanOrEqual(500);
+    expect(API_USES_PER_DAY).toBeLessThan(120 * 60 * 24 / 100);
+  });
+});
+
+describe('the live-site counters', () => {
+  it('/api/dl still skips the counter off the live site', () => {
     expect(read('functions/api/dl/[[path]].ts')).toMatch(/isCountedRequest\(ctx\.request\)/);
   });
 });

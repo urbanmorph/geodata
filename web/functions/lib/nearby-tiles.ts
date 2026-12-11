@@ -13,7 +13,7 @@ import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import type { CatalogData } from './catalog-api';
 import { pmtilesFor, tilesAt } from './locate';
-import { lngLatToTile, tilePointToLngLat } from './tile-math';
+import { lngLatToTile, polygonsOfRings, tilePointToLngLat } from './tile-math';
 import { r2KeyFromUrl } from './r2-keys';
 import { queryBbox } from './nearby';
 import { closestOnGeometry, type GeomHit, type NearestShapeOpts, type ShapeAnswer } from './nearby-geometry';
@@ -34,22 +34,6 @@ export function tilesCovering(bbox: { xmin: number; ymin: number; xmax: number; 
   return out;
 }
 
-function signedArea(ring: Coord[]): number {
-  let sum = 0;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) sum += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1]);
-  return sum;
-}
-
-/** MVT rings as polygons: an outer ring (negative area once in lng/lat) starts each polygon. */
-function polygonsOf(rings: Coord[][]): Coord[][][] {
-  const polys: Coord[][][] = [];
-  for (const ring of rings) {
-    if (signedArea(ring) < 0 || !polys.length) polys.push([ring]);
-    else polys[polys.length - 1].push(ring);
-  }
-  return polys;
-}
-
 const canonical = (layer: string, p: Record<string, unknown>) => layer + JSON.stringify(Object.keys(p).sort().map((k) => [k, p[k]]));
 
 /** Every feature of these tiles within radiusKm of the point, nearest first, one per feature. */
@@ -67,7 +51,7 @@ export function nearestInTiles(
         const parts = f.loadGeometry().map((ring) => ring.map(toLngLat));
         const geo = f.type === 1 ? { type: 'MultiPoint', coordinates: parts.flat() }
           : f.type === 2 ? { type: 'MultiLineString', coordinates: parts }
-            : { type: 'MultiPolygon', coordinates: polygonsOf(parts) };
+            : { type: 'MultiPolygon', coordinates: polygonsOfRings(parts) };
         const near = closestOnGeometry(lat, lng, geo, opts.edge);
         if (!near || near.km > radiusKm) continue;
         const properties: Record<string, unknown> = {};

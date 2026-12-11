@@ -6,7 +6,7 @@ import type { Env } from '../_middleware';
 import { classifyDownload, R2_PUBLIC_BASE as R2_BASE } from '../../lib/r2-keys';
 import { loadCatalog } from '../../lib/catalog-loader';
 import { DL_COUNT_PER_MINUTE, incrementDownload } from '../../lib/counters';
-import { apiError } from '../../lib/http';
+import { apiError, logFailure } from '../../lib/http';
 import { isCountedRequest } from '../../lib/usage';
 import { apiRateKey, takeToken } from '../../lib/api-ratelimit';
 
@@ -29,7 +29,7 @@ export const onRequestGet: PagesFunction<Env, keyof Params> = async (ctx) => {
         if (!cls || !takeToken(`dl:${ip}`, DL_COUNT_PER_MINUTE).ok) return undefined;
         return incrementDownload(ctx.env.DB, cls.layer_id, cls.state_code, cls.format);
       })
-      .catch(() => {}),
+      .catch(logFailure('download count')),
   );
   return Response.redirect(location, 302);
 };

@@ -9,7 +9,7 @@ import { parseQueryParams, queryCacheUrl } from '../../../../lib/query-params';
 import { parseFilterParam } from '../../../../lib/parquet-export';
 import { apiError, json } from '../../../../lib/http';
 import { resolveLayer } from '../../../../lib/api-layer';
-import { answerKey, cached, dataIdentity, EDGE_TTL } from '../../../../lib/edge-cache';
+import { answerKey, CACHE_CONTROL, cached, dataIdentity, EDGE_TTL } from '../../../../lib/edge-cache';
 import { loadValueIndex } from '../../../../lib/value-index';
 
 export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
@@ -45,7 +45,8 @@ export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
       const hint = (where || filters?.length) && result.total === 0 ? { hint: noMatchHint(layer.id) } : {};
 
       return json(200, { data: result, layer_id: layer.id, ...ncFields(layer), timing_ms: timing, ...hint }, {
-        'cache-control': groupBy ? 'public, max-age=3600, stale-while-revalidate=86400' : 'public, max-age=300, stale-while-revalidate=3600',
+        // Rows keep a shorter stale window (an hour, not a day) than the catalog's: unchanged since the query engine (#73).
+        'cache-control': groupBy ? CACHE_CONTROL.catalog : 'public, max-age=300, stale-while-revalidate=3600',
         ...(groupBy ? { etag: `"${dataIdentity(layer)}-${file.etag}"` } : {}),
       });
     } catch (e) {

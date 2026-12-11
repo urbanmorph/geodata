@@ -18,6 +18,7 @@ import { pickContains, bearingLabel } from '../../../../lib/locate-layer';
 import { apiError, json, serverError } from '../../../../lib/http';
 import { clampNum } from '../../../../lib/query-params';
 import { parseIndiaPoint, resolveLayer } from '../../../../lib/api-layer';
+import { CACHE_CONTROL } from '../../../../lib/edge-cache';
 
 export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const url = new URL(ctx.request.url);
@@ -85,4 +86,4 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   return ok({ ...base, mode: mode === 'auto' ? 'contains' : mode, feature: null });
 };
 
-const ok = (body: unknown) => json(200, body, { 'cache-control': 'private, no-store' });
+const ok = (body: unknown) => json(200, body, { 'cache-control': CACHE_CONTROL.noStore });

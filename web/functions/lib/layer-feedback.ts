@@ -7,7 +7,7 @@
 import { bumpWindow } from '../../../shared/rate-window';
 import { loadCatalog, type AssetCtx } from './catalog-loader';
 import { acceptedSubmission } from './submissions';
-import { EMAIL } from './submit-helpers';
+import { EMAIL, ipHashStable, submitterSalt } from './submit-helpers';
 
 type RunnableD1 = Pick<D1Database, 'prepare'>;
 
@@ -104,4 +104,21 @@ const LIMITS = {
 export async function feedbackAllowed(db: RunnableD1, kind: keyof typeof LIMITS, ipHash: string, now = Date.now()): Promise<boolean> {
   const key = `${kind}:${ipHash}`;
   return (await bumpWindow(db, key, 'hour', LIMITS[kind].hour, now)) && (await bumpWindow(db, key, 'day', LIMITS[kind].day, now));
+}
+
+type VoteCtx = { request: Request; env: { DB: RunnableD1; IP_SALT?: string } };
+
+/** The layer's feedback as this person (stable IP hash) sees it. */
+export async function feedbackFor(ctx: VoteCtx, layerId: string): Promise<Feedback> {
+  return layerFeedback(ctx.env.DB, layerId, await ipHashStable(ctx.request, submitterSalt(ctx.env)));
+}
+
+/** A "Useful" vote (1) or its taking back (0) from this person, held to the channel's
+ *  allowance (the MCP's is tighter): the fresh tally, or null when the allowance is used up.
+ *  The one vote path of /api/layer-feedback and /api/c/<id>/rate. */
+export async function castVote(ctx: VoteCtx, layerId: string, vote: 0 | 1, channel: Channel): Promise<Feedback | null> {
+  const ipHash = await ipHashStable(ctx.request, submitterSalt(ctx.env));
+  if (!(await feedbackAllowed(ctx.env.DB, channel === 'mcp' ? 'mcp' : 'vote', ipHash))) return null;
+  await recordLayerVote(ctx.env.DB, layerId, ipHash, vote, channel);
+  return layerFeedback(ctx.env.DB, layerId, ipHash);
 }

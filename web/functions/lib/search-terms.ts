@@ -11,6 +11,7 @@
 // as /privacy says. Each caller (a daily hash of the IP, never stored with the
 // term) is held to SEARCHES_PER_DAY, so a script can't fill the table.
 import { bumpWindow } from '../../../shared/rate-window';
+import { logFailure } from './http';
 import { ipHashFor, submitterSalt } from './submit-helpers';
 import { isCountedRequest } from './usage';
 
@@ -37,7 +38,7 @@ export const SEARCH_TERMS_RETENTION_SQL = "DELETE FROM search_terms WHERE day < 
 type Ctx = { request: Request; env: { DB?: RunnableD1; IP_SALT?: string }; waitUntil(p: Promise<unknown>): void };
 
 /** Count a search on the live site (not a preview, crawler or our smoke test),
- *  without delaying the answer (waitUntil; failures ignored). */
+ *  without delaying the answer (waitUntil; a failure is logged). */
 export function recordSearch(ctx: Ctx, query: string, results: number, surface: SearchSurface, now = new Date()): void {
   const term = searchTerm(query);
   const db = ctx.env.DB;
@@ -51,5 +52,5 @@ export function recordSearch(ctx: Ctx, query: string, results: number, surface: 
        ON CONFLICT(day, surface, term)
        DO UPDATE SET searches = searches + 1, results = MIN(results, ?4)`,
     ).bind(now.toISOString().slice(0, 10), surface, term, Math.max(0, Math.floor(results))).run();
-  })().catch(() => {}));
+  })().catch(logFailure('search count')));
 }

@@ -19,7 +19,7 @@ import {
 import type { CatalogData } from './catalog-api';
 import { apiError, json, serverError } from './http';
 import { parseIndiaPoint } from './api-layer';
-import { answerKey, cached, defaultCache, EDGE_TTL, NO_STORE } from './edge-cache';
+import { answerKey, CACHE_CONTROL, cached, defaultCache, EDGE_TTL, NO_STORE } from './edge-cache';
 import { coloBucket, coloCache, countingBucket } from './colo-cache';
 import { notPublished, pointProfilesOn } from './point-profiles';
 import { countApiUse, endpointUsageId } from './usage';
@@ -67,7 +67,7 @@ export function profileHandler(name: 'ground' | 'surface', spec: ProfileSpec, ru
         const partial = missedByChance(profile);
         noteCall(ctx.request, { reads: reads(), coloHits: colo.hits(), partial });
         return json(200, profile, {
-          'cache-control': 'private, no-store',
+          'cache-control': CACHE_CONTROL.noStore,
           'x-profile-reads': String(reads()),
           'x-profile-colo-hits': String(colo.hits()),
           ...(partial ? { [NO_STORE]: '1' } : {}),

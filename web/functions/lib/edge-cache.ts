@@ -9,7 +9,7 @@
 // by hand: the Cache API ignores the header). Callers do their own checks first
 // (validation, the layer lookup, countApiUse) and wrap only the work: a hit still counts.
 
-import { apiError } from './http';
+import { apiError, logFailure } from './http';
 import { withTimeout } from './isolate-cache';
 import { ANSWER_V, type AnswerEndpoint } from './answer-versions';
 import { countedHost } from './usage';
@@ -31,11 +31,18 @@ type CacheCtx = { request: Request; waitUntil(p: Promise<unknown>): void; env?: 
 export const EDGE_TTL = { catalog: 86_400, r2: 3_600, page: 86_400, live: 60 } as const;
 
 /** The cache-control the answers carry for browsers and the CDN: catalog API
- *  answers, rendered pages (/view, /c, community files), and live counters. */
+ *  answers, rendered pages (/view, /c, community files), live counters, a layer's
+ *  schema (changes only with its data), D1 listings and single D1 rows (usage,
+ *  submissions), answers that say this person's vote, and point lookups (per request). */
 export const CACHE_CONTROL = {
   catalog: 'public, max-age=3600, stale-while-revalidate=86400',
   page: 'public, max-age=300, stale-while-revalidate=86400',
   live: 'public, max-age=30, stale-while-revalidate=120',
+  schema: 'public, max-age=86400, stale-while-revalidate=86400',
+  liveList: 'public, max-age=60, stale-while-revalidate=300',
+  liveItem: 'public, max-age=30, stale-while-revalidate=300',
+  personal: 'private, no-cache',
+  noStore: 'private, no-store',
 } as const;
 
 const KEY_ORIGIN ='https://bharatlas.com/__cache/';
@@ -140,7 +147,7 @@ function store(ctx: CacheCtx, cache: EdgeCache, key: string, ttl: number, res: R
     [STORED_AT]: String(at),
     'x-edge-cache': null,
   });
-  ctx.waitUntil(cache.put(key, stored).catch(() => {}));
+  ctx.waitUntil(cache.put(key, stored).catch(logFailure('edge cache put')));
 }
 
 // ── the durable second level: KV, API answers only ──────────────────────────
@@ -182,7 +189,7 @@ const KV_LOOKUP_MS = 400;
 function toKv(ctx: CacheCtx, kv: AnswersKv, key: string, ttl: number, res: Response): void {
   const meta: KvMeta = { t: Date.now(), ct: res.headers.get('content-type'), cc: res.headers.get('cache-control'), etag: res.headers.get('etag') };
   const copy = res.clone();
-  ctx.waitUntil((async () => kv.put(await kvKey(key), await copy.text(), { expirationTtl: Math.max(60, ttl * 2), metadata: meta }))().catch(() => {}));
+  ctx.waitUntil((async () => kv.put(await kvKey(key), await copy.text(), { expirationTtl: Math.max(60, ttl * 2), metadata: meta }))().catch(logFailure('answers kv put')));
 }
 
 /** The stored answer for `key`, or `compute()`'s, stored for `ttl` seconds when
@@ -213,7 +220,7 @@ export async function cached(
       refreshing.set(key, Date.now());
       ctx.waitUntil(compute()
         .then((fresh) => { if (fresh.status === 200 && !fresh.headers.has(NO_STORE)) keepFresh(withHeaders(fresh, { etag: fresh.headers.get('etag') ?? etagFor(key) })); })
-        .catch(() => {})
+        .catch(logFailure('stale refresh'))
         .finally(() => refreshing.delete(key)));
     }
     return stale;

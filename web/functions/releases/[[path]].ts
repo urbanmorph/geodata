@@ -1,6 +1,6 @@
 // GET /releases/… — see lib/releases.ts for what each path serves.
 import { releaseRoute, sumsList, latestCode, loadReleaseIndex, RELEASE_CODE, type ReleaseIndex } from '../lib/releases';
-import { json } from '../lib/http';
+import { json, logFailure } from '../lib/http';
 import { notFoundResponse } from '../lib/not-found';
 import { fetchAsset, isSpaFallback, loadCatalog } from '../lib/catalog-loader';
 
@@ -10,7 +10,7 @@ type Ctx = Parameters<PagesFunction<Env, keyof Params>>[0];
 
 /** Whether a catalog layer has this id (w3id.org/bharatlas/<layer-id> is every layer's stable address). */
 const isLayer = async (ctx: Ctx, id: string): Promise<boolean> =>
-  (await loadCatalog(ctx).catch(() => null))?.layers.some((l) => l.id === id) ?? false;
+  (await loadCatalog(ctx).catch(logFailure('release catalog load', null)))?.layers.some((l) => l.id === id) ?? false;
 
 // A layer with no dated release yet: its address leads to the layer (short-lived: a release may be cut).
 const toLayer = (id: string) =>
