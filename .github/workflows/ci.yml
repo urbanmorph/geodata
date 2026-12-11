@@ -154,7 +154,10 @@ jobs:
           # Group all deploy events first, THEN AND with 'remote'.
           COMMUNITY_FROM: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && 'remote' || 'local' }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # The deploy token only where the build reads the live D1 (the same events as COMMUNITY_FROM
+          # remote); a pull request's build runs without it (audit 12 Dec 2026). A failed remote read
+          # now stops the build (web/scripts/community-fetch.mjs) instead of deploying an empty grid.
+          CLOUDFLARE_API_TOKEN: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && secrets.CLOUDFLARE_API_TOKEN || '' }}
         run: npm run build
 
       - name: deploy to cloudflare pages

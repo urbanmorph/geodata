@@ -20,10 +20,9 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     const bind = layer ? [layer] : [];
     const [dl, api] = await Promise.all([
       ctx.env.DB.prepare(`SELECT layer_id, SUM(count) AS count FROM download_counts${where} GROUP BY layer_id`).bind(...bind).all<{ layer_id: string; count: number }>(),
-      // Until migration 0017 is applied, api_usage is missing: still answer with downloads.
+      // A failed read is an error (cachedLive answers 503), never zeros: migration 0017 is long applied.
       ctx.env.DB.prepare(`SELECT layer_id, channel, count FROM api_usage${where}`).bind(...bind)
-        .all<{ layer_id: string; channel: string; count: number }>()
-        .catch(() => ({ results: [] as { layer_id: string; channel: string; count: number }[] })),
+        .all<{ layer_id: string; channel: string; count: number }>(),
     ]);
     const usage = shapeUsage(dl.results ?? [], api.results ?? []);
     const body = layer ? { layer_id: layer, ...(usage.layers[layer] ?? { downloads: 0, api: 0, mcp: 0 }) } : usage;

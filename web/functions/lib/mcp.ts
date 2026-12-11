@@ -238,7 +238,10 @@ async function runRoute(req: Request, env: Env, deps: McpDeps, path: string, sea
   // caller is one the site does not count (our test client, a crawler): then the inner request says
   // so, and is neither counted nor timed. The caller's user agent is only classified, never passed on.
   const ua = isNotCounted(req.headers.get('user-agent')) ? `${HOSTED_UA} (bharatlas-mcp-test)` : HOSTED_UA;
-  const request = new Request(url, { headers: { accept: 'application/json', 'user-agent': ua } });
+  // The caller's IP goes with it, so what the API keeps per caller (a search's daily allowance,
+  // search-terms.ts) is per caller and not one shared bucket for every hosted-MCP user.
+  const request = new Request(url, { headers: { accept: 'application/json', 'user-agent': ua,
+    'cf-connecting-ip': req.headers.get('cf-connecting-ip') ?? '' } });
   // The caller's colo, for the call's speed record (api-calls.ts); a constructed request has no cf of its own.
   const cf = (req as { cf?: unknown }).cf;
   if (cf) Object.defineProperty(request, 'cf', { value: cf });

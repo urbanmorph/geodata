@@ -27,6 +27,7 @@ import { minifyInlineStyles as minifyCss } from './minify-inline-css.mjs';
 import { designPageBody } from './design-page.mjs';
 import { gatePointProfiles, POINT_PROFILE_FAQ, POINT_PROFILE_CREDITS } from './point-profiles.mjs';
 import { ogImage } from './og-image-url.mjs';
+import { communityFetchFailed, COMMUNITY_FETCH_TIMEOUT_MS } from './community-fetch.mjs';
 import { seoHead, crumbs, HEAD_ICONS } from './seo-head.mjs';
 import { trailOf } from '../../shared/breadcrumbs.mjs';
 import { fetchUsageTotals, usageBlockHtml, homeUsageSuffix } from './usage-totals.mjs';
@@ -421,7 +422,7 @@ function fetchCommunitySubmissions() {
         "(SELECT COUNT(*) FROM layer_votes v WHERE v.layer_id = 'c_' || s.id) AS up_count, 0 AS down_count " +
         "FROM submissions s WHERE s.status='accepted' ORDER BY s.created_at DESC LIMIT 200"
       }"`,
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: COMMUNITY_FETCH_TIMEOUT_MS },
     );
     const data = JSON.parse(out);
     const rows = withScores(data?.[0]?.results || []);
@@ -433,11 +434,8 @@ function fetchCommunitySubmissions() {
     }
     return rows;
   } catch (err) {
-    console.warn(
-      `[prerender] community fetch (${COMMUNITY_SCOPE}) failed: ${err.message || err}. ` +
-      'Build continues with empty community grid.',
-    );
-    return [];
+    // Live database: stop the build (an empty grid would deploy); local: warn, build without it.
+    return communityFetchFailed(COMMUNITY_SCOPE, err);
   }
 }
 const community = fetchCommunitySubmissions();
