@@ -464,7 +464,7 @@ def apply_log(rows: list[dict], log: list[dict]) -> None:
             rows[i + 1:i + 1] = extra
     for r in rows:
         r.setdefault('resolved_by', '')
-        r.update(no_polygon=False, geometry_from='', log_note='', listed_note='')
+        r.update(no_polygon=False, geometry_from='', log_note='', listed_note='', owner_probable=False)
         x = by.get(r['id'])
         if not x:
             continue
@@ -477,6 +477,8 @@ def apply_log(rows: list[dict], log: list[dict]) -> None:
         # geometry_from=<code>: the row's polygon and its partner's are swapped in the source; draw the partner's
         r['geometry_from'] = geo.split('=', 1)[1].strip() if geo.startswith('geometry_from=') else ''
         r['log_note'] = x['note']
+        # the owner ruled the row probable: a seat closing does not raise it (the figure that chose it)
+        r['owner_probable'] = x['status'] == 'probable' and 'owner decision' in x['note']
         if x['status'] == LISTED:
             r['final_code'], r['status'] = '', LISTED
             r['listed_note'] = 'named in the order, not in LGD' if x['note'].startswith('not in LGD') else \

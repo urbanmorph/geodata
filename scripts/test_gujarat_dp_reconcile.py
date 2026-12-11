@@ -247,6 +247,17 @@ def test_apply_review_log_overrides_a_row():
     assert rows[0]['resolved_by'] == 'third_look' and 'third look p9' in rows[0]['evidence']
 
 
+def test_an_owner_decision_logged_probable_is_marked_to_stay_probable():
+    rows = [{'id': 'T:1:2', 'final_code': '', 'status': 'review', 'evidence': ''},
+            {'id': 'T:1:3', 'final_code': '', 'status': 'review', 'evidence': ''}]
+    log = [{'row_id': 'T:1:2', 'decision_code': '6', 'status': 'probable', 'reading_gu': 'x', 'page': '9',
+            'note': 'step 3, owner decision 2026-12-10: assigned', 'shared_ok': ''},
+           {'row_id': 'T:1:3', 'decision_code': '7', 'status': 'probable', 'reading_gu': 'y', 'page': '9',
+            'note': 'inferred', 'shared_ok': ''}]
+    rc.apply_log(rows, log)
+    assert rows[0]['owner_probable'] is True and rows[1]['owner_probable'] is False
+
+
 def test_review_log_can_keep_a_code_but_not_its_wrong_polygon():
     rows = [{'id': 'G:8:2', 'final_code': '', 'status': 'review', 'evidence': '', 'a_code': '43', 'b_code': '43'},
             {'id': 'G:8:1', 'final_code': '7', 'status': 'confirmed', 'evidence': '', 'a_code': '7', 'b_code': '7'}]

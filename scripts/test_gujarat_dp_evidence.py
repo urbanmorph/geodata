@@ -99,6 +99,12 @@ def test_a_row_the_population_chose_is_not_raised_by_the_same_figure():
     assert ev.raise_by_population(rows, ev.population_seats(rows, {'T:1': 1300}, POP, 'tp')) == 0
 
 
+def test_a_row_the_owner_ruled_probable_stays_probable():
+    rows = [row('a', '1'), row('b', '5', status='probable', resolved_by='third_look', owner_probable=True)]
+    assert ev.raise_by_population(rows, ev.population_seats(rows, {'T:1': 1300}, POP, 'tp')) == 0
+    assert rows[1]['status'] == 'probable'
+
+
 def test_closing_notes_list_every_candidate_that_would_close_a_seat_for_the_third_look():
     rows = [row('a', '1'), row('b', '', status='review', latin='kotda')]
     cands = {'b': {'3': 'stray touching the seat', '7': 'a'}}
@@ -223,6 +229,13 @@ def test_a_village_part_printed_in_another_seat_and_kept_undrawn_is_not_a_source
     polys = {'1': box(72.0, 21.0, 72.05, 21.05), '2': box(72.05, 21.0, 72.1, 21.05)}
     rows = [row('a', '1'), row('b', '2', resolved_by='third_look', no_polygon=True, shared_ok=True)]
     assert ev.polygon_sanity(rows, polys, {'1': 'K', '2': 'K'}, 'K', ev.Neighbours(polys)) == []
+
+
+def test_a_village_printed_in_two_orders_kept_undrawn_here_is_not_a_source_error():
+    # Sabarkantha prints Lokhan, which LGD files under Aravalli and Aravalli's order also prints: drawn there only
+    polys = {'1': box(72.0, 21.0, 72.05, 21.05), '2': box(73.0, 22.0, 73.05, 22.05)}
+    rows = [row('a', '1'), row('b', '2', resolved_by='third_look', no_polygon=True, shared_ok=True)]
+    assert ev.polygon_sanity(rows, polys, {'1': 'K', '2': 'A'}, 'K', ev.Neighbours(polys)) == []
 
 
 # ---------------------------------------------------------------- swapped polygons (geometry_from)
