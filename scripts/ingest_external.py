@@ -49,12 +49,18 @@ from pipeline import (  # noqa: E402
     TOOL_TIMEOUT_S,
     atomic_output,
     is_fresh,
+    outside_path,
     run,
     write_json,
 )
 from bake_formats import pmtiles_args  # noqa: E402
 
 HOME = Path.home()
+# Local working copies in other projects, read only at build time: point these at them on another machine.
+SOURCE_DIRS = {'NOTF_DIR': outside_path('NOTF_DIR', HOME / 'GitHub/notf'),
+               'BDA_DIR': outside_path('BDA_DIR', HOME / 'GitHub/BDA')}
+NOTF = SOURCE_DIRS['NOTF_DIR']
+BDA = SOURCE_DIRS['BDA_DIR']
 ROOT = HERE.parent
 OUT = ROOT / 'data' / 'baked'          # same layout as R2: OUT/<r2_prefix>/<id>.<ext>
 SRC = ROOT / 'data' / 'external-src'   # fetched by hand (OpenCity sits behind a Cloudflare challenge)
@@ -90,7 +96,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_bengaluru_gba',
         name='Greater Bengaluru Wards (2025)',
-        src=str(HOME / 'GitHub/notf/supporting documents/bengaluru/gba-369-wards-december-2025.kml'),
+        src=str(NOTF / 'supporting documents/bengaluru/gba-369-wards-december-2025.kml'),
         category='city-wards',
         level='wards_bengaluru_gba',
         description='Greater Bengaluru Authority — 369 final wards across 5 corporations, notified Nov 2025.',
@@ -105,7 +111,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='corporation_bengaluru',
         name='Greater Bengaluru Corporations (2025)',
-        src=str(HOME / 'GitHub/notf/supporting documents/bengaluru/gba_corporation.geojson'),
+        src=str(NOTF / 'supporting documents/bengaluru/gba_corporation.geojson'),
         category='city-wards',
         level='corporation_bengaluru',
         description='Five corporation-level polygons that make up the Greater Bengaluru Authority.',
@@ -120,7 +126,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_bengaluru_bbmp_2022',
         name='BBMP Wards (2022, historical)',
-        src=str(HOME / 'GitHub/BDA/supporting-documents/bbmp-wards-2022.geojson'),
+        src=str(BDA / 'supporting-documents/bbmp-wards-2022.geojson'),
         category='city-wards',
         level='wards_bengaluru_bbmp_2022',
         description='Bruhat Bengaluru Mahanagara Palike — 243 wards from the 2022 draft delimitation. Historical reference; superseded by the 2025 GBA 369-ward scheme. OpenCity states no licence for this dataset, so the layer keeps the ODbL-1.0 label used for OpenCity data and credits both OpenCity and BBMP.',
@@ -135,7 +141,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='bda_jurisdiction',
         name='BDA Jurisdiction',
-        src=str(HOME / 'GitHub/BDA/public/data/bda_jurisdiction.geojson'),
+        src=str(BDA / 'public/data/bda_jurisdiction.geojson'),
         category='city-wards',
         level='bda_jurisdiction',
         description='Bengaluru Development Authority planning + acquisition jurisdiction boundary.',
@@ -149,7 +155,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='bda_layouts',
         name='BDA Approved Layouts',
-        src=str(HOME / 'GitHub/BDA/supporting-documents/bda layout boundaries.kml'),
+        src=str(BDA / 'supporting-documents/bda layout boundaries.kml'),
         category='city-wards',
         level='bda_layouts',
         description='BDA-approved residential and commercial layout boundaries within the BDA jurisdiction.',
@@ -165,7 +171,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_chennai',
         name='Chennai (GCC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/chennai/chennai-wards.kml'),
+        src=str(NOTF / 'supporting documents/chennai/chennai-wards.kml'),
         category='city-wards',
         level='wards_chennai',
         description='Greater Chennai Corporation — 200 ward boundaries across the 15 zones. OpenCity states no licence for this dataset, so the layer keeps the ODbL-1.0 label used for OpenCity data and credits both OpenCity and Greater Chennai Corporation.',
@@ -208,7 +214,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_mumbai',
         name='Mumbai (BMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/mumbai/mumbai-wards.kml'),
+        src=str(NOTF / 'supporting documents/mumbai/mumbai-wards.kml'),
         category='city-wards',
         level='wards_mumbai',
         description='Brihanmumbai Municipal Corporation — 24 administrative wards (A–T plus the city-island spread).',
@@ -222,7 +228,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='electoral_wards_mumbai_2017',
         name='Mumbai Electoral Wards (2017)',
-        src=str(HOME / 'GitHub/notf/supporting documents/mumbai/mumbai-227-electoral-wards-2017.geojson'),
+        src=str(NOTF / 'supporting documents/mumbai/mumbai-227-electoral-wards-2017.geojson'),
         category='people',  # electoral → people-and-places
         level='electoral_wards_mumbai_2017',
         description='227 electoral ward divisions of Mumbai, 2017 delimitation. Use for election + civic-rep maps.',
@@ -238,7 +244,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_kolkata',
         name='Kolkata (KMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/kolkata/kolkata-wards.kml'),
+        src=str(NOTF / 'supporting documents/kolkata/kolkata-wards.kml'),
         category='city-wards',
         level='wards_kolkata',
         description='Kolkata Municipal Corporation — 141 ward boundaries across the 16 boroughs.',
@@ -254,7 +260,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_pune',
         name='Pune (PMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/pune/pune-wards.kml'),
+        src=str(NOTF / 'supporting documents/pune/pune-wards.kml'),
         category='city-wards',
         level='wards_pune',
         description="Pune Municipal Corporation: 58 election wards (prabhags), each named for its localities, from PMC's final ward maps. The 15 ward offices are a separate layer, Pune (PMC) Administrative Wards (2025).",
@@ -270,7 +276,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_ahmedabad',
         name='Ahmedabad (AMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/ahmedabad/ahmedabad-wards.kml'),
+        src=str(NOTF / 'supporting documents/ahmedabad/ahmedabad-wards.kml'),
         category='city-wards',
         level='wards_ahmedabad',
         description='Ahmedabad Municipal Corporation — 48 wards across the 7 zones.',
@@ -286,7 +292,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_jaipur',
         name='Jaipur (Greater Jaipur) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/jaipur/jaipur-wards.kml'),
+        src=str(NOTF / 'supporting documents/jaipur/jaipur-wards.kml'),
         category='city-wards',
         level='wards_jaipur',
         description="Greater Jaipur Municipal Corporation: 150 ward boundaries. Jaipur was split into Greater Jaipur and Heritage Jaipur in 2020; Heritage Jaipur's 100 wards are not in this layer.",
@@ -302,7 +308,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_gurugram',
         name='Gurugram (MCG) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/gurugram/gurugram-wards.kml'),
+        src=str(NOTF / 'supporting documents/gurugram/gurugram-wards.kml'),
         category='city-wards',
         level='wards_gurugram',
         description='Municipal Corporation of Gurugram — 35 ward boundaries.',
@@ -318,7 +324,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_kochi',
         name='Kochi (KMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/kochi/kochi-wards.kml'),
+        src=str(NOTF / 'supporting documents/kochi/kochi-wards.kml'),
         category='city-wards',
         level='wards_kochi',
         description="Kochi Municipal Corporation ward boundaries — 74 administrative wards covering the city. Sourced from Oorvani Foundation's OpenCity data portal.",
@@ -334,7 +340,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_bhubaneshwar',
         name='Bhubaneswar (BMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/bhubaneshwar/bhubaneshwar-wards.kml'),
+        src=str(NOTF / 'supporting documents/bhubaneshwar/bhubaneshwar-wards.kml'),
         category='city-wards',
         level='wards_bhubaneshwar',
         description="Bhubaneswar Municipal Corporation ward boundaries — 67 wards covering Odisha's capital city. Sourced from Oorvani Foundation's OpenCity data portal. OpenCity lists it as CC BY-SA without a version; labelled CC-BY-SA-4.0.",
@@ -350,7 +356,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_vizag',
         name='Visakhapatnam (GVMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/vishakapatnam/vizag-wards.kml'),
+        src=str(NOTF / 'supporting documents/vishakapatnam/vizag-wards.kml'),
         category='city-wards',
         level='wards_vizag',
         description='Greater Visakhapatnam Municipal Corporation — 98 wards.',
@@ -366,7 +372,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_thane',
         name='Thane (TMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/thane/thane-wards.kml'),
+        src=str(NOTF / 'supporting documents/thane/thane-wards.kml'),
         category='city-wards',
         level='wards_thane',
         description='Thane Municipal Corporation — 47 wards across the city.',
@@ -384,7 +390,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_indore',
         name='Indore (IMC) Wards (2024)',
-        src=str(HOME / 'GitHub/notf/supporting documents/indore/indore-wards.kml'),
+        src=str(NOTF / 'supporting documents/indore/indore-wards.kml'),
         category='city-wards',
         level='wards_indore',
         description='Indore Municipal Corporation — 85 ward boundaries. 2024 delimitation.',
@@ -400,7 +406,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_coimbatore',
         name='Coimbatore (CCMC) Wards (2011)',
-        src=str(HOME / 'GitHub/notf/supporting documents/coimbatore/coimbatore-wards.geojson'),
+        src=str(NOTF / 'supporting documents/coimbatore/coimbatore-wards.geojson'),
         category='city-wards',
         level='wards_coimbatore',
         description='Coimbatore City Municipal Corporation — 100 ward boundaries. Census 2011 reorganization.',
@@ -417,7 +423,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_madurai',
         name='Madurai (MCM) Wards (2024)',
-        src=str(HOME / 'GitHub/notf/supporting documents/madurai/madurai-wards.kml'),
+        src=str(NOTF / 'supporting documents/madurai/madurai-wards.kml'),
         category='city-wards',
         level='wards_madurai',
         description='Madurai City Municipal Corporation — 100 ward boundaries. 2024 delimitation.',
@@ -433,7 +439,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_navi_mumbai',
         name='Navi Mumbai (NMMC) Wards (2024)',
-        src=str(HOME / 'GitHub/notf/supporting documents/navi-mumbai/navi-mumbai-wards.kml'),
+        src=str(NOTF / 'supporting documents/navi-mumbai/navi-mumbai-wards.kml'),
         category='city-wards',
         level='wards_navi_mumbai',
         description='Navi Mumbai Municipal Corporation — 111 ward boundaries. 2024 delimitation.',
@@ -449,7 +455,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_guwahati',
         name='Guwahati (GMC) Wards (2022)',
-        src=str(HOME / 'GitHub/notf/supporting documents/guwahati/guwahati-wards.kml'),
+        src=str(NOTF / 'supporting documents/guwahati/guwahati-wards.kml'),
         category='city-wards',
         level='wards_guwahati',
         description='Guwahati Municipal Corporation — 60 ward boundaries. 2022 delimitation.',
@@ -465,7 +471,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_mysuru',
         name='Mysuru (MCC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/mysuru/mysuru-wards.kml'),
+        src=str(NOTF / 'supporting documents/mysuru/mysuru-wards.kml'),
         category='city-wards',
         level='wards_mysuru',
         description='Mysuru City Corporation — 65 ward boundaries. OpenCity states no licence for this dataset, so the layer keeps the ODbL-1.0 label used for OpenCity data and credits both OpenCity and Mysuru City Corporation.',
@@ -481,7 +487,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_bhopal',
         name='Bhopal (BMC) Wards (2024)',
-        src=str(HOME / 'GitHub/notf/supporting documents/bhopal/bhopal-wards.geojson'),
+        src=str(NOTF / 'supporting documents/bhopal/bhopal-wards.geojson'),
         category='city-wards',
         level='wards_bhopal',
         description='Bhopal Municipal Corporation — 86 ward boundaries. 2024 delimitation.',
@@ -497,7 +503,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_chandigarh',
         name='Chandigarh (MC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/chandigarh/chandigarh-wards.geojson'),
+        src=str(NOTF / 'supporting documents/chandigarh/chandigarh-wards.geojson'),
         category='city-wards',
         level='wards_chandigarh',
         description='Municipal Corporation of Chandigarh — 28 ward boundaries.',
@@ -514,7 +520,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_lucknow',
         name='Lucknow (LMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/lucknow/lucknow-wards.geojson'),
+        src=str(NOTF / 'supporting documents/lucknow/lucknow-wards.geojson'),
         category='city-wards',
         level='wards_lucknow',
         description='Lucknow Municipal Corporation — 112 ward boundaries.',
@@ -531,7 +537,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_kanpur',
         name='Kanpur (KMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/kanpur/kanpur-wards.geojson'),
+        src=str(NOTF / 'supporting documents/kanpur/kanpur-wards.geojson'),
         category='city-wards',
         level='wards_kanpur',
         description='Kanpur Municipal Corporation — 58 ward boundaries.',
@@ -548,7 +554,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_patna',
         name='Patna (PMC) Wards (~2019)',
-        src=str(HOME / 'GitHub/notf/supporting documents/patna/patna-wards-cleaned-keswani-2026-11.kml'),
+        src=str(NOTF / 'supporting documents/patna/patna-wards-cleaned-keswani-2026-11.kml'),
         category='city-wards',
         level='wards_patna',
         description='Patna Municipal Corporation, 75 wards. Cleaned by Jayesh Keswani (Nov 2026): the upstream file repeats each ward many times (628 polygons, 115 distinct shapes) under two naming schemes; this version keeps one "Ward N" polygon per ward.',
@@ -565,7 +571,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_surat',
         name='Surat (SMC) Wards (~2019)',
-        src=str(HOME / 'GitHub/notf/supporting documents/surat/surat-wards.geojson'),
+        src=str(NOTF / 'supporting documents/surat/surat-wards.geojson'),
         category='city-wards',
         level='wards_surat',
         description='Surat Municipal Corporation — 30 ward boundaries with named wards.',
@@ -582,7 +588,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_vadodara',
         name='Vadodara (VMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/vadodara/vadodara-wards.geojson'),
+        src=str(NOTF / 'supporting documents/vadodara/vadodara-wards.geojson'),
         category='city-wards',
         level='wards_vadodara',
         description='Vadodara Municipal Corporation — 12 administrative ward boundaries.',
@@ -599,7 +605,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_faridabad',
         name='Faridabad (MCF) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/faridabad/faridabad-wards.geojson'),
+        src=str(NOTF / 'supporting documents/faridabad/faridabad-wards.geojson'),
         category='city-wards',
         level='wards_faridabad',
         description='Municipal Corporation of Faridabad — 40 ward boundaries.',
@@ -616,7 +622,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_pcmc',
         name='Pimpri-Chinchwad (PCMC) Electoral Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/pimpri-chinchwad/pcmc-wards.geojson'),
+        src=str(NOTF / 'supporting documents/pimpri-chinchwad/pcmc-wards.geojson'),
         category='city-wards',
         level='wards_pcmc',
         description='Pimpri-Chinchwad Municipal Corporation — 66 electoral ward boundaries across 6 zones.',
@@ -633,7 +639,7 @@ DATASETS: list[Dataset] = [
     Dataset(
         id='wards_vijayawada',
         name='Vijayawada (VMC) Wards',
-        src=str(HOME / 'GitHub/notf/supporting documents/vijayawada/vijayawada-wards.geojson'),
+        src=str(NOTF / 'supporting documents/vijayawada/vijayawada-wards.geojson'),
         category='city-wards',
         level='wards_vijayawada',
         description='Vijayawada Municipal Corporation — 77 ward boundaries.',
@@ -764,11 +770,17 @@ def to_pmtiles(gj: Path, out: Path, layer_name: str) -> None:
     run(tippecanoe_args(gj, out, layer_name), timeout=TOOL_TIMEOUT_S)
 
 
+def missing_source(src: Path) -> str:
+    """Why a source file is not there, naming the variable that points at its folder when it has one."""
+    var = next((k for k, d in SOURCE_DIRS.items() if src.is_relative_to(d)), None)
+    return f'{src} not found' + (f': set {var} to the folder that holds it' if var else '')
+
+
 def build(ds: Dataset, out_root: Path = OUT) -> dict[str, Path]:
     """Build every format for one dataset under out_root; skip when already built from this source."""
     src = Path(ds.src)
     if not src.exists():
-        raise FileNotFoundError(src)
+        raise FileNotFoundError(missing_source(src))
     files = outputs(ds, out_root)
     if all(is_fresh(f, src) for f in files.values()):
         print(f'    skip  {ds.id}: built and newer than its source', flush=True)

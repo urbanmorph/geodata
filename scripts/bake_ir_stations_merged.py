@@ -76,7 +76,7 @@ BASENAME = 'IR_Stations_Merged'
 # revision folder instead of overwriting (bump BAKE_REVISION).
 BAKE_REVISION = 'r2'
 R2_PREFIX = f'transport/ir-stations-merged/{BAKE_REVISION}'
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 SUMMARY = ROOT / 'data' / f'{ARTEFACT}.summary.json'
 UNPLACED = ROOT / 'data' / f'{ARTEFACT}.wikidata_unplaced.csv'
 
@@ -580,10 +580,6 @@ def notes() -> str:
         'uncoded, unnamed CRIS points. CRIS state names are as published (mixed case, some blank).')
 
 
-def level_meta() -> dict:
-    return {'label': 'Railway stations', 'unit': 'stations', 'description': description()}
-
-
 def catalog_entry(rows: int, sizes: dict[str, int], fetched_at: str, r2_public: str,
                   names: dict[str, str] | None = None) -> dict:
     names = names or pipeline.plain_names(BASENAME, EXT)
@@ -601,22 +597,9 @@ def catalog_entry(rows: int, sizes: dict[str, int], fetched_at: str, r2_public: 
     return entry
 
 
-def manifest_entry(rows: int, sizes: dict[str, int], names: dict[str, str] | None = None) -> dict:
-    names = names or pipeline.plain_names(BASENAME, EXT)
-    return {
-        'id': LAYER_ID, 'name': level_meta()['label'], 'level': LAYER_ID, 'category': 'transport',
-        'source': SOURCE, 'description': description(), 'unit': 'stations', 'features': rows,
-        'license': 'CC-BY-4.0', 'r2_prefix': R2_PREFIX,
-        **pipeline.manifest_files(names, sizes),
-        'source_url': ATTRIBUTION['url'], 'source_org': ATTRIBUTION['name'],
-        'notes': notes(), 'tags': TAGS,
-    }
-
-
-def upload(out_dir: Path) -> dict[str, str]:
-    """Upload every format to its content-versioned key (<BASENAME>.<md5[:8]>.<ext>):
-    changed bytes get a new key, unchanged files keep theirs (md5-skipped)."""
-    return pipeline.upload_layer(out_dir, BASENAME, EXT, R2_PREFIX)
+SPEC = pipeline.LayerSpec(LAYER_ID, 'Railway stations', 'stations', description(), 'transport', SOURCE, 'CC-BY-4.0',
+                          ATTRIBUTION, BASENAME, R2_PREFIX, TAGS)
+upload = SPEC.upload
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST, summary_path: Path = SUMMARY,
@@ -635,19 +618,17 @@ def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST, summa
     for rid in RETIRED_IDS:
         catalog['level_meta'].pop(rid, None)
     catalog['level_order'] = [lvl for lvl in catalog['level_order'] if lvl not in RETIRED_IDS]
-    pipeline.upsert_layer(catalog, entry, level_meta(), attribution=(SOURCE, ATTRIBUTION))
+    pipeline.upsert_layer(catalog, entry, SPEC.level_meta(), attribution=(SOURCE, ATTRIBUTION))
     next(e for e in catalog['layers'] if e['id'] == LAYER_ID)['fetched_at'] = fetched_at
     pipeline.write_json(catalog_path, catalog)
     manifest = [e for e in json.loads(manifest_path.read_text()) if e.get('id') not in RETIRED_IDS]
-    row = manifest_entry(summary['rows'], summary['sizes'], names=names)
-    pipeline.write_json(manifest_path, pipeline.upsert_by_id(manifest, row))
+    pipeline.write_json(manifest_path, pipeline.upsert_by_id(manifest, SPEC.manifest_row(summary, notes())))
 
 
 def main() -> None:
-    pipeline.step_cli(__doc__, {'pull': lambda a: log(json.dumps(pull(), indent=2)),
-                                'bake': lambda a: log(json.dumps(bake(a.out), indent=2)),
-                                'upload': lambda a: upload(a.out), 'register': lambda a: register()},
-                      ('--out', {'type': Path, 'default': ROOT / 'data' / 'baked' / R2_PREFIX}))
+    pipeline.run_cli(SPEC, {'pull': lambda a: log(json.dumps(pull(), indent=2)),
+                            'bake': lambda a: log(json.dumps(bake(a.out), indent=2)), 'register': lambda a: register()},
+                     ('--out', {'type': Path, 'default': SPEC.out_dir}), doc=__doc__)
 
 
 if __name__ == '__main__':

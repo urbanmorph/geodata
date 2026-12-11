@@ -15,6 +15,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bake_mi6_wells as b  # noqa: E402
+import pipeline  # noqa: E402
 
 R2 = 'https://pub-0429b8e3b5a946e69ea007df844a6f1c.r2.dev'
 WELLS_COLS = ['dist_lgd', 'state_lgd', 'district', 'state', 'status', 'dugwell', 'total',
@@ -105,21 +106,22 @@ def test_catalog_entry_is_complete_and_honest():
 
 
 def test_manifest_entry_rebuilds_the_same_urls():
-    m = b.manifest_entry(785, SIZES)
+    m = b.SPEC.manifest_row({'rows': 785, 'sizes': SIZES, 'names': pipeline.plain_names(b.BASENAME, b.EXT)},
+                            b.notes())
     assert f"{m['r2_prefix']}/{m['parquet_file']}" == f'{b.R2_PREFIX}/{b.BASENAME}.parquet'
     assert f"{m['r2_prefix']}/{m['pmtiles_file']}" == f'{b.R2_PREFIX}/{b.BASENAME}.pmtiles'
     assert (m['features'], m['license'], m['source']) == (785, 'GODL-India', 'MIWing')
 
 
 def test_level_meta_label():
-    meta = b.level_meta()
+    meta = b.SPEC.level_meta()
     assert meta['label'] == 'Wells by District (Minor Irrigation Census 2017-18)'
     assert meta['unit'] == 'districts'
 
 
 # ── end to end against the real aggregate (local only) ───────────────────
 
-LL = Path.home() / 'Projects/rural/shc/build/mi6_wells_district.parquet'
+LL = b.DEFAULT_WELLS
 
 
 DISTRICTS = Path(os.environ.get('LGD_DISTRICTS_PARQUET', '/nonexistent'))
@@ -150,7 +152,7 @@ def test_register_patches_catalog_and_manifest_idempotently(tmp_path):
     c, m = json.loads(cat.read_text()), json.loads(man.read_text())
     assert [l['id'] for l in c['layers']] == ['lgd_districts', 'mi6_wells_districts']
     assert c['level_order'] == ['lgd_districts', 'mi6_wells_districts']
-    assert c['level_meta']['mi6_wells_districts'] == b.level_meta()
+    assert c['level_meta']['mi6_wells_districts'] == b.SPEC.level_meta()
     assert c['attribution']['MIWing'] == b.ATTRIBUTION
     assert [e['id'] for e in m] == ['mi6_wells_districts']
 
@@ -165,3 +167,19 @@ def test_register_twice_changes_nothing(tmp_path):
     before = cat.read_text(), man.read_text()
     b.register(cat, man, summ, R2)  # a new timestamp here rewrote catalog.json
     assert (cat.read_text(), man.read_text()) == before
+
+
+def test_the_wells_input_comes_from_its_env_var(monkeypatch, tmp_path):
+    import importlib
+    monkeypatch.setenv('MI6_WELLS_PARQUET', str(tmp_path / 'wells.parquet'))
+    try:
+        assert importlib.reload(b).DEFAULT_WELLS == tmp_path / 'wells.parquet'
+    finally:
+        monkeypatch.delenv('MI6_WELLS_PARQUET')
+        importlib.reload(b)
+
+
+def test_a_missing_wells_input_stops_naming_its_env_var(tmp_path):
+    with pytest.raises(SystemExit, match='MI6_WELLS_PARQUET'):
+        b.bake(tmp_path / 'absent.parquet', tmp_path / 'out')
+    assert not (tmp_path / 'out').exists()
