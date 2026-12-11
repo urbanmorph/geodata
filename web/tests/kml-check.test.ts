@@ -23,7 +23,7 @@ describe('kmlNoteHtml', () => {
     expect(html).toContain('57.8 MB'); // as the download menu shows it (fmtBytes)
     expect(html).toContain('665');
     expect(html).toMatch(/5 MB and 2,000 rows/);
-    expect(html).toMatch(/This map shows all of it/);
+    expect(html).toMatch(/View map on bharatlas \(this page\) shows all of it/);
     expect(html).not.toContain('—'); // no em-dashes in user copy
   });
 });

@@ -53,11 +53,11 @@ describe('/about reformatted', () => {
     const css = read('about.template.html');
     expect(css).toMatch(/@media \(max-width: 760px\) \{[^@]*\.prose \.pairs--verbs > li \{ grid-template-columns: 1fr; \}/);
   });
-  it('the FAQ is question beside answer and keeps all 8 answers open', () => {
+  it('the FAQ is question beside answer and keeps all 9 answers open', () => {
     // The FAQ is filled in by the build (one list for the page and its FAQPage JSON-LD).
     const built = mainOf(read('about.html'));
     expect(built).toMatch(/<dl class="faq wide">/);
-    expect(built.match(/<dt[\s>]/g)?.length).toBe(8);
+    expect(built.match(/<dt[\s>]/g)?.length).toBe(9); // 9: why a KML won't open in Google My Maps (11 Dec 2026)
     expect(built).not.toMatch(/<details/);
   });
 });

@@ -7,7 +7,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync, execFileSync } from 'node:child_process';
 import { TOKENS, MAP_TOKENS, renderNav, FOOTER, DROP_OVERLAY_CSS } from './shared-chrome.mjs';
-import { escapeHtml as esc, fmtCount, fmtDate, fmtInt } from '../../shared/format.mjs';
+import { escapeHtml as esc, fmtBytes, fmtCount, fmtDate, fmtInt } from '../../shared/format.mjs';
 import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL, OPEN_DATA_NOTE } from '../../shared/licences.mjs';
 import { usefulButtonHtml } from '../../shared/useful.mjs';
 import { requestedByTagHtml, requestedFirst } from '../../shared/requested-by.mjs';
@@ -25,7 +25,7 @@ import { openapiFor } from '../functions/lib/openapi.ts';
 import { fillTemplate } from './fill-template.mjs';
 import { minifyInlineStyles as minifyCss } from './minify-inline-css.mjs';
 import { designPageBody } from './design-page.mjs';
-import { gatePointProfiles, POINT_PROFILE_ATTRIBUTION, POINT_PROFILE_FAQ, POINT_PROFILE_CREDITS } from './point-profiles.mjs';
+import { gatePointProfiles, POINT_PROFILE_FAQ, POINT_PROFILE_CREDITS } from './point-profiles.mjs';
 import { ogImage } from './og-image-url.mjs';
 import { seoHead, crumbs, HEAD_ICONS } from './seo-head.mjs';
 import { trailOf } from '../../shared/breadcrumbs.mjs';
@@ -326,12 +326,6 @@ for (const lvl of Object.keys(byLevel)) {
   realmByLevel[lvl] = realmOf(primary);
 }
 
-// Attribution links — used by the /about page footer only (the home page
-// now shows per-card source links instead of a global dump).
-const attrLinks = Object.entries({ ...catalog.attribution, ...(POINT_PROFILES ? POINT_PROFILE_ATTRIBUTION : {}) })
-  .filter(([k]) => !k.startsWith('_'))
-  .map(([, val]) => `<a href="${esc(val.url)}" target="_blank" rel="noopener">${esc(val.name)}</a>`)
-  .join(' · ');
 
 
 // SEO head for the home page: WebSite + SearchAction. Each layer's Dataset
@@ -605,9 +599,60 @@ const rowsOf = (id) => catalog.layers.find((l) => l.id === id)?.rows;
 const fullLayersHtml = (() => {
   const wild = rowsOf('gs_wildlife'), hosp = rowsOf('nhp_hospitals');
   if (!wild || !hosp) throw new Error('FULL_LAYERS: gs_wildlife or nhp_hospitals has no rows in the catalog');
-  return `Every layer opens in full, however big: all <a href="/view/gs_wildlife">${fmtInt(wild)} wildlife areas</a>, ` +
-    `all <a href="/view/nhp_hospitals">${fmtInt(hosp)} hospitals</a>, every ward, with filters and every field. ` +
-    'Take a filtered part to Google My Maps, QGIS or a spreadsheet.';
+  return 'Google My Maps officially opens files of up to 5 MB and 2,000 rows. ' +
+    `<strong>View map on bharatlas has no such limit:</strong> all <a data-full-ex href="/view/gs_wildlife">${fmtInt(wild)} wildlife areas</a>, ` +
+    `all <a data-full-ex href="/view/nhp_hospitals">${fmtInt(hosp)} hospitals</a> and every ward open in full, with every field. ` +
+    'Filter one down in View map to take a part to My Maps.';
+})();
+// The home page says the same as a block under the "Try:" pills (owner, 2026-12-11: "not just a lot of
+// text"): My Maps' limit, then the maps here with two examples (rotated, below), then what to do for My Maps.
+const fullLayersBlockHtml = (() => {
+  const wild = rowsOf('gs_wildlife'), hosp = rowsOf('nhp_hospitals');
+  return '<dl class="limits__rows">' +
+    '<div class="limits__row"><dt>Google My Maps</dt><dd>Up to 5 MB and 2,000 rows a file</dd></div>' +
+    '<div class="limits__row limits__row--here"><dt>View map on bharatlas</dt><dd><strong>No limit.</strong> ' +
+    `All <a data-full-ex href="/view/gs_wildlife">${fmtInt(wild)} wildlife areas</a>, ` +
+    `all <a data-full-ex href="/view/nhp_hospitals">${fmtInt(hosp)} hospitals</a> and every ward, with every field</dd></div>` +
+    '</dl><p class="limits__note">Need it in My Maps? Filter it in View map and download that part.</p>';
+})();
+// The examples the home page picks two from on each visit (home-hero.ts rotateFullExamples), like the
+// "Try:" pills: every viewable curated layer too big for My Maps, in its own unit ("665 protected areas").
+// Only units that read well in "all 665 protected areas" (not "7,795 polygons" or "36 states & UTs");
+// wards stay out, as the line already says "every ward".
+const MY_MAPS_BYTES = 5 * 1024 * 1024;
+const FULL_EXAMPLE_UNITS = new Set(['protected areas', 'hospitals', 'schools', 'villages', 'gram panchayats', 'wetlands',
+  'dams', 'reservoirs', 'lakes', 'ponds', 'waterbodies', 'earthquake events', 'landslides', 'bus stops', 'monuments',
+  'places', 'habitations', 'health facilities', 'assembly constituencies', 'police stations']);
+const fullExamplesPool = (() => {
+  const seen = new Set();
+  return catalog.layers.flatMap((l) => {
+    const unit = LEVEL_META[l.level]?.unit || '';
+    const big = (l.kml?.bytes ?? 0) > MY_MAPS_BYTES || (l.rows ?? 0) > 2000;
+    const viewable = !!(l.pmtiles?.url || l.geojson?.url);
+    if (!big || !viewable || l.provenance === 'community' || !l.rows || !FULL_EXAMPLE_UNITS.has(unit) || seen.has(unit)) return [];
+    seen.add(unit);
+    return [{ href: `/view/${l.id}`, text: `${fmtInt(l.rows)} ${unit}` }];
+  });
+})();
+const fullLayersPoolAttr = esc(JSON.stringify(fullExamplesPool));
+
+// The FAQ's list of sources, from the layers themselves (owner, 2026-12-11: the hand-kept lists had
+// drifted, 27 sources missing). Per theme, in the themes' order: each source a layer credits, once, linked.
+const sourcesByThemeHtml = (() => {
+  const byCat = new Map();
+  for (const l of catalog.layers) {
+    const p = l.attribution?.primary;
+    if (!p?.name) continue;
+    const cat = catOf(l.category);
+    if (!byCat.has(cat)) byCat.set(cat, new Map());
+    byCat.get(cat).set(p.name, p.url || '');
+  }
+  return [...Object.keys(catalog.categories || {}), 'other'].filter((c) => byCat.has(c)).map((c) => {
+    const label = catalog.categories?.[c] || 'Other'; // catalog.categories: id -> its label
+    const names = [...byCat.get(c)].sort(([a], [b]) => a.localeCompare(b))
+      .map(([n, u]) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>` : esc(n)));
+    return `<p><strong>${esc(label)}.</strong> ${names.join(' · ')}</p>`;
+  }).join('\n');
 })();
 
 const quickSearchHtml = `<nav class="quick-search" aria-label="Try a search"><span class="quick-search__label">Try:</span>${QUICK_SEARCHES
@@ -769,7 +814,8 @@ const out = fillTemplate(tmpl, {
   POPULAR: popularHtml,
   MAP_BRAND: `<a class="map-brand" href="/" aria-label="bharatlas home">${brandMarkSvg(26)}</a>`,
   QUICK_SEARCH: quickSearchHtml,
-  FULL_LAYERS: fullLayersHtml,
+  FULL_LAYERS_BLOCK: fullLayersBlockHtml,
+  FULL_LAYERS_POOL: fullLayersPoolAttr,
   INDIA_MAP: indiaMapHtml({ wardBboxes: WARD_BBOXES, catalog, cityCount: WARD_CITY_COUNT }),
   LAYER_TOTAL: String(totalLayers),
   UPDATED: updatedHtml,
@@ -877,15 +923,14 @@ const ABOUT_FAQ = [
   {
     q: `What data sources does bharatlas use?`,
     a: `
-        <p>Each layer names its source and links to it. Grouped by what they cover:</p>
-        <p><strong>Boundaries.</strong> Local Government Directory (LGD), Survey of India, NRSC/ISRO Bhuvan, geoBoundaries, PMGSY (Ministry of Rural Development), Swachh Bharat Mission (Urban), and DataMeet and other open-data republishers. Scheduled Areas are compiled by bharatlas from the Presidential orders and state lists. Election seats come from State Election Commissions (seat delimitation orders), drawn on LGD village boundaries.</p>
-        <p><strong>City wards.</strong> OpenCity (Oorvani Foundation), DataMeet, city corporations and smart-city portals, state GIS agencies (TNGIS, APSAC, TGRAC, i-Bhugoal Bihar, Geospatial Delhi), West Bengal AMRUT, and OpenStreetMap.</p>
-        <p><strong>Below ground and water.</strong> Geological Survey of India (NGDR, Bhukosh), Central Water Commission and India-WRIS, Central Ground Water Board, Soil and Land Use Survey of India, the Minor Irrigation Census and Atal Bhujal Yojana (Ministry of Jal Shakti), CoRE Stack, the GEM Global Active Faults database, GLHYMPS 2.0, and city subsidence data from Ohenhen et al. 2025.</p>
-        <p><strong>Environment and hazards.</strong> Forest Survey of India, PARIVESH and the National Centre for Sustainable Coastal Management (MoEFCC), Wildlife Institute of India, ICAR-NBSS&amp;LUP, NRSC (NDEM and the Landslide Atlas), and the India Flood Inventory.</p>
-        <p><strong>Transport, infrastructure and services.</strong> PM GatiShakti, Bharatmaps (NIC), ISRO VEDAS, Indian Railways (CRIS), OpenStreetMap and city transit feeds, OurAirports, Overture Maps Foundation, NIC HealthGIS, the National Health Portal, UDISE+ mapped by BISAG-N, Jal Jeevan Mission and Mission Amrit Sarovar.</p>
-        <p><strong>Lists mapped to places.</strong> Ministry and scheme lists (NITI Aayog, the Ministries of Home Affairs, Rural Development, Tribal Affairs, Minority Affairs, Women and Child Development, Housing and Urban Affairs, the National Centre for Vector Borne Diseases Control and others), many via data.gov.in, matched to LGD boundaries. Pincodes come from bharatviz and data.gov.in; city finances from CityFinance.</p>
-        <p>Community layers credit their own source. The full list of sources is at the foot of this page.</p>
+        <p>Each layer names its source and links to it on its map page. Every source a layer credits today, by theme:</p>
+${sourcesByThemeHtml}
+        <p>Community layers credit their own source.</p>
       `,
+  },
+  {
+    q: `Why won't some KML files open in Google My Maps?`,
+    a: `Google My Maps opens a KML of up to 5 MB and 2,000 rows, and a KMZ counts the KML inside it. Many layers are bigger: the wildlife areas KML is ${fmtBytes(catalog.layers.find((l) => l.id === 'gs_wildlife')?.kml?.bytes)}, and the hospitals layer has ${fmtInt(rowsOf('nhp_hospitals'))} rows. When a KML is over either limit, bharatlas asks before downloading it. To take part of a layer to My Maps, filter it in View map (one state, say) and download that. View map on bharatlas shows the whole layer.`,
   },
   {
     q: `What licences apply?`,
@@ -970,7 +1015,6 @@ await renderPage('about', {
     ],
   },
 }, {
-  ATTR_LINKS: attrLinks,
   ABOUT_FAQ: aboutFaqHtml,
   ABOUT_LAYERS: String(totalLayers),
   ABOUT_THEMES: String(sectionCats.length),

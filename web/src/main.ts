@@ -7,7 +7,7 @@ import { openDialog, closeDialog } from '../../shared/modal';
 import { refreshLiveCounts } from './live-counts';
 import { showLayerError } from './layer-errors';
 import { wireFindMyWard } from './find-my-ward';
-import { fitQuickSearch, wireOpenFile } from './home-hero';
+import { fitQuickSearch, wireOpenFile, rotateFullExamples } from './home-hero';
 import { handOffFile, wireDropAnywhere } from './file-handoff';
 import { fetchWardIndex } from './ward-index';
 import { rankHits, hitsHtml, moveActive, allLayersUrl, focusOnSlash, matchSummaryHtml, type Hit } from './search-pop';
@@ -177,6 +177,9 @@ if (findWardBtn && findWardStatus) {
 // file here and hands it to /preview, as a drop does (below).
 const quickNav = document.querySelector<HTMLElement>('.quick-search');
 if (quickNav) fitQuickSearch(quickNav);
+// "all 665 wildlife areas, all 10,843 hospitals": two picked at random each visit, like the pills.
+const fullLine = document.querySelector<HTMLElement>('.limits');
+if (fullLine) rotateFullExamples(fullLine);
 const openFile = document.getElementById('open-file') as HTMLAnchorElement | null;
 const openFileInput = document.getElementById('open-file-input') as HTMLInputElement | null;
 if (openFile && openFileInput) wireOpenFile(openFile, openFileInput, (file) => void handOffFile(file));
