@@ -24,6 +24,8 @@
       .home-hero__inner { min-width: 0; }
       .hero__title { font-size: var(--fs-display); line-height: .98; font-weight: 850; letter-spacing: -.035em; margin: 0 0 var(--sp-5); text-wrap: balance; }
       .hero__sub { color: var(--muted); margin: 0; max-width: 560px; font-size: var(--fs-lg); line-height: 1.55; }
+      /* What the map does that a 5 MB / 2,000-row tool can't: every layer in full (prerender FULL_LAYERS). */
+      .hero__full { margin: var(--sp-4) 0 0; max-width: 560px; font-size: var(--fs-base); line-height: var(--lh-base); color: var(--muted-strong); }
 
       /* The India map (scripts/india-map.mjs, src/india-map.ts). */
       .india-map { margin: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
@@ -921,6 +923,7 @@
         <p class="find-ward__status" id="find-ward-status" role="status" hidden></p>
         <!-- QUICK_SEARCH -->
         <p class="search-meta" id="search-meta"><span id="search-meta-idle"><span class="search-meta__layers"><!-- LAYER_TOTAL --> layers</span><span id="dl-total"><!-- DOWNLOAD_TOTAL --></span><span id="api-total"><!-- API_TOTAL --></span> · <span class="search-meta__updated">updated <!-- UPDATED --></span></span><span id="search-meta-match" hidden></span></p>
+        <p class="hero__full"><!-- FULL_LAYERS --></p>
       </div>
       <!-- INDIA_MAP -->
     </section>

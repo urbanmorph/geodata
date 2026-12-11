@@ -599,6 +599,17 @@ const QUICK_SEARCHES = [
   ['Aquifers', 'aquifers'],
   ['National highways', 'national highways'],
 ];
+// What the map here does that Google My Maps (5 MB, 2,000 rows) can't: every layer in full (owner, 2026-12-11,
+// after a 58 MB KML failed there). The counts come from the catalog, so the line stays true after a refresh.
+const rowsOf = (id) => catalog.layers.find((l) => l.id === id)?.rows;
+const fullLayersHtml = (() => {
+  const wild = rowsOf('gs_wildlife'), hosp = rowsOf('nhp_hospitals');
+  if (!wild || !hosp) throw new Error('FULL_LAYERS: gs_wildlife or nhp_hospitals has no rows in the catalog');
+  return `Every layer opens in full, however big: all <a href="/view/gs_wildlife">${fmtInt(wild)} wildlife areas</a>, ` +
+    `all <a href="/view/nhp_hospitals">${fmtInt(hosp)} hospitals</a>, every ward, with filters and every field. ` +
+    'Take a filtered part to Google My Maps, QGIS or a spreadsheet.';
+})();
+
 const quickSearchHtml = `<nav class="quick-search" aria-label="Try a search"><span class="quick-search__label">Try:</span>${QUICK_SEARCHES
   .map(([label, q]) => `<a href="/?q=${encodeURIComponent(q).replace(/%20/g, '+')}" data-q="${esc(q)}">${esc(label)}</a>`)
   .join('')}</nav>`;
@@ -758,6 +769,7 @@ const out = fillTemplate(tmpl, {
   POPULAR: popularHtml,
   MAP_BRAND: `<a class="map-brand" href="/" aria-label="bharatlas home">${brandMarkSvg(26)}</a>`,
   QUICK_SEARCH: quickSearchHtml,
+  FULL_LAYERS: fullLayersHtml,
   INDIA_MAP: indiaMapHtml({ wardBboxes: WARD_BBOXES, catalog, cityCount: WARD_CITY_COUNT }),
   LAYER_TOTAL: String(totalLayers),
   UPDATED: updatedHtml,
@@ -965,6 +977,7 @@ await renderPage('about', {
   ABOUT_REALMS: aboutRealmsHtml,
   ABOUT_COMMUNITY: community.length ? ` It includes ${plural(community.length, 'layer')} added by the community and approved by a curator.` : '',
   ABOUT_WARD_CITIES: String(WARD_CITY_COUNT),
+  FULL_LAYERS: fullLayersHtml,
   ABOUT_LICENCES: aboutLicences,
   ABOUT_NC: aboutNc,
   ABOUT_UPDATED: updatedHtml || 'not dated',
