@@ -157,3 +157,32 @@ def test_hyderabad_is_the_ghmc_map_under_a_new_r2_prefix():
     assert d.r2_prefix == 'admin/wards-hyderabad-ghmc-2022'
     assert '—' not in d.description + d.name + d.notes
     assert 'wards_hyderabad_osm' not in _by_id()  # the historical layer keeps its published files
+
+
+def test_upload_publishes_every_file_under_a_content_versioned_key(tmp_path, monkeypatch):
+    # R2 objects are served immutable: a re-ingest must never put new bytes under a published key
+    # (audit 2026-12-12 B2). Each file goes to <id>.<md5:8>.<ext> with new_only; the manifest
+    # names those keys, so the catalog patch points at exactly what went up.
+    from pipeline import file_md5
+    from tile_keys import versioned_key
+    ds = _by_id()['wards_kalyan_dombivli']
+    files = {}
+    for fmt, ext in ie.FORMATS.items():
+        files[fmt] = tmp_path / ds.r2_prefix / f'{ds.id}.{ext}'
+        files[fmt].parent.mkdir(parents=True, exist_ok=True)
+        files[fmt].write_bytes(fmt.encode())
+    con = duckdb.connect()
+    con.execute(f"COPY (SELECT 1 AS x) TO '{files['parquet']}' (FORMAT PARQUET)")
+    monkeypatch.setattr(ie, 'build', lambda d: files)
+    monkeypatch.setattr(ie, 'r2_client', lambda: 'S3')
+    sent = []
+    monkeypatch.setattr(ie, 'r2_upload', lambda s3, local, key, **kw: sent.append((key, kw)))
+    monkeypatch.setattr(ie, 'MANIFEST', tmp_path / 'manifest.json')
+    (tmp_path / 'manifest.json').write_text('[]')
+    for k in ('CLOUDFLARE_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'):
+        monkeypatch.setenv(k, 'x')
+    assert ie.main(['ingest_external.py', 'wards_kalyan_dombivli']) == 0
+    names = {fmt: versioned_key(p.name, file_md5(p)) for fmt, p in files.items()}
+    assert sent == [(f'{ds.r2_prefix}/{names[fmt]}', {'new_only': True}) for fmt in files]
+    row, = json.loads((tmp_path / 'manifest.json').read_text())
+    assert (row['parquet_file'], row['pmtiles_file']) == (names['parquet'], names['pmtiles'])

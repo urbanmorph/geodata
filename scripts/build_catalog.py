@@ -1,7 +1,14 @@
 """
-Generate catalog.json from local files. Single source of truth for the viewer.
+Constants and helpers for the catalog: levels, categories, per-source
+attribution (ATTR), the yashveer-hosted sources and their LAYERS rows (plus the
+ingest manifest's rows), imported by bake_whole_layer, populate_source_check
+and several bakes.
 
-Run after scripts/fetch.sh (and bake_extracts.py for the per-state extracts).
+The full rebuild that used to live here is retired (audit 2026-12-12 DC1): it
+crashed on manifest sources missing from ATTR and, fixed, would have dropped
+attribution and level entries the bakes had added. catalog.json is tracked and
+patched in place, one layer at a time (pipeline.upsert_layer / register_layer,
+or a bake's own register step). Running this script refuses.
 """
 import json
 import re
@@ -10,18 +17,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / 'sources' / 'india-geodata'
-GB = ROOT / 'sources' / 'geoboundaries'
-# Whole-layer baked downloads (geojson / kml / shp.zip). Produced by
-# scripts/bake_whole_layer.py. URLs are wired into each layer only when
-# the corresponding file actually exists on disk — so this script is a
-# safe no-op until the bake has run.
-BAKED = ROOT / 'data' / 'baked'
 
 # Public base URL of the R2 bucket
-from pipeline import R2_PUBLIC as R2  # noqa: E402
-from pipeline import write_json  # noqa: E402
-from tile_keys import keep_all_rebaked, unversioned_name  # noqa: E402
+from pipeline import R2_PUBLIC as R2  # noqa: E402,F401  (bake_whole_layer reads bc.R2)
+from tile_keys import keep_all_rebaked  # noqa: E402
 
 # Level metadata. `path` is the R2 key prefix (also the upstream release path).
 # `category` is the catalog facet (matches the home-page filter chips).
@@ -82,10 +81,8 @@ LEVELS = {
 
 # Licences per upstream (yashveeeeeeer/india-geodata): states/districts are
 # dual-licenced CC0-1.0 / CC-BY-4.0; sub-districts, blocks, villages are CC0-1.0.
-# geoBoundaries is CC-BY-4.0.
 LIC_STATE_DIST = 'CC0-1.0 / CC-BY-4.0'
 LIC_BELOW = 'CC0-1.0'
-LIC_GB = 'CC-BY-4.0'
 
 # Per-source primary attribution
 ATTR = {
@@ -171,7 +168,6 @@ YASHVEER_HOSTED = {'LGD', 'SOI', 'Bhuvan', 'PMGSY', 'GatiShakti', 'Bharatmaps', 
 # Kept here so the source registry travels with the catalog and a single
 # `scripts/refresh.sh` can drive re-pulls without grepping shell scripts.
 UPSTREAM_BASE = 'https://github.com/yashveeeeeeer/india-geodata/releases/download'
-UPSTREAM_GEOBOUNDARIES = 'https://github.com/wmgeolab/geoBoundaries/raw/9469f09'  # pinned commit
 
 # The themes (categories), in display order: shared/themes.json, the one list
 # /layers, the Contribute form, /api/submit and collect read.
@@ -238,15 +234,11 @@ LAYERS = [
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# Externally-ingested layers (scripts/ingest_external.py). Each ingest run
-# updates scripts/external-ingested.json; we merge those entries into
-# LEVELS + LAYERS + a level-meta dict that prerender.mjs consumes for
-# label/unit/description rendering. Future ingestions need zero edits here.
+# Externally-ingested layers (ingest_external.py, ingest_ramseraph.py and
+# some bakes record a row in scripts/external-ingested.json); their rows join
+# LEVELS + LAYERS here, for bake_whole_layer.curated_layers.
 # ──────────────────────────────────────────────────────────────────────────
 EXTERNAL_MANIFEST = ROOT / 'scripts' / 'external-ingested.json'
-EXTERNAL_LEVEL_META: dict[str, dict] = {}  # level_id -> {label, unit, description, source_url, source_org}
-EXTERNAL_BYTES: dict[str, dict[str, int | None]] = {}  # layer_id -> {'parquet': bytes, 'pmtiles': bytes}
-EXTERNAL_TAGS: dict[str, list[str]] = {}  # layer_id -> search tags (optional, manifest-provided)
 # layer_id -> provenance override (optional). Layers are 'curated' unless the
 # manifest says otherwise, e.g. 'modelled' for a model-derived product.
 EXTERNAL_PROVENANCE: dict[str, str] = {}
@@ -270,235 +262,18 @@ if EXTERNAL_MANIFEST.exists():
                 'path': x['r2_prefix'],
                 'category': x['category'],
             }
-        # Prerender consumes this metadata for the visible card.
-        # `name` is the friendly display label from the ingest config;
-        # fall back to title-cased id if older manifests lack it.
-        EXTERNAL_LEVEL_META[lvl] = {
-            'label': x.get('name') or x['id'].replace('_', ' ').title(),
-            'unit': x.get('unit') or 'features',
-            'description': x['description'],
-            'source_url': x['source_url'],
-            'source_org': x['source_org'],
-            'notes': x.get('notes', ''),
-        }
         LAYERS.append((
             x['id'], x['level'], x['source'],
             x['parquet_file'], x['pmtiles_file'],
             x['features'], LIC_BELOW if x['license'] == 'CC0-1.0' else x['license'],
             x['description'],
         ))
-        # Local source files live in /tmp/ingest, not SRC, so size_of() can't
-        # find them. Cache the manifest-recorded bytes for the build() loop.
-        EXTERNAL_BYTES[x['id']] = {
-            'parquet': x.get('parquet_bytes'),
-            'pmtiles': x.get('pmtiles_bytes'),
-        }
-        if x.get('tags'):
-            EXTERNAL_TAGS[x['id']] = x['tags']
         if x.get('provenance'):
             EXTERNAL_PROVENANCE[x['id']] = x['provenance']
 
 
 def provenance_for(layer_id: str) -> str:
     return EXTERNAL_PROVENANCE.get(layer_id, 'curated')
-
-
-# Reverse map: directory uses plural ("districts"), catalog uses singular ("district").
-# Computed once after LEVELS is finalised (including external-ingested additions).
-PLURAL_TO_SINGULAR = {v['plural']: k for k, v in LEVELS.items()}
-
-# geoBoundaries cross-check layers (geojson only)
-GEOBOUNDARIES = [
-    ('gb_adm1', 'state',       'IND_ADM1.geojson', 36,   'name-only'),
-    ('gb_adm2', 'district',    'IND_ADM2.geojson', 735,  'name-only'),
-    ('gb_adm3', 'subdistrict', 'IND_ADM3.geojson', 6824, 'name-only'),
-    ('gb_adm4', 'block',       'IND_ADM4.geojson', 7143, 'mislabeled in upstream — block-equivalent, not village'),
-]
-
-
-def size_of(p: Path) -> int | None:
-    try:
-        return p.stat().st_size
-    except FileNotFoundError:
-        return None
-
-
-# Whole-layer baked download formats. Catalog only advertises a format
-# when the file actually exists in BAKED — keeps the catalog honest if
-# bake_whole_layer.py hasn't run yet or gated a layer above the size cap.
-_BAKED_FORMATS = (
-    ('geojson',   '.geojson',  'application/geo+json'),
-    ('kml',       '.kml',      'application/vnd.google-earth.kml+xml'),
-    ('shapefile', '.shp.zip',  'application/zip'),
-)
-
-
-def baked_downloads(r2_prefix: str, basename: str) -> dict:
-    """Return {fmt: {url, bytes}} for each baked file that exists. Empty
-    dict if none have been baked yet."""
-    out = {}
-    for fmt, ext, _mime in _BAKED_FORMATS:
-        p = BAKED / r2_prefix / f'{basename}{ext}'
-        if p.exists() and p.stat().st_size > 0:
-            out[fmt] = {
-                'url': f'{R2}/{r2_prefix}/{basename}{ext}',
-                'bytes': p.stat().st_size,
-            }
-    return out
-
-
-def mtime_of(p: Path) -> str | None:
-    """ISO-8601 timestamp of when our local copy was last fetched/written.
-    Approximates upstream freshness — good enough until we wire in
-    upstream release-date metadata."""
-    try:
-        from datetime import datetime, timezone
-        return datetime.fromtimestamp(p.stat().st_mtime, tz=timezone.utc).isoformat()
-    except FileNotFoundError:
-        return None
-
-
-def build_state_list():
-    """Pre-extract the 36 states from LGD_States.parquet so the viewer's filter
-    dropdown can populate instantly (no DuckDB init needed just for the list)."""
-    import duckdb
-    src = SRC / 'LGD_States.parquet'
-    if not src.exists():
-        return []
-    con = duckdb.connect()
-    rows = con.execute(
-        f"SELECT CAST(State_LGD AS INTEGER) AS code, STNAME AS name "
-        f"FROM '{src}' WHERE State_LGD IS NOT NULL AND STNAME IS NOT NULL "
-        f"ORDER BY STNAME"
-    ).fetchall()
-    return [{'code': c, 'name': n} for c, n in rows]
-
-
-def build_state_bounds():
-    """Pre-compute per-state bounding box [minLon, minLat, maxLon, maxLat] so the
-    viewer can fitBounds() on the map when a user picks a state, without
-    loading any spatial library at runtime."""
-    import duckdb
-    src = SRC / 'LGD_States.parquet'
-    if not src.exists():
-        return {}
-    con = duckdb.connect()
-    con.execute("INSTALL spatial; LOAD spatial")
-    try:
-        rows = con.execute(
-            f"SELECT CAST(State_LGD AS INTEGER) AS code, "
-            f"MIN(ST_XMin(geometry)) AS minx, "
-            f"MIN(ST_YMin(geometry)) AS miny, "
-            f"MAX(ST_XMax(geometry)) AS maxx, "
-            f"MAX(ST_YMax(geometry)) AS maxy "
-            f"FROM '{src}' WHERE State_LGD IS NOT NULL "
-            f"GROUP BY State_LGD"
-        ).fetchall()
-        out = {int(code): [round(minx, 4), round(miny, 4), round(maxx, 4), round(maxy, 4)]
-               for code, minx, miny, maxx, maxy in rows}
-        print(f'  state_bounds: {len(out)} states')
-        return out
-    except duckdb.Error as e:
-        print(f'  state_bounds: failed — {e}')
-        return {}
-
-
-def fetch_download_counts():
-    """Read download_counts from the live D1 (scripts/d1.py). On a failure
-    (offline, unauthenticated build env) the build keeps the previous
-    catalog's counts."""
-    import d1
-    web_root = ROOT / 'web'
-    if not (web_root / 'wrangler.toml').exists():
-        return {}
-    try:
-        rows = d1.query('SELECT layer_id, state_code, format, count FROM download_counts', 'remote',
-                        cwd=web_root, timeout=60)
-    except (d1.D1Error, ValueError, LookupError, AttributeError) as e:
-        print(f'  download_counts: skipped (the previous catalog\'s counts are kept): {str(e)[:200]}')
-        return {}
-    counts = {}
-    for r in rows:
-        layer = r.get('layer_id')
-        state = r.get('state_code') or ''
-        fmt = r.get('format')
-        n = int(r.get('count') or 0)
-        if not (layer and fmt):
-            continue
-        counts.setdefault(layer, {}).setdefault(state, {})[fmt] = n
-    total = sum(sum(s.values()) for layer in counts.values() for s in layer.values())
-    print(f'  download_counts: {len(rows)} rows, {total:,} total')
-    return counts
-
-
-def build_extracts():
-    """Scan data/extracts/ and produce a manifest keyed by singular level name
-    so the viewer can look up URLs by (layer.level, state_code, format) and
-    skip DuckDB entirely when a pre-baked file exists."""
-    EXT = ROOT / 'data' / 'extracts'
-    if not EXT.exists():
-        return {}
-    out: dict = {}
-    for level_dir in sorted(EXT.iterdir()):
-        if not level_dir.is_dir():
-            continue
-        plural = level_dir.name
-        singular = PLURAL_TO_SINGULAR.get(plural, plural)
-        out[singular] = {}
-        for state_dir in sorted(level_dir.iterdir()):
-            if not state_dir.is_dir():
-                continue
-            try:
-                code = int(state_dir.name)
-            except ValueError:
-                continue
-            files = {}
-            for f in sorted(state_dir.iterdir()):
-                if not f.is_file():
-                    continue
-                fmt = f.suffix.lstrip('.').lower()
-                if fmt not in ('parquet', 'geojson', 'kml'):
-                    continue
-                files[fmt] = {
-                    'url': f'{R2}/extracts/{plural}/{state_dir.name}/{f.name}',
-                    'bytes': f.stat().st_size,
-                }
-            if files:
-                out[singular][code] = files
-        if not out[singular]:
-            del out[singular]
-    total = sum(len(s) * 3 for s in out.values())
-    print(f'  extracts: {sum(len(s) for s in out.values())} states across {len(out)} levels ({total} files indexed)')
-    return out
-
-
-def build_state_counts():
-    """Pre-compute (layer_id, state_code) -> row_count for every LGD parquet that
-    carries a state code. Avoids a slow COUNT(*) over HTTP in the browser — the
-    villages parquet alone is 452 MB and would require a full scan otherwise."""
-    import duckdb
-    layer_files = {
-        'lgd_states':       (SRC / 'LGD_States.parquet',       'State_LGD'),
-        'lgd_districts':    (SRC / 'LGD_Districts.parquet',    'state_lgd'),
-        'lgd_subdistricts': (SRC / 'LGD_Subdistricts.parquet', 'state_lgd'),
-        'lgd_blocks':       (SRC / 'LGD_Blocks.parquet',       'state_lgd'),
-        'lgd_villages':     (SRC / 'LGD_Villages.parquet',     'state_lgd'),
-    }
-    con = duckdb.connect()
-    out = {}
-    for layer_id, (src, col) in layer_files.items():
-        if not src.exists():
-            continue
-        try:
-            rows = con.execute(
-                f"SELECT CAST({col} AS INTEGER) AS code, COUNT(*) AS n "
-                f"FROM '{src}' WHERE {col} IS NOT NULL GROUP BY 1"
-            ).fetchall()
-            out[layer_id] = {int(code): int(n) for code, n in rows}
-            print(f'  state_counts[{layer_id}]: {len(out[layer_id])} states, {sum(out[layer_id].values()):,} total rows')
-        except duckdb.Error as e:
-            print(f'  state_counts[{layer_id}]: failed — {e}')
-    return out
 
 
 def unless_refreshed(layer: dict, prev: dict | None) -> dict:
@@ -555,229 +330,7 @@ def carry_forward_unbuilt(layers: list[dict], prev_layers: dict[str, dict]) -> l
     return layers
 
 
-def _load_prev_catalog() -> dict:
-    """Load the full previous catalog.json for carry-forward."""
-    prev_path = ROOT / 'catalog.json'
-    if not prev_path.exists():
-        return {}
-    try:
-        return json.loads(prev_path.read_text())
-    except json.JSONDecodeError as e:
-        # Never treat it as empty: carry-forward would drop every community and
-        # bake-script layer and the download counts.
-        raise SystemExit(f'{prev_path} is not valid JSON ({e}); fix it before rebuilding the catalog') from e
-
-
-def build():
-    layers = []
-    _prev_catalog = _load_prev_catalog()
-    prev_layers = {l['id']: l for l in _prev_catalog.get('layers', [])}
-
-    for id_, level, source, parquet, pmtiles, rows, licence, notes in LAYERS:
-        parquet_path = SRC / parquet
-        pmtiles_path = SRC / pmtiles if pmtiles else None
-        # Approximation: file mtime of our local copy. Reflects when we last
-        # ran scripts/fetch.sh against upstream — not the upstream publish date.
-        fetched_at = mtime_of(parquet_path) or (mtime_of(pmtiles_path) if pmtiles_path else None)
-        level_meta = LEVELS[level]
-        path = level_meta['path']
-        baked = baked_downloads(path, parquet_path.stem)
-        layers.append({
-            'id': id_,
-            'level': level,
-            'source': source,
-            'rows': rows,
-            'parquet': {
-                'url': f'{R2}/{path}/{parquet}',
-                'upstream_url': f'{UPSTREAM_BASE}/{path}/{parquet}',
-                'bytes': size_of(parquet_path) or EXTERNAL_BYTES.get(id_, {}).get('parquet'),
-            },
-            'pmtiles': {
-                'url': f'{R2}/{path}/{pmtiles}',
-                'upstream_url': f'{UPSTREAM_BASE}/{path}/{pmtiles}',
-                'bytes': size_of(pmtiles_path) or EXTERNAL_BYTES.get(id_, {}).get('pmtiles'),
-            } if pmtiles_path else None,
-            # Whole-layer baked downloads. Each is None when not baked
-            # (size-cap gated, or bake hasn't run). Frontend only renders
-            # buttons for non-null formats.
-            'geojson': baked.get('geojson'),
-            'kml': baked.get('kml'),
-            'shapefile': baked.get('shapefile'),
-            'licence': licence,
-            'attribution': {
-                'primary': ATTR[source],
-                'publisher': PUBLISHER if source in YASHVEER_HOSTED else None,
-            },
-            'category': level_meta.get('category', 'administrative'),
-            'provenance': provenance_for(id_),
-            'fetched_at': fetched_at,
-            'notes': notes,
-        })
-        # Optional search tags from the external manifest (groundwater, canal,
-        # agro-ecological, etc.). prerender.mjs folds these into the card's
-        # search body haystack. Only emitted when present.
-        if EXTERNAL_TAGS.get(id_):
-            layers[-1]['tags'] = EXTERNAL_TAGS[id_]
-        carry_forward_from_prev(layers[-1], prev_layers)
-
-    # India national boundary (osm-in). The same India-correct line that
-    # the Bharatlas Minimal basemap renders, exposed as a downloadable
-    # layer so QGIS users get a clean outline.
-    ib_path = 'reference'
-    ib_basename = 'india_boundary'
-    ib_baked = baked_downloads(ib_path, ib_basename)
-    ib_layer = {
-        'id': 'india_boundary',
-        'level': 'country',
-        'source': 'LGD',
-        'rows': 1,
-        'parquet': None,
-        'pmtiles': None,
-        'geojson': ib_baked.get('geojson'),
-        'kml': ib_baked.get('kml'),
-        'shapefile': ib_baked.get('shapefile'),
-        'licence': LIC_STATE_DIST,
-        'attribution': {
-            'primary': ATTR['LGD'],
-            'publisher': None,
-        },
-        'category': 'boundaries',
-        'provenance': 'curated',
-        'fetched_at': mtime_of(BAKED / ib_path / f'{ib_basename}.geojson'),
-        'notes': "India's national boundary as a single MultiPolygon, derived by dissolving the 36 LGD state + UT polygons. India-correct by construction (LGD is India's authoritative admin source — includes Aksai Chin via J&K/Ladakh and the full Arunachal Pradesh claim).",
-    }
-    carry_forward_from_prev(ib_layer, prev_layers)
-    if ib_layer.get('geojson'):
-        layers.append(ib_layer)
-
-    # India Flood Inventory v3 — single geojson upstream (CC-BY-4.0). 1,006
-    # historical flood event polygons 1960s–2020. Originally geojson-only
-    # (the in-viewer DuckDB path loaded it on the fly); re-baked in-tree in
-    # May 2026 to parquet + pmtiles + kml + shapefile so the filter & export
-    # panel, MCP query_layer, and QGIS / Google Earth users all work
-    # consistently with every other curated layer. carry_forward_from_prev
-    # fills in bytes from the live catalog (since the bake outputs aren't
-    # checked into SRC/).
-    flood_basename = 'INDIA_FLOOD_INVENTORY_V3'
-    flood_prefix = 'environment/flood-inventory'
-    flood_local = SRC / f'{flood_basename}.geojson'
-    flood_layer = {
-        'id': 'india_flood_inventory',
-        'level': 'flood_event',
-        'source': 'IndiaFloodInventory',
-        'rows': 1006,
-        'parquet': {
-            'url': f'{R2}/{flood_prefix}/{flood_basename}.parquet',
-            'bytes': None,  # carried forward from prev catalog
-        },
-        'pmtiles': {
-            'url': f'{R2}/{flood_prefix}/{flood_basename}.pmtiles',
-            'bytes': None,  # carried forward from prev catalog
-        },
-        'geojson': {
-            'url': f'{R2}/{flood_prefix}/{flood_basename}.geojson',
-            'upstream_url': f'{UPSTREAM_BASE}/{flood_prefix}/{flood_basename}.geojson',
-            'bytes': size_of(flood_local),
-        } if flood_local.exists() else None,
-        'kml': None,       # carry_forward_from_prev copies the whole block from prev
-        'shapefile': None,  # ditto
-        'licence': 'CC-BY-4.0',
-        'attribution': {
-            'primary': ATTR['IndiaFloodInventory'],
-            'publisher': PUBLISHER,
-        },
-        'category': 'environment',
-        'provenance': 'curated',
-        'fetched_at': mtime_of(flood_local),
-        'notes': '1,006 historical flood event polygons across India, 1960s-2020. Compiled for hydrological modelling research; useful as a climate-adaptation reference layer.',
-    }
-    carry_forward_from_prev(flood_layer, prev_layers)
-    if flood_layer.get('geojson'):
-        layers.append(flood_layer)
-
-    for id_, level, name, rows, notes in GEOBOUNDARIES:
-        path = GB / name
-        adm = name.replace('IND_', '').replace('.geojson', '').lower()
-        gb_layer = {
-            'id': id_,
-            'level': level,
-            'source': 'geoBoundaries',
-            'rows': rows,
-            'geojson': {
-                'url': f'{R2}/geoboundaries/{name}',
-                'upstream_url': f'{UPSTREAM_GEOBOUNDARIES}/releaseData/gbOpen/IND/{adm.upper()}/geoBoundaries-IND-{adm.upper()}.geojson',
-                'bytes': size_of(path),
-            },
-            'parquet': None,
-            'pmtiles': None,
-            'licence': LIC_GB,
-            'attribution': {
-                'primary': ATTR['geoBoundaries'],
-                'publisher': None,
-            },
-            'category': 'boundaries',
-            'provenance': 'curated',
-            'fetched_at': mtime_of(path),
-            'notes': notes,
-        }
-        carry_forward_from_prev(gb_layer, prev_layers)
-        layers.append(unless_refreshed(gb_layer, prev_layers.get(id_)))
-
-    # Carry forward any layers from the previous catalog that this build
-    # didn't produce. Critically this includes community submissions baked by
-    # bake_community.py (c_<id>, provenance:'community') plus bake_judiciary.py
-    # and other one-off scripts that write directly to catalog.json. Without
-    # this, a full rebuild would silently drop every such entry. See
-    # test_build_catalog_community.py.
-    carry_forward_unbuilt(layers, prev_layers)
-
-    # v4.2 commit 3: bake per-column filter stats for layers whose parquet
-    # lives locally. External (R2-only) layers fall back to the browser's
-    # live `describeParquet` probe in commit 4.
-    from build_filter_stats import build_all as build_filter_stats_all
-    fs_inputs: list[tuple[str, Path]] = []
-    for l in layers:
-        if l.get('parquet') and l['parquet'].get('url'):
-            local = SRC / unversioned_name(l['parquet']['url'])
-            if local.exists():
-                fs_inputs.append((l['id'], local))
-    filter_stats = build_filter_stats_all(fs_inputs) if fs_inputs else {}
-
-    catalog = {
-        'version': 1,
-        'generated': None,
-        'country': 'IN',
-        'r2_base': R2,
-        'levels': LEVELS,
-        'level_meta': EXTERNAL_LEVEL_META,  # prerender.mjs fallback for ingested levels
-        'level_order': sorted(LEVELS.keys(), key=lambda k: LEVELS[k]['order']),
-        'layers': layers,
-        # Always empty: the CG/JH/OD extracts (extract_per_state.py, removed) gave
-        # way to bake_extracts.py's 'extracts'. Kept so the catalog keeps its shape.
-        'state_extracts': [],
-        'categories': CATEGORIES,
-        'states': build_state_list(),
-        'state_counts': build_state_counts(),
-        'state_bounds': build_state_bounds(),
-        'extracts': build_extracts(),
-        'filter_stats': filter_stats,
-        'download_counts': fetch_download_counts() or _prev_catalog.get('download_counts', {}),
-        'attribution': ATTR | {'_publisher': PUBLISHER},
-        'licence_summary': {
-            'states_districts': LIC_STATE_DIST,
-            'subdistricts_blocks_villages': LIC_BELOW,
-            'geoBoundaries': LIC_GB,
-            'note': 'Per yashveeeeeeer/india-geodata. CC0-1.0 is public domain; CC-BY-4.0 requires attribution. When in doubt, attribute.',
-        },
-    }
-
-    from datetime import datetime, timezone
-    catalog['generated'] = datetime.now(timezone.utc).isoformat()
-
-    out = ROOT / 'catalog.json'
-    write_json(out, catalog)
-    print(f'wrote {out} ({len(layers)} layers)')
-
-
 if __name__ == '__main__':
-    build()
+    print('build_catalog.py no longer rebuilds catalog.json: patch catalog.json in place, one layer at a time '
+          "(pipeline.upsert_layer / register_layer, or the bake's own register step).", file=sys.stderr)
+    sys.exit(2)

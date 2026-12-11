@@ -245,7 +245,7 @@ def register(layer: str) -> None:
     pipeline.upsert_as_built(catalog, catalog_entry(prev, cfg, s),
                              {**catalog['level_meta'].get(level, {}), 'description': cfg['description']}, level=level)
     pipeline.write_json(CATALOG, catalog)
-    # build_catalog.py rebuilds ingested layers from the manifest: keep it in step.
+    # The ingest manifest names each layer's files: keep it in step.
     rows = json.loads(MANIFEST.read_text())
     for r in rows:
         if r.get('id') == layer:

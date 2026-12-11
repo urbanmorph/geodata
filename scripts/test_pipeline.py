@@ -480,7 +480,7 @@ def test_r2_upload_skips_on_md5_not_size(tmp_path):
     f = tmp_path / 'a.geojson'
     f.write_bytes(b'{"x":[85.1,25.6]}')
     same_size = FakeS3({'ContentLength': f.stat().st_size, 'Metadata': {'md5': 'x' * 32}, 'ETag': '"y"'})
-    pipeline.r2_upload(same_size, f, 'k/a.geojson')
+    pipeline.r2_upload(same_size, f, 'k/a.geojson', new_only=False)
     assert len(same_size.puts) == 1
     match = FakeS3({'Metadata': {'md5': pipeline.file_md5(f)}})
     pipeline.r2_upload(match, f, 'k/a.geojson')
@@ -585,6 +585,24 @@ def test_uploads_hold_the_host_wide_lock(tmp_path, monkeypatch):
     assert held == [True, True] and not lock.exists()
 
 
+def test_uploads_never_overwrite_other_bytes_unless_asked(tmp_path):
+    # R2 objects are served immutable: overwriting is the exception a caller names (audit 2026-12-12 B2).
+    f = tmp_path / 'a.parquet'
+    f.write_bytes(b'new bytes')
+    with pytest.raises(pipeline.KeyTaken):
+        pipeline.r2_upload(FakeS3({'Metadata': {'md5': 'f' * 32}}), f, 'k/a.parquet')
+    s3 = FakeMultipartS3()
+    s3.objects['k/a.parquet'] = {'Metadata': {'md5': 'f' * 32}}
+    with pytest.raises(pipeline.KeyTaken):
+        pipeline.r2_upload_resumable(s3, f, 'k/a.parquet', tmp_path / 'state')
+    with pytest.raises(pipeline.KeyTaken):
+        pipeline.r2_upload_retrying(s3, f, 'k/a.parquet', tmp_path / 'state')
+    assert s3.sent == []
+    overwrite = FakeS3({'Metadata': {'md5': 'f' * 32}})
+    pipeline.r2_upload(overwrite, f, 'k/a.parquet', new_only=False)
+    assert [k for k, _ in overwrite.puts] == ['k/a.parquet']
+
+
 def test_a_new_only_upload_refuses_to_overwrite_other_bytes(tmp_path):
     # Fixed keys (Overture <release>-r<N>/, releases/) must never get new bytes.
     f = tmp_path / 'a.parquet'
@@ -613,7 +631,7 @@ def test_r2_upload_trusts_a_single_part_etag_when_no_md5_metadata(tmp_path):
     pipeline.r2_upload(s3, f, 'k/a.kml')
     assert s3.puts == []
     multipart = FakeS3({'Metadata': {}, 'ETag': f'"{pipeline.file_md5(f)}-3"'})
-    pipeline.r2_upload(multipart, f, 'k/a.kml')
+    pipeline.r2_upload(multipart, f, 'k/a.kml', new_only=False)
     assert len(multipart.puts) == 1
 
 
@@ -629,39 +647,53 @@ def test_r2_upload_serves_downloads_as_attachments_and_tiles_inline(tmp_path):
     assert {k: e['ContentType'] for k, e in s3.puts}['k/a.shp.zip'] == 'application/zip'
 
 
-def test_upload_baked_goes_through_the_md5_upload(tmp_path, monkeypatch):
-    # It skipped on a matching size, which misses a lat,lon swap (Patna).
+def _upload_baked_env(monkeypatch, tmp_path, remote: dict[str, str] | None = None):
     import upload_baked as ub
-    files = []
-    for name in ('a.geojson', 'b.parquet'):
-        (tmp_path / name).write_bytes(b'x')
-        files.append((tmp_path / name, f'k/{name}', 1))
-    monkeypatch.setattr(ub, 'collect_local_files', lambda: files)
+    monkeypatch.setattr(ub, 'BAKED', tmp_path / 'data' / 'baked')
+    monkeypatch.setattr(ub, 'ROOT', tmp_path)
     monkeypatch.setattr(ub, 'r2_client', lambda: 'S3')
+    monkeypatch.setattr(ub, '_remote_md5', lambda s3, key: (remote or {}).get(key))
     calls = []
-    monkeypatch.setattr(ub, 'r2_upload', lambda s3, path, key: calls.append((s3, path.name, key)))
+    monkeypatch.setattr(ub, 'r2_upload', lambda s3, path, key, **kw: calls.append((path.name, key, kw)))
     for k in ('R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'CLOUDFLARE_ACCOUNT_ID'):
         monkeypatch.setenv(k, 'x')
+    return ub, calls
+
+
+def test_upload_baked_publishes_new_bytes_under_content_versioned_keys(tmp_path, monkeypatch, capsys):
+    # It overwrote data/baked/<prefix>/<name> in place while R2 serves every object immutable
+    # (audit 2026-12-12 B2). New bytes now go to <name>.<md5:8>.<ext> with new_only, and it prints
+    # each key for the catalog patch. A file over its download limit, or half-written, never goes up.
+    from tile_keys import versioned_key
+    baked = tmp_path / 'data' / 'baked' / 'admin' / 'wards-x'
+    baked.mkdir(parents=True)
+    for name in ('wards_x.geojson', 'wards_x.shp.zip', 'wards_x.kml.over-limit', 'wards_x.part.kml'):
+        (baked / name).write_bytes(name.encode())
+    ub, calls = _upload_baked_env(monkeypatch, tmp_path)
     assert ub.main([]) == 0
-    assert calls == [('S3', 'a.geojson', 'k/a.geojson'), ('S3', 'b.parquet', 'k/b.parquet')]
+    want = {n: f'admin/wards-x/{versioned_key(n, pipeline.file_md5(baked / n))}' for n in ('wards_x.geojson', 'wards_x.shp.zip')}
+    assert calls == [(n, k, {'new_only': True}) for n, k in want.items()]
+    out = capsys.readouterr().out
+    assert all(f'admin/wards-x/{n} -> {k}' in out for n, k in want.items())
 
 
-def test_upload_r2_sh_maps_files_to_keys_and_hands_them_to_the_md5_uploader(tmp_path):
-    # upload_r2.sh compared sizes too; it now only lists (local, key) pairs.
-    (tmp_path / 'sources' / 'india-geodata').mkdir(parents=True)
-    (tmp_path / 'sources' / 'india-geodata' / 'LGD_Districts.parquet').write_bytes(b'x')
-    (tmp_path / 'data' / 'extracts' / 'districts' / '29').mkdir(parents=True)
-    (tmp_path / 'data' / 'extracts' / 'districts' / '29' / 'districts_ka.kml').write_bytes(b'x')
-    r = subprocess.run(['bash', str(HERE / 'upload_r2.sh'), '--list'], capture_output=True, text=True,
-                       env={**os.environ, 'GEODATA_ROOT': str(tmp_path)})
-    assert r.returncode == 0, r.stderr
-    pairs = [line.split('\t') for line in r.stdout.splitlines()]
-    root = str(tmp_path)
-    assert [f'{root}/sources/india-geodata/LGD_Districts.parquet', 'admin/districts/LGD_Districts.parquet'] in pairs
-    assert [f'{root}/data/extracts/districts/29/districts_ka.kml', 'extracts/districts/29/districts_ka.kml'] in pairs
-    text = (HERE / 'upload_r2.sh').read_text()
-    assert 'upload_baked.py' in text and 'remote_size' not in text
+def test_upload_baked_leaves_a_published_key_that_holds_the_same_bytes(tmp_path, monkeypatch, capsys):
+    # A legacy fixed key already serving these exact bytes needs no new key and no catalog patch.
+    baked = tmp_path / 'data' / 'baked' / 'reference'
+    baked.mkdir(parents=True)
+    (baked / 'india_boundary.geojson').write_bytes(b'{}')
+    ub, calls = _upload_baked_env(monkeypatch, tmp_path,
+                                  {'reference/india_boundary.geojson': pipeline.file_md5(baked / 'india_boundary.geojson')})
+    assert ub.main([]) == 0
+    assert calls == [] and 'unchanged' in capsys.readouterr().out
+
+
+def test_upload_r2_sh_is_retired():
+    # Its level_of() put 32 ward parquets under admin/misc/ and it overwrote published keys; nothing
+    # documented ran it any more (audit 2026-12-12). upload_baked.py is the one uploader of data/baked.
+    assert not (HERE / 'upload_r2.sh').exists()
     assert not (HERE / 'upload_r2_multipart.py').exists()  # r2_upload does multipart itself
+    assert '--pairs' not in (HERE / 'upload_baked.py').read_text()
 
 
 # ── one copy of the R2 constants and helpers (review items 16, 20) ───────────

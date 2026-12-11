@@ -64,9 +64,9 @@ Why it can't break anything:
     made (a pmtiles), stay on R2: a published URL never breaks
     (supporting-docs/spec-data-lifecycle.md rule 1; old tiles are pruned only
     by scripts/r2_prune.py, which keeps the current and previous versions).
-  - Rebuild-safe. A full `python3 scripts/build_catalog.py` PRESERVES baked
-    community entries via carry_forward_unbuilt() -- they are never silently
-    dropped. Pinned by test_build_catalog_community.py.
+  - Patch-only. catalog.json is patched in place, never rebuilt (the full
+    build_catalog.py rebuild is retired), so nothing regenerates or drops a
+    community entry.
   - Hand-off rule: never hand-edit a c_<id> entry; re-run the bake instead.
 
 Usage flags:
@@ -345,7 +345,7 @@ def bake(sub_id: str, scope: str, s3, work: Path, *, dry_run: bool) -> dict:
 
     catalog = json.loads(CATALOG.read_text())
     merge_community_entry(catalog, entry)
-    # The house writer (indent=2, ASCII escapes, as build_catalog.py writes):
+    # The house writer (indent=2, ASCII escapes, pipeline.write_json):
     # the patch is a clean single-entry diff, not a whole-file re-encode.
     write_json(CATALOG, catalog)
     print(f'✓ {sub_id}: baked → /view/{entry["id"]} · catalog patched')

@@ -283,9 +283,9 @@ def test_publish_uploads_resumably_under_the_lock_then_registers(tmp_path, monke
     monkeypatch.setattr(blw, 'patient_r2_client', lambda: 's3')
     seen, registered = [], []
 
-    def fake_upload(s3, local, key, state_dir):
+    def fake_upload(s3, local, key, state_dir, new_only):
         # md5 skip + multipart resume live in r2_upload_resumable (test_pipeline.py)
-        assert lock.is_dir() and state_dir == pipeline.UPLOAD_STATE
+        assert lock.is_dir() and state_dir == pipeline.UPLOAD_STATE and new_only  # never overwrites
         seen.append(key)
     monkeypatch.setattr(pipeline, 'r2_upload_resumable', fake_upload)
     monkeypatch.setattr(blw, 'register', lambda d, built: registered.append(d.id))

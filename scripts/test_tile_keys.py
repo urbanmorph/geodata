@@ -2,7 +2,7 @@
 
 rebake_tiles.py (<stem>.<md5[:8]>.pmtiles) and oneoff/rebake_locate_tiles.py
 (<stem>.z12.pmtiles, earlier) publish tiles under new keys (the old keys stay; only
-r2_prune.py prunes old tiles). build_catalog.py, ingest_ramseraph.py and the
+r2_prune.py prunes old tiles). build_catalog's carry-forward, ingest_ramseraph.py and the
 bakes' register steps template the tile URL from their own files, so without
 this rule a rerun would point a layer back at tiles without the rebake's
 fixes (and the ingest would re-upload the heavy upstream tiles).

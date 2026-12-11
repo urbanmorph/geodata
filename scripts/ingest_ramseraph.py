@@ -13,8 +13,11 @@ ready-to-use parquet and pmtiles in GitHub release assets. This script:
      centroid logic (web/functions/lib/parquet-query.ts FIX #3) works
      unchanged for these layers
   3. Counts features for the catalog card
-  4. Uploads both files to R2 (geodata-data bucket) under r2_prefix/
-  5. Appends to scripts/external-ingested.json (for future build_catalog.py runs)
+  4. Uploads every file to R2 (geodata-data bucket) under
+     r2_prefix/<name>.<md5[:8]>.<ext> (content-versioned, never overwriting:
+     R2 objects are served immutable); a layer in rebake_point_reads.PLAN is
+     first laid out for point reads
+  5. Records it in scripts/external-ingested.json
   6. Patches catalog.json in place (so the layer is live without a rebuild
      — per the patch-catalog-not-rebuild rule)
 
@@ -27,8 +30,8 @@ Run:
     python3 scripts/ingest_ramseraph.py sbm --no-upload     # build locally, touch nothing live
     python3 scripts/ingest_ramseraph.py --max-minutes 120   # stop cleanly between layers (default 300)
 
-Idempotent: skips each R2 upload whose stored md5 matches the local file
-(sizes alone miss a lat,lon swap); manifest and catalog merges are id-keyed.
+Idempotent: unchanged files keep their versioned key and skip the upload (md5);
+manifest and catalog merges are id-keyed.
 """
 from __future__ import annotations
 
@@ -43,7 +46,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pipeline  # noqa: E402
 import licence_watch  # noqa: E402
 import bake_location_check as location_check  # noqa: E402
-from tile_keys import is_rebaked, keep_all_rebaked  # noqa: E402
+from rebake_point_reads import laid_out  # noqa: E402
+from tile_keys import is_rebaked, keep_all_rebaked, versioned_key  # noqa: E402
 
 # Re-exported: other scripts import these names from here (use pipeline directly in new code).
 from pipeline import (  # noqa: E402,F401
@@ -693,6 +697,7 @@ def merge_layer_into_catalog(
     pmtiles_bytes: int | None,
     features: int,
     bakes_info: dict[str, dict] | None = None,
+    names: dict[str, str] | None = None,
 ) -> dict:
     """Merge a Dataset ingest result into a catalog dict in place. Returns
     the same dict (mutated) so callers can chain or test.
@@ -705,15 +710,20 @@ def merge_layer_into_catalog(
     `bakes_info` shape: {fmt: {'name': str, 'bytes': int}} for any
     whole-layer formats (geojson/kml/shapefile) freshly baked in this run.
     When absent, prev catalog's bake blocks are carried over.
+
+    `names`: {fmt: the content-versioned file name the parquet and pmtiles were
+    published under}; without one the upstream file name (older entries). Tiles
+    this run did not publish (pmtiles_bytes None) keep the previous block.
     """
+    names = names or {}
     parquet_block: dict = {
-        'url': f'{R2_PUBLIC}/{d.r2_prefix}/{Path(d.parquet_url).name}',
+        'url': f'{R2_PUBLIC}/{d.r2_prefix}/{names.get("parquet", Path(d.parquet_url).name)}',
         'upstream_url': d.parquet_url,
         'bytes': parquet_bytes,
     }
     pmtiles_block: dict | None = (
         {
-            'url': f'{R2_PUBLIC}/{d.r2_prefix}/{Path(d.pmtiles_url).name}',
+            'url': f'{R2_PUBLIC}/{d.r2_prefix}/{names.get("pmtiles", Path(d.pmtiles_url).name)}',
             'upstream_url': d.pmtiles_url,
             'bytes': pmtiles_bytes,
         }
@@ -753,6 +763,8 @@ def merge_layer_into_catalog(
     merged.update(ingest_owned)
     # Rebaked tiles and parquet (versioned keys) stay; see wants_upstream_pmtiles().
     keep_all_rebaked(merged, prev)
+    if pmtiles_block and pmtiles_bytes is None and (prev or {}).get('pmtiles'):
+        merged['pmtiles'] = prev['pmtiles']  # not published this run: never name a key it did not upload
     # Whole-layer bakes: prefer fresh bakes from this run; otherwise
     # carry forward whatever previous run (or bake_whole_layer.py) wrote.
     bakes_local = bakes_info or {}
@@ -784,7 +796,8 @@ def merge_layer_into_catalog(
     return catalog
 
 
-def patch_catalog(d: Dataset, parquet_bytes: int, pmtiles_bytes: int | None, features: int, bakes: dict[str, Path] | None = None) -> None:
+def patch_catalog(d: Dataset, parquet_bytes: int, pmtiles_bytes: int | None, features: int,
+                  bakes: dict[str, Path] | None = None, names: dict[str, str] | None = None) -> None:
     """Patch the git-tracked root catalog.json with the new layer (never
     rebuild it). web/public/catalog.json is a gitignored copy the web build
     overwrites, so it is not touched here.
@@ -792,22 +805,24 @@ def patch_catalog(d: Dataset, parquet_bytes: int, pmtiles_bytes: int | None, fea
     Idempotent on re-ingest: preserves any existing layer fields we don't
     explicitly set here (whole-layer bakes geojson/kml/shapefile from
     bake_whole_layer.py, prior fetched_at, etc.). Only fields directly
-    derivable from this ingest get overwritten.
+    derivable from this ingest get overwritten. `names`: {fmt: published
+    (content-versioned) file name}.
     """
+    names = names or {}
     # Resolve Path → {name, bytes} so the merge can stay pure / testable.
     bakes_info: dict[str, dict] = {
-        fmt: {'name': p.name, 'bytes': p.stat().st_size}
+        fmt: {'name': names.get(fmt, p.name), 'bytes': p.stat().st_size}
         for fmt, p in (bakes or {}).items()
     }
     f = ROOT / 'catalog.json'
     c = json.loads(f.read_text())
-    pipeline.write_json(f, merge_layer_into_catalog(c, d, parquet_bytes, pmtiles_bytes, features, bakes_info))
+    pipeline.write_json(f, merge_layer_into_catalog(c, d, parquet_bytes, pmtiles_bytes, features, bakes_info, names))
 
 
 def append_manifest(d: Dataset, parquet_bytes: int, pmtiles_bytes: int | None, features: int,
                     pmtiles_file: str | None = None, parquet_file: str | None = None) -> None:
-    """Append (or replace) an entry in scripts/external-ingested.json so
-    future build_catalog.py runs pick it up without manual editing.
+    """Append (or replace) an entry in scripts/external-ingested.json, the
+    ingest manifest (build_catalog's LAYERS and populate_source_check read it).
     `pmtiles_file` / `parquet_file`: the R2 name when it is not the upstream
     one (a versioned key)."""
     f = ROOT / 'scripts' / 'external-ingested.json'
@@ -872,15 +887,17 @@ def ingest(d: Dataset, upload: bool = True) -> None:
             features, cols = rebake_flatten_bbox(raw_parquet, part)
         print(f'  features: {features:,}; columns post-flatten: {cols}')
 
-    pq_bytes = flat_parquet.stat().st_size
-    files = {flat_parquet: Path(d.parquet_url).name}
+    parquet = laid_out(d.id, flat_parquet)  # a layer /nearby or /ground reads by point keeps its layout
+    pq_bytes = parquet.stat().st_size
+    # {format: (local file, the name it is published under before versioning)}
+    files = {'parquet': (parquet, Path(d.parquet_url).name)}
 
     pm_bytes: int | None = None
     if wants_upstream_pmtiles(d):
         raw_pmtiles = WORK / f'{d.id}.pmtiles'
         http_download(d.pmtiles_url, raw_pmtiles)
         pm_bytes = raw_pmtiles.stat().st_size
-        files[raw_pmtiles] = Path(d.pmtiles_url).name
+        files['pmtiles'] = (raw_pmtiles, Path(d.pmtiles_url).name)
     elif d.pmtiles_url:
         print('  pmtiles kept: the catalog already has tiles bharatlas rebaked (scripts/rebake_tiles.py)')
     else:
@@ -889,21 +906,23 @@ def ingest(d: Dataset, upload: bool = True) -> None:
     # Whole-layer geojson/kml/shapefile bakes (≤ WHOLE_LAYER_MAX_MB unless the
     # layer sets bake_all_formats), from the flat parquet.
     bakes = bake_whole_layer(d, flat_parquet)
-    files.update({path: path.name for path in bakes.values()})
+    files.update({fmt: (path, path.name) for fmt, path in bakes.items()})
 
     if not upload:
-        for local in files:
+        for local, _ in files.values():
             print(f'  built {local}  ({local.stat().st_size:,} bytes)')
         print(f'  ✓ {d.id}: {len(files)} files built locally; R2, manifest and catalog untouched')
         return
 
     pipeline.LICENCE_GATE(d.id)   # before anything goes live: the licence must read as reviewed
     s3 = r2_client()
-    for local, name in files.items():
-        r2_upload(s3, local, f'{d.r2_prefix}/{name}')
+    # R2 serves every object immutable: new bytes get a new key, an unchanged file keeps its key.
+    names = {fmt: versioned_key(name, file_md5(local)) for fmt, (local, name) in files.items()}
+    for fmt, (local, _) in files.items():
+        r2_upload(s3, local, f'{d.r2_prefix}/{names[fmt]}', new_only=True)
 
-    append_manifest(d, pq_bytes, pm_bytes, features)
-    patch_catalog(d, pq_bytes, pm_bytes, features, bakes)
+    append_manifest(d, pq_bytes, pm_bytes, features, pmtiles_file=names.get('pmtiles'), parquet_file=names['parquet'])
+    patch_catalog(d, pq_bytes, pm_bytes, features, bakes, names)
     print(f'  ✓ {d.id}: catalog + manifest patched ({len(bakes)} extra bakes)')
     if d.id in location_check.LAYERS:   # the published layer carries location_check: bake it again
         print(f'  next: python3 -u scripts/bake_location_check.py {d.id} fetch|bake|upload|register')

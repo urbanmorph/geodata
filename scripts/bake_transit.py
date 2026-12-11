@@ -1350,7 +1350,7 @@ def catalog_entry(lid: str, built: dict, uploaded: dict, fetched_at: str) -> dic
 def manifest_entry(lid: str, built: dict, uploaded: dict, tiles: dict | None = None) -> dict:
     """The external-ingested.json row. `tiles` is the catalog's pmtiles block
     (rebake_tiles.py adds it after register); build_catalog.py reads
-    pmtiles_file from every row, so it is None until then."""
+    pmtiles_file from every row on import, so it is None until then."""
     meta = LAYERS[lid]
     tiles_file = tiles['url'].rsplit('/', 1)[1] if tiles else None
     return {'id': lid, 'name': meta['label'], 'level': lid, 'category': 'transport', 'source': meta['source'],

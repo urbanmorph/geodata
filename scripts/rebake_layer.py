@@ -10,6 +10,8 @@ runs out of Worker CPU (Cloudflare 1102). Per layer:
   4. verify: same rows, the original columns with the same names and types in
      the same order plus the 4 bbox columns, and the same values (an
      order-free hash over every original column, geometry as WKB)
+     then, for a layer in rebake_point_reads.PLAN, its point-read layout
+     (rebake_point_reads.laid_out: same rows, order and values, checked)
   5. upload to <stem>.<md5[:8]>.parquet next to the old key (R2 objects are
      served immutable, so a key is never rewritten), md5-skipped, holding the
      shared upload lock only while uploading
@@ -18,8 +20,8 @@ runs out of Worker CPU (Cloudflare 1102). Per layer:
 
 The source data is never changed: no column is dropped, renamed or cleaned.
 A GeoParquet `bbox` struct stays; the flat columns are copied from it.
-build_catalog.py and ingest_ramseraph.py keep the versioned key on a rebuild
-(scripts/tile_keys.py). The old keys stay on R2: a published URL never
+ingest_ramseraph.py keeps the versioned key on a re-ingest while the data is
+unchanged (scripts/tile_keys.py). The old keys stay on R2: a published URL never
 breaks, and parquet is never pruned (r2_prune.py prunes old tiles only).
 
 Run (R2 creds in the env: CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY):
@@ -143,7 +145,7 @@ def verify(src: Path, dst: Path) -> dict:
 
 def patch_catalog(lid: str, key: str, nbytes: int, catalog: Path = CATALOG, manifest: Path = MANIFEST) -> None:
     """Point the layer's parquet block at `key` (url + bytes; the rest stays),
-    and the ingest manifest row too: build_catalog.py templates the URL from it."""
+    and the ingest manifest row too (populate_source_check.py reads it)."""
     c = json.loads(catalog.read_text())
     layer = find_layer(c, lid)
     layer['parquet'] = {**layer['parquet'], 'url': f'{R2_PUBLIC}/{key}', 'bytes': nbytes}
@@ -177,6 +179,8 @@ def rebake(layer: dict, deadline: Deadline, upload: bool = True) -> dict | None:
     dst = cached(work / f'{lid}.bbox.parquet',
                  lambda part: rebake_flatten_bbox(src, part, make_con(), keep_struct=True))
     checks = verify(src, dst)
+    from rebake_point_reads import laid_out  # imports this module: not at the top
+    dst = laid_out(lid, dst)  # a layer /nearby reads by point keeps its planned layout (rebake_point_reads.PLAN)
     key = versioned_key(r2_key_from_url(url), file_md5(dst))
     out = {'old_key': r2_key_from_url(url), 'new_key': key, 'old_bytes': src.stat().st_size,
            'new_bytes': dst.stat().st_size, **checks}

@@ -1,18 +1,24 @@
 """
-Upload data/baked/* to R2 via the S3-compatible API (pipeline.r2_upload).
+Upload data/baked/* (and sources/india-geodata/ files the catalog names) to R2
+via the S3-compatible API (pipeline.r2_upload).
 
-Idempotent: skips each object whose md5 matches the local file (sizes alone
-miss a lat,lon swap). pipeline.r2_upload also sets Content-Type and
-Content-Disposition (attachment, so cross-origin links to the bucket (data.bharatlas.com, pub-*.r2.dev)
-download; pmtiles stays inline) and uploads large files in parts.
+R2 serves every object `immutable`, so a published key never gets new bytes
+(audit 2026-12-12 B2). Each file goes to its content-versioned key,
+<prefix>/<name>.<md5[:8]>.<ext> (tile_keys.versioned_key), with new_only; a
+file whose plain key already holds the same bytes (md5) is left as it is. Each
+new key is printed as "<plain key> -> <versioned key>": patch catalog.json in
+place to point at it (never rebuild the catalog). Files over their download
+limit (<name>.over-limit) and half-written ones (.part.) never go up.
+
+Idempotent: an unchanged file keeps its key and is skipped (md5). pipeline.r2_upload
+also sets Content-Type and Content-Disposition (attachment, so cross-origin links
+to the bucket download; pmtiles stays inline) and uploads large files in parts.
 
 Env required:
   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY  (S3-compat creds)
   CLOUDFLARE_ACCOUNT_ID                   (endpoint host prefix)
 
-    python3 scripts/upload_baked.py            # data/baked + catalog-mapped sources
-    ... | python3 scripts/upload_baked.py --pairs
-        # "<local path><TAB><key>" lines on stdin (what scripts/upload_r2.sh sends)
+    python3 scripts/upload_baked.py
 """
 
 from __future__ import annotations
@@ -24,7 +30,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from pipeline import R2_PUBLIC as _R2_BASE  # noqa: E402
-from pipeline import r2_client, r2_upload  # noqa: E402
+from pipeline import _remote_md5, file_md5, r2_client, r2_upload  # noqa: E402
+from tile_keys import versioned_key  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BAKED = ROOT / "data" / "baked"
@@ -36,10 +43,8 @@ def collect_local_files() -> list[tuple[Path, str, int]]:
     Two trees:
       data/baked/<r2_prefix>/<file>  →  <r2_prefix>/<file>      (mirror)
       sources/india-geodata/<file>   →  R2 key derived from catalog.json's
-                                        per-layer URL fields. Mapping lives
-                                        in catalog.json so build_catalog.py
-                                        is the single source of truth (no
-                                        duplicate filename→prefix table).
+                                        per-layer URL fields (no duplicate
+                                        filename→prefix table).
     """
     import json
     out: list[tuple[Path, str, int]] = []
@@ -47,7 +52,8 @@ def collect_local_files() -> list[tuple[Path, str, int]]:
     # Tree 1: baked whole-layer downloads.
     if BAKED.exists():
         for f in sorted(BAKED.rglob("*")):
-            if f.is_file() and ".part." not in f.name:  # skip unfinished bakes
+            # skip unfinished bakes and files held back over their download limit (bake_whole_layer)
+            if f.is_file() and ".part." not in f.name and not f.name.endswith(".over-limit"):
                 rel = f.relative_to(BAKED).as_posix()
                 out.append((f, rel, f.stat().st_size))
 
@@ -77,15 +83,15 @@ def collect_local_files() -> list[tuple[Path, str, int]]:
     return out
 
 
-def pairs_from_lines(lines) -> list[tuple[Path, str, int]]:
-    """(path, key, size) from "<local path><TAB><key>" lines; blank lines skipped."""
-    out = []
-    for line in lines:
-        line = line.rstrip("\n")
-        if line:
-            local, key = line.split("\t", 1)
-            out.append((Path(local), key, Path(local).stat().st_size))
-    return out
+def publish(s3, path: Path, key: str) -> str:
+    """The key `path` is served under: `key` when it already holds these bytes,
+    else its content-versioned key, uploaded new_only (never overwriting)."""
+    md5 = file_md5(path)
+    if _remote_md5(s3, key) == md5:
+        return key
+    vkey = versioned_key(key, md5)
+    r2_upload(s3, path, vkey, new_only=True)
+    return vkey
 
 
 def main(argv: list[str]) -> int:
@@ -93,7 +99,7 @@ def main(argv: list[str]) -> int:
         print("ERROR: need R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, CLOUDFLARE_ACCOUNT_ID in env")
         return 2
 
-    locals_ = pairs_from_lines(sys.stdin) if "--pairs" in argv else collect_local_files()
+    locals_ = collect_local_files()
     if not locals_:
         print("nothing to upload")
         return 0
@@ -103,7 +109,8 @@ def main(argv: list[str]) -> int:
     for i, (path, key, size) in enumerate(locals_, 1):
         print(f"[{i}/{len(locals_)}] {key} ({size:,} bytes)", flush=True)
         try:
-            r2_upload(s3, path, key)
+            served = publish(s3, path, key)
+            print(f"  {key} -> {served}" if served != key else f"  {key} unchanged", flush=True)
         except Exception as e:  # noqa: BLE001  (report every failure, keep going)
             failed.append((key, str(e)))
             print(f"  FAIL {key}: {e}", flush=True)
