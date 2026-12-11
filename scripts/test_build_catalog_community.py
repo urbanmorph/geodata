@@ -1,5 +1,6 @@
-"""Lock the airtight guarantee: a full `build_catalog.py` rebuild must NOT
-drop community layers.
+"""build_catalog.py: the full rebuild is retired (catalog.json is patched in
+place); its carry-forward helpers, which kept community layers alive across a
+rebuild, stay pinned here.
 
 Community submissions are baked straight into catalog.json by
 bake_community.py (id `c_<id>`, provenance:'community'); build_catalog.py
@@ -42,24 +43,6 @@ def test_carry_forward_does_not_clobber_rebuilt_layers() -> None:
     assert [l['rows'] for l in out if l['id'] == 'lgd_states'] == [36]
 
 
-def test_an_unreadable_previous_catalog_stops_the_build(tmp_path, monkeypatch):
-    """A half-written or conflicted catalog.json must not read as "no previous
-    catalog": carry-forward would then drop every community and bake-script
-    layer, and the download counts."""
-    import pytest
-    import build_catalog
-    (tmp_path / 'catalog.json').write_text('{"layers": [<<<<<<< HEAD')
-    monkeypatch.setattr(build_catalog, 'ROOT', tmp_path)
-    with pytest.raises(SystemExit, match='catalog.json'):
-        build_catalog._load_prev_catalog()
-
-
-def test_no_previous_catalog_is_an_empty_one(tmp_path, monkeypatch):
-    import build_catalog
-    monkeypatch.setattr(build_catalog, 'ROOT', tmp_path)
-    assert build_catalog._load_prev_catalog() == {}
-
-
 def test_a_geoboundaries_layer_refreshed_after_the_build_keeps_its_refresh() -> None:
     # refresh_geoboundaries.py publishes versioned files from geoBoundaries' current build; a rebuild from the
     # pinned commit in sources/geoboundaries must not put the old files back
@@ -70,3 +53,24 @@ def test_a_geoboundaries_layer_refreshed_after_the_build_keeps_its_refresh() -> 
     assert build_catalog.unless_refreshed(built, refreshed) == refreshed
     assert build_catalog.unless_refreshed(built, {**refreshed, 'geojson': built['geojson']}) == built
     assert build_catalog.unless_refreshed(built, None) == built
+
+
+def test_the_full_rebuild_is_retired(tmp_path) -> None:
+    """build() crashed (KeyError on 30 manifest sources missing from ATTR) and, fixed, would
+    drop 27 attribution and 4 level entries: catalog.json is patched in place, never rebuilt
+    (audit 2026-12-12 DC1). Running the script refuses and changes nothing; the constants and
+    helpers other scripts import stay."""
+    import hashlib
+    import subprocess
+    import build_catalog
+    assert not hasattr(build_catalog, 'build')
+    for name in ('ATTR', 'LEVELS', 'LAYERS', 'YASHVEER_HOSTED', 'CATEGORIES', 'R2', 'carry_forward_unbuilt',
+                 'carry_forward_from_prev', 'provenance_for'):
+        assert hasattr(build_catalog, name), name
+    catalog = ROOT / 'catalog.json'
+    before = hashlib.md5(catalog.read_bytes()).hexdigest()
+    r = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'build_catalog.py')], capture_output=True, text=True,
+                       cwd=tmp_path, timeout=60)
+    assert r.returncode == 2
+    assert 'patch catalog.json in place' in r.stderr
+    assert hashlib.md5(catalog.read_bytes()).hexdigest() == before

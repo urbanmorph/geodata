@@ -234,3 +234,30 @@ def test_main_rebakes_struct_layers_too(monkeypatch) -> None:
     monkeypatch.setattr(rebake_layer, 'find_layer', lambda cat, lid: {'id': lid})
     assert rebake_layer.main(['x', '--missing', '--no-upload']) == 0
     assert seen == ['a', 'e']
+
+
+def test_rebake_lays_a_planned_layer_out_for_point_reads(tmp_path: Path, con, monkeypatch) -> None:
+    """nic_health's re-ingest goes through this rebake; it must publish the layout
+    rebake_point_reads plans for it, not DuckDB's row groups (audit 2026-12-12 B1)."""
+    import shutil
+    import rebake_layer
+    import rebake_point_reads as rpr
+    from test_rebake_point_reads import assert_point_read_layout
+    small = rpr.Layout(rows_per_group=2, page_bytes=64)
+    monkeypatch.setitem(rpr.PLAN, 'nic_health', small)
+    src = tmp_path / 'a.parquet'
+    _write(con, src, ROWS)
+    monkeypatch.setattr(rebake_layer, 'WORK', tmp_path / 'work')
+    monkeypatch.setattr(rebake_layer, 'bbox_kind', lambda url: None)  # a refreshed source: no bbox yet
+
+    def copy(url: str, dest: Path) -> None:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(src, dest)
+    monkeypatch.setattr(rebake_layer, 'download', copy)
+    layer = {'id': 'nic_health', 'parquet': {'url': f'{R2}/healthcare/facilities/INDIA_HEALTH_FACILITIES_NIC.parquet'}}
+    out = rebake_layer.rebake(layer, rebake_layer.Deadline(10), upload=False)
+    laid = tmp_path / 'work' / 'nic_health' / 'nic_health.bbox.point_reads.parquet'
+    assert_point_read_layout(laid, small)
+    from pipeline import file_md5
+    assert out['new_key'] == f'healthcare/facilities/INDIA_HEALTH_FACILITIES_NIC.{file_md5(laid)[:8]}.parquet'
+    assert out['new_bytes'] == laid.stat().st_size and out['rows'] == 4

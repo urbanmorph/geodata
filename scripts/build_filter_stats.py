@@ -13,7 +13,7 @@ Only LOCAL parquet files are baked here. Layers whose parquet only
 lives on R2 (e.g. external opencity ingests) fall back to the browser's
 live `describeParquet` path (commit 4).
 
-Called from scripts/build_catalog.py; can be run standalone:
+Run standalone (the build_catalog.py rebuild that called it is retired):
     python3 scripts/build_filter_stats.py
 """
 from __future__ import annotations

@@ -473,7 +473,7 @@ def patch_catalog(lid: str, key: str, nbytes: int, narrowed: bool, catalog: Path
     c['layers'] = [patched_layer(layer, key, nbytes, narrowed) if layer['id'] == lid else layer
                    for layer in c['layers']]
     write_json(catalog, c)
-    # build_catalog.py rebuilds ingested layers from this manifest: keep it in step.
+    # The ingest manifest names each layer's files: keep it in step.
     rows = json.loads(manifest.read_text())
     for r in rows:
         if r.get('id') == lid and key.startswith(f"{r.get('r2_prefix')}/"):
