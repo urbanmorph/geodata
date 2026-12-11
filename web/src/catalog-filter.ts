@@ -24,6 +24,7 @@
 // the home page lands on N matches on /layers.
 
 import { memoRetry } from './memo-retry';
+import { searchMatches } from '../../shared/search.mjs';
 
 /** One /layers row in /layer-index.json (prerender's layerIndex): its id, the
  *  primary and body haystacks, then what the popover shows (title, sub line,
@@ -57,13 +58,6 @@ export type FilterResult = {
 export const matchLine = (n: number, query: string): string =>
   `${n} layer${n === 1 ? ' matches' : 's match'} "${query}"`;
 
-function matchTokens(cards: CardLike[], tokens: string[]): boolean[] {
-  if (!tokens.length) return cards.map(() => true);
-  const matchAll = (hay: string) => tokens.every((t) => hay.includes(t));
-  const primary = cards.map((c) => matchAll(c.primary));
-  return primary.some(Boolean) ? primary : cards.map((c) => matchAll(c.body));
-}
-
 /** Layers in the matching rows, per group (a /layers theme); a group with no
  *  match is absent. */
 export function layersPerGroup<K>(cards: CardLike[], matches: boolean[], groupOf: (i: number) => K): Map<K, number> {
@@ -75,13 +69,8 @@ export function layersPerGroup<K>(cards: CardLike[], matches: boolean[], groupOf
 }
 
 export function filterCards(cards: CardLike[], query: string): FilterResult {
-  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-
-  let matches = matchTokens(cards, tokens);
-  // "ward 9 ahmedabad": no card holds "9". Retry without bare numbers so the
-  // Ahmedabad ward map still shows (the home search's answer card names ward 9).
-  const words = tokens.filter((t) => !/^\d+$/.test(t));
-  if (!matches.some(Boolean) && words.length && words.length < tokens.length) matches = matchTokens(cards, words);
+  // Title tier, then body, then without bare numbers: shared/search.mjs, as the API decides it.
+  const matches = searchMatches(cards, query);
 
   return {
     matches,

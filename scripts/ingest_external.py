@@ -253,7 +253,7 @@ DATASETS: list[Dataset] = [
         src=str(HOME / 'GitHub/notf/supporting documents/pune/pune-wards.kml'),
         category='city-wards',
         level='wards_pune',
-        description='Pune Municipal Corporation — 58 administrative wards.',
+        description="Pune Municipal Corporation: 58 election wards (prabhags), each named for its localities, from PMC's final ward maps. The 15 ward offices are a separate layer, Pune (PMC) Administrative Wards (2025).",
         source_org='Pune Municipal Corporation',
         source_url='https://data.opencity.in/dataset/pune-wards-info',
         license='CC0-1.0',
@@ -281,11 +281,11 @@ DATASETS: list[Dataset] = [
     # ──────── Jaipur ────────
     Dataset(
         id='wards_jaipur',
-        name='Jaipur (JMC) Wards',
+        name='Jaipur (Greater Jaipur) Wards',
         src=str(HOME / 'GitHub/notf/supporting documents/jaipur/jaipur-wards.kml'),
         category='city-wards',
         level='wards_jaipur',
-        description='Jaipur Municipal Corporation — 150 ward boundaries.',
+        description="Greater Jaipur Municipal Corporation: 150 ward boundaries. Jaipur was split into Greater Jaipur and Heritage Jaipur in 2020; Heritage Jaipur's 100 wards are not in this layer.",
         source_org='Jaipur Municipal Corporation',
         source_url='https://data.opencity.in/dataset/jaipur-municipal-corporation-wards-map',
         license='CC0-1.0',
@@ -329,12 +329,12 @@ DATASETS: list[Dataset] = [
     # ──────── Bhubaneshwar ────────
     Dataset(
         id='wards_bhubaneshwar',
-        name='Bhubaneshwar (BMC) Wards',
+        name='Bhubaneswar (BMC) Wards',
         src=str(HOME / 'GitHub/notf/supporting documents/bhubaneshwar/bhubaneshwar-wards.kml'),
         category='city-wards',
         level='wards_bhubaneshwar',
-        description="Bhubaneshwar Municipal Corporation ward boundaries — 67 wards covering Odisha's capital city. Sourced from Oorvani Foundation's OpenCity data portal. OpenCity lists it as CC BY-SA without a version; labelled CC-BY-SA-4.0.",
-        source_org='Bhubaneshwar Municipal Corporation',
+        description="Bhubaneswar Municipal Corporation ward boundaries — 67 wards covering Odisha's capital city. Sourced from Oorvani Foundation's OpenCity data portal. OpenCity lists it as CC BY-SA without a version; labelled CC-BY-SA-4.0.",
+        source_org='Bhubaneswar Municipal Corporation',
         source_url='https://data.opencity.in/dataset/bhubaneswar-administrative-boundaries',
         license='CC-BY-SA-4.0',
         unit='wards',

@@ -88,6 +88,8 @@
         border: 1.5px solid color-mix(in srgb, var(--accent-fill) 55%, var(--bg));
       }
       .ward-answer[hidden] { display: none; }
+      /* A ward answer is the answer: no "Request this layer" under it for a map we have. */
+      .ward-answer:not([hidden]) + .search-pop__results .search-pop__none { display: none; }
       .ward-answer__title { grid-column: 1 / 3; margin: 0; font-size: var(--fs-xl); font-weight: 600; letter-spacing: -.02em; color: var(--fg); }
       .ward-answer__title strong { font-weight: 760; }
       .ward-answer__meta { grid-column: 1 / 3; margin: 0; font-size: var(--fs-base); color: var(--muted); }

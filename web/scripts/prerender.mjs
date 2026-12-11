@@ -32,7 +32,7 @@ import { trailOf } from '../../shared/breadcrumbs.mjs';
 import { fetchUsageTotals, usageBlockHtml, homeUsageSuffix } from './usage-totals.mjs';
 import { docsStats, layerTotal } from './docs-stats.mjs';
 import { renderCommunityActions, channelOf, CHANNEL_LABEL } from './community-card.mjs';
-import { expandAliases, buildBodyHaystack } from '../src/search-aliases.mjs';
+import { expandAliases, buildBodyHaystack, buildPrimaryHaystack } from '../src/search-aliases.mjs';
 import { publicCatalogJson } from './public-catalog.mjs';
 import { availableDownloads } from '../src/format-hints.ts';
 import { buildWardNames } from '../src/ward-names.ts';
@@ -238,7 +238,11 @@ function renderRow(level, layersForLevel, opts = {}) {
   // first, then fall back to body. Without the split, "villages" surfaced
   // Districts / Sub-districts / Blocks whose descriptions explain how they
   // join to villages. See src/catalog-filter.ts for the matcher.
-  const primaryHaystack = expandAliases([meta.label, level].join(' ')).toLowerCase();
+  // Tags say what a layer is, so they sit with the title: "earthquake" finds the
+  // seismic zones as well as the epicentres, though only one says it in its title.
+  // The row's other layers lend their tags, so each is found through it.
+  const primaryHaystack = buildPrimaryHaystack({ label: meta.label, level, tags: primary.tags,
+    moreTags: layersForLevel.filter((l) => l !== primary).map((l) => l.tags) });
   const bodyHaystack = buildBodyHaystack({
     description: meta.description,
     attributionName: primary.attribution?.primary?.name || '',

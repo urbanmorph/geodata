@@ -97,6 +97,13 @@ jobs:
           FORGOT_ROWS=$(echo "$FORGOT" | jq -r '.result[0].meta.changes // 0')
           echo "Deleted $FORGOT_ROWS request email(s) older than 12 months"
 
+          # 5. Privacy: search terms (site search, list_layers q) are kept 90 days, as
+          #    /privacy says (web/functions/lib/search-terms.ts SEARCH_TERMS_RETENTION_SQL;
+          #    search-terms.test.ts checks this line). No table yet = an error answer, ignored.
+          FORGOT=$(d1_query '{"sql":"DELETE FROM search_terms WHERE day < date('\''now'\'', '\''-90 days'\'')"}')
+          FORGOT_ROWS=$(echo "$FORGOT" | jq -r '.result[0].meta.changes // 0')
+          echo "Deleted $FORGOT_ROWS search term row(s) older than 90 days"
+
   test-and-deploy:
     needs: [check-community-queue]
     # Run when:

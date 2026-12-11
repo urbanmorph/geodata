@@ -5,12 +5,16 @@
 // "show all N" opens a long section; ?q= pre-fills the box.
 import { noMatchOffers } from '../../shared/requested-by.mjs';
 import { fetchLayerIndex, filterCards, layersPerGroup, matchLine, type CardLike } from './catalog-filter';
+import { noteSearch } from './search-log';
 import { escapeHtml } from './util';
 import { refreshLiveCounts } from './live-counts';
 import { focusOnSlash } from './search-pop';
 import { markLargeViews } from './large-load';
 import { wireLazyDownloads } from './layer-downloads';
 import { markScrollEnd } from './scroll-end';
+
+// The ?q= this page opened with: the home page's search, counted there.
+const arrivedQuery = new URLSearchParams(location.search).get('q')?.trim() ?? '';
 
 refreshLiveCounts();
 markLargeViews(document);
@@ -116,6 +120,7 @@ if (input && grid) {
     // here the filter owns that state, so clearing it collapses them again.
     document.documentElement.classList.remove('has-query');
     const result = query && cards ? filterCards(cards, query) : null;
+    if (result && query !== arrivedQuery) noteSearch(query, result.totalLayers);
     const matches = result ? result.matches : cardEls.map(() => true);
     cardEls.forEach((el, i) => el.classList.toggle('hidden', !matches[i]));
     // Layers per section: a row counts its layers (a level's alternates too).

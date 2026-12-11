@@ -40,9 +40,10 @@ export function matchSummaryHtml(n: number, query: string): string {
 /** Options for the listbox, and a link to the full filtered list when there are more. */
 export function hitsHtml(hits: Hit[], total: { rows: number; layers: number }, query: string): string {
   if (!hits.length) {
-    return `<p class="search-pop__head">No layer matches "${esc(query)}"</p>` + noMatchOffers(query)
+    // Wrapped so the page hides it while a ward answer ("Hussainabad is ward 59 in Lucknow") answers the search.
+    return `<div class="search-pop__none"><p class="search-pop__head">No layer matches "${esc(query)}"</p>` + noMatchOffers(query)
       .map((o) => `<a class="search-pop__all" href="${esc(o.href)}">${esc(o.label)}<small class="search-pop__hint">${esc(o.hint)}</small></a>`)
-      .join('');
+      .join('') + '</div>';
   }
   const items = hits
     .map((h, i) =>

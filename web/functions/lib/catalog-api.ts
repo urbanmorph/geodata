@@ -6,6 +6,8 @@ import { layerIsNonCommercial, NC_NOTICE } from '../../../shared/licences.mjs';
 import { realmOf } from '../../../shared/realms.mjs';
 import { usesServerFilter } from '../../../shared/large-load.mjs';
 import { requestedBy, supportedBy } from '../../../shared/requested-by.mjs';
+import { LEVEL_META } from '../../../shared/level-meta.mjs';
+import { buildPrimaryHaystack, expandAliases, searchMatches } from '../../../shared/search.mjs';
 export interface CatalogLayer {
   id: string;
   level: string;
@@ -172,20 +174,58 @@ function requestedFields(layer: CatalogLayer): Pick<ApiLayer, 'requested_by' | '
     ...(s.length ? { supported_by: s.map((x) => ({ name: x.name, ...(x.url ? { url: x.url } : {}), until: x.until })) } : {}) };
 }
 
-export function filterLayers(layers: CatalogLayer[], filter: LayerFilter): CatalogLayer[] {
-  return layers.filter((l) => {
+type LevelMeta = Record<string, { label?: string; description?: string }>;
+const BUILTIN = LEVEL_META as LevelMeta;
+
+/** The layers that pass every filter. q matches as the site search does
+ *  (shared/search.mjs searchMatches): word by word, filler words dropped, on
+ *  what a layer is (title, level, id, tags) when any layer matches there, else
+ *  on what it says (description, source, notes, category), else again without
+ *  bare numbers. */
+export function filterLayers(layers: CatalogLayer[], filter: LayerFilter, levelMeta: LevelMeta = {}): CatalogLayer[] {
+  const kept = layers.filter((l) => {
     if (filter.category && l.category !== filter.category) return false;
     if (filter.realm && realmOf(l) !== filter.realm) return false;
     if (filter.level && l.level !== filter.level) return false;
     if (filter.source && l.source !== filter.source) return false;
-    if (filter.q) {
-      const q = filter.q.toLowerCase();
-      const tags = (l.tags || []).join(' ');
-      const hay = `${l.id} ${l.source} ${l.notes || ''} ${l.category} ${l.level} ${tags}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
     return true;
   });
+  if (!filter.q) return kept;
+  const matches = searchMatches(kept.map((l) => haystacksOf(l, levelMeta)), filter.q);
+  return kept.filter((_, i) => matches[i]);
+}
+
+// A layer's two haystacks, built once per catalog (its layer objects and level_meta live as
+// long as the isolate's cached catalog), keyed by both so another level_meta never reuses them.
+const HAYSTACKS = new WeakMap<LevelMeta, WeakMap<CatalogLayer, { primary: string; body: string }>>();
+function haystacksOf(l: CatalogLayer, levelMeta: LevelMeta): { primary: string; body: string } {
+  let byLayer = HAYSTACKS.get(levelMeta);
+  if (!byLayer) HAYSTACKS.set(levelMeta, (byLayer = new WeakMap()));
+  let h = byLayer.get(l);
+  if (!h) {
+    const meta = BUILTIN[l.level] ?? levelMeta[l.level] ?? {};
+    const primary = buildPrimaryHaystack({ label: meta.label, level: l.level, tags: [l.id, ...(l.tags || [])] });
+    h = { primary, body: expandAliases(`${primary} ${meta.description || ''} ${l.source} ${l.notes || ''} ${l.category}`).toLowerCase() };
+    byLayer.set(l, h);
+  }
+  return h;
+}
+
+// "which ward am i in", "my ward", "which district is this": a search for the unit at a place,
+// which list_layers can't answer (it finds layers, not places) and locate can.
+const PLACE_UNIT = '(ward|district|constituency|panchayat|tehsil|taluk|block|village|pincode)';
+const PLACE_LOOKUP = new RegExp(`\\bwards?\\b.*\\b(my|number|no|am i)\\b|\\b(my|which|what)\\b.*\\b${PLACE_UNIT}s?\\b|\\b${PLACE_UNIT}s?\\b.*\\b(am i|is this|my)\\b`, 'i');
+
+/** For a search that asks which unit a place is in, the call that answers it: locate with the place's
+ *  lat/lng (the MCP's locate tool); null for any other search. */
+export function placeLookupHint(q: string, origin: string): { url: string; note: string } | null {
+  if (!PLACE_LOOKUP.test(q.replace(/[\u2018\u2019]/g, "'"))) return null;
+  return {
+    url: `${origin}/api/v1/locate?lat={lat}&lng={lng}`,
+    note: 'This looks like a search for the ward, district or constituency at a place. The layers below hold them; '
+      + 'to name the one at a point, call locate with its lat/lng (the MCP tool locate): it returns every boundary there, '
+      + 'and the city ward for the 30+ cities with ward maps.',
+  };
 }
 
 export function paginateResults<T>(items: T[], opts: PaginationOpts): PaginatedResult<T> {

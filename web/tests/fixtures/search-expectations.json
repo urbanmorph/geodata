@@ -1,0 +1,3095 @@
+[
+{
+"q": "5th schedule",
+"layer": "scheduled_areas_fifth"
+},
+{
+"q": "6th schedule",
+"layer": "scheduled_areas_sixth"
+},
+{
+"q": "aai",
+"layer": "airports"
+},
+{
+"q": "abandoned mines",
+"layer": "osm_mines_caves"
+},
+{
+"q": "admin boundaries",
+"layer": "lgd_states"
+},
+{
+"q": "administrative boundaries",
+"layer": "lgd_states"
+},
+{
+"q": "adp",
+"layer": "aspirational_districts"
+},
+{
+"q": "aerodrome",
+"layer": "airports"
+},
+{
+"q": "agra wards",
+"layer": "sbm_wards"
+},
+{
+"q": "agricultural land",
+"layer": "corestack_lulc_blocks"
+},
+{
+"q": "agroclimatic",
+"layer": "agro_climatic_zones"
+},
+{
+"q": "agroecological",
+"layer": "agro_ecological_zones"
+},
+{
+"q": "ahmedabad corporator",
+"layer": "wards_ahmedabad"
+},
+{
+"q": "ahmedabad ward number",
+"layer": "wards_ahmedabad"
+},
+{
+"q": "airports authority of india",
+"layer": "airports"
+},
+{
+"q": "airstrip",
+"layer": "airports"
+},
+{
+"q": "amdavad wards",
+"layer": "wards_ahmedabad"
+},
+{
+"q": "anchal",
+"layer": "lgd_subdistricts"
+},
+{
+"q": "andaman crz",
+"layer": "cadastrals_andaman_coastal"
+},
+{
+"q": "approved layout bangalore",
+"layer": "bda_layouts"
+},
+{
+"q": "aquifer",
+"layer": "glhymps_permeability"
+},
+{
+"q": "archaeological sites",
+"layer": "asi_monuments"
+},
+{
+"q": "aspirational district programme",
+"layer": "aspirational_districts"
+},
+{
+"q": "assam wards",
+"layer": "wards_guwahati"
+},
+{
+"q": "assembly seats",
+"layer": "lgd_assembly"
+},
+{
+"q": "ayurveda hospital",
+"layer": "nhp_hospitals"
+},
+{
+"q": "ayush",
+"layer": "nhp_hospitals"
+},
+{
+"q": "backward districts",
+"layer": "aspirational_districts"
+},
+{
+"q": "bangalore bus stops",
+"layer": "bus_stops"
+},
+{
+"q": "bangalore corporation",
+"layer": "corporation_bengaluru"
+},
+{
+"q": "bangalore corporator",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "bangalore development authority",
+"layer": "bda_jurisdiction"
+},
+{
+"q": "bangalore layouts",
+"layer": "bda_layouts"
+},
+{
+"q": "bangalore planning area",
+"layer": "bda_jurisdiction"
+},
+{
+"q": "bangalore ward map",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "bangalore ward number",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "bangalore wards",
+"layer": "wards_bengaluru_bbmp_2022"
+},
+{
+"q": "bangalore wards",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "bangalore wards 2022",
+"layer": "wards_bengaluru_bbmp_2022"
+},
+{
+"q": "bangalore zone map",
+"layer": "zones_bengaluru_gba",
+"api": false
+},
+{
+"q": "bangalore zones",
+"layer": "zones_bengaluru_gba"
+},
+{
+"q": "bank",
+"layer": "overture_places_india"
+},
+{
+"q": "baroda municipal corporation",
+"layer": "wards_vadodara"
+},
+{
+"q": "baroda wards",
+"layer": "wards_vadodara"
+},
+{
+"q": "basalt",
+"layer": "district_geology"
+},
+{
+"q": "bay of bengal cyclone",
+"layer": "ndem_cyclone_tracks"
+},
+{
+"q": "bbmp ward map",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "bbmp wards",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "bbmp zones",
+"layer": "zones_bengaluru_gba"
+},
+{
+"q": "bda boundary",
+"layer": "bda_jurisdiction"
+},
+{
+"q": "bda jurisdiction map",
+"layer": "bda_jurisdiction",
+"api": false
+},
+{
+"q": "bda limits",
+"layer": "bda_jurisdiction"
+},
+{
+"q": "bdo",
+"layer": "lgd_blocks"
+},
+{
+"q": "beat guard",
+"layer": "fsi_beats"
+},
+{
+"q": "beel",
+"layer": "bp_wetlands"
+},
+{
+"q": "bengaluru city corporation",
+"layer": "corporation_bengaluru"
+},
+{
+"q": "bengaluru ward number",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "bengaluru west corporation",
+"layer": "corporation_bengaluru"
+},
+{
+"q": "bezawada wards",
+"layer": "wards_vijayawada"
+},
+{
+"q": "bharat map",
+"layer": "india_boundary"
+},
+{
+"q": "bhopal nagar nigam",
+"layer": "wards_bhopal"
+},
+{
+"q": "bhopal ward number",
+"layer": "wards_bhopal"
+},
+{
+"q": "bhubaneswar municipal corporation",
+"layer": "wards_bhubaneshwar"
+},
+{
+"q": "bhubaneswar ward map",
+"layer": "wards_bhubaneshwar"
+},
+{
+"q": "bhubaneswar ward number",
+"layer": "wards_bhubaneshwar"
+},
+{
+"q": "bhubaneswar wards",
+"layer": "wards_bhubaneshwar"
+},
+{
+"q": "bhukamp",
+"layer": "ngdr_earthquakes"
+},
+{
+"q": "bhukamp",
+"layer": "seismic_zones"
+},
+{
+"q": "bio-geographic",
+"layer": "biogeographic_zones"
+},
+{
+"q": "biodiversity zones",
+"layer": "biogeographic_zones"
+},
+{
+"q": "biofuel",
+"layer": "vedas_ethanol_plants"
+},
+{
+"q": "bird sanctuary",
+"layer": "gs_wildlife"
+},
+{
+"q": "block panchayat",
+"layer": "lgd_blocks"
+},
+{
+"q": "bmc bhubaneswar",
+"layer": "wards_bhubaneshwar"
+},
+{
+"q": "bmc election",
+"layer": "electoral_wards_mumbai_2017"
+},
+{
+"q": "bmc election wards",
+"layer": "electoral_wards_mumbai_2017"
+},
+{
+"q": "boat",
+"layer": "ferry_stops"
+},
+{
+"q": "bombay electoral wards",
+"layer": "electoral_wards_mumbai_2017"
+},
+{
+"q": "bombay high court",
+"layer": "high_courts"
+},
+{
+"q": "bombay wards",
+"layer": "wards_mumbai"
+},
+{
+"q": "bore well",
+"layer": "mi6_wells_districts"
+},
+{
+"q": "borewell",
+"layer": "atal_bhujal_wells"
+},
+{
+"q": "borewell",
+"layer": "bhuvan_gw_prospects"
+},
+{
+"q": "borewell",
+"layer": "mi6_wells_districts"
+},
+{
+"q": "borewell",
+"layer": "wris_groundwater_levels"
+},
+{
+"q": "boundaries",
+"layer": "lgd_states"
+},
+{
+"q": "brain fever",
+"layer": "je_districts"
+},
+{
+"q": "btc",
+"layer": "scheduled_areas_sixth"
+},
+{
+"q": "budget",
+"layer": "cityfinance_ulbs"
+},
+{
+"q": "bus adda",
+"layer": "intercity_bus_stands"
+},
+{
+"q": "bus shelter",
+"layer": "bus_stops"
+},
+{
+"q": "bus stop",
+"layer": "transit_stops"
+},
+{
+"q": "bus stops",
+"layer": "transit_stops"
+},
+{
+"q": "bus terminal",
+"layer": "intercity_bus_stands"
+},
+{
+"q": "businesses",
+"layer": "overture_places_india"
+},
+{
+"q": "cadastre",
+"layer": "cadastrals_puducherry_coastal"
+},
+{
+"q": "calcutta high court",
+"layer": "high_courts"
+},
+{
+"q": "calcutta wards",
+"layer": "wards_kolkata"
+},
+{
+"q": "catchment",
+"layer": "slusi_micro_watersheds"
+},
+{
+"q": "catchment",
+"layer": "wris_basin"
+},
+{
+"q": "catchment",
+"layer": "wris_watersheds"
+},
+{
+"q": "cbm",
+"layer": "gsi_hydrocarbon_blocks"
+},
+{
+"q": "ccf",
+"layer": "fsi_circles"
+},
+{
+"q": "cd block",
+"layer": "lgd_blocks"
+},
+{
+"q": "census village",
+"layer": "lgd_villages"
+},
+{
+"q": "chamki bukhar",
+"layer": "je_districts"
+},
+{
+"q": "chandigarh ward number",
+"layer": "wards_chandigarh"
+},
+{
+"q": "chc",
+"layer": "nic_health"
+},
+{
+"q": "chc",
+"layer": "nin_health_facilities"
+},
+{
+"q": "chennai councillor ward",
+"layer": "wards_chennai"
+},
+{
+"q": "chennai police station",
+"layer": "police_stations_tn"
+},
+{
+"q": "chennai traffic police",
+"layer": "traffic_police_stations_tn"
+},
+{
+"q": "chennai ward number",
+"layer": "wards_chennai"
+},
+{
+"q": "china border villages",
+"layer": "vibrant_village_blocks"
+},
+{
+"q": "circle",
+"layer": "lgd_subdistricts"
+},
+{
+"q": "city boundary",
+"layer": "sbm_ulbs"
+},
+{
+"q": "city budget",
+"layer": "cityfinance_ulbs"
+},
+{
+"q": "city limits",
+"layer": "sbm_ulbs"
+},
+{
+"q": "climate",
+"layer": "agro_climatic_zones"
+},
+{
+"q": "climate",
+"layer": "core_mws_drought"
+},
+{
+"q": "climate zone",
+"layer": "agro_climatic_zones"
+},
+{
+"q": "climate zones",
+"layer": "agro_climatic_zones"
+},
+{
+"q": "clinic",
+"layer": "nhp_hospitals"
+},
+{
+"q": "coal block allocation",
+"layer": "gsi_coal_blocks"
+},
+{
+"q": "coal mines",
+"layer": "gsi_coal_blocks"
+},
+{
+"q": "coal power plant",
+"layer": "vedas_power_plants"
+},
+{
+"q": "coastal security",
+"layer": "marine_police_stations"
+},
+{
+"q": "coastline",
+"layer": "crz2019_lines"
+},
+{
+"q": "cochin corporation wards",
+"layer": "wards_kochi"
+},
+{
+"q": "cochin wards",
+"layer": "wards_kochi"
+},
+{
+"q": "coimbatore ward number",
+"layer": "wards_coimbatore"
+},
+{
+"q": "conservator of forests",
+"layer": "fsi_circles"
+},
+{
+"q": "corporation budget",
+"layer": "cityfinance_ulbs"
+},
+{
+"q": "corporator",
+"layer": "electoral_wards_mumbai_2017"
+},
+{
+"q": "corporator",
+"layer": "wards_ahmedabad"
+},
+{
+"q": "corporator",
+"layer": "wards_bengaluru_bbmp_2022"
+},
+{
+"q": "corporator",
+"layer": "wards_bhopal"
+},
+{
+"q": "corporator",
+"layer": "wards_bhubaneshwar"
+},
+{
+"q": "corporator",
+"layer": "wards_chandigarh"
+},
+{
+"q": "corporator",
+"layer": "wards_coimbatore"
+},
+{
+"q": "corporator",
+"layer": "wards_faridabad"
+},
+{
+"q": "corporator",
+"layer": "wards_gurugram"
+},
+{
+"q": "corporator",
+"layer": "wards_guwahati"
+},
+{
+"q": "corporator",
+"layer": "wards_indore"
+},
+{
+"q": "corporator",
+"layer": "wards_jaipur"
+},
+{
+"q": "corporator",
+"layer": "wards_kalyan_dombivli"
+},
+{
+"q": "corporator",
+"layer": "wards_kanpur"
+},
+{
+"q": "corporator",
+"layer": "wards_kochi"
+},
+{
+"q": "corporator",
+"layer": "wards_kolkata"
+},
+{
+"q": "corporator",
+"layer": "wards_lucknow"
+},
+{
+"q": "corporator",
+"layer": "wards_madurai"
+},
+{
+"q": "corporator",
+"layer": "wards_mysuru"
+},
+{
+"q": "corporator",
+"layer": "wards_navi_mumbai"
+},
+{
+"q": "corporator",
+"layer": "wards_patna"
+},
+{
+"q": "corporator",
+"layer": "wards_pcmc"
+},
+{
+"q": "corporator",
+"layer": "wards_pune"
+},
+{
+"q": "corporator",
+"layer": "wards_pune_2025"
+},
+{
+"q": "corporator",
+"layer": "wards_surat"
+},
+{
+"q": "corporator",
+"layer": "wards_thane"
+},
+{
+"q": "corporator",
+"layer": "wards_vadodara"
+},
+{
+"q": "corporator",
+"layer": "wards_vijayawada"
+},
+{
+"q": "corporator",
+"layer": "wards_vizag"
+},
+{
+"q": "corporator",
+"layer": "wb_amrut_wards"
+},
+{
+"q": "critical blocks",
+"layer": "cgwb_gw_extraction"
+},
+{
+"q": "crop area",
+"layer": "corestack_lulc_blocks"
+},
+{
+"q": "crops",
+"layer": "corestack_lulc_blocks"
+},
+{
+"q": "cyberabad police",
+"layer": "police_stations_telangana"
+},
+{
+"q": "cyclone path",
+"layer": "ndem_cyclone_tracks"
+},
+{
+"q": "cyclone prone",
+"layer": "ndem_cyclone_tracks"
+},
+{
+"q": "czmp",
+"layer": "cadastrals_puducherry_coastal"
+},
+{
+"q": "czmp andaman",
+"layer": "cadastrals_andaman_coastal"
+},
+{
+"q": "dam",
+"layer": "wris_reservoirs"
+},
+{
+"q": "dehradun wards",
+"layer": "sbm_wards"
+},
+{
+"q": "delhi councillor ward",
+"layer": "wards_delhi"
+},
+{
+"q": "delhi metro",
+"layer": "urban_rail_lines"
+},
+{
+"q": "delhi nagar nigam",
+"layer": "wards_delhi"
+},
+{
+"q": "delhi thana",
+"layer": "police_stations_delhi"
+},
+{
+"q": "depression",
+"layer": "ndem_cyclone_tracks"
+},
+{
+"q": "desertification",
+"layer": "bhuvan_land_degradation_1516"
+},
+{
+"q": "dfo",
+"layer": "fsi_divisions"
+},
+{
+"q": "dgh",
+"layer": "gsi_hydrocarbon_blocks"
+},
+{
+"q": "disaster",
+"layer": "ndem_cyclone_tracks"
+},
+{
+"q": "disaster",
+"layer": "ndem_landslide_hazard"
+},
+{
+"q": "disaster",
+"layer": "seismic_zones"
+},
+{
+"q": "dispensary",
+"layer": "nin_health_facilities"
+},
+{
+"q": "distillery",
+"layer": "vedas_ethanol_plants"
+},
+{
+"q": "district rocks",
+"layer": "district_geology"
+},
+{
+"q": "divisional forest officer",
+"layer": "fsi_divisions"
+},
+{
+"q": "drainage",
+"layer": "wris_rivers"
+},
+{
+"q": "drainage basin",
+"layer": "wris_basin"
+},
+{
+"q": "drinking water",
+"layer": "gw_quality_postmonsoon"
+},
+{
+"q": "drinking water",
+"layer": "gw_quality_premonsoon"
+},
+{
+"q": "drinking water",
+"layer": "jjm_facilities"
+},
+{
+"q": "drought areas",
+"layer": "core_mws_drought"
+},
+{
+"q": "drought prone",
+"layer": "core_mws_drought"
+},
+{
+"q": "earthquake history",
+"layer": "ngdr_earthquakes"
+},
+{
+"q": "earthquake prone",
+"layer": "seismic_zones"
+},
+{
+"q": "eco-sensitive area",
+"layer": "wgesa_villages"
+},
+{
+"q": "ecoregions",
+"layer": "biogeographic_zones"
+},
+{
+"q": "electricity",
+"layer": "vedas_power_plants"
+},
+{
+"q": "electricity",
+"layer": "vedas_transmission_lines"
+},
+{
+"q": "electricity grid",
+"layer": "vedas_transmission_lines"
+},
+{
+"q": "employment guarantee",
+"layer": "mgnrega_districts"
+},
+{
+"q": "epicenter",
+"layer": "ngdr_earthquakes"
+},
+{
+"q": "ernakulam wards",
+"layer": "wards_kochi"
+},
+{
+"q": "eroded land",
+"layer": "bhuvan_land_degradation_1516"
+},
+{
+"q": "esz",
+"layer": "bm_eco_zones"
+},
+{
+"q": "esz notification",
+"layer": "bm_eco_zones"
+},
+{
+"q": "faridabad",
+"layer": "ncr_districts"
+},
+{
+"q": "faridabad ward number",
+"layer": "wards_faridabad"
+},
+{
+"q": "farming region",
+"layer": "agro_ecological_zones"
+},
+{
+"q": "farmland",
+"layer": "corestack_lulc_blocks"
+},
+{
+"q": "fault",
+"layer": "bhuvan_gw_prospect_structures"
+},
+{
+"q": "fault",
+"layer": "gsi_lineaments_250k"
+},
+{
+"q": "fault lines",
+"layer": "bhuvan_lineaments_50k"
+},
+{
+"q": "fault lines",
+"layer": "gsi_lineaments_250k"
+},
+{
+"q": "faults",
+"layer": "gsi_lineaments_250k"
+},
+{
+"q": "ferries",
+"layer": "ferry_stops"
+},
+{
+"q": "find my ward",
+"layer": "sbm_wards"
+},
+{
+"q": "find my ward",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "find my ward",
+"layer": "wards_chennai"
+},
+{
+"q": "find my ward",
+"layer": "wards_delhi"
+},
+{
+"q": "find my ward",
+"layer": "wards_hyderabad"
+},
+{
+"q": "find my ward",
+"layer": "wards_mumbai"
+},
+{
+"q": "flood",
+"layer": "bhuvan_geomorphology_50k"
+},
+{
+"q": "flood history",
+"layer": "india_flood_inventory"
+},
+{
+"q": "flood history",
+"layer": "ndem_floods_1998_2022"
+},
+{
+"q": "flood plain",
+"layer": "bhuvan_geomorphology_50k"
+},
+{
+"q": "flood prone",
+"layer": "bhuvan_geomorphology_50k"
+},
+{
+"q": "flood prone",
+"layer": "gsi_geomorphology_250k"
+},
+{
+"q": "flood prone areas",
+"layer": "india_flood_inventory"
+},
+{
+"q": "flood prone areas",
+"layer": "ndem_floods_1998_2022"
+},
+{
+"q": "floodplain",
+"layer": "bhuvan_geomorphology_50k"
+},
+{
+"q": "floodplain",
+"layer": "gsi_geomorphology_250k"
+},
+{
+"q": "floods",
+"layer": "india_flood_inventory"
+},
+{
+"q": "forest cover",
+"layer": "soi_forests"
+},
+{
+"q": "forest department",
+"layer": "fsi_beats"
+},
+{
+"q": "forest department",
+"layer": "fsi_circles"
+},
+{
+"q": "forest department",
+"layer": "fsi_divisions"
+},
+{
+"q": "forest department",
+"layer": "fsi_ranges"
+},
+{
+"q": "forest guard",
+"layer": "fsi_beats"
+},
+{
+"q": "forest office",
+"layer": "fsi_divisions"
+},
+{
+"q": "forts",
+"layer": "asi_monuments"
+},
+{
+"q": "fossil",
+"layer": "geoheritage_sites"
+},
+{
+"q": "fossils",
+"layer": "geoheritage_sites"
+},
+{
+"q": "fractures",
+"layer": "bhuvan_lineaments_50k"
+},
+{
+"q": "gaon",
+"layer": "lgd_villages"
+},
+{
+"q": "gauhati wards",
+"layer": "wards_guwahati"
+},
+{
+"q": "gba corporations",
+"layer": "corporation_bengaluru"
+},
+{
+"q": "gdp",
+"layer": "state_finance"
+},
+{
+"q": "geological structure",
+"layer": "gsi_lineaments_250k"
+},
+{
+"q": "geology",
+"layer": "gsi_lithology_50k"
+},
+{
+"q": "geology 50k",
+"layer": "gsi_lithology_50k"
+},
+{
+"q": "geology of india",
+"layer": "gsi_geology_2m"
+},
+{
+"q": "geopark",
+"layer": "geoheritage_sites"
+},
+{
+"q": "geosites",
+"layer": "geoheritage_sites"
+},
+{
+"q": "ghaziabad",
+"layer": "ncr_districts"
+},
+{
+"q": "gir forest",
+"layer": "gs_wildlife"
+},
+{
+"q": "government hospital",
+"layer": "nhp_hospitals"
+},
+{
+"q": "gp",
+"layer": "lgd_panchayats"
+},
+{
+"q": "gram sabha",
+"layer": "lgd_panchayats"
+},
+{
+"q": "grama panchayat",
+"layer": "lgd_panchayats"
+},
+{
+"q": "grampanchayat",
+"layer": "lgd_panchayats"
+},
+{
+"q": "granite",
+"layer": "district_geology"
+},
+{
+"q": "greater jaipur",
+"layer": "wards_jaipur"
+},
+{
+"q": "grid",
+"layer": "vedas_transmission_lines"
+},
+{
+"q": "groundwater",
+"layer": "glhymps_permeability"
+},
+{
+"q": "groundwater depletion",
+"layer": "cgwb_gw_extraction"
+},
+{
+"q": "groundwater potential",
+"layer": "bhuvan_gw_prospects"
+},
+{
+"q": "groundwater recharge",
+"layer": "core_mws_water_balance"
+},
+{
+"q": "gurgaon",
+"layer": "ncr_districts"
+},
+{
+"q": "gurgaon ward map",
+"layer": "wards_gurugram"
+},
+{
+"q": "gurgaon ward number",
+"layer": "wards_gurugram"
+},
+{
+"q": "gurgaon wards",
+"layer": "wards_gurugram"
+},
+{
+"q": "gurugram councillor",
+"layer": "wards_gurugram"
+},
+{
+"q": "gurugram ncr",
+"layer": "ncr_districts"
+},
+{
+"q": "hamlet",
+"layer": "pmgsy_habitations"
+},
+{
+"q": "hamlets",
+"layer": "pmgsy_habitations"
+},
+{
+"q": "handicrafts by district",
+"layer": "odop_districts"
+},
+{
+"q": "har ghar jal",
+"layer": "jjm_facilities"
+},
+{
+"q": "hazard",
+"layer": "ndem_cyclone_tracks"
+},
+{
+"q": "hazard",
+"layer": "seismic_zones"
+},
+{
+"q": "health center",
+"layer": "nic_health"
+},
+{
+"q": "health center",
+"layer": "nin_health_facilities"
+},
+{
+"q": "helipad",
+"layer": "airports"
+},
+{
+"q": "heritage sites",
+"layer": "asi_monuments"
+},
+{
+"q": "historical monuments",
+"layer": "asi_monuments"
+},
+{
+"q": "hospital",
+"layer": "nic_health"
+},
+{
+"q": "hospital",
+"layer": "nin_health_facilities"
+},
+{
+"q": "hospitals",
+"layer": "nic_health"
+},
+{
+"q": "hospitals",
+"layer": "nin_health_facilities"
+},
+{
+"q": "hospitals near me",
+"layer": "nhp_hospitals"
+},
+{
+"q": "house tax",
+"layer": "property_tax_chennai_wards"
+},
+{
+"q": "ht line",
+"layer": "vedas_transmission_lines"
+},
+{
+"q": "htl",
+"layer": "crz2019_lines"
+},
+{
+"q": "hubli wards",
+"layer": "sbm_wards"
+},
+{
+"q": "hyderabad corporator",
+"layer": "wards_hyderabad"
+},
+{
+"q": "hyderabad police stations",
+"layer": "police_stations_telangana"
+},
+{
+"q": "hydroelectric",
+"layer": "vedas_power_plants"
+},
+{
+"q": "hydrogeomorphology",
+"layer": "bhuvan_gw_prospects"
+},
+{
+"q": "india border",
+"layer": "india_boundary"
+},
+{
+"q": "india states geojson",
+"layer": "lgd_states",
+"api": false
+},
+{
+"q": "india with kashmir",
+"layer": "india_boundary"
+},
+{
+"q": "india-wris",
+"layer": "wris_canals"
+},
+{
+"q": "india-wris",
+"layer": "wris_lakes"
+},
+{
+"q": "india-wris",
+"layer": "wris_river_polygons"
+},
+{
+"q": "india-wris",
+"layer": "wris_waterbodies"
+},
+{
+"q": "india-wris",
+"layer": "wris_watersheds"
+},
+{
+"q": "indian railways",
+"layer": "ir_stations"
+},
+{
+"q": "indore nagar nigam",
+"layer": "wards_indore"
+},
+{
+"q": "indore ward number",
+"layer": "wards_indore"
+},
+{
+"q": "inland waterways",
+"layer": "ferry_stops"
+},
+{
+"q": "inundated areas",
+"layer": "ndem_floods_1998_2022"
+},
+{
+"q": "inundation",
+"layer": "india_flood_inventory"
+},
+{
+"q": "iron ore",
+"layer": "gsi_mineral_deposits"
+},
+{
+"q": "irrigated area",
+"layer": "corestack_lulc_blocks"
+},
+{
+"q": "irrigation",
+"layer": "corestack_lulc_blocks"
+},
+{
+"q": "isbt",
+"layer": "intercity_bus_stands"
+},
+{
+"q": "jaipur greater",
+"layer": "wards_jaipur"
+},
+{
+"q": "jaipur nagar nigam",
+"layer": "wards_jaipur"
+},
+{
+"q": "jaipur parshad",
+"layer": "wards_jaipur"
+},
+{
+"q": "jaipur ward number",
+"layer": "wards_jaipur"
+},
+{
+"q": "jan dhan",
+"layer": "state_finance"
+},
+{
+"q": "janpad panchayat",
+"layer": "lgd_blocks"
+},
+{
+"q": "jetty",
+"layer": "ferry_stops"
+},
+{
+"q": "jheel",
+"layer": "bp_wetlands"
+},
+{
+"q": "jheel",
+"layer": "wris_lakes"
+},
+{
+"q": "jila",
+"layer": "lgd_districts"
+},
+{
+"q": "jilla",
+"layer": "lgd_districts"
+},
+{
+"q": "jilla panchayat",
+"layer": "gujarat_dp_seats_2026"
+},
+{
+"q": "jilla panchayat gujarat",
+"layer": "gujarat_dp_seats_2026"
+},
+{
+"q": "jilla panchayat seats gujarat",
+"layer": "gujarat_dp_seats_2026"
+},
+{
+"q": "judiciary",
+"layer": "high_courts"
+},
+{
+"q": "jungle",
+"layer": "soi_forests"
+},
+{
+"q": "kanpur nagar nigam",
+"layer": "wards_kanpur"
+},
+{
+"q": "kanpur ward number",
+"layer": "wards_kanpur"
+},
+{
+"q": "kaziranga",
+"layer": "gs_wildlife"
+},
+{
+"q": "kharif sowing",
+"layer": "core_mws_drought"
+},
+{
+"q": "kochi ward number",
+"layer": "wards_kochi"
+},
+{
+"q": "kolkata councillor ward",
+"layer": "wards_kolkata"
+},
+{
+"q": "kolkata ward number",
+"layer": "wards_kolkata"
+},
+{
+"q": "kovai wards",
+"layer": "wards_coimbatore"
+},
+{
+"q": "lake",
+"layer": "wbc1_water_bodies"
+},
+{
+"q": "lake",
+"layer": "wris_waterbodies"
+},
+{
+"q": "landslide hazard",
+"layer": "landslide_districts"
+},
+{
+"q": "landslide history",
+"layer": "gsi_landslide_inventory"
+},
+{
+"q": "landslide prone",
+"layer": "gsi_landslide_inventory"
+},
+{
+"q": "landslide prone districts",
+"layer": "landslide_districts"
+},
+{
+"q": "landslide risk",
+"layer": "landslide_districts"
+},
+{
+"q": "landslide risk",
+"layer": "ndem_landslide_hazard"
+},
+{
+"q": "landslides",
+"layer": "gsi_landslide_inventory"
+},
+{
+"q": "landslip",
+"layer": "landslide_districts"
+},
+{
+"q": "large dams",
+"layer": "bm_dams"
+},
+{
+"q": "lf endemic",
+"layer": "filariasis_districts"
+},
+{
+"q": "limestone",
+"layer": "gsi_mineral_deposits"
+},
+{
+"q": "lineament",
+"layer": "bhuvan_gw_prospect_structures"
+},
+{
+"q": "lineaments",
+"layer": "bhuvan_gw_prospect_structures"
+},
+{
+"q": "local body",
+"layer": "lgd_panchayats"
+},
+{
+"q": "lok sabha seats",
+"layer": "lgd_parliament"
+},
+{
+"q": "loksabha",
+"layer": "lgd_parliament"
+},
+{
+"q": "long distance bus",
+"layer": "intercity_bus_stands"
+},
+{
+"q": "ltl",
+"layer": "crz2019_lines"
+},
+{
+"q": "lucknow nagar nigam",
+"layer": "wards_lucknow"
+},
+{
+"q": "lucknow parshad",
+"layer": "wards_lucknow"
+},
+{
+"q": "lucknow ward number",
+"layer": "wards_lucknow"
+},
+{
+"q": "ludhiana wards",
+"layer": "sbm_wards"
+},
+{
+"q": "madras high court",
+"layer": "high_courts"
+},
+{
+"q": "madras police",
+"layer": "police_stations_tn"
+},
+{
+"q": "madras property tax",
+"layer": "property_tax_chennai_wards"
+},
+{
+"q": "madras wards",
+"layer": "wards_chennai"
+},
+{
+"q": "madras zones",
+"layer": "zones_chennai"
+},
+{
+"q": "madurai ward number",
+"layer": "wards_madurai"
+},
+{
+"q": "maharashtra industry subsidy",
+"layer": "mh_industrial_zones"
+},
+{
+"q": "mahatma gandhi employment",
+"layer": "mgnrega_districts"
+},
+{
+"q": "mandal parishad",
+"layer": "lgd_blocks"
+},
+{
+"q": "mangalore wards",
+"layer": "sbm_wards"
+},
+{
+"q": "marsh",
+"layer": "bp_wetlands"
+},
+{
+"q": "mcd zones",
+"layer": "wards_delhi"
+},
+{
+"q": "mcgm election wards",
+"layer": "electoral_wards_mumbai_2017"
+},
+{
+"q": "mcgm wards",
+"layer": "wards_mumbai"
+},
+{
+"q": "mda districts",
+"layer": "filariasis_districts"
+},
+{
+"q": "member of parliament",
+"layer": "lgd_parliament"
+},
+{
+"q": "metro station",
+"layer": "transit_stops"
+},
+{
+"q": "metro stop",
+"layer": "urban_rail_stations"
+},
+{
+"q": "mgnrega",
+"layer": "amrit_sarovar_ponds"
+},
+{
+"q": "microwatershed",
+"layer": "slusi_micro_watersheds"
+},
+{
+"q": "minerals",
+"layer": "gsi_mineral_deposits"
+},
+{
+"q": "mining",
+"layer": "gsi_coal_blocks"
+},
+{
+"q": "mining",
+"layer": "gsi_mineral_deposits"
+},
+{
+"q": "mnrega",
+"layer": "mgnrega_districts"
+},
+{
+"q": "model villages",
+"layer": "sagy_panchayats"
+},
+{
+"q": "monsoon",
+"layer": "core_mws_drought"
+},
+{
+"q": "morth",
+"layer": "gs_highways"
+},
+{
+"q": "mouza",
+"layer": "lgd_villages"
+},
+{
+"q": "mp seat",
+"layer": "lgd_parliament"
+},
+{
+"q": "msrtc",
+"layer": "intercity_bus_stands"
+},
+{
+"q": "mudslide",
+"layer": "gsi_landslide_inventory"
+},
+{
+"q": "mumbai corporator ward",
+"layer": "electoral_wards_mumbai_2017"
+},
+{
+"q": "mumbai councillor ward",
+"layer": "electoral_wards_mumbai_2017"
+},
+{
+"q": "mumbai ward number",
+"layer": "wards_mumbai"
+},
+{
+"q": "mumbai ward office",
+"layer": "wards_mumbai"
+},
+{
+"q": "municipal borrowing",
+"layer": "cityfinance_ulb_balance_sheets"
+},
+{
+"q": "municipal boundary",
+"layer": "sbm_ulbs"
+},
+{
+"q": "municipal budget",
+"layer": "cityfinance_ulbs"
+},
+{
+"q": "municipal corporation",
+"layer": "cityfinance_ulbs"
+},
+{
+"q": "municipal corporation",
+"layer": "sbm_ulbs"
+},
+{
+"q": "municipal corporation gurgaon",
+"layer": "wards_gurugram"
+},
+{
+"q": "municipal council wards",
+"layer": "sbm_wards"
+},
+{
+"q": "municipal tax",
+"layer": "cityfinance_ulbs"
+},
+{
+"q": "municipal ward map",
+"layer": "electoral_wards_mumbai_2017"
+},
+{
+"q": "municipal ward map",
+"layer": "sbm_wards"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_ahmedabad"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_bengaluru_bbmp_2022"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_bhopal"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_bhubaneshwar"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_chandigarh"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_chennai"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_coimbatore"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_delhi"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_faridabad"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_gurugram"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_guwahati"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_hyderabad"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_indore"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_jaipur"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_kalyan_dombivli"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_kanpur"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_kochi"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_kolkata"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_lucknow"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_madurai"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_mumbai"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_mysuru"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_navi_mumbai"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_patna"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_pcmc"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_pune"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_pune_2025"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_surat"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_thane"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_vadodara"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_vijayawada"
+},
+{
+"q": "municipal ward map",
+"layer": "wards_vizag"
+},
+{
+"q": "municipal ward map",
+"layer": "wb_amrut_wards"
+},
+{
+"q": "municipality",
+"layer": "sbm_ulbs"
+},
+{
+"q": "municipality finances",
+"layer": "cityfinance_ulbs"
+},
+{
+"q": "my mla",
+"layer": "lgd_assembly"
+},
+{
+"q": "my mp",
+"layer": "lgd_parliament"
+},
+{
+"q": "my pincode",
+"layer": "datagov_pincodes"
+},
+{
+"q": "my village",
+"layer": "lgd_villages"
+},
+{
+"q": "my ward",
+"layer": "electoral_wards_mumbai_2017"
+},
+{
+"q": "my ward",
+"layer": "sbm_wards"
+},
+{
+"q": "my ward",
+"layer": "wards_ahmedabad"
+},
+{
+"q": "my ward",
+"layer": "wards_bengaluru_bbmp_2022"
+},
+{
+"q": "my ward",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "my ward",
+"layer": "wards_bhopal"
+},
+{
+"q": "my ward",
+"layer": "wards_bhubaneshwar"
+},
+{
+"q": "my ward",
+"layer": "wards_chandigarh"
+},
+{
+"q": "my ward",
+"layer": "wards_chennai"
+},
+{
+"q": "my ward",
+"layer": "wards_coimbatore"
+},
+{
+"q": "my ward",
+"layer": "wards_delhi"
+},
+{
+"q": "my ward",
+"layer": "wards_faridabad"
+},
+{
+"q": "my ward",
+"layer": "wards_gurugram"
+},
+{
+"q": "my ward",
+"layer": "wards_guwahati"
+},
+{
+"q": "my ward",
+"layer": "wards_hyderabad"
+},
+{
+"q": "my ward",
+"layer": "wards_indore"
+},
+{
+"q": "my ward",
+"layer": "wards_jaipur"
+},
+{
+"q": "my ward",
+"layer": "wards_kalyan_dombivli"
+},
+{
+"q": "my ward",
+"layer": "wards_kanpur"
+},
+{
+"q": "my ward",
+"layer": "wards_kochi"
+},
+{
+"q": "my ward",
+"layer": "wards_kolkata"
+},
+{
+"q": "my ward",
+"layer": "wards_lucknow"
+},
+{
+"q": "my ward",
+"layer": "wards_madurai"
+},
+{
+"q": "my ward",
+"layer": "wards_mumbai"
+},
+{
+"q": "my ward",
+"layer": "wards_navi_mumbai"
+},
+{
+"q": "my ward",
+"layer": "wards_patna"
+},
+{
+"q": "my ward",
+"layer": "wards_pcmc"
+},
+{
+"q": "my ward",
+"layer": "wards_pune"
+},
+{
+"q": "my ward",
+"layer": "wards_pune_2025"
+},
+{
+"q": "my ward",
+"layer": "wards_surat"
+},
+{
+"q": "my ward",
+"layer": "wards_thane"
+},
+{
+"q": "my ward",
+"layer": "wards_vadodara"
+},
+{
+"q": "my ward",
+"layer": "wards_vijayawada"
+},
+{
+"q": "my ward",
+"layer": "wards_vizag"
+},
+{
+"q": "my ward",
+"layer": "wb_amrut_wards"
+},
+{
+"q": "my ward bangalore",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "my ward chennai",
+"layer": "wards_chennai"
+},
+{
+"q": "my ward delhi",
+"layer": "wards_delhi"
+},
+{
+"q": "my ward hyderabad",
+"layer": "wards_hyderabad"
+},
+{
+"q": "my ward kolkata",
+"layer": "wards_kolkata"
+},
+{
+"q": "my ward mumbai",
+"layer": "wards_mumbai"
+},
+{
+"q": "mysore city corporation",
+"layer": "wards_mysuru"
+},
+{
+"q": "mysore ward map",
+"layer": "wards_mysuru"
+},
+{
+"q": "mysore ward number",
+"layer": "wards_mysuru"
+},
+{
+"q": "mysore wards",
+"layer": "wards_mysuru"
+},
+{
+"q": "nadi",
+"layer": "wris_rivers"
+},
+{
+"q": "nagar nigam",
+"layer": "cityfinance_ulbs"
+},
+{
+"q": "nagar nigam",
+"layer": "sbm_ulbs"
+},
+{
+"q": "nagar palika",
+"layer": "sbm_ulbs"
+},
+{
+"q": "nagar palika wards",
+"layer": "sbm_wards"
+},
+{
+"q": "nagar panchayat wards",
+"layer": "sbm_wards"
+},
+{
+"q": "nagpur wards",
+"layer": "sbm_wards"
+},
+{
+"q": "nahar",
+"layer": "wris_canals"
+},
+{
+"q": "namma metro",
+"layer": "urban_rail_lines"
+},
+{
+"q": "namma metro",
+"layer": "urban_rail_stations"
+},
+{
+"q": "narega",
+"layer": "mgnrega_districts"
+},
+{
+"q": "nashik wards",
+"layer": "sbm_wards"
+},
+{
+"q": "natural gas",
+"layer": "gsi_hydrocarbon_blocks"
+},
+{
+"q": "natural hazards",
+"layer": "ndem_cyclone_tracks"
+},
+{
+"q": "natural hazards",
+"layer": "ndem_landslide_hazard"
+},
+{
+"q": "natural hazards",
+"layer": "seismic_zones"
+},
+{
+"q": "naxalism",
+"layer": "lwe_districts"
+},
+{
+"q": "naxalite districts",
+"layer": "lwe_districts"
+},
+{
+"q": "nbss",
+"layer": "agro_ecological_zones"
+},
+{
+"q": "ncrpb",
+"layer": "ncr_districts"
+},
+{
+"q": "ndz",
+"layer": "crz2019_lines"
+},
+{
+"q": "new bombay wards",
+"layer": "wards_navi_mumbai"
+},
+{
+"q": "new districts",
+"layer": "lgd_districts"
+},
+{
+"q": "nh",
+"layer": "gs_highways"
+},
+{
+"q": "nh 44",
+"layer": "gs_highways",
+"api": false
+},
+{
+"q": "nhai",
+"layer": "gs_highways"
+},
+{
+"q": "noida",
+"layer": "ncr_districts"
+},
+{
+"q": "notified wetlands",
+"layer": "bp_wetlands"
+},
+{
+"q": "nrega",
+"layer": "amrit_sarovar_ponds"
+},
+{
+"q": "ntca",
+"layer": "wildlife_corridors"
+},
+{
+"q": "observation wells",
+"layer": "atal_bhujal_wells"
+},
+{
+"q": "official india map",
+"layer": "india_boundary"
+},
+{
+"q": "oil and gas",
+"layer": "vedas_oil_wells"
+},
+{
+"q": "oil field",
+"layer": "vedas_oil_wells"
+},
+{
+"q": "oil pipeline",
+"layer": "osm_underground_utilities"
+},
+{
+"q": "old bbmp wards",
+"layer": "wards_bengaluru_bbmp_2022"
+},
+{
+"q": "overexploited",
+"layer": "cgwb_gw_extraction"
+},
+{
+"q": "panchayat samiti",
+"layer": "lgd_blocks"
+},
+{
+"q": "panchayath",
+"layer": "lgd_panchayats"
+},
+{
+"q": "parivesh",
+"layer": "bm_eco_zones"
+},
+{
+"q": "parliamentary constituencies",
+"layer": "lgd_parliament"
+},
+{
+"q": "parliamentary constituency",
+"layer": "lgd_parliament"
+},
+{
+"q": "past earthquakes",
+"layer": "ngdr_earthquakes"
+},
+{
+"q": "past floods",
+"layer": "india_flood_inventory"
+},
+{
+"q": "past landslides",
+"layer": "gsi_landslide_inventory"
+},
+{
+"q": "patna nagar nigam",
+"layer": "wards_patna"
+},
+{
+"q": "patna ward number",
+"layer": "wards_patna"
+},
+{
+"q": "pcmc prabhag",
+"layer": "wards_pcmc"
+},
+{
+"q": "pcmc ward map",
+"layer": "wards_pcmc"
+},
+{
+"q": "pediplain",
+"layer": "bhuvan_geomorphology_50k"
+},
+{
+"q": "petrol pump",
+"layer": "overture_places_india"
+},
+{
+"q": "petroleum",
+"layer": "gsi_hydrocarbon_blocks"
+},
+{
+"q": "petroleum",
+"layer": "vedas_oil_refineries"
+},
+{
+"q": "petroleum",
+"layer": "vedas_oil_wells"
+},
+{
+"q": "phc",
+"layer": "nic_health"
+},
+{
+"q": "phc",
+"layer": "nin_health_facilities"
+},
+{
+"q": "plots",
+"layer": "cadastrals_goa"
+},
+{
+"q": "pmc ward office",
+"layer": "wards_pune_2025"
+},
+{
+"q": "poi",
+"layer": "overture_places_india"
+},
+{
+"q": "police limits",
+"layer": "police_stations_ap"
+},
+{
+"q": "pond",
+"layer": "wbc1_water_bodies"
+},
+{
+"q": "pond",
+"layer": "wris_waterbodies"
+},
+{
+"q": "pondicherry",
+"layer": "cadastrals_puducherry_coastal"
+},
+{
+"q": "pondicherry land parcels",
+"layer": "cadastrals_puducherry_coastal"
+},
+{
+"q": "ponds",
+"layer": "wbc1_water_bodies"
+},
+{
+"q": "ponds",
+"layer": "wris_waterbodies"
+},
+{
+"q": "poona ward office",
+"layer": "wards_pune_2025"
+},
+{
+"q": "poona wards",
+"layer": "wards_pune"
+},
+{
+"q": "poona zones",
+"layer": "zones_pune"
+},
+{
+"q": "postal zones",
+"layer": "datagov_pincodes"
+},
+{
+"q": "power grid",
+"layer": "vedas_transmission_lines"
+},
+{
+"q": "power station",
+"layer": "vedas_power_plants"
+},
+{
+"q": "prabhag map pune",
+"layer": "wards_pune"
+},
+{
+"q": "pradhan mantri jan vikas karyakram",
+"layer": "minority_blocks"
+},
+{
+"q": "primary health center",
+"layer": "nic_health"
+},
+{
+"q": "primary health center",
+"layer": "nin_health_facilities"
+},
+{
+"q": "private hospital",
+"layer": "nhp_hospitals"
+},
+{
+"q": "private school",
+"layer": "udise_schools"
+},
+{
+"q": "project tiger",
+"layer": "wildlife_corridors"
+},
+{
+"q": "property tax",
+"layer": "cityfinance_ulbs"
+},
+{
+"q": "protected areas",
+"layer": "gs_wildlife"
+},
+{
+"q": "protected forest",
+"layer": "soi_forests"
+},
+{
+"q": "protected wetlands",
+"layer": "bp_ramsar"
+},
+{
+"q": "pune corporator",
+"layer": "wards_pune"
+},
+{
+"q": "pune kshetriya karyalaya",
+"layer": "wards_pune_2025"
+},
+{
+"q": "pune prabhag",
+"layer": "wards_pune"
+},
+{
+"q": "pune ward number",
+"layer": "wards_pune"
+},
+{
+"q": "pune zonal office",
+"layer": "zones_pune"
+},
+{
+"q": "rachakonda police",
+"layer": "police_stations_telangana"
+},
+{
+"q": "rail network",
+"layer": "ir_tracks"
+},
+{
+"q": "railway line",
+"layer": "ir_tracks"
+},
+{
+"q": "railway lines",
+"layer": "ir_tracks"
+},
+{
+"q": "railway station",
+"layer": "transit_stops"
+},
+{
+"q": "rainfall",
+"layer": "core_mws_water_balance"
+},
+{
+"q": "rainfall deficit",
+"layer": "core_mws_drought"
+},
+{
+"q": "raipur wards",
+"layer": "sbm_wards"
+},
+{
+"q": "ranchi wards",
+"layer": "sbm_wards"
+},
+{
+"q": "range forest officer",
+"layer": "fsi_ranges"
+},
+{
+"q": "ree",
+"layer": "gsi_critical_minerals"
+},
+{
+"q": "renewable",
+"layer": "vedas_solar_plants"
+},
+{
+"q": "renewable",
+"layer": "vedas_wind_farms"
+},
+{
+"q": "reserve forest",
+"layer": "fsi_recorded_forest_area"
+},
+{
+"q": "reserve forest",
+"layer": "soi_forests"
+},
+{
+"q": "reservoir",
+"layer": "bm_dams"
+},
+{
+"q": "rfa",
+"layer": "fsi_recorded_forest_area"
+},
+{
+"q": "rfo",
+"layer": "fsi_ranges"
+},
+{
+"q": "rgndwm",
+"layer": "bhuvan_gw_prospect_structures"
+},
+{
+"q": "rgndwm",
+"layer": "bhuvan_gw_prospects"
+},
+{
+"q": "rice",
+"layer": "agro_climatic_zones"
+},
+{
+"q": "riverbed",
+"layer": "wris_river_polygons"
+},
+{
+"q": "rivers",
+"layer": "wris_river_polygons"
+},
+{
+"q": "road network",
+"layer": "gs_highways"
+},
+{
+"q": "roads",
+"layer": "gs_highways"
+},
+{
+"q": "rock type",
+"layer": "gsi_geology_2m"
+},
+{
+"q": "rock type",
+"layer": "gsi_lithology_50k"
+},
+{
+"q": "rocks",
+"layer": "gsi_geology_2m"
+},
+{
+"q": "rocks",
+"layer": "gsi_lithology_50k"
+},
+{
+"q": "rocks in my district",
+"layer": "district_geology"
+},
+{
+"q": "rrts",
+"layer": "transit_stops"
+},
+{
+"q": "saline soil",
+"layer": "bhuvan_land_degradation_1516"
+},
+{
+"q": "sarpanch",
+"layer": "lgd_panchayats"
+},
+{
+"q": "scheduled tribes area",
+"layer": "scheduled_areas_fifth"
+},
+{
+"q": "school",
+"layer": "jjm_facilities"
+},
+{
+"q": "schools",
+"layer": "jjm_facilities"
+},
+{
+"q": "schools near me",
+"layer": "udise_schools"
+},
+{
+"q": "scm",
+"layer": "smart_cities"
+},
+{
+"q": "secunderabad wards",
+"layer": "wards_hyderabad"
+},
+{
+"q": "settlements",
+"layer": "pmgsy_habitations"
+},
+{
+"q": "shc",
+"layer": "slusi_soil_health"
+},
+{
+"q": "soil",
+"layer": "bhuvan_land_degradation_1516"
+},
+{
+"q": "soil erosion",
+"layer": "bhuvan_land_degradation_1516"
+},
+{
+"q": "soil erosion",
+"layer": "slusi_priority_micro_watersheds"
+},
+{
+"q": "soil fertility",
+"layer": "slusi_soil_health"
+},
+{
+"q": "soil nutrients",
+"layer": "slusi_soil_health"
+},
+{
+"q": "soil permeability",
+"layer": "glhymps_permeability"
+},
+{
+"q": "soil testing",
+"layer": "slusi_soil_health"
+},
+{
+"q": "soil type",
+"layer": "slusi_soil_health"
+},
+{
+"q": "solar farm",
+"layer": "vedas_solar_panel_areas"
+},
+{
+"q": "solar farm",
+"layer": "vedas_solar_panels_ai_2023"
+},
+{
+"q": "solar farm",
+"layer": "vedas_solar_plants"
+},
+{
+"q": "solar panels",
+"layer": "vedas_solar_panel_areas"
+},
+{
+"q": "solar park",
+"layer": "vedas_solar_plants"
+},
+{
+"q": "state borders",
+"layer": "lgd_states"
+},
+{
+"q": "state gdp",
+"layer": "state_finance"
+},
+{
+"q": "states of india",
+"layer": "lgd_states"
+},
+{
+"q": "storm tracks",
+"layer": "ndem_cyclone_tracks"
+},
+{
+"q": "subdistrict boundaries",
+"layer": "lgd_subdistricts"
+},
+{
+"q": "subdivision",
+"layer": "lgd_subdistricts"
+},
+{
+"q": "subway",
+"layer": "urban_rail_stations"
+},
+{
+"q": "sulphur spring",
+"layer": "gsi_geothermal_springs"
+},
+{
+"q": "surat ward number",
+"layer": "wards_surat"
+},
+{
+"q": "swamp",
+"layer": "bp_wetlands"
+},
+{
+"q": "tahsil",
+"layer": "lgd_subdistricts"
+},
+{
+"q": "talab",
+"layer": "amrit_sarovar_ponds"
+},
+{
+"q": "talab",
+"layer": "wbc1_water_bodies"
+},
+{
+"q": "talab",
+"layer": "wris_lakes"
+},
+{
+"q": "talab",
+"layer": "wris_waterbodies"
+},
+{
+"q": "taluk panchayat",
+"layer": "lgd_blocks"
+},
+{
+"q": "taluq",
+"layer": "lgd_subdistricts"
+},
+{
+"q": "tank",
+"layer": "wris_lakes"
+},
+{
+"q": "tax",
+"layer": "cityfinance_ulbs"
+},
+{
+"q": "tax",
+"layer": "state_finance"
+},
+{
+"q": "tectonic plates",
+"layer": "gem_active_faults"
+},
+{
+"q": "temples",
+"layer": "asi_monuments"
+},
+{
+"q": "temples",
+"layer": "overture_places_india"
+},
+{
+"q": "terrain",
+"layer": "bhuvan_geomorphology_50k"
+},
+{
+"q": "thana",
+"layer": "police_stations_ap"
+},
+{
+"q": "thana area",
+"layer": "police_stations_bihar"
+},
+{
+"q": "thane ward number",
+"layer": "wards_thane"
+},
+{
+"q": "thiruvananthapuram wards",
+"layer": "sbm_wards"
+},
+{
+"q": "tiger reserve",
+"layer": "gs_wildlife"
+},
+{
+"q": "toposheet geology",
+"layer": "gsi_lithology_50k"
+},
+{
+"q": "town boundaries",
+"layer": "sbm_ulbs"
+},
+{
+"q": "town panchayat",
+"layer": "sbm_ulbs"
+},
+{
+"q": "train",
+"layer": "ir_tracks"
+},
+{
+"q": "train station",
+"layer": "ir_stations"
+},
+{
+"q": "tremor",
+"layer": "ngdr_earthquakes"
+},
+{
+"q": "tribal",
+"layer": "scheduled_areas_fifth"
+},
+{
+"q": "tribal areas",
+"layer": "scheduled_areas_fifth"
+},
+{
+"q": "trivandrum wards",
+"layer": "sbm_wards"
+},
+{
+"q": "ulb boundaries",
+"layer": "sbm_ulbs"
+},
+{
+"q": "ulb wards",
+"layer": "sbm_wards"
+},
+{
+"q": "underground",
+"layer": "osm_tunnels"
+},
+{
+"q": "unesco geopark",
+"layer": "geoheritage_sites"
+},
+{
+"q": "ut boundaries",
+"layer": "lgd_states"
+},
+{
+"q": "varanasi wards",
+"layer": "sbm_wards"
+},
+{
+"q": "vidhansabha",
+"layer": "lgd_assembly"
+},
+{
+"q": "vijayawada ward number",
+"layer": "wards_vijayawada"
+},
+{
+"q": "village roads",
+"layer": "pmgsy_roads"
+},
+{
+"q": "village settlements",
+"layer": "pmgsy_habitations",
+"api": false
+},
+{
+"q": "visakhapatnam ward number",
+"layer": "wards_vizag"
+},
+{
+"q": "vishakhapatnam wards",
+"layer": "wards_vizag"
+},
+{
+"q": "vizag ward map",
+"layer": "wards_vizag"
+},
+{
+"q": "ward map",
+"layer": "sbm_wards"
+},
+{
+"q": "ward map",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "ward map",
+"layer": "wards_chennai"
+},
+{
+"q": "ward map",
+"layer": "wards_delhi"
+},
+{
+"q": "ward map",
+"layer": "wards_hyderabad"
+},
+{
+"q": "ward map",
+"layer": "wards_mumbai"
+},
+{
+"q": "ward number",
+"layer": "electoral_wards_mumbai_2017"
+},
+{
+"q": "ward number",
+"layer": "sbm_wards"
+},
+{
+"q": "ward number",
+"layer": "wards_ahmedabad"
+},
+{
+"q": "ward number",
+"layer": "wards_bengaluru_bbmp_2022"
+},
+{
+"q": "ward number",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "ward number",
+"layer": "wards_bhopal"
+},
+{
+"q": "ward number",
+"layer": "wards_bhubaneshwar"
+},
+{
+"q": "ward number",
+"layer": "wards_chandigarh"
+},
+{
+"q": "ward number",
+"layer": "wards_chennai"
+},
+{
+"q": "ward number",
+"layer": "wards_coimbatore"
+},
+{
+"q": "ward number",
+"layer": "wards_faridabad"
+},
+{
+"q": "ward number",
+"layer": "wards_gurugram"
+},
+{
+"q": "ward number",
+"layer": "wards_guwahati"
+},
+{
+"q": "ward number",
+"layer": "wards_indore"
+},
+{
+"q": "ward number",
+"layer": "wards_jaipur"
+},
+{
+"q": "ward number",
+"layer": "wards_kalyan_dombivli"
+},
+{
+"q": "ward number",
+"layer": "wards_kanpur"
+},
+{
+"q": "ward number",
+"layer": "wards_kochi"
+},
+{
+"q": "ward number",
+"layer": "wards_kolkata"
+},
+{
+"q": "ward number",
+"layer": "wards_lucknow"
+},
+{
+"q": "ward number",
+"layer": "wards_madurai"
+},
+{
+"q": "ward number",
+"layer": "wards_mumbai"
+},
+{
+"q": "ward number",
+"layer": "wards_mysuru"
+},
+{
+"q": "ward number",
+"layer": "wards_navi_mumbai"
+},
+{
+"q": "ward number",
+"layer": "wards_patna"
+},
+{
+"q": "ward number",
+"layer": "wards_pcmc"
+},
+{
+"q": "ward number",
+"layer": "wards_pune"
+},
+{
+"q": "ward number",
+"layer": "wards_pune_2025"
+},
+{
+"q": "ward number",
+"layer": "wards_surat"
+},
+{
+"q": "ward number",
+"layer": "wards_thane"
+},
+{
+"q": "ward number",
+"layer": "wards_vadodara"
+},
+{
+"q": "ward number",
+"layer": "wards_vijayawada"
+},
+{
+"q": "ward number",
+"layer": "wards_vizag"
+},
+{
+"q": "wasteland",
+"layer": "bhuvan_land_degradation_1516"
+},
+{
+"q": "water body",
+"layer": "amrit_sarovar_ponds"
+},
+{
+"q": "water budget",
+"layer": "core_mws_water_balance"
+},
+{
+"q": "water conservation",
+"layer": "amrit_sarovar_ponds"
+},
+{
+"q": "water contamination",
+"layer": "gw_quality_postmonsoon"
+},
+{
+"q": "water contamination",
+"layer": "gw_quality_premonsoon"
+},
+{
+"q": "water scarcity",
+"layer": "core_mws_drought"
+},
+{
+"q": "water storage",
+"layer": "wris_reservoirs"
+},
+{
+"q": "waterways",
+"layer": "ferry_stops"
+},
+{
+"q": "western ghats",
+"layer": "biogeographic_zones"
+},
+{
+"q": "wetlands",
+"layer": "bp_wetlands"
+},
+{
+"q": "where to dig borewell",
+"layer": "bhuvan_gw_prospects"
+},
+{
+"q": "which block am i in",
+"layer": "lgd_blocks"
+},
+{
+"q": "which constituency am i in",
+"layer": "lgd_assembly"
+},
+{
+"q": "which constituency am i in",
+"layer": "lgd_parliament"
+},
+{
+"q": "which district am i in",
+"layer": "lgd_districts"
+},
+{
+"q": "which high court",
+"layer": "high_courts"
+},
+{
+"q": "which panchayat am i in",
+"layer": "lgd_panchayats"
+},
+{
+"q": "which police station",
+"layer": "police_stations_ap"
+},
+{
+"q": "which state am i in",
+"layer": "lgd_states"
+},
+{
+"q": "which tehsil am i in",
+"layer": "lgd_subdistricts"
+},
+{
+"q": "which village am i in",
+"layer": "lgd_villages"
+},
+{
+"q": "which ward am i in",
+"layer": "sbm_wards"
+},
+{
+"q": "which ward am i in",
+"layer": "wards_bengaluru_gba"
+},
+{
+"q": "which ward am i in",
+"layer": "wards_chennai"
+},
+{
+"q": "which ward am i in",
+"layer": "wards_hyderabad"
+},
+{
+"q": "which ward am i in",
+"layer": "wards_mumbai"
+},
+{
+"q": "wind power",
+"layer": "vedas_wind_farms"
+},
+{
+"q": "wind turbines",
+"layer": "vedas_wind_farms"
+},
+{
+"q": "windmill",
+"layer": "vedas_wind_farms"
+},
+{
+"q": "wls",
+"layer": "gs_wildlife"
+},
+{
+"q": "zila",
+"layer": "lgd_districts"
+},
+{
+"q": "zila parishad",
+"layer": "gujarat_dp_seats_2026"
+},
+{
+"q": "zilla",
+"layer": "lgd_districts"
+},
+{
+"q": "zilla panchayat",
+"layer": "gujarat_dp_seats_2026"
+},
+{
+"q": "zilla parishad",
+"layer": "lgd_districts"
+},
+{
+"q": "zone 5",
+"layer": "seismic_zones"
+},
+{
+"q": "zone v",
+"layer": "seismic_zones"
+},
+{
+"q": "zp",
+"layer": "lgd_districts"
+},
+{
+"q": "zp seats",
+"layer": "gujarat_dp_seats_2026"
+},
+{
+"q": "लोकसभा",
+"layer": "lgd_parliament"
+},
+{
+"q": "विधानसभा",
+"layer": "lgd_assembly"
+},
+{
+"q": "જિલ્લા પંચાયત",
+"layer": "gujarat_dp_seats_2026"
+},
+{
+"q": "ಬೆಂಗಳೂರು ವಾರ್ಡ್",
+"layer": "wards_bengaluru_gba"
+}
+]

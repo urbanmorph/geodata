@@ -2,6 +2,7 @@
 // Map code is in a separate chunk; only loaded when the user opens a map.
 import { isEmbedPath, isViewPath, nextStateOnClose, catalogVisibleOnLoad, closeGoesBack } from './embed-snippet';
 import { fetchLayerIndex, filterCards, type CardLike } from './catalog-filter';
+import { noteSearch } from './search-log';
 import { openDialog, closeDialog } from '../../shared/modal';
 import { refreshLiveCounts } from './live-counts';
 import { showLayerError } from './layer-errors';
@@ -276,6 +277,7 @@ if (searchInput) {
     setPop(true);
     if (searchMatch) searchMatch.innerHTML = matchSummaryHtml(totalLayers, searchInput.value.trim());
     showMatchLine(true);
+    noteSearch(query, totalLayers);
   };
 
   searchInput.addEventListener('input', () => {

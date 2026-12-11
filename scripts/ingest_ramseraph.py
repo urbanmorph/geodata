@@ -277,7 +277,9 @@ DATASETS: list[Dataset] = [
         level='slusi_soil_health',
         category='agriculture',
         source='SLUSI',
-        description='Soil health cards / soil-suitability polygons across India from SLUSI. Vintage snapshot; the upstream refresh cadence is multi-year.',
+        description=("Soil test results for land parcels from SLUSI's Soil Health Card programme: nitrogen, phosphorus, potassium, "
+                     'pH, EC, organic carbon and micronutrients, one row per tested parcel. Vintage snapshot; the upstream '
+                     'refresh cadence is multi-year.'),
         unit='soil polygons',
         license='CC0-1.0',
         r2_prefix='agriculture/slusi-soil-health',
@@ -298,7 +300,7 @@ DATASETS: list[Dataset] = [
         level='vedas_power_plants',
         category='infrastructure',
         source='VEDAS',
-        description='Thermal, hydro, nuclear and renewable power plant points across India, including installed capacity.',
+        description='Coal, hydro, gas, small hydro, diesel and pumped-storage power plants across India, with installed capacity. No nuclear, solar or wind plants are in this list.',
         unit='power plants',
         license='CC0-1.0',
         r2_prefix='infra/vedas-power-plants',
@@ -597,7 +599,7 @@ DATASETS: list[Dataset] = [
         category='health-edu',
         source='NHP',
         description=('Public health facilities registered with a National Identification Number (NIN): '
-                     'sub-centres, primary and community health centres and hospitals, with address and type.'),
+                     'sub-centres, primary and community health centres and hospitals, with address and type. Kerala has only 2 rows in this list.'),
         unit='health facilities',
         license='GODL-India',
         r2_prefix='healthcare/nin-health-facilities',
@@ -657,7 +659,7 @@ DATASETS: list[Dataset] = [
     republished('police_stations_telangana', 'Police station areas, Telangana (TGRAC)', 'people', 'TGRAC', 'indian_admin_boundaries/police', 'TRACGIS_TG_Police_Station_Boundaries', 'Police station jurisdictions in Telangana with mandal, district, circle and sub-division.', 'police stations', 'https://tgrac.telangana.gov.in/', 'Telangana Remote Sensing Applications Centre (TGRAC)', 'PS_Name', 'people/police-stations-telangana'),
     republished('marine_police_stations', 'Marine police station areas (NCOG)', 'people', 'NCOG', 'indian_admin_boundaries/police', 'NCOG_Marine_Police_Boundaries', 'Coastal villages grouped by marine police station, with LGD state, district and sub-district codes.', 'areas', 'https://ncog.gov.in/', 'National Centre of Geo-informatics (BISAG-N)', 'vname', 'people/marine-police-stations'),
     republished('amrit_sarovar_ponds', 'Amrit Sarovar ponds', 'water', 'AmritSarovar', 'indian_water_features/waterbodies', 'Amrit_Sarovar_Water_Observatory_Ponds', 'Ponds built or rejuvenated under Mission Amrit Sarovar (mostly via MGNREGA), with status, scheme, village, block and district.', 'ponds', 'https://amritsarovar.gov.in/', 'Mission Amrit Sarovar (Ministry of Rural Development), via the Water Observatory', 'Name_of_Sarovar', 'water/amrit-sarovar-ponds'),
-    republished('jjm_facilities', 'Jal Jeevan Mission facilities', 'infrastructure', 'JJM', 'indian_facilities/jjm-facilities', 'JJM_facilities', 'Schools, anganwadis and other public institutions in rural habitations recorded by the Jal Jeevan Mission, with category, class and LGD village code.', 'facilities', 'https://jaljeevanmission.gov.in/', 'Jal Jeevan Mission (Ministry of Jal Shakti)', 'fac_name', 'infrastructure/jjm-facilities'),
+    republished('jjm_facilities', 'Jal Jeevan Mission facilities', 'infrastructure', 'JJM', 'indian_facilities/jjm-facilities', 'JJM_facilities', 'Schools, anganwadis and other public institutions in rural habitations recorded by the Jal Jeevan Mission, plus about 6 lakh drinking-water sources (category water_source), with category, class and LGD village code.', 'facilities', 'https://jaljeevanmission.gov.in/', 'Jal Jeevan Mission (Ministry of Jal Shakti)', 'fac_name', 'infrastructure/jjm-facilities'),
     # ── NGDR underground (Nov 2026, policy B) ───────────────────────────
     # Still held: every mining lease file (major, minor and other; NGDR and
     # NCOG) names private lessees, many with phones and emails.

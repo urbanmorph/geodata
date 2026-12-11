@@ -1,0 +1,110 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { searchTerm, recordSearch, SEARCH_TERMS_RETENTION_SQL } from '../functions/lib/search-terms';
+
+describe('searchTerm: what is kept of a query', () => {
+  it('lowercases, trims and collapses spaces', () => {
+    expect(searchTerm('  Zilla   Panchayat ')).toBe('zilla panchayat');
+  });
+  it('keeps place words and pincodes', () => {
+    expect(searchTerm('ward 9 ahmedabad')).toBe('ward 9 ahmedabad');
+    expect(searchTerm('560001')).toBe('560001');
+  });
+  it('keeps nothing that looks like an email or a phone number', () => {
+    expect(searchTerm('me@example.org wards')).toBeNull();
+    expect(searchTerm('call 9876543210')).toBeNull();
+    expect(searchTerm('+91 98765 43210')).toBeNull();
+    expect(searchTerm('98450.12345')).toBeNull();
+  });
+  it('keeps no coordinate', () => {
+    expect(searchTerm('12.97, 77.59')).toBeNull();
+    expect(searchTerm('ward at 12.9716 77.5946')).toBeNull();
+  });
+  it('keeps nothing empty, and cuts a long query to 80 characters', () => {
+    expect(searchTerm('   ')).toBeNull();
+    expect(searchTerm('a'.repeat(200))).toHaveLength(80);
+  });
+});
+
+type Call = { sql: string; args: unknown[] };
+function fakeCtx(url: string, ua = 'Mozilla/5.0') {
+  const calls: Call[] = [];
+  const waits: Promise<unknown>[] = [];
+  const db = {
+    prepare: (sql: string) => ({ bind: (...args: unknown[]) => ({ run: async () => { calls.push({ sql, args }); return { meta: { changes: 1 } }; } }) }),
+  };
+  const ctx = {
+    request: new Request(url, { headers: { 'user-agent': ua } }),
+    env: { DB: db as unknown as D1Database },
+    waitUntil: (p: Promise<unknown>) => { waits.push(p); },
+  };
+  return { ctx, calls, waits };
+}
+
+describe('recordSearch: one row per day, surface and term', () => {
+  it('counts a search on the live site by day, surface and term, with its result count', async () => {
+    const { ctx, calls, waits } = fakeCtx('https://bharatlas.com/api/v1/layers?q=x');
+    recordSearch(ctx, 'Zilla Panchayat', 1, 'api', new Date('2026-12-11T10:00:00Z'));
+    await Promise.all(waits);
+    expect(calls).toHaveLength(2);
+    expect(calls[0].sql).toMatch(/INSERT INTO rate_limits/);   // each caller held to 300 a day
+    expect(calls[1].sql).toMatch(/INSERT INTO search_terms/);
+    expect(calls[1].sql).toMatch(/ON CONFLICT\(day, surface, term\)/);
+    expect(calls[1].args).toEqual(['2026-12-11', 'api', 'zilla panchayat', 1]);
+  });
+  it('writes nothing for a preview, a crawler or a term it would not keep', async () => {
+    for (const [url, ua, q] of [
+      ['https://feat-x.geodata-3ij.pages.dev/api/v1/layers', 'Mozilla/5.0', 'wards'],
+      ['https://bharatlas.com/api/v1/layers', 'Googlebot/2.1', 'wards'],
+      ['https://bharatlas.com/api/v1/layers', 'Mozilla/5.0', 'me@example.org'],
+    ]) {
+      const { ctx, calls, waits } = fakeCtx(url, ua);
+      recordSearch(ctx, q, 0, 'api');
+      await Promise.all(waits);
+      expect(calls).toHaveLength(0);
+    }
+  });
+});
+
+describe('retention', () => {
+  it('deletes terms older than 90 days (the hourly CI housekeeping runs this)', () => {
+    expect(SEARCH_TERMS_RETENTION_SQL).toBe("DELETE FROM search_terms WHERE day < date('now', '-90 days')");
+  });
+  it('the CI housekeeping runs that statement', () => {
+    const ci = readFileSync(resolve(__dirname, '../../.github/workflows/ci.yml'), 'utf8');
+    // The workflow writes each ' as '\'' inside its single-quoted shell string.
+    expect(ci.replaceAll("'\\''", "'")).toContain(`{"sql":"${SEARCH_TERMS_RETENTION_SQL}"}`);
+  });
+});
+
+describe('POST /api/search-terms: the site search box reports a settled search', async () => {
+  const { onRequestPost } = await import('../functions/api/search-terms');
+  function post(body: string, origin: string | null, changes = 1) {
+    const calls: Call[] = [];
+    const waits: Promise<unknown>[] = [];
+    const db = {
+      prepare: (sql: string) => ({ bind: (...args: unknown[]) => ({ run: async () => { calls.push({ sql, args }); return { meta: { changes } }; } }) }),
+    };
+    const headers: Record<string, string> = { 'user-agent': 'Mozilla/5.0', 'content-type': 'application/json' };
+    if (origin) headers.origin = origin;
+    const request = new Request('https://bharatlas.com/api/search-terms', { method: 'POST', headers, body });
+    const run = async () => {
+      const res = await (onRequestPost as any)({ request, env: { DB: db, IP_SALT: 's' }, waitUntil: (p: Promise<unknown>) => waits.push(p) });
+      await Promise.all(waits);
+      return { status: res.status, terms: calls.filter((c) => /search_terms/.test(c.sql)) };
+    };
+    return run();
+  }
+  it('counts a search from the site', async () => {
+    const r = await post('{"q":"Nagar Nigam","n":41}', 'https://bharatlas.com');
+    expect(r.status).toBe(204);
+    expect(r.terms.map((c) => c.args.slice(1))).toEqual([['site', 'nagar nigam', 41]]);
+  });
+  it('ignores another origin, bad JSON, and a caller over its daily allowance', async () => {
+    expect((await post('{"q":"wards","n":1}', 'https://example.org')).terms).toEqual([]);
+    expect((await post('{"q":"wards","n":1}', null)).terms).toEqual([]);
+    expect((await post('not json', 'https://bharatlas.com')).terms).toEqual([]);
+    expect((await post('{"q":"wards","n":1}', 'https://bharatlas.com', 0)).terms).toEqual([]);
+  });
+});

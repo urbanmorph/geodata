@@ -30,6 +30,7 @@
       <li><span class="k">Requests, support and grants</span> <span>If you use the form on <a href="/take-part">the Take part page</a> to request a layer, support layers or ask about a grant: what you wrote or chose, the email you gave (only to write back to you, never shown or shared), and the credit you chose, which is required: a name, organisation, handle, or anonymous (shown as “Requested by X”, “Requested by <em>handle</em>”, “Requested anonymously” or “Supported by X”). In D1, linked to the same one-way IP hash for rate limits. We delete the email automatically 12 months after you send the form, or sooner if you ask.</span></li>
       <li><span class="k">Useful votes and problem reports</span> <span>If you mark a layer useful, a one-way hash of your IP, so each person counts once; take the vote back and it is deleted. If you report a problem with a layer: what you wrote, the layer, the point you pinned (if any) and the email you gave (if any, only to write back to you, never shown or shared). In D1, linked to the same one-way IP hash for rate limits. We delete the email automatically 12 months after you send the report, or sooner if you ask. Feedback an AI assistant sends with the bharatlas MCP tool <code>layer_feedback</code>, only when you ask it to, reaches the same queue, with no email.</span></li>
       <li><span class="k">API and MCP calls</span> <span>For each call to the API or the bharatlas MCP: the layer and the endpoint, how long it took, which Cloudflare data centre answered and, for the bharatlas MCP, its version number. We read your <code>User-Agent</code> only to tell apps, AI tools and crawlers apart, and don't store it. Never your IP or the point you asked about.</span></li>
+      <li><span class="k">Searches</span> <span>The words searched for, in the site's search box or sent to the API or MCP to find a layer, so we can see which searches find nothing and fix them. One count per word or phrase per day, with how many layers it found. Never your IP or the time, so a search is not linked to you. A search that looks like an email, a phone number or a coordinate is not kept; anything else is kept as typed, so please don't type personal details such as a name or home address into the search. We delete them 90 days after the day they were searched.</span></li>
       <li><span class="k">In your browser</span> <span>localStorage holds the admin tokens for any submissions you made from this device, your basemap preference, and which layers we already asked you about after a download. No cookies, no fingerprinting. Nothing leaves your browser until you click <strong>Publish</strong>.</span></li>
       <li><span class="k">Server logs</span> <span>Cloudflare's edge logs HTTP requests for around 24 hours. We don't aggregate them, sell them, or look at them unless investigating abuse.</span></li>
     </ul>
@@ -80,7 +81,11 @@
       We'll keep this page short. Substantive changes get a note + date here.
     </p>
 
-    <p class="footnote">Last updated: 2026-12-10.</p>
+    <p>
+      2026-12-11: we now keep the words people search for, not linked to who searched (see Searches above).
+    </p>
+
+    <p class="footnote">Last updated: 2026-12-11.</p>
     </section>
     </main>
 

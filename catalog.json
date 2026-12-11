@@ -493,7 +493,7 @@
     "wards_pune": {
       "label": "Pune (PMC) Wards",
       "unit": "wards",
-      "description": "Pune Municipal Corporation: 58 administrative wards.",
+      "description": "Pune Municipal Corporation: 58 election wards (prabhags), each named for its localities, from PMC's final ward maps. The 15 ward offices are a separate layer, Pune (PMC) Administrative Wards (2025).",
       "source_url": "https://data.opencity.in/dataset/pune-wards-info",
       "source_org": "Pune Municipal Corporation",
       "notes": "",
@@ -511,9 +511,9 @@
       "seo_description": "Interactive map of all 48 wards in Ahmedabad (AMC). View ward boundaries and names, filter by ward, and download as GeoJSON, KML or Parquet."
     },
     "wards_jaipur": {
-      "label": "Jaipur (JMC) Wards",
+      "label": "Jaipur (Greater Jaipur) Wards",
       "unit": "wards",
-      "description": "Jaipur Municipal Corporation: 150 ward boundaries.",
+      "description": "Greater Jaipur Municipal Corporation: 150 ward boundaries. Jaipur was split into Greater Jaipur and Heritage Jaipur in 2020; Heritage Jaipur's 100 wards are not in this layer.",
       "source_url": "https://data.opencity.in/dataset/jaipur-municipal-corporation-wards-map",
       "source_org": "Jaipur Municipal Corporation",
       "notes": "",
@@ -541,11 +541,11 @@
       "seo_description": "Interactive map of all 74 wards in Kochi (KMC). View ward boundaries and names, filter by ward, and download as GeoJSON, KML or Parquet."
     },
     "wards_bhubaneshwar": {
-      "label": "Bhubaneshwar (BMC) Wards",
+      "label": "Bhubaneswar (BMC) Wards",
       "unit": "wards",
-      "description": "Bhubaneshwar Municipal Corporation ward boundaries: 67 wards covering Odisha's capital city. Sourced from Oorvani Foundation's OpenCity data portal. OpenCity lists it as CC BY-SA without a version; labelled CC-BY-SA-4.0.",
+      "description": "Bhubaneswar Municipal Corporation ward boundaries: 67 wards covering Odisha's capital city. Sourced from Oorvani Foundation's OpenCity data portal. OpenCity lists it as CC BY-SA without a version; labelled CC-BY-SA-4.0.",
       "source_url": "https://data.opencity.in/dataset/bhubaneswar-administrative-boundaries",
-      "source_org": "Bhubaneshwar Municipal Corporation",
+      "source_org": "Bhubaneswar Municipal Corporation",
       "notes": "",
       "seo_title": "Bhubaneswar Ward Map: zone-wise list of 67 wards (BMC)",
       "seo_description": "Interactive map of all 67 wards in Bhubaneswar (BMC). View ward boundaries and numbers, filter by ward, and download as GeoJSON, KML or Parquet."
@@ -743,7 +743,7 @@
     "vedas_power_plants": {
       "label": "Power plants (VEDAS 2023)",
       "unit": "power plants",
-      "description": "Thermal, hydro, nuclear and renewable power plant points across India, including installed capacity."
+      "description": "Coal, hydro, gas, small hydro, diesel and pumped-storage power plants across India, with installed capacity. No nuclear, solar or wind plants are in this list."
     },
     "vedas_oil_refineries": {
       "label": "Oil refineries (VEDAS)",
@@ -808,7 +808,7 @@
     "slusi_soil_health": {
       "label": "Soil health (SLUSI 2020-23 snapshot)",
       "unit": "soil polygons",
-      "description": "Soil health cards / soil-suitability polygons across India from SLUSI. Vintage snapshot; the upstream refresh cadence is multi-year."
+      "description": "Soil test results for land parcels from SLUSI's Soil Health Card programme: nitrogen, phosphorus, potassium, pH, EC, organic carbon and micronutrients, one row per tested parcel. Vintage snapshot; the upstream refresh cadence is multi-year."
     },
     "wris_waterbodies": {
       "label": "Waterbodies (WRIS 2024)",
@@ -915,7 +915,7 @@
     "nin_health_facilities": {
       "label": "Health facilities (NIN 2025)",
       "unit": "health facilities",
-      "description": "Public health facilities registered with a National Identification Number (NIN): sub-centres, primary and community health centres and hospitals, with address and type."
+      "description": "Public health facilities registered with a National Identification Number (NIN): sub-centres, primary and community health centres and hospitals, with address and type. Kerala has only 2 rows in this list."
     },
     "udise_schools": {
       "label": "Schools (UDISE)",
@@ -1030,7 +1030,7 @@
     "jjm_facilities": {
       "label": "Jal Jeevan Mission facilities",
       "unit": "facilities",
-      "description": "Schools, anganwadis and other public institutions in rural habitations recorded by the Jal Jeevan Mission, with category, class and LGD village code."
+      "description": "Schools, anganwadis and other public institutions in rural habitations recorded by the Jal Jeevan Mission, plus about 6 lakh drinking-water sources (category water_source), with category, class and LGD village code."
     },
     "mgnrega_districts": {
       "label": "MGNREGA by District (2025-26)",
@@ -1690,7 +1690,15 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "admin boundaries",
+        "administrative boundaries",
+        "state borders",
+        "state boundaries",
+        "state boundary",
+        "states of india"
+      ]
     },
     {
       "id": "soi_states",
@@ -1749,7 +1757,10 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "state boundaries"
+      ]
     },
     {
       "id": "bhuvan_states",
@@ -1809,7 +1820,12 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "isro",
+        "nrsc",
+        "state boundaries"
+      ]
     },
     {
       "id": "lgd_districts",
@@ -1861,7 +1877,14 @@
         "method": "manual",
         "url": "https://mapservice.gov.in/gismapservice/rest/services/BharatMapService/Admin_Boundary_District/MapServer/1",
         "reason": "an ArcGIS map service with no change date; re-fetch and compare. A monthly ops check watches for the 2026 Ladakh districts"
-      }
+      },
+      "tags": [
+        "administrative boundaries",
+        "district boundaries",
+        "jila",
+        "new districts",
+        "zillah"
+      ]
     },
     {
       "id": "soi_districts",
@@ -1920,7 +1943,10 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "district boundaries"
+      ]
     },
     {
       "id": "bhuvan_districts",
@@ -1980,7 +2006,12 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "district boundaries",
+        "isro",
+        "nrsc"
+      ]
     },
     {
       "id": "lgd_subdistricts",
@@ -2037,7 +2068,13 @@
       "pmtiles": {
         "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.23dbd538.pmtiles",
         "bytes": 25591806
-      }
+      },
+      "tags": [
+        "anchal",
+        "circle",
+        "subdistrict boundaries",
+        "subdivision"
+      ]
     },
     {
       "id": "soi_subdistricts",
@@ -2096,7 +2133,10 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "survey of india"
+      ]
     },
     {
       "id": "lgd_blocks",
@@ -2153,7 +2193,15 @@
       "shapefile": {
         "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.e564e96e.shp.zip",
         "bytes": 116762798
-      }
+      },
+      "tags": [
+        "bdo",
+        "block boundaries",
+        "kshetra panchayat",
+        "mandal parishad",
+        "panchayat union",
+        "taluk panchayat"
+      ]
     },
     {
       "id": "bhuvan_blocks",
@@ -2213,7 +2261,12 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "block boundaries",
+        "isro",
+        "nrsc"
+      ]
     },
     {
       "id": "pmgsy_blocks",
@@ -2269,7 +2322,10 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "block boundaries"
+      ]
     },
     {
       "id": "lgd_panchayats",
@@ -2320,7 +2376,13 @@
       "shapefile": {
         "url": "https://data.bharatlas.com/admin/panchayats/LGD_panchayats.2dc7d80c.shp.zip",
         "bytes": 479301600
-      }
+      },
+      "tags": [
+        "gram sabha",
+        "grama panchayat",
+        "local body",
+        "village panchayat"
+      ]
     },
     {
       "id": "lgd_villages",
@@ -2371,7 +2433,14 @@
       "shapefile": {
         "url": "https://data.bharatlas.com/admin/villages/LGD_Villages.5e40364d.shp.zip",
         "bytes": 604945296
-      }
+      },
+      "tags": [
+        "census village",
+        "gaon",
+        "mouza",
+        "revenue village",
+        "village boundaries"
+      ]
     },
     {
       "id": "soi_village_points",
@@ -2429,7 +2498,11 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "village centroids",
+        "village locations"
+      ]
     },
     {
       "id": "lgd_parliament",
@@ -2488,7 +2561,13 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "general election",
+        "mp seat",
+        "parliamentary constituency",
+        "\u0932\u094b\u0915\u0938\u092d\u093e"
+      ]
     },
     {
       "id": "lgd_assembly",
@@ -2547,7 +2626,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "assembly seats",
+        "legislative assembly",
+        "\u0935\u093f\u0927\u093e\u0928\u0938\u092d\u093e"
+      ]
     },
     {
       "id": "datagov_pincodes",
@@ -2606,7 +2690,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-21"
-      }
+      },
+      "tags": [
+        "postal zones"
+      ]
     },
     {
       "id": "bharatviz_pincodes",
@@ -2663,7 +2750,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-23"
-      }
+      },
+      "tags": [
+        "pincode boundaries"
+      ]
     },
     {
       "id": "gs_wildlife",
@@ -2722,7 +2812,15 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "bird sanctuary",
+        "corbett",
+        "gir",
+        "kaziranga",
+        "tiger reserve",
+        "wls"
+      ]
     },
     {
       "id": "bm_eco_zones",
@@ -2781,7 +2879,13 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "buffer zone",
+        "esz",
+        "esz notification",
+        "parivesh"
+      ]
     },
     {
       "id": "soi_forests",
@@ -2839,7 +2943,15 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "forest cover",
+        "jungle",
+        "protected forest",
+        "reserve forest",
+        "reserved forest",
+        "unclassed forest"
+      ]
     },
     {
       "id": "bp_ramsar",
@@ -2898,7 +3010,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "protected wetlands",
+        "ramsar sites",
+        "wetland of international importance"
+      ]
     },
     {
       "id": "bp_wetlands",
@@ -2950,7 +3067,10 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "notified wetlands"
+      ]
     },
     {
       "id": "wris_basin",
@@ -3009,7 +3129,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "catchment",
+        "central water commission",
+        "drainage basin"
+      ]
     },
     {
       "id": "wris_subbasin",
@@ -3068,7 +3193,10 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "catchment"
+      ]
     },
     {
       "id": "wris_rivers",
@@ -3124,7 +3252,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "drainage",
+        "nadi",
+        "tributaries"
+      ]
     },
     {
       "id": "seismic_zones",
@@ -3184,7 +3317,16 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "bhukamp",
+        "disaster",
+        "earthquake risk",
+        "natural hazard",
+        "zone 5",
+        "zone iv",
+        "zone v"
+      ]
     },
     {
       "id": "bm_dams",
@@ -3243,7 +3385,11 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "large dams",
+        "reservoir"
+      ]
     },
     {
       "id": "wris_dams",
@@ -3302,7 +3448,11 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "central water commission",
+        "large dams"
+      ]
     },
     {
       "id": "wris_reservoirs",
@@ -3361,7 +3511,11 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "dam",
+        "water storage"
+      ]
     },
     {
       "id": "gs_highways",
@@ -3419,7 +3573,15 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-06-25"
-      }
+      },
+      "tags": [
+        "highway map",
+        "morth",
+        "nh",
+        "nhai",
+        "road network",
+        "roads"
+      ]
     },
     {
       "id": "nic_health",
@@ -3477,7 +3639,18 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-07-19"
-      }
+      },
+      "tags": [
+        "chc",
+        "community health center",
+        "district hospital",
+        "health center",
+        "hospitals",
+        "phc",
+        "primary health center",
+        "sub centre",
+        "taluk hospital"
+      ]
     },
     {
       "id": "wards_bengaluru_gba",
@@ -3534,7 +3707,13 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "bbmp",
+        "bbmp wards",
+        "\u0cac\u0cc6\u0c82\u0c97\u0cb3\u0cc2\u0cb0\u0cc1",
+        "\u0cb5\u0cbe\u0cb0\u0ccd\u0ca1\u0ccd"
+      ]
     },
     {
       "id": "corporation_bengaluru",
@@ -3591,7 +3770,15 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-22"
-      }
+      },
+      "tags": [
+        "bengaluru central city corporation",
+        "bengaluru east city corporation",
+        "bengaluru north city corporation",
+        "bengaluru south city corporation",
+        "bengaluru west city corporation",
+        "gba corporations"
+      ]
     },
     {
       "id": "wards_bengaluru_bbmp_2022",
@@ -3648,7 +3835,10 @@
         "audit": "none while frozen: re-check by hand if the source publishes a correction",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "old bbmp wards"
+      ]
     },
     {
       "id": "bda_jurisdiction",
@@ -3705,7 +3895,14 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-22"
-      }
+      },
+      "tags": [
+        "bangalore",
+        "bangalore development authority",
+        "bda boundary",
+        "bda limits",
+        "planning area"
+      ]
     },
     {
       "id": "bda_layouts",
@@ -3762,7 +3959,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-22"
-      }
+      },
+      "tags": [
+        "bangalore",
+        "residential layouts"
+      ]
     },
     {
       "id": "wards_chennai",
@@ -3819,7 +4020,12 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "gcc",
+        "greater chennai corporation",
+        "tamil nadu"
+      ]
     },
     {
       "id": "wards_hyderabad",
@@ -3874,7 +4080,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-17"
-      }
+      },
+      "tags": [
+        "ghmc circles",
+        "secunderabad"
+      ]
     },
     {
       "id": "wards_hyderabad_osm",
@@ -3931,7 +4141,10 @@
         "audit": "none while frozen: re-check by hand if the source publishes a correction",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "ghmc"
+      ]
     },
     {
       "id": "wards_mumbai",
@@ -3988,7 +4201,12 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "administrative wards",
+        "mcgm",
+        "ward office"
+      ]
     },
     {
       "id": "electoral_wards_mumbai_2017",
@@ -4045,7 +4263,12 @@
         "audit": "none while frozen: re-check by hand if the source publishes a correction",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "bmc",
+        "bmc election",
+        "mcgm"
+      ]
     },
     {
       "id": "wards_kolkata",
@@ -4102,7 +4325,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "borough"
+      ]
     },
     {
       "id": "wards_pune",
@@ -4142,7 +4368,7 @@
       "category": "city-wards",
       "provenance": "curated",
       "fetched_at": "2026-05-26T14:44:38+00:00",
-      "notes": "Pune Municipal Corporation: 58 administrative wards.",
+      "notes": "Pune Municipal Corporation: 58 election wards (prabhags), each named for its localities, from PMC's final ward maps. The 15 ward offices are a separate layer, Pune (PMC) Administrative Wards (2025).",
       "source_check": {
         "method": "manual",
         "url": "https://data.opencity.in/dataset/pune-wards-info",
@@ -4159,7 +4385,12 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "maharashtra",
+        "pmc",
+        "pune municipal corporation"
+      ]
     },
     {
       "id": "wards_ahmedabad",
@@ -4216,7 +4447,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "amdavad",
+        "\u0a85\u0aae\u0aa6\u0abe\u0ab5\u0abe\u0aa6"
+      ]
     },
     {
       "id": "wards_jaipur",
@@ -4256,7 +4491,7 @@
       "category": "city-wards",
       "provenance": "curated",
       "fetched_at": "2026-05-26T14:44:38+00:00",
-      "notes": "Jaipur Municipal Corporation: 150 ward boundaries.",
+      "notes": "Greater Jaipur Municipal Corporation: 150 ward boundaries. Jaipur was split into Greater Jaipur and Heritage Jaipur in 2020; Heritage Jaipur's 100 wards are not in this layer.",
       "source_check": {
         "method": "manual",
         "url": "https://data.opencity.in/dataset/jaipur-municipal-corporation-wards-map",
@@ -4273,7 +4508,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "greater jaipur"
+      ]
     },
     {
       "id": "wards_gurugram",
@@ -4330,7 +4568,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "haryana",
+        "mcg"
+      ]
     },
     {
       "id": "wards_kochi",
@@ -4387,7 +4629,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "ernakulam"
+      ]
     },
     {
       "id": "wards_bhubaneshwar",
@@ -4427,7 +4672,7 @@
       "category": "city-wards",
       "provenance": "curated",
       "fetched_at": "2026-05-26T14:44:38+00:00",
-      "notes": "Bhubaneshwar Municipal Corporation ward boundaries: 67 wards covering Odisha's capital city. Sourced from Oorvani Foundation's OpenCity data portal. OpenCity lists it as CC BY-SA without a version; labelled CC-BY-SA-4.0.",
+      "notes": "Bhubaneswar Municipal Corporation ward boundaries: 67 wards covering Odisha's capital city. Sourced from Oorvani Foundation's OpenCity data portal. OpenCity lists it as CC BY-SA without a version; labelled CC-BY-SA-4.0.",
       "source_check": {
         "method": "manual",
         "url": "https://data.opencity.in/dataset/bhubaneswar-administrative-boundaries",
@@ -4444,7 +4689,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "odisha"
+      ]
     },
     {
       "id": "wards_vizag",
@@ -4501,7 +4749,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "andhra pradesh",
+        "gvmc"
+      ]
     },
     {
       "id": "wards_thane",
@@ -4558,7 +4810,12 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "maharashtra",
+        "thane municipal corporation",
+        "tmc"
+      ]
     },
     {
       "id": "wards_delhi",
@@ -4610,7 +4867,13 @@
         "method": "manual",
         "url": "https://gsdl.org.in/arcgis/rest/services/MCD/MCD_data/MapServer/5",
         "reason": "an ArcGIS map service with no change date; re-fetch and compare"
-      }
+      },
+      "tags": [
+        "dilli",
+        "mcd",
+        "mcd wards",
+        "new delhi"
+      ]
     },
     {
       "id": "wards_indore",
@@ -4667,7 +4930,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "imc",
+        "madhya pradesh"
+      ]
     },
     {
       "id": "wards_coimbatore",
@@ -4723,7 +4990,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "kovai"
+      ]
     },
     {
       "id": "wards_madurai",
@@ -4780,7 +5050,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "tamil nadu"
+      ]
     },
     {
       "id": "wards_navi_mumbai",
@@ -4837,7 +5110,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "new bombay"
+      ]
     },
     {
       "id": "wards_guwahati",
@@ -4894,7 +5170,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "assam"
+      ]
     },
     {
       "id": "wards_mysuru",
@@ -4951,7 +5230,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "karnataka"
+      ]
     },
     {
       "id": "wards_bhopal",
@@ -5008,7 +5290,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "madhya pradesh"
+      ]
     },
     {
       "id": "wards_chandigarh",
@@ -5064,7 +5349,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "union territory"
+      ]
     },
     {
       "id": "wards_lucknow",
@@ -5120,7 +5408,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "lmc",
+        "uttar pradesh"
+      ]
     },
     {
       "id": "wards_kanpur",
@@ -5176,7 +5468,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "uttar pradesh"
+      ]
     },
     {
       "id": "wards_patna",
@@ -5232,7 +5527,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-01"
-      }
+      },
+      "tags": [
+        "bihar"
+      ]
     },
     {
       "id": "wards_surat",
@@ -5288,7 +5586,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "gujarat",
+        "smc"
+      ]
     },
     {
       "id": "wards_vadodara",
@@ -5344,7 +5646,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "gujarat",
+        "vmc"
+      ]
     },
     {
       "id": "wards_faridabad",
@@ -5400,7 +5706,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "haryana",
+        "mcf"
+      ]
     },
     {
       "id": "wards_pcmc",
@@ -5456,7 +5766,12 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "chinchwad",
+        "maharashtra",
+        "pimpri"
+      ]
     },
     {
       "id": "wards_vijayawada",
@@ -5512,7 +5827,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-06-26"
-      }
+      },
+      "tags": [
+        "bezawada"
+      ]
     },
     {
       "id": "india_boundary",
@@ -5567,7 +5885,15 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "aksai chin",
+        "bharat",
+        "india border",
+        "jammu and kashmir",
+        "ladakh",
+        "official india map"
+      ]
     },
     {
       "id": "india_flood_inventory",
@@ -5627,7 +5953,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "flood history",
+        "flood prone areas",
+        "past floods"
+      ]
     },
     {
       "id": "gb_adm1",
@@ -5682,7 +6013,11 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "admin level 1",
+        "geoboundaries"
+      ]
     },
     {
       "id": "gb_adm2",
@@ -5737,7 +6072,11 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "admin level 2",
+        "geoboundaries"
+      ]
     },
     {
       "id": "gb_adm3",
@@ -5792,7 +6131,11 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "admin level 3",
+        "geoboundaries"
+      ]
     },
     {
       "id": "gb_adm4",
@@ -5847,7 +6190,11 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "admin level 4",
+        "geoboundaries"
+      ]
     },
     {
       "id": "high_courts",
@@ -5902,7 +6249,13 @@
         "audit": "none while frozen: re-check by hand if the source publishes a correction",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "bombay high court",
+        "calcutta high court",
+        "judiciary",
+        "madras high court"
+      ]
     },
     {
       "id": "ngt_zones",
@@ -5957,7 +6310,11 @@
         "audit": "none while frozen: re-check by hand if the source publishes a correction",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "environment court",
+        "tribunal"
+      ]
     },
     {
       "id": "nclt_benches",
@@ -6012,7 +6369,11 @@
         "audit": "none while frozen: re-check by hand if the source publishes a correction",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "company law",
+        "tribunal"
+      ]
     },
     {
       "id": "airports",
@@ -6058,7 +6419,12 @@
         "IATA",
         "ICAO",
         "transport",
-        "OurAirports"
+        "OurAirports",
+        "aai",
+        "aerodrome",
+        "airports authority of india",
+        "airstrip",
+        "helipad"
       ],
       "fetched_at": "2026-11-20T06:28:17+00:00",
       "source_check": {
@@ -6132,7 +6498,10 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "catchment"
+      ]
     },
     {
       "id": "wris_river_polygons",
@@ -6185,7 +6554,10 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "riverbed"
+      ]
     },
     {
       "id": "slusi_soil_health",
@@ -6231,7 +6603,18 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "npk",
+        "shc",
+        "soil fertility",
+        "soil health card",
+        "soil nutrients",
+        "soil ph",
+        "soil salinity",
+        "soil testing",
+        "soil type"
+      ]
     },
     {
       "id": "vedas_power_plants",
@@ -6287,7 +6670,16 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-06-28"
-      }
+      },
+      "tags": [
+        "coal power plant",
+        "electricity",
+        "energy",
+        "gas power plant",
+        "hydroelectric",
+        "power station",
+        "pumped storage"
+      ]
     },
     {
       "id": "vedas_oil_refineries",
@@ -6343,7 +6735,12 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-06-28"
-      }
+      },
+      "tags": [
+        "energy",
+        "oil and gas",
+        "petroleum"
+      ]
     },
     {
       "id": "vedas_oil_wells",
@@ -6399,7 +6796,13 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-06-28"
-      }
+      },
+      "tags": [
+        "energy",
+        "oil and gas",
+        "oil field",
+        "petroleum"
+      ]
     },
     {
       "id": "vedas_wind_farms",
@@ -6455,7 +6858,13 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-06-28"
-      }
+      },
+      "tags": [
+        "renewable energy",
+        "wind power",
+        "wind turbines",
+        "windmill"
+      ]
     },
     {
       "id": "vedas_ethanol_plants",
@@ -6511,7 +6920,12 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-06-28"
-      }
+      },
+      "tags": [
+        "biofuel",
+        "distillery",
+        "energy"
+      ]
     },
     {
       "id": "vedas_solar_plants",
@@ -6567,7 +6981,12 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-06-28"
-      }
+      },
+      "tags": [
+        "renewable energy",
+        "solar farm",
+        "solar park"
+      ]
     },
     {
       "id": "vedas_solar_panel_areas",
@@ -6623,7 +7042,11 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-06-28"
-      }
+      },
+      "tags": [
+        "renewable energy",
+        "solar farm"
+      ]
     },
     {
       "id": "vedas_solar_panels_ai_2023",
@@ -6679,7 +7102,11 @@
         "audit": "none while frozen: re-check by hand if the source publishes a correction",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "renewable energy",
+        "solar farm"
+      ]
     },
     {
       "id": "vedas_transmission_lines",
@@ -6735,7 +7162,14 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-06-28"
-      }
+      },
+      "tags": [
+        "electricity",
+        "electricity grid",
+        "energy",
+        "ht line",
+        "power grid"
+      ]
     },
     {
       "id": "pmgsy_habitations",
@@ -6790,7 +7224,13 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "hamlet",
+        "hamlets",
+        "rural settlements",
+        "settlements"
+      ]
     },
     {
       "id": "wris_lakes",
@@ -6846,7 +7286,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "jheel",
+        "talab",
+        "tank"
+      ]
     },
     {
       "id": "ndem_floods_1998_2022",
@@ -6902,7 +7347,13 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "flood history",
+        "flood prone areas",
+        "inundated areas",
+        "nrsc"
+      ]
     },
     {
       "id": "gsi_landslide_inventory",
@@ -6958,7 +7409,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "landslide history",
+        "mudslide",
+        "past landslides"
+      ]
     },
     {
       "id": "ndem_landslide_hazard",
@@ -7015,7 +7471,11 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "landslide risk",
+        "landslide susceptibility"
+      ]
     },
     {
       "id": "ngdr_earthquakes",
@@ -7071,7 +7531,13 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "earthquake history",
+        "epicenter",
+        "natural hazard",
+        "past earthquakes"
+      ]
     },
     {
       "id": "ndem_cyclone_tracks",
@@ -7128,7 +7594,15 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "arabian sea",
+        "bay of bengal",
+        "cyclone path",
+        "cyclone prone",
+        "depression",
+        "tropical cyclone"
+      ]
     },
     {
       "id": "wris_waterbodies",
@@ -7177,7 +7651,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "lakes",
+        "ponds",
+        "talab"
+      ]
     },
     {
       "id": "slusi_micro_watersheds",
@@ -7226,7 +7705,11 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "catchment",
+        "microwatershed"
+      ]
     },
     {
       "id": "pmgsy_roads",
@@ -7272,7 +7755,12 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-07-01"
-      }
+      },
+      "tags": [
+        "geosadak",
+        "rural road network",
+        "village roads"
+      ]
     },
     {
       "id": "overture_places_india",
@@ -7345,7 +7833,15 @@
           },
           "tiles": "audit_tiles clean; decoded points at 12 probe tiles (z3-z15) never fewer than the live tiles"
         }
-      }
+      },
+      "tags": [
+        "bank",
+        "businesses",
+        "petrol pump",
+        "poi",
+        "shops",
+        "temples"
+      ]
     },
     {
       "id": "c_nL7zNStsW3",
@@ -7395,7 +7891,15 @@
         "audit": "none while frozen: re-check by hand if the source publishes a correction",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "goa",
+        "land use change",
+        "section 39a",
+        "tcp act",
+        "town and country planning",
+        "zone change"
+      ]
     },
     {
       "id": "cgwb_aquifers",
@@ -7444,7 +7948,9 @@
         "borewell",
         "principal aquifer",
         "yield",
-        "CGWB"
+        "CGWB",
+        "central ground water board",
+        "groundwater map"
       ],
       "source_check": {
         "method": "manual",
@@ -7513,7 +8019,10 @@
         "extraction",
         "SOGE",
         "block assessment",
-        "CGWB"
+        "CGWB",
+        "central ground water board",
+        "groundwater depletion",
+        "overexploited"
       ],
       "source_check": {
         "method": "manual",
@@ -7576,7 +8085,8 @@
         "distributary",
         "water infrastructure",
         "CCA",
-        "WRIS"
+        "WRIS",
+        "nahar"
       ],
       "source_check": {
         "method": "manual",
@@ -7648,7 +8158,11 @@
         "growing period",
         "land use planning",
         "NBSS",
-        "ICAR"
+        "ICAR",
+        "agro ecological region",
+        "agroecological",
+        "farming region",
+        "nbss&lup"
       ],
       "source_check": {
         "method": "manual",
@@ -7720,7 +8234,15 @@
         "cropping",
         "farming zone",
         "crop planning",
-        "planning commission"
+        "planning commission",
+        "agroclimatic",
+        "climate zone",
+        "kharif",
+        "major crops",
+        "rabi",
+        "rice",
+        "soil type",
+        "wheat"
       ],
       "source_check": {
         "method": "manual",
@@ -7792,7 +8314,9 @@
         "Himalaya",
         "ecoregion",
         "conservation",
-        "WII"
+        "WII",
+        "bio-geographic",
+        "biodiversity"
       ],
       "source_check": {
         "method": "manual",
@@ -7865,7 +8389,12 @@
         "irrigation",
         "IndiaSAT",
         "CoRE Stack",
-        "block"
+        "block",
+        "agricultural land",
+        "built-up area",
+        "crop area",
+        "farmland",
+        "irrigated area"
       ],
       "choropleth": {
         "column": "cropping_intensity_index",
@@ -8030,7 +8559,46 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "agra",
+        "allahabad",
+        "amritsar",
+        "aurangabad",
+        "belagavi",
+        "cuttack",
+        "dehradun",
+        "dhanbad",
+        "ghaziabad",
+        "guntur",
+        "gwalior",
+        "hubli-dharwad",
+        "jabalpur",
+        "jammu",
+        "jodhpur",
+        "kalaburagi",
+        "ludhiana",
+        "mangalore",
+        "meerut",
+        "nagar palika",
+        "nagar panchayat",
+        "nagpur",
+        "nashik",
+        "nellore",
+        "prayagraj",
+        "raipur",
+        "ranchi",
+        "salem",
+        "solapur",
+        "swachh bharat",
+        "thiruvananthapuram",
+        "thrissur",
+        "town wards",
+        "trivandrum",
+        "ulb wards",
+        "varanasi",
+        "vasai virar"
+      ]
     },
     {
       "id": "sbm_ulbs",
@@ -8086,7 +8654,22 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "city boundary",
+        "city limits",
+        "municipal boundary",
+        "municipal corporation",
+        "municipal council",
+        "municipality",
+        "nagar nigam",
+        "nagar palika",
+        "nagar panchayat",
+        "swachh bharat",
+        "town boundaries",
+        "town panchayat",
+        "urban local bodies"
+      ]
     },
     {
       "id": "nhp_hospitals",
@@ -8142,7 +8725,19 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "ayurveda",
+        "ayush",
+        "clinic",
+        "dispensary",
+        "government hospital",
+        "homeopathy",
+        "medical college",
+        "national health portal",
+        "nursing home",
+        "private hospital"
+      ]
     },
     {
       "id": "nin_health_facilities",
@@ -8198,7 +8793,19 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "chc",
+        "community health center",
+        "dispensary",
+        "health center",
+        "hospitals",
+        "maternity home",
+        "phc",
+        "primary health center",
+        "sub centre",
+        "urban health centre"
+      ]
     },
     {
       "id": "udise_schools",
@@ -8254,7 +8861,12 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "government school",
+        "private school",
+        "school code"
+      ]
     },
     {
       "id": "fsi_circles",
@@ -8309,7 +8921,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "ccf",
+        "conservator of forests",
+        "forest department"
+      ]
     },
     {
       "id": "fsi_divisions",
@@ -8364,7 +8981,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "dfo",
+        "divisional forest officer",
+        "forest department"
+      ]
     },
     {
       "id": "fsi_ranges",
@@ -8419,7 +9041,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "forest department",
+        "range forest officer",
+        "rfo"
+      ]
     },
     {
       "id": "fsi_beats",
@@ -8474,7 +9101,13 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "beat guard",
+        "forest compartment",
+        "forest department",
+        "forest guard"
+      ]
     },
     {
       "id": "wildlife_corridors",
@@ -8530,7 +9163,15 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "buffer zone",
+        "core zone",
+        "ntca",
+        "project tiger",
+        "tiger reserve",
+        "tiger reserves"
+      ]
     },
     {
       "id": "crz2019_zones",
@@ -8586,7 +9227,15 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "crz-i",
+        "czmp",
+        "karnataka",
+        "maharashtra",
+        "no development zone",
+        "odisha"
+      ]
     },
     {
       "id": "crz2019_lines",
@@ -8642,7 +9291,19 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "coastline",
+        "hazard line",
+        "high tide line",
+        "htl",
+        "karnataka",
+        "low tide line",
+        "ltl",
+        "maharashtra",
+        "ndz",
+        "odisha"
+      ]
     },
     {
       "id": "gw_quality_premonsoon",
@@ -8699,7 +9360,15 @@
         "audited_at": null,
         "next_due": "2026-12-15"
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "arsenic",
+        "drinking water quality",
+        "fluoride",
+        "nitrate",
+        "tds",
+        "water contamination"
+      ]
     },
     {
       "id": "gw_quality_postmonsoon",
@@ -8756,7 +9425,15 @@
         "audited_at": null,
         "next_due": "2026-12-15"
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "arsenic",
+        "drinking water quality",
+        "fluoride",
+        "nitrate",
+        "tds",
+        "water contamination"
+      ]
     },
     {
       "id": "gsi_geology_2m",
@@ -8812,7 +9489,13 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "geological map",
+        "geology of india",
+        "rock type",
+        "rocks"
+      ]
     },
     {
       "id": "gsi_coal_blocks",
@@ -8868,7 +9551,14 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "coal block allocation",
+        "coal mines",
+        "coal mining",
+        "coalfields",
+        "mining"
+      ]
     },
     {
       "id": "gsi_critical_minerals",
@@ -8924,7 +9614,13 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "lithium",
+        "mining",
+        "rare earth elements",
+        "ree"
+      ]
     },
     {
       "id": "gsi_lineaments_250k",
@@ -8979,7 +9675,14 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "fault lines",
+        "faults",
+        "fractures",
+        "geological structure",
+        "joints"
+      ]
     },
     {
       "id": "police_stations_ap",
@@ -9035,7 +9738,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "andhra pradesh",
+        "police station limits"
+      ]
     },
     {
       "id": "police_stations_bihar",
@@ -9091,7 +9798,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "bihar",
+        "police station limits"
+      ]
     },
     {
       "id": "police_stations_delhi",
@@ -9147,7 +9858,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "delhi police",
+        "police station limits"
+      ]
     },
     {
       "id": "police_stations_tn",
@@ -9203,7 +9918,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "chennai",
+        "madras"
+      ]
     },
     {
       "id": "traffic_police_stations_tn",
@@ -9259,7 +9978,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "chennai"
+      ]
     },
     {
       "id": "police_stations_telangana",
@@ -9315,7 +10037,12 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "cyberabad",
+        "hyderabad",
+        "rachakonda"
+      ]
     },
     {
       "id": "marine_police_stations",
@@ -9371,7 +10098,11 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "coastal police",
+        "coastal security"
+      ]
     },
     {
       "id": "amrit_sarovar_ponds",
@@ -9426,7 +10157,14 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "mgnrega",
+        "nrega",
+        "talab",
+        "water body",
+        "water conservation"
+      ]
     },
     {
       "id": "jjm_facilities",
@@ -9482,7 +10220,14 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "anganwadi",
+        "drinking water",
+        "har ghar jal",
+        "schools",
+        "water source"
+      ]
     },
     {
       "id": "mgnrega_districts",
@@ -9533,7 +10278,12 @@
         "public spending",
         "district",
         "economy",
-        "finance"
+        "finance",
+        "100 days work",
+        "employment guarantee",
+        "mahatma gandhi nrega",
+        "mnrega",
+        "narega"
       ],
       "choropleth": {
         "column": "Total_Exp",
@@ -9614,7 +10364,12 @@
         "municipality",
         "nagar panchayat",
         "NMAM",
-        "MoHUA"
+        "MoHUA",
+        "city budget",
+        "corporation budget",
+        "municipal budget",
+        "nagar nigam",
+        "nagar palika"
       ],
       "choropleth": {
         "column": "total_expenditure",
@@ -9698,7 +10453,12 @@
         "public finance",
         "state",
         "economy",
-        "finance"
+        "finance",
+        "gdp",
+        "mudra loans",
+        "state budget",
+        "state gdp",
+        "tax collection"
       ],
       "choropleth": {
         "column": "nsdp_per_capita_current_2021_22_rs",
@@ -9782,7 +10542,13 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "dombivli",
+        "kalyan",
+        "kdmc",
+        "maharashtra"
+      ]
     },
     {
       "id": "zones_bengaluru_gba",
@@ -9837,7 +10603,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "bbmp zones"
+      ]
     },
     {
       "id": "wards_pune_2025",
@@ -9892,7 +10661,12 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "kshetriya karyalaya",
+        "ward office",
+        "ward offices"
+      ]
     },
     {
       "id": "zones_pune",
@@ -9947,7 +10721,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "zonal office"
+      ]
     },
     {
       "id": "zones_chennai",
@@ -10001,7 +10778,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "chennai corporation zones"
+      ]
     },
     {
       "id": "wb_amrut_wards",
@@ -10057,7 +10837,10 @@
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "nagar gis"
+      ]
     },
     {
       "id": "wb_amrut_ulbs",
@@ -10113,7 +10896,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "municipal corporation",
+        "municipality",
+        "urban local bodies"
+      ]
     },
     {
       "id": "ir_stations",
@@ -10239,7 +11027,12 @@
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
         "next_due": "2026-12-15"
-      }
+      },
+      "tags": [
+        "rail network",
+        "railway line",
+        "railway lines"
+      ]
     },
     {
       "id": "bhuvan_lineaments_50k",
@@ -10295,7 +11088,13 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "fault lines",
+        "faults",
+        "fractures",
+        "geomorphology mapping"
+      ]
     },
     {
       "id": "bhuvan_gw_prospect_structures",
@@ -10351,7 +11150,13 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "drinking water mission",
+        "faults",
+        "lineaments",
+        "rgndwm"
+      ]
     },
     {
       "id": "slusi_priority_micro_watersheds",
@@ -10406,7 +11211,10 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "soil erosion"
+      ]
     },
     {
       "id": "wbc1_water_bodies",
@@ -10459,7 +11267,8 @@
         "encroachment",
         "irrigation",
         "Jal Shakti",
-        "minor irrigation"
+        "minor irrigation",
+        "talab"
       ],
       "source_check": {
         "method": "ckan",
@@ -10527,7 +11336,8 @@
         "GCC",
         "tax collection",
         "tax demand",
-        "Smart Cities Mission"
+        "Smart Cities Mission",
+        "house tax"
       ],
       "choropleth": {
         "column": "2017-18 - Property Tax Collection (in crores) - Residential",
@@ -10612,7 +11422,9 @@
         "municipality",
         "nagar panchayat",
         "NMAM",
-        "MoHUA"
+        "MoHUA",
+        "municipal borrowing",
+        "nagar nigam"
       ],
       "choropleth": {
         "column": "total_assets",
@@ -10696,7 +11508,15 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "cadastre",
+        "crz",
+        "czmp",
+        "karaikal",
+        "survey number",
+        "yanam"
+      ]
     },
     {
       "id": "cadastrals_andaman_coastal",
@@ -10752,7 +11572,13 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "cadastre",
+        "crz",
+        "czmp",
+        "survey number"
+      ]
     },
     {
       "id": "cadastrals_goa",
@@ -10808,7 +11634,14 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "cadastre",
+        "goa bhoomi",
+        "plots",
+        "survey number",
+        "taluka"
+      ]
     },
     {
       "id": "cadastrals_delhi",
@@ -10863,7 +11696,14 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "abadi",
+        "cadastre",
+        "patwari",
+        "revenue village",
+        "survey number"
+      ]
     },
     {
       "id": "fsi_recorded_forest_area",
@@ -10918,7 +11758,15 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "forest land",
+        "protected forest",
+        "reserve forest",
+        "reserved forest",
+        "rfa",
+        "unclassed forest"
+      ]
     },
     {
       "id": "gsi_lithology_50k",
@@ -10967,7 +11815,14 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "geological map",
+        "geology",
+        "rock type",
+        "rocks",
+        "toposheet"
+      ]
     },
     {
       "id": "bhuvan_geomorphology_50k",
@@ -11014,7 +11869,14 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "flood plain",
+        "floodplain",
+        "landforms",
+        "pediplain",
+        "terrain"
+      ]
     },
     {
       "id": "bhuvan_gw_prospects",
@@ -11071,7 +11933,13 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "groundwater potential",
+        "hydrogeomorphology",
+        "rgndwm",
+        "where to dig borewell"
+      ]
     },
     {
       "id": "bhuvan_land_degradation_1516",
@@ -11128,7 +11996,16 @@
         "audited_at": null,
         "next_due": null
       },
-      "non_commercial": true
+      "non_commercial": true,
+      "tags": [
+        "desertification",
+        "eroded land",
+        "saline soil",
+        "soil erosion",
+        "soil salinity",
+        "wasteland",
+        "waterlogging"
+      ]
     },
     {
       "id": "urban_rail_stations",
@@ -11175,7 +12052,12 @@
         "urban rail",
         "transit",
         "OpenStreetMap",
-        "transport"
+        "transport",
+        "delhi metro",
+        "metro stop",
+        "mumbai metro",
+        "namma metro",
+        "subway"
       ],
       "pmtiles": {
         "url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Stations.b3f2896f.pmtiles",
@@ -11497,7 +12379,11 @@
         "urban rail",
         "transit",
         "OpenStreetMap",
-        "transport"
+        "transport",
+        "delhi metro",
+        "metro route",
+        "mumbai metro",
+        "namma metro"
       ],
       "pmtiles": {
         "url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Lines.825e3a50.pmtiles",
@@ -11784,7 +12670,9 @@
         "GTFS",
         "transit",
         "OpenStreetMap",
-        "transport"
+        "transport",
+        "bangalore",
+        "bus shelter"
       ],
       "pmtiles": {
         "url": "https://data.bharatlas.com/transport/transit/Bus_Stops.672043f0.pmtiles",
@@ -11876,7 +12764,11 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "drill holes",
+        "mining"
+      ]
     },
     {
       "id": "gsi_hydrocarbon_blocks",
@@ -11932,7 +12824,17 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "cbm",
+        "dgh",
+        "help",
+        "natural gas",
+        "oalp",
+        "oil exploration",
+        "oil fields",
+        "petroleum"
+      ]
     },
     {
       "id": "gsi_mineral_deposits",
@@ -11988,7 +12890,13 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "iron ore",
+        "limestone",
+        "mining",
+        "ore deposits"
+      ]
     },
     {
       "id": "gsi_geothermal_springs",
@@ -12044,7 +12952,12 @@
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "hot springs",
+        "sulphur springs",
+        "thermal springs"
+      ]
     },
     {
       "id": "subsidence_megacities",
@@ -12093,7 +13006,8 @@
         "Bengaluru",
         "Chennai",
         "Kolkata",
-        "Nature Sustainability"
+        "Nature Sustainability",
+        "ground sinking"
       ],
       "fetched_at": "2026-11-20T09:15:42+00:00",
       "source_check": {
@@ -12163,7 +13077,8 @@
         "Atal Bhujal Yojana",
         "Atal Jal",
         "CGWB",
-        "depth to water"
+        "depth to water",
+        "observation wells"
       ],
       "fetched_at": "2026-11-20T12:42:39+00:00",
       "source_check": {
@@ -12230,7 +13145,9 @@
         "Himalaya",
         "Main Frontal Thrust",
         "GEM",
-        "Global Earthquake Model"
+        "Global Earthquake Model",
+        "natural hazard",
+        "tectonic plates"
       ],
       "fetched_at": "2026-11-20T19:23:25+00:00",
       "source_check": {
@@ -12296,7 +13213,8 @@
         "subsurface",
         "GLHYMPS",
         "unconsolidated sediments",
-        "permafrost"
+        "permafrost",
+        "soil permeability"
       ],
       "fetched_at": "2026-11-20T19:23:59+00:00",
       "source_check": {
@@ -12434,7 +13352,9 @@
         "water pipelines",
         "gas pipelines",
         "OpenStreetMap",
-        "infrastructure"
+        "infrastructure",
+        "oil pipeline",
+        "submarine cable"
       ],
       "source_check": {
         "method": "http",
@@ -12502,7 +13422,10 @@
         "underground",
         "below ground",
         "OpenStreetMap",
-        "environment"
+        "environment",
+        "abandoned mines",
+        "adits",
+        "old mines"
       ],
       "source_check": {
         "method": "http",
@@ -12563,7 +13486,8 @@
         "micro-watershed",
         "watershed",
         "hydrology",
-        "CoRE Stack"
+        "CoRE Stack",
+        "water budget"
       ],
       "fetched_at": "2026-11-20T19:27:17+00:00",
       "source_check": {
@@ -12623,7 +13547,13 @@
         "watershed",
         "agriculture",
         "climate",
-        "CoRE Stack"
+        "CoRE Stack",
+        "drought areas",
+        "drought prone",
+        "kharif sowing",
+        "natural hazard",
+        "rainfall deficit",
+        "water scarcity"
       ],
       "fetched_at": "2026-11-20T19:30:40+00:00",
       "source_check": {
@@ -12692,7 +13622,8 @@
         "telemetry",
         "India-WRIS",
         "CGWB",
-        "monsoon"
+        "monsoon",
+        "borewell"
       ],
       "fetched_at": "2026-11-21T17:28:41+00:00",
       "source_check": {
@@ -12759,7 +13690,11 @@
         "gram sabha",
         "panchayat",
         "village",
-        "boundaries"
+        "boundaries",
+        "5th schedule",
+        "pesa act",
+        "schedule v",
+        "scheduled tribes"
       ],
       "requested_by": {
         "name": "Sandilya MV"
@@ -12811,7 +13746,12 @@
         "Khasi Hills",
         "Garo Hills",
         "Karbi Anglong",
-        "boundaries"
+        "boundaries",
+        "6th schedule",
+        "adc",
+        "btc",
+        "schedule vi",
+        "scheduled tribes"
       ]
     },
     {
@@ -12980,7 +13920,11 @@
         "Hooghly",
         "transit",
         "OpenStreetMap",
-        "transport"
+        "transport",
+        "boat",
+        "boat jetty",
+        "inland waterways",
+        "jetty"
       ],
       "source_check": {
         "method": "http",
@@ -13052,7 +13996,13 @@
         "GTFS",
         "transit",
         "OpenStreetMap",
-        "transport"
+        "transport",
+        "bus adda",
+        "bus depot",
+        "bus terminal",
+        "isbt",
+        "long distance bus",
+        "msrtc"
       ],
       "source_check": {
         "method": "http",
@@ -13122,7 +14072,11 @@
         "NITI Aayog",
         "development",
         "districts",
-        "scheme"
+        "scheme",
+        "112 districts",
+        "adp",
+        "aspirational districts programme",
+        "backward districts"
       ]
     },
     {
@@ -13214,7 +14168,9 @@
         "Naxal",
         "Maoist",
         "red corridor",
-        "districts"
+        "districts",
+        "naxalism",
+        "naxalite"
       ]
     },
     {
@@ -13259,7 +14215,16 @@
         "NCR",
         "Delhi",
         "districts",
-        "region"
+        "region",
+        "faridabad",
+        "gautam budh nagar",
+        "ghaziabad",
+        "gurgaon",
+        "gurugram",
+        "meerut",
+        "ncr planning board",
+        "ncrpb",
+        "noida"
       ]
     },
     {
@@ -13304,7 +14269,8 @@
         "VVP",
         "border villages",
         "villages",
-        "scheme"
+        "scheme",
+        "china border"
       ]
     },
     {
@@ -13349,7 +14315,9 @@
         "cities",
         "urban",
         "scheme",
-        "funds"
+        "funds",
+        "scm",
+        "smart city"
       ]
     },
     {
@@ -13393,7 +14361,8 @@
         "HRIDAY",
         "heritage cities",
         "urban",
-        "scheme"
+        "scheme",
+        "heritage city"
       ]
     },
     {
@@ -13440,7 +14409,8 @@
         "crafts",
         "handloom",
         "districts",
-        "scheme"
+        "scheme",
+        "handicrafts"
       ]
     },
     {
@@ -13486,7 +14456,9 @@
         "mass drug administration",
         "health",
         "endemic",
-        "districts"
+        "districts",
+        "lf",
+        "mda"
       ]
     },
     {
@@ -13534,7 +14506,9 @@
         "vaccination",
         "health",
         "endemic",
-        "districts"
+        "districts",
+        "brain fever",
+        "chamki bukhar"
       ]
     },
     {
@@ -13579,7 +14553,8 @@
         "SAGY",
         "MP adopted villages",
         "gram panchayat",
-        "scheme"
+        "scheme",
+        "model village"
       ]
     },
     {
@@ -13624,7 +14599,9 @@
         "MsDP",
         "PMJVK",
         "blocks",
-        "scheme"
+        "scheme",
+        "minority concentration areas",
+        "pradhan mantri jan vikas karyakram"
       ]
     },
     {
@@ -13669,7 +14646,8 @@
         "MsDP",
         "PMJVK",
         "towns",
-        "scheme"
+        "scheme",
+        "minority concentration areas"
       ]
     },
     {
@@ -13809,7 +14787,15 @@
         "protected monuments",
         "heritage",
         "monuments",
-        "archaeology"
+        "archaeology",
+        "ancient monuments",
+        "archaeological sites",
+        "caves",
+        "forts",
+        "heritage sites",
+        "historical monuments",
+        "stupas",
+        "temples"
       ]
     },
     {
@@ -13855,7 +14841,9 @@
         "NRSC",
         "hazard",
         "exposure",
-        "districts"
+        "districts",
+        "landslide risk",
+        "landslip"
       ],
       "non_commercial": true
     },
@@ -13903,7 +14891,9 @@
         "PSI",
         "MIDC",
         "talukas",
-        "industry"
+        "industry",
+        "industrial subsidy",
+        "psi 2019"
       ]
     },
     {
@@ -13951,7 +14941,16 @@
         "audit": "row count within 2% of the previous version; every district drawn by lgd_districts present; shares per district sum to at most 100",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "basalt",
+        "district rocks",
+        "granite",
+        "limestone",
+        "rock type",
+        "rocks",
+        "sandstone"
+      ]
     },
     {
       "id": "gsi_geomorphology_250k",
@@ -13984,7 +14983,17 @@
       "fetched_at": "2026-12-07T03:55:58+00:00",
       "requested_by": {
         "name": "Ashwin Mahesh"
-      }
+      },
+      "tags": [
+        "delta",
+        "dunes",
+        "flood plain",
+        "floodplain",
+        "glaciers",
+        "landforms",
+        "plateau",
+        "terrain"
+      ]
     },
     {
       "id": "geoheritage_sites",
@@ -14039,7 +15048,14 @@
         "audit": "every row of the data.gov.in list is a site; every site in a district",
         "audited_at": null,
         "next_due": null
-      }
+      },
+      "tags": [
+        "fossils",
+        "geological monuments",
+        "geopark",
+        "geosites",
+        "unesco"
+      ]
     },
     {
       "id": "gujarat_dp_seats_2026",
@@ -14114,6 +15130,10 @@
             "bytes": 460604
           }
         }
+      ],
+      "tags": [
+        "panchayat election",
+        "\u0a9c\u0abf\u0ab2\u0acd\u0ab2\u0abe \u0aaa\u0a82\u0a9a\u0abe\u0aaf\u0aa4"
       ]
     }
   ],
