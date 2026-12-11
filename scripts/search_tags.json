@@ -1,0 +1,1112 @@
+{
+ "agro_climatic_zones": [
+  "agroclimatic",
+  "climate zone",
+  "kharif",
+  "major crops",
+  "rabi",
+  "rice",
+  "soil type",
+  "wheat"
+ ],
+ "agro_ecological_zones": [
+  "agro ecological region",
+  "agroecological",
+  "farming region",
+  "nbss&lup"
+ ],
+ "airports": [
+  "aai",
+  "aerodrome",
+  "airports authority of india",
+  "airstrip",
+  "helipad"
+ ],
+ "amrit_sarovar_ponds": [
+  "mgnrega",
+  "nrega",
+  "talab",
+  "water body",
+  "water conservation"
+ ],
+ "asi_monuments": [
+  "ancient monuments",
+  "archaeological sites",
+  "caves",
+  "forts",
+  "heritage sites",
+  "historical monuments",
+  "stupas",
+  "temples"
+ ],
+ "aspirational_districts": [
+  "112 districts",
+  "adp",
+  "aspirational districts programme",
+  "backward districts"
+ ],
+ "atal_bhujal_wells": [
+  "observation wells"
+ ],
+ "bda_jurisdiction": [
+  "bangalore",
+  "bangalore development authority",
+  "bda boundary",
+  "bda limits",
+  "planning area"
+ ],
+ "bda_layouts": [
+  "bangalore",
+  "residential layouts"
+ ],
+ "bharatviz_pincodes": [
+  "pincode boundaries"
+ ],
+ "bhuvan_blocks": [
+  "block boundaries",
+  "isro",
+  "nrsc"
+ ],
+ "bhuvan_districts": [
+  "district boundaries",
+  "isro",
+  "nrsc"
+ ],
+ "bhuvan_geomorphology_50k": [
+  "flood plain",
+  "floodplain",
+  "landforms",
+  "pediplain",
+  "terrain"
+ ],
+ "bhuvan_gw_prospect_structures": [
+  "drinking water mission",
+  "faults",
+  "lineaments",
+  "rgndwm"
+ ],
+ "bhuvan_gw_prospects": [
+  "groundwater potential",
+  "hydrogeomorphology",
+  "rgndwm",
+  "where to dig borewell"
+ ],
+ "bhuvan_land_degradation_1516": [
+  "desertification",
+  "eroded land",
+  "saline soil",
+  "soil erosion",
+  "soil salinity",
+  "wasteland",
+  "waterlogging"
+ ],
+ "bhuvan_lineaments_50k": [
+  "fault lines",
+  "faults",
+  "fractures",
+  "geomorphology mapping"
+ ],
+ "bhuvan_states": [
+  "isro",
+  "nrsc",
+  "state boundaries"
+ ],
+ "biogeographic_zones": [
+  "bio-geographic",
+  "biodiversity"
+ ],
+ "bm_dams": [
+  "large dams",
+  "reservoir"
+ ],
+ "bm_eco_zones": [
+  "buffer zone",
+  "esz",
+  "esz notification",
+  "parivesh"
+ ],
+ "bp_ramsar": [
+  "protected wetlands",
+  "ramsar sites",
+  "wetland of international importance"
+ ],
+ "bp_wetlands": [
+  "notified wetlands"
+ ],
+ "bus_stops": [
+  "bangalore",
+  "bus shelter"
+ ],
+ "c_nL7zNStsW3": [
+  "goa",
+  "land use change",
+  "section 39a",
+  "tcp act",
+  "town and country planning",
+  "zone change"
+ ],
+ "cadastrals_andaman_coastal": [
+  "cadastre",
+  "crz",
+  "czmp",
+  "survey number"
+ ],
+ "cadastrals_delhi": [
+  "abadi",
+  "cadastre",
+  "patwari",
+  "revenue village",
+  "survey number"
+ ],
+ "cadastrals_goa": [
+  "cadastre",
+  "goa bhoomi",
+  "plots",
+  "survey number",
+  "taluka"
+ ],
+ "cadastrals_puducherry_coastal": [
+  "cadastre",
+  "crz",
+  "czmp",
+  "karaikal",
+  "survey number",
+  "yanam"
+ ],
+ "cgwb_aquifers": [
+  "central ground water board",
+  "groundwater map"
+ ],
+ "cgwb_gw_extraction": [
+  "central ground water board",
+  "groundwater depletion",
+  "overexploited"
+ ],
+ "cityfinance_ulb_balance_sheets": [
+  "municipal borrowing",
+  "nagar nigam"
+ ],
+ "cityfinance_ulbs": [
+  "city budget",
+  "corporation budget",
+  "municipal budget",
+  "nagar nigam",
+  "nagar palika"
+ ],
+ "core_mws_drought": [
+  "drought areas",
+  "drought prone",
+  "kharif sowing",
+  "natural hazard",
+  "rainfall deficit",
+  "water scarcity"
+ ],
+ "core_mws_water_balance": [
+  "water budget"
+ ],
+ "corestack_lulc_blocks": [
+  "agricultural land",
+  "built-up area",
+  "crop area",
+  "farmland",
+  "irrigated area"
+ ],
+ "corporation_bengaluru": [
+  "bengaluru central city corporation",
+  "bengaluru east city corporation",
+  "bengaluru north city corporation",
+  "bengaluru south city corporation",
+  "bengaluru west city corporation",
+  "gba corporations"
+ ],
+ "crz2019_lines": [
+  "coastline",
+  "hazard line",
+  "high tide line",
+  "htl",
+  "karnataka",
+  "low tide line",
+  "ltl",
+  "maharashtra",
+  "ndz",
+  "odisha"
+ ],
+ "crz2019_zones": [
+  "crz-i",
+  "czmp",
+  "karnataka",
+  "maharashtra",
+  "no development zone",
+  "odisha"
+ ],
+ "datagov_pincodes": [
+  "postal zones"
+ ],
+ "district_geology": [
+  "basalt",
+  "district rocks",
+  "granite",
+  "limestone",
+  "rock type",
+  "rocks",
+  "sandstone"
+ ],
+ "electoral_wards_mumbai_2017": [
+  "bmc",
+  "bmc election",
+  "mcgm"
+ ],
+ "ferry_stops": [
+  "boat",
+  "boat jetty",
+  "inland waterways",
+  "jetty"
+ ],
+ "filariasis_districts": [
+  "lf",
+  "mda"
+ ],
+ "fsi_beats": [
+  "beat guard",
+  "forest compartment",
+  "forest department",
+  "forest guard"
+ ],
+ "fsi_circles": [
+  "ccf",
+  "conservator of forests",
+  "forest department"
+ ],
+ "fsi_divisions": [
+  "dfo",
+  "divisional forest officer",
+  "forest department"
+ ],
+ "fsi_ranges": [
+  "forest department",
+  "range forest officer",
+  "rfo"
+ ],
+ "fsi_recorded_forest_area": [
+  "forest land",
+  "protected forest",
+  "reserve forest",
+  "reserved forest",
+  "rfa",
+  "unclassed forest"
+ ],
+ "gb_adm1": [
+  "admin level 1",
+  "geoboundaries"
+ ],
+ "gb_adm2": [
+  "admin level 2",
+  "geoboundaries"
+ ],
+ "gb_adm3": [
+  "admin level 3",
+  "geoboundaries"
+ ],
+ "gb_adm4": [
+  "admin level 4",
+  "geoboundaries"
+ ],
+ "gem_active_faults": [
+  "natural hazard",
+  "tectonic plates"
+ ],
+ "geoheritage_sites": [
+  "fossils",
+  "geological monuments",
+  "geopark",
+  "geosites",
+  "unesco"
+ ],
+ "glhymps_permeability": [
+  "soil permeability"
+ ],
+ "gs_highways": [
+  "highway map",
+  "morth",
+  "nh",
+  "nhai",
+  "road network",
+  "roads"
+ ],
+ "gs_wildlife": [
+  "bird sanctuary",
+  "corbett",
+  "gir",
+  "kaziranga",
+  "tiger reserve",
+  "wls"
+ ],
+ "gsi_coal_blocks": [
+  "coal block allocation",
+  "coal mines",
+  "coal mining",
+  "coalfields",
+  "mining"
+ ],
+ "gsi_critical_minerals": [
+  "lithium",
+  "mining",
+  "rare earth elements",
+  "ree"
+ ],
+ "gsi_drilling_boreholes": [
+  "drill holes",
+  "mining"
+ ],
+ "gsi_geology_2m": [
+  "geological map",
+  "geology of india",
+  "rock type",
+  "rocks"
+ ],
+ "gsi_geomorphology_250k": [
+  "delta",
+  "dunes",
+  "flood plain",
+  "floodplain",
+  "glaciers",
+  "landforms",
+  "plateau",
+  "terrain"
+ ],
+ "gsi_geothermal_springs": [
+  "hot springs",
+  "sulphur springs",
+  "thermal springs"
+ ],
+ "gsi_hydrocarbon_blocks": [
+  "cbm",
+  "dgh",
+  "help",
+  "natural gas",
+  "oalp",
+  "oil exploration",
+  "oil fields",
+  "petroleum"
+ ],
+ "gsi_landslide_inventory": [
+  "landslide history",
+  "mudslide",
+  "past landslides"
+ ],
+ "gsi_lineaments_250k": [
+  "fault lines",
+  "faults",
+  "fractures",
+  "geological structure",
+  "joints"
+ ],
+ "gsi_lithology_50k": [
+  "geological map",
+  "geology",
+  "rock type",
+  "rocks",
+  "toposheet"
+ ],
+ "gsi_mineral_deposits": [
+  "iron ore",
+  "limestone",
+  "mining",
+  "ore deposits"
+ ],
+ "gujarat_dp_seats_2026": [
+  "panchayat election",
+  "જિલ્લા પંચાયત"
+ ],
+ "gw_quality_postmonsoon": [
+  "arsenic",
+  "drinking water quality",
+  "fluoride",
+  "nitrate",
+  "tds",
+  "water contamination"
+ ],
+ "gw_quality_premonsoon": [
+  "arsenic",
+  "drinking water quality",
+  "fluoride",
+  "nitrate",
+  "tds",
+  "water contamination"
+ ],
+ "high_courts": [
+  "bombay high court",
+  "calcutta high court",
+  "judiciary",
+  "madras high court"
+ ],
+ "hriday_cities": [
+  "heritage city"
+ ],
+ "india_boundary": [
+  "aksai chin",
+  "bharat",
+  "india border",
+  "jammu and kashmir",
+  "ladakh",
+  "official india map"
+ ],
+ "india_flood_inventory": [
+  "flood history",
+  "flood prone areas",
+  "past floods"
+ ],
+ "intercity_bus_stands": [
+  "bus adda",
+  "bus depot",
+  "bus terminal",
+  "isbt",
+  "long distance bus",
+  "msrtc"
+ ],
+ "ir_tracks": [
+  "rail network",
+  "railway line",
+  "railway lines"
+ ],
+ "je_districts": [
+  "brain fever",
+  "chamki bukhar"
+ ],
+ "jjm_facilities": [
+  "anganwadi",
+  "drinking water",
+  "har ghar jal",
+  "schools",
+  "water source"
+ ],
+ "landslide_districts": [
+  "landslide risk",
+  "landslip"
+ ],
+ "lgd_assembly": [
+  "assembly seats",
+  "legislative assembly",
+  "विधानसभा"
+ ],
+ "lgd_blocks": [
+  "bdo",
+  "block boundaries",
+  "kshetra panchayat",
+  "mandal parishad",
+  "panchayat union",
+  "taluk panchayat"
+ ],
+ "lgd_districts": [
+  "administrative boundaries",
+  "district boundaries",
+  "jila",
+  "new districts",
+  "zillah"
+ ],
+ "lgd_panchayats": [
+  "gram sabha",
+  "grama panchayat",
+  "local body",
+  "village panchayat"
+ ],
+ "lgd_parliament": [
+  "general election",
+  "mp seat",
+  "parliamentary constituency",
+  "लोकसभा"
+ ],
+ "lgd_states": [
+  "admin boundaries",
+  "administrative boundaries",
+  "state borders",
+  "state boundaries",
+  "state boundary",
+  "states of india"
+ ],
+ "lgd_subdistricts": [
+  "anchal",
+  "circle",
+  "subdistrict boundaries",
+  "subdivision"
+ ],
+ "lgd_villages": [
+  "census village",
+  "gaon",
+  "mouza",
+  "revenue village",
+  "village boundaries"
+ ],
+ "lwe_districts": [
+  "naxalism",
+  "naxalite"
+ ],
+ "marine_police_stations": [
+  "coastal police",
+  "coastal security"
+ ],
+ "mgnrega_districts": [
+  "100 days work",
+  "employment guarantee",
+  "mahatma gandhi nrega",
+  "mnrega",
+  "narega"
+ ],
+ "mh_industrial_zones": [
+  "industrial subsidy",
+  "psi 2019"
+ ],
+ "minority_blocks": [
+  "minority concentration areas",
+  "pradhan mantri jan vikas karyakram"
+ ],
+ "minority_towns": [
+  "minority concentration areas"
+ ],
+ "nclt_benches": [
+  "company law",
+  "tribunal"
+ ],
+ "ncr_districts": [
+  "faridabad",
+  "gautam budh nagar",
+  "ghaziabad",
+  "gurgaon",
+  "gurugram",
+  "meerut",
+  "ncr planning board",
+  "ncrpb",
+  "noida"
+ ],
+ "ndem_cyclone_tracks": [
+  "arabian sea",
+  "bay of bengal",
+  "cyclone path",
+  "cyclone prone",
+  "depression",
+  "tropical cyclone"
+ ],
+ "ndem_floods_1998_2022": [
+  "flood history",
+  "flood prone areas",
+  "inundated areas",
+  "nrsc"
+ ],
+ "ndem_landslide_hazard": [
+  "landslide risk",
+  "landslide susceptibility"
+ ],
+ "ngdr_earthquakes": [
+  "earthquake history",
+  "epicenter",
+  "natural hazard",
+  "past earthquakes"
+ ],
+ "ngt_zones": [
+  "environment court",
+  "tribunal"
+ ],
+ "nhp_hospitals": [
+  "ayurveda",
+  "ayush",
+  "clinic",
+  "dispensary",
+  "government hospital",
+  "homeopathy",
+  "medical college",
+  "national health portal",
+  "nursing home",
+  "private hospital"
+ ],
+ "nic_health": [
+  "chc",
+  "community health center",
+  "district hospital",
+  "health center",
+  "hospitals",
+  "phc",
+  "primary health center",
+  "sub centre",
+  "taluk hospital"
+ ],
+ "nin_health_facilities": [
+  "chc",
+  "community health center",
+  "dispensary",
+  "health center",
+  "hospitals",
+  "maternity home",
+  "phc",
+  "primary health center",
+  "sub centre",
+  "urban health centre"
+ ],
+ "odop_districts": [
+  "handicrafts"
+ ],
+ "osm_mines_caves": [
+  "abandoned mines",
+  "adits",
+  "old mines"
+ ],
+ "osm_underground_utilities": [
+  "oil pipeline",
+  "submarine cable"
+ ],
+ "overture_places_india": [
+  "bank",
+  "businesses",
+  "petrol pump",
+  "poi",
+  "shops",
+  "temples"
+ ],
+ "pmgsy_blocks": [
+  "block boundaries"
+ ],
+ "pmgsy_habitations": [
+  "hamlet",
+  "hamlets",
+  "rural settlements",
+  "settlements"
+ ],
+ "pmgsy_roads": [
+  "geosadak",
+  "rural road network",
+  "village roads"
+ ],
+ "police_stations_ap": [
+  "andhra pradesh",
+  "police station limits"
+ ],
+ "police_stations_bihar": [
+  "bihar",
+  "police station limits"
+ ],
+ "police_stations_delhi": [
+  "delhi police",
+  "police station limits"
+ ],
+ "police_stations_telangana": [
+  "cyberabad",
+  "hyderabad",
+  "rachakonda"
+ ],
+ "police_stations_tn": [
+  "chennai",
+  "madras"
+ ],
+ "property_tax_chennai_wards": [
+  "house tax"
+ ],
+ "sagy_panchayats": [
+  "model village"
+ ],
+ "sbm_ulbs": [
+  "city boundary",
+  "city limits",
+  "municipal boundary",
+  "municipal corporation",
+  "municipal council",
+  "municipality",
+  "nagar nigam",
+  "nagar palika",
+  "nagar panchayat",
+  "swachh bharat",
+  "town boundaries",
+  "town panchayat",
+  "urban local bodies"
+ ],
+ "sbm_wards": [
+  "agra",
+  "allahabad",
+  "amritsar",
+  "aurangabad",
+  "belagavi",
+  "cuttack",
+  "dehradun",
+  "dhanbad",
+  "ghaziabad",
+  "guntur",
+  "gwalior",
+  "hubli-dharwad",
+  "jabalpur",
+  "jammu",
+  "jodhpur",
+  "kalaburagi",
+  "ludhiana",
+  "mangalore",
+  "meerut",
+  "nagar palika",
+  "nagar panchayat",
+  "nagpur",
+  "nashik",
+  "nellore",
+  "prayagraj",
+  "raipur",
+  "ranchi",
+  "salem",
+  "solapur",
+  "swachh bharat",
+  "thiruvananthapuram",
+  "thrissur",
+  "town wards",
+  "trivandrum",
+  "ulb wards",
+  "varanasi",
+  "vasai virar"
+ ],
+ "scheduled_areas_fifth": [
+  "5th schedule",
+  "pesa act",
+  "schedule v",
+  "scheduled tribes"
+ ],
+ "scheduled_areas_sixth": [
+  "6th schedule",
+  "adc",
+  "btc",
+  "schedule vi",
+  "scheduled tribes"
+ ],
+ "seismic_zones": [
+  "bhukamp",
+  "disaster",
+  "earthquake risk",
+  "natural hazard",
+  "zone 5",
+  "zone iv",
+  "zone v"
+ ],
+ "slusi_micro_watersheds": [
+  "catchment",
+  "microwatershed"
+ ],
+ "slusi_priority_micro_watersheds": [
+  "soil erosion"
+ ],
+ "slusi_soil_health": [
+  "npk",
+  "shc",
+  "soil fertility",
+  "soil health card",
+  "soil nutrients",
+  "soil ph",
+  "soil salinity",
+  "soil testing",
+  "soil type"
+ ],
+ "smart_cities": [
+  "scm",
+  "smart city"
+ ],
+ "soi_districts": [
+  "district boundaries"
+ ],
+ "soi_forests": [
+  "forest cover",
+  "jungle",
+  "protected forest",
+  "reserve forest",
+  "reserved forest",
+  "unclassed forest"
+ ],
+ "soi_states": [
+  "state boundaries"
+ ],
+ "soi_subdistricts": [
+  "survey of india"
+ ],
+ "soi_village_points": [
+  "village centroids",
+  "village locations"
+ ],
+ "state_finance": [
+  "gdp",
+  "mudra loans",
+  "state budget",
+  "state gdp",
+  "tax collection"
+ ],
+ "subsidence_megacities": [
+  "ground sinking"
+ ],
+ "traffic_police_stations_tn": [
+  "chennai"
+ ],
+ "udise_schools": [
+  "government school",
+  "private school",
+  "school code"
+ ],
+ "urban_rail_lines": [
+  "delhi metro",
+  "metro route",
+  "mumbai metro",
+  "namma metro"
+ ],
+ "urban_rail_stations": [
+  "delhi metro",
+  "metro stop",
+  "mumbai metro",
+  "namma metro",
+  "subway"
+ ],
+ "vedas_ethanol_plants": [
+  "biofuel",
+  "distillery",
+  "energy"
+ ],
+ "vedas_oil_refineries": [
+  "energy",
+  "oil and gas",
+  "petroleum"
+ ],
+ "vedas_oil_wells": [
+  "energy",
+  "oil and gas",
+  "oil field",
+  "petroleum"
+ ],
+ "vedas_power_plants": [
+  "coal power plant",
+  "electricity",
+  "energy",
+  "gas power plant",
+  "hydroelectric",
+  "power station",
+  "pumped storage"
+ ],
+ "vedas_solar_panel_areas": [
+  "renewable energy",
+  "solar farm"
+ ],
+ "vedas_solar_panels_ai_2023": [
+  "renewable energy",
+  "solar farm"
+ ],
+ "vedas_solar_plants": [
+  "renewable energy",
+  "solar farm",
+  "solar park"
+ ],
+ "vedas_transmission_lines": [
+  "electricity",
+  "electricity grid",
+  "energy",
+  "ht line",
+  "power grid"
+ ],
+ "vedas_wind_farms": [
+  "renewable energy",
+  "wind power",
+  "wind turbines",
+  "windmill"
+ ],
+ "vibrant_village_blocks": [
+  "china border"
+ ],
+ "wards_ahmedabad": [
+  "amdavad",
+  "અમદાવાદ"
+ ],
+ "wards_bengaluru_bbmp_2022": [
+  "old bbmp wards"
+ ],
+ "wards_bengaluru_gba": [
+  "bbmp",
+  "bbmp wards",
+  "ಬೆಂಗಳೂರು",
+  "ವಾರ್ಡ್"
+ ],
+ "wards_bhopal": [
+  "madhya pradesh"
+ ],
+ "wards_bhubaneshwar": [
+  "odisha"
+ ],
+ "wards_chandigarh": [
+  "union territory"
+ ],
+ "wards_chennai": [
+  "gcc",
+  "greater chennai corporation",
+  "tamil nadu"
+ ],
+ "wards_coimbatore": [
+  "kovai"
+ ],
+ "wards_delhi": [
+  "dilli",
+  "mcd",
+  "mcd wards",
+  "new delhi"
+ ],
+ "wards_faridabad": [
+  "haryana",
+  "mcf"
+ ],
+ "wards_gurugram": [
+  "haryana",
+  "mcg"
+ ],
+ "wards_guwahati": [
+  "assam"
+ ],
+ "wards_hyderabad": [
+  "ghmc circles",
+  "secunderabad"
+ ],
+ "wards_hyderabad_osm": [
+  "ghmc"
+ ],
+ "wards_indore": [
+  "imc",
+  "madhya pradesh"
+ ],
+ "wards_jaipur": [
+  "greater jaipur"
+ ],
+ "wards_kalyan_dombivli": [
+  "dombivli",
+  "kalyan",
+  "kdmc",
+  "maharashtra"
+ ],
+ "wards_kanpur": [
+  "uttar pradesh"
+ ],
+ "wards_kochi": [
+  "ernakulam"
+ ],
+ "wards_kolkata": [
+  "borough"
+ ],
+ "wards_lucknow": [
+  "lmc",
+  "uttar pradesh"
+ ],
+ "wards_madurai": [
+  "tamil nadu"
+ ],
+ "wards_mumbai": [
+  "administrative wards",
+  "mcgm",
+  "ward office"
+ ],
+ "wards_mysuru": [
+  "karnataka"
+ ],
+ "wards_navi_mumbai": [
+  "new bombay"
+ ],
+ "wards_patna": [
+  "bihar"
+ ],
+ "wards_pcmc": [
+  "chinchwad",
+  "maharashtra",
+  "pimpri"
+ ],
+ "wards_pune": [
+  "maharashtra",
+  "pmc",
+  "pune municipal corporation"
+ ],
+ "wards_pune_2025": [
+  "kshetriya karyalaya",
+  "ward office",
+  "ward offices"
+ ],
+ "wards_surat": [
+  "gujarat",
+  "smc"
+ ],
+ "wards_thane": [
+  "maharashtra",
+  "thane municipal corporation",
+  "tmc"
+ ],
+ "wards_vadodara": [
+  "gujarat",
+  "vmc"
+ ],
+ "wards_vijayawada": [
+  "bezawada"
+ ],
+ "wards_vizag": [
+  "andhra pradesh",
+  "gvmc"
+ ],
+ "wb_amrut_ulbs": [
+  "municipal corporation",
+  "municipality",
+  "urban local bodies"
+ ],
+ "wb_amrut_wards": [
+  "nagar gis"
+ ],
+ "wbc1_water_bodies": [
+  "talab"
+ ],
+ "wildlife_corridors": [
+  "buffer zone",
+  "core zone",
+  "ntca",
+  "project tiger",
+  "tiger reserve",
+  "tiger reserves"
+ ],
+ "wris_basin": [
+  "catchment",
+  "central water commission",
+  "drainage basin"
+ ],
+ "wris_canals": [
+  "nahar"
+ ],
+ "wris_dams": [
+  "central water commission",
+  "large dams"
+ ],
+ "wris_groundwater_levels": [
+  "borewell"
+ ],
+ "wris_lakes": [
+  "jheel",
+  "talab",
+  "tank"
+ ],
+ "wris_reservoirs": [
+  "dam",
+  "water storage"
+ ],
+ "wris_river_polygons": [
+  "riverbed"
+ ],
+ "wris_rivers": [
+  "drainage",
+  "nadi",
+  "tributaries"
+ ],
+ "wris_subbasin": [
+  "catchment"
+ ],
+ "wris_waterbodies": [
+  "lakes",
+  "ponds",
+  "talab"
+ ],
+ "wris_watersheds": [
+  "catchment"
+ ],
+ "zones_bengaluru_gba": [
+  "bbmp zones"
+ ],
+ "zones_chennai": [
+  "chennai corporation zones"
+ ],
+ "zones_pune": [
+  "zonal office"
+ ]
+}

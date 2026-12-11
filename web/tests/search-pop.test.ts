@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { rankHits, hitsHtml, moveActive, type Hit } from '../src/search-pop';
 import { requestLayerUrl, contributeUrl, contributeNameFrom } from '../../shared/requested-by.mjs';
@@ -36,6 +38,15 @@ describe('hitsHtml', () => {
     expect(html).toContain('No layer matches');
     expect(html).toContain('href="/take-part?q=anganwadi%20pune#request"');
     expect(html).toContain('Request this layer');
+  });
+
+  it('wraps the no-match offers, so the page can hide them when a ward answer already answers the search', () => {
+    const html = hitsHtml([], { rows: 0, layers: 0 }, 'husainabad');
+    expect(html).toMatch(/^<div class="search-pop__none">[\s\S]*Request this layer[\s\S]*<\/div>$/);
+    // "Hussainabad is ward 59 in Lucknow" above, then "No layer matches" and "Request this layer"
+    // under it, offered a map we already have (search review, 2026-12-11).
+    const page = readFileSync(resolve(__dirname, '../index.template.html'), 'utf8');
+    expect(page).toContain('.ward-answer:not([hidden]) + .search-pop__results .search-pop__none { display: none; }');
   });
 
   it('first offers to add the data, for someone who has it, with the search as its name', () => {

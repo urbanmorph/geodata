@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   filterLayers,
+  placeLookupHint,
   paginateResults,
   toApiLayer,
   toApiCategory,
@@ -99,6 +100,23 @@ describe('filterLayers', () => {
     // "earthquake"/"tremor" appear only in tags, not id/source/notes/category/level.
     expect(filterLayers(SAMPLE_CATALOG.layers, { q: 'earthquake' })).toHaveLength(1);
     expect(filterLayers(SAMPLE_CATALOG.layers, { q: 'tremor' })[0].id).toBe('seismic_zones');
+  });
+
+  it('text query matches word by word, the title included, like the site search', () => {
+    // "Chennai wards" is in no single field as one phrase; the title says "wards".
+    expect(filterLayers(SAMPLE_CATALOG.layers, { q: 'chennai ward' }).map((l) => l.id)).toEqual(['wards_chennai']);
+    expect(filterLayers(SAMPLE_CATALOG.layers, { q: 'madras wards' }).map((l) => l.id)).toEqual(['wards_chennai']);
+    expect(filterLayers(SAMPLE_CATALOG.layers, { q: 'which ward am i in' }).map((l) => l.id)).toContain('wards_chennai');
+    // and like the site, retries without bare numbers
+    expect(filterLayers(SAMPLE_CATALOG.layers, { q: 'ward no 9 chennai' }).map((l) => l.id)).toEqual(['wards_chennai']);
+  });
+
+  it('a layer found by its title or tags hides one found only in its notes, as on the site', () => {
+    // "state" is lgd_states' title; the other layers' notes mention no state, but
+    // a layer whose notes did would be left out while a title matches.
+    expect(filterLayers(SAMPLE_CATALOG.layers, { q: 'state' }).map((l) => l.id)).toEqual(['lgd_states']);
+    // "BIS" is only in the seismic layer's notes: no title matches, so notes count.
+    expect(filterLayers(SAMPLE_CATALOG.layers, { q: 'BIS' }).map((l) => l.id)).toEqual(['seismic_zones']);
   });
 
   it('combines multiple filters (AND)', () => {
@@ -254,5 +272,18 @@ describe('a request whose requester gave no name', () => {
     expect(toApiLayer(named, SAMPLE_CATALOG).requested_by).toEqual({ name: 'A' });
     const handled = { ...SAMPLE_CATALOG.layers[0], requested_by: { handle: 'someone01' } } as typeof SAMPLE_CATALOG.layers[0];
     expect(toApiLayer(handled, SAMPLE_CATALOG).requested_by).toEqual({ handle: 'someone01' });
+  });
+});
+
+describe('placeLookupHint: a search for the ward (or district) at a place points to locate', () => {
+  it('answers a ward or "which/my <unit>" search with the locate call', () => {
+    for (const q of ['which ward am i in', 'my ward', 'ward number for my house', 'which district is this', 'my constituency']) {
+      const h = placeLookupHint(q, 'https://bharatlas.com');
+      expect(h?.url, q).toBe('https://bharatlas.com/api/v1/locate?lat={lat}&lng={lng}');
+      expect(h?.note, q).toMatch(/locate/);
+    }
+  });
+  it('says nothing for other searches', () => {
+    for (const q of ['hospitals', 'district geology', 'forest cover', 'state finance']) expect(placeLookupHint(q, 'https://bharatlas.com'), q).toBeNull();
   });
 });

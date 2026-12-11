@@ -1,10 +1,12 @@
 import type { Env } from '../../_middleware';
 import { loadCatalogVersioned } from '../../../lib/catalog-loader';
-import { filterLayers, paginateResults, toApiLayer, type ApiLayer } from '../../../lib/catalog-api';
+import { filterLayers, paginateResults, placeLookupHint, toApiLayer, type ApiLayer } from '../../../lib/catalog-api';
 import { answerKey, cached, CACHE_CONTROL, EDGE_TTL } from '../../../lib/edge-cache';
 import { apiError, json } from '../../../lib/http';
 import { withLookups } from '../../../lib/lookups';
 import { pointProfilesOn } from '../../../lib/point-profiles';
+import { recordSearch } from '../../../lib/search-terms';
+import { usageChannel } from '../../../lib/usage';
 import { REALM_IDS } from '../../../../../shared/realms.mjs';
 import { contributeUrl, requestLayerUrl } from '../../../../../shared/requested-by.mjs';
 
@@ -17,14 +19,18 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const { catalog, dataVersion } = await loadCatalogVersioned(ctx);
   const identity = `${dataVersion}${shape === withLookups ? '.lookups' : ''}`;
 
+  // Filtered before the cache (a few hundred layers: cheap) so a cached answer still counts its search.
+  const filtered = filterLayers(catalog.layers, {
+    category: url.searchParams.get('category') || undefined,
+    level: url.searchParams.get('level') || undefined,
+    source: url.searchParams.get('source') || undefined,
+    realm,
+    q: url.searchParams.get('q') || undefined,
+  }, catalog.level_meta);
+  const searched = url.searchParams.get('q');
+  if (searched) recordSearch(ctx, searched, filtered.length, usageChannel(ctx.request.headers.get('user-agent')) ?? 'api');
+
   return cached(ctx, answerKey('layers', identity, url), EDGE_TTL.catalog, async () => {
-    const filtered = filterLayers(catalog.layers, {
-      category: url.searchParams.get('category') || undefined,
-      level: url.searchParams.get('level') || undefined,
-      source: url.searchParams.get('source') || undefined,
-      realm,
-      q: url.searchParams.get('q') || undefined,
-    });
 
     const page = paginateResults(
       filtered.map((l) => shape(toApiLayer(l, catalog))),
@@ -45,6 +51,8 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
           note: 'No layer matches. Anyone can request one, free: bharatlas checks it can be built from an open source.' },
       }
       : {};
-    return json(200, { ...page, ...offers }, { 'cache-control': CACHE_CONTROL.catalog });
+    // "which ward am i in": the layers answer what exists; locate answers which one is here.
+    const hint = q ? placeLookupHint(q, url.origin) : null;
+    return json(200, { ...page, ...offers, ...(hint ? { locate: hint } : {}) }, { 'cache-control': CACHE_CONTROL.catalog });
   });
 };

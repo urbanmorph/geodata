@@ -1,0 +1,55 @@
+// What people search for (owner, 2026-12-11): the words typed into the site's
+// search and sent as q to list_layers through the API and MCP, so the ops
+// dashboard can show which searches find nothing and which tags to add next
+// (scripts/search_tags.json).
+//
+// Privacy: one row per (UTC day, surface, term) with a count and the fewest
+// layers the term found that day. No IP, no time of day, nothing that tells
+// searchers apart. A term that looks like an email, a phone number or a
+// coordinate is not kept; others are cut to 80 characters. Rows are deleted 90
+// days after their day by the hourly CI housekeeping (SEARCH_TERMS_RETENTION_SQL),
+// as /privacy says. Each caller (a daily hash of the IP, never stored with the
+// term) is held to SEARCHES_PER_DAY, so a script can't fill the table.
+import { bumpWindow } from '../../../shared/rate-window';
+import { ipHashFor, submitterSalt } from './submit-helpers';
+import { isCountedRequest } from './usage';
+
+export type SearchSurface = 'site' | 'api' | 'mcp';
+type RunnableD1 = Pick<D1Database, 'prepare'>;
+
+const MAX_TERM = 80;
+const SEARCHES_PER_DAY = 300;
+const EMAIL = /\S+@\S+\.\S+/;
+// eight or more digits with any separators between them: a phone number, never a pincode or ward number
+const LONG_NUMBER = /(?:\d[\s().+/-]*){8,}/;
+// two decimal numbers side by side: "12.97, 77.59", a point someone is at
+const COORDINATE = /\d+\.\d+\s*[,;\s]\s*-?\d+\.\d+/;
+
+/** The term kept for a query, or null when nothing should be kept. */
+export function searchTerm(query: string): string | null {
+  const term = String(query ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!term || EMAIL.test(term) || COORDINATE.test(term) || LONG_NUMBER.test(term.replace(/\./g, ''))) return null;
+  return term.slice(0, MAX_TERM);
+}
+
+export const SEARCH_TERMS_RETENTION_SQL = "DELETE FROM search_terms WHERE day < date('now', '-90 days')";
+
+type Ctx = { request: Request; env: { DB?: RunnableD1; IP_SALT?: string }; waitUntil(p: Promise<unknown>): void };
+
+/** Count a search on the live site (not a preview, crawler or our smoke test),
+ *  without delaying the answer (waitUntil; failures ignored). */
+export function recordSearch(ctx: Ctx, query: string, results: number, surface: SearchSurface, now = new Date()): void {
+  const term = searchTerm(query);
+  const db = ctx.env.DB;
+  if (!term || !db || !isCountedRequest(ctx.request)) return;
+  ctx.waitUntil((async () => {
+    const caller = `search:${await ipHashFor(ctx.request, submitterSalt(ctx.env), () => now)}`;
+    if (!(await bumpWindow(db, caller, 'day', SEARCHES_PER_DAY, now.getTime()))) return;
+    await db.prepare(
+      `INSERT INTO search_terms (day, surface, term, searches, results)
+       VALUES (?, ?, ?, 1, ?4)
+       ON CONFLICT(day, surface, term)
+       DO UPDATE SET searches = searches + 1, results = MIN(results, ?4)`,
+    ).bind(now.toISOString().slice(0, 10), surface, term, Math.max(0, Math.floor(results))).run();
+  })().catch(() => {}));
+}
