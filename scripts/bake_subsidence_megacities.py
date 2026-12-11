@@ -59,7 +59,7 @@ CATALOG = ROOT / 'catalog.json'
 MANIFEST = ROOT / 'scripts' / 'external-ingested.json'
 OUT_DIR = ROOT / 'data' / 'baked' / R2_PREFIX
 SUMMARY = ROOT / 'data' / f'{LAYER_ID}.summary.json'
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 SOURCE = 'Ohenhen et al. 2025 (Virginia Tech)'
 LICENCE = 'CC0-1.0'
 ATTRIBUTION = {'name': 'Sadhasivam, Ohenhen, Khorrami, Werth and Shirzaei (Virginia Tech), data for Ohenhen et al. '
@@ -95,14 +95,7 @@ def pull(raw: Path, get_json: Callable[[str], dict], download: Callable[[str, Pa
         files[city] = {'name': name, 'id': f['id'], 'md5': f['computed_md5'], 'csv': str(csv)}
     got = {'article': ARTICLE, 'version': VERSION, 'doi': art.get('doi'), 'licence': licence,
            'modified_date': art.get('modified_date'), 'files': files}
-    record = raw / 'pull.json'
-    prev = json.loads(record.read_text()) if record.exists() else {}
-    if {k: v for k, v in prev.items() if k != 'pulled_at'} == got:
-        return prev
-    got['pulled_at'] = now or pipeline.now_iso()
-    raw.mkdir(parents=True, exist_ok=True)
-    pipeline.write_json(record, got)
-    return got
+    return pipeline.save_pull_record(raw / 'pull.json', got, now)
 
 
 def download_md5(url: str, dest: Path, md5: str) -> None:
@@ -151,11 +144,6 @@ def bake(out_dir: Path = OUT_DIR) -> dict:
     return summary
 
 
-def upload(out_dir: Path = OUT_DIR) -> dict[str, str]:
-    """Every format to its content-versioned key: unchanged files keep theirs (md5-skipped)."""
-    return pipeline.upload_layer(out_dir, BASENAME, EXT, R2_PREFIX)
-
-
 # ── register ─────────────────────────────────────────────────────────────────
 
 def description() -> str:
@@ -174,10 +162,6 @@ def notes() -> str:
             'dataset also holds building damage risk shapefiles per city, not included here.')
 
 
-def level_meta() -> dict:
-    return {'label': 'Land subsidence, five megacities (InSAR)', 'unit': 'points', 'description': description()}
-
-
 def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
     from populate_refresh import refresh_block
     from populate_source_check import override
@@ -193,31 +177,24 @@ def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
     return entry
 
 
-def manifest_entry(summ: dict) -> dict:
-    names, sizes = summ['names'], summ['sizes']
-    return {'id': LAYER_ID, 'name': level_meta()['label'], 'level': LEVEL, 'category': CATEGORY,
-            'source': SOURCE, 'description': description(), 'unit': 'points', 'features': summ['rows'],
-            'license': LICENCE, 'r2_prefix': R2_PREFIX,
-            **pipeline.manifest_files(names, sizes),
-            'source_url': DOI_URL, 'source_org': 'Virginia Tech (University Libraries)',
-            'source_version': f'figshare {ARTICLE} v{summ["pull"]["version"]}', 'notes': notes(), 'tags': TAGS}
+SPEC = pipeline.LayerSpec(LAYER_ID, 'Land subsidence, five megacities (InSAR)', 'points', description(), CATEGORY,
+                          SOURCE, LICENCE, ATTRIBUTION, BASENAME, R2_PREFIX, TAGS, level=LEVEL, source_url=DOI_URL,
+                          source_org='Virginia Tech (University Libraries)', as_built=True)
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
              summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
     """Patch catalog.json + the manifest in place (never rebuild). Idempotent."""
-    summ = json.loads(summary_path.read_text())
-    pipeline.summary_names(summ)
-    pipeline.register_layer(catalog_path, manifest_path,
-                            lambda prev: catalog_entry(summ, prev, r2_public or pipeline.R2_PUBLIC),
-                            manifest_entry(summ), level_meta(), as_built=True, level=LEVEL,
-                            attribution=(SOURCE, ATTRIBUTION))
+    def row(summ: dict, _r2: str) -> dict:
+        return SPEC.manifest_row(summ, notes(),
+                                 version={'source_version': f'figshare {ARTICLE} v{summ["pull"]["version"]}'})
+    SPEC.register(catalog_entry, row, catalog_path, manifest_path, summary_path, r2_public)
 
 
 def main() -> None:
-    pipeline.step_cli(__doc__, {
+    pipeline.run_cli(SPEC, {
         'pull': lambda a: log(json.dumps(pull(RAW, pipeline.get_json, download_md5), indent=2)),
-        'bake': lambda a: bake(), 'upload': lambda a: upload(), 'register': lambda a: register()})
+        'bake': lambda a: bake(), 'register': lambda a: register()}, doc=__doc__)
 
 
 if __name__ == '__main__':

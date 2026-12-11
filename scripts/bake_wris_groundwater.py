@@ -81,7 +81,7 @@ CATALOG = ROOT / 'catalog.json'
 MANIFEST = ROOT / 'scripts' / 'external-ingested.json'
 OUT_DIR = ROOT / 'data' / 'baked' / R2_PREFIX
 SUMMARY = ROOT / 'data' / f'{LAYER_ID}.summary.json'
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 
 STATIONS_URL = ('https://arc.indiawris.gov.in/server/rest/services/NWIC/GroundwaterLevel_Stations/MapServer/0')
 API_URL = 'https://indiawris.gov.in/Dataset/Ground%20Water%20Level'
@@ -447,16 +447,10 @@ def pull(fetch: Fetch | None = None, deadline: pipeline.Deadline | None = None, 
     tele = [(c, *TELEMETRY_WINDOW) for c, t in groups.items() if t]
     _run(tele, fetch, False, deadline, 'telemetry week')
     statuses = Counter(st for c, s0, e0 in [*jobs, *day_jobs, *tele] for *_, st, _ in leaves(RAW, c, s0, e0))
-    record = RAW / 'pull.json'
-    prev = json.loads(record.read_text()) if record.exists() else {}
     got = {'stations': len(stations), 'groups': len(groups), 'windows': dict(sorted(statuses.items())),
            'heavy_windows': len(heavy), 'heavy_groups': len({c for c, _, _ in heavy}), 'day_windows': len(day_jobs),
            'telemetry_windows': len(tele)}
-    if {k: v for k, v in prev.items() if k != 'pulled_at'} == got:
-        return prev
-    got['pulled_at'] = now or pipeline.now_iso()
-    pipeline.write_json(record, got)
-    return got
+    return pipeline.save_pull_record(RAW / 'pull.json', got, now)
 
 
 # ── summaries ────────────────────────────────────────────────────────────────
@@ -671,13 +665,6 @@ def bake(out_dir: Path = OUT_DIR, raw: Path = RAW) -> dict:
     return summary
 
 
-def upload(out_dir: Path = OUT_DIR) -> dict[str, str]:
-    """Every file to its content-versioned key: unchanged files keep theirs (md5-skipped)."""
-    paths = pipeline.layer_paths(out_dir, BASENAME, EXT)
-    paths['readings'] = out_dir / f'{READINGS_BASENAME}.parquet'
-    return pipeline.upload_versioned(pipeline.r2_client(), paths, R2_PREFIX)
-
-
 # ── register ─────────────────────────────────────────────────────────────────
 
 def description() -> str:
@@ -711,10 +698,6 @@ def notes(summ: dict, readings_url: str) -> str:
             f'Parquet download: {readings_url}')
 
 
-def level_meta() -> dict:
-    return {'label': 'Groundwater levels, India-WRIS stations', 'unit': 'stations', 'description': description()}
-
-
 def readings_url(summ: dict, r2_public: str) -> str:
     return f'{r2_public}/{R2_PREFIX}/{summ["names"]["readings"]}'
 
@@ -733,28 +716,26 @@ def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
     return entry
 
 
-def manifest_entry(summ: dict, r2_public: str) -> dict:
-    names, sizes = summ['names'], summ['sizes']
-    return {'id': LAYER_ID, 'name': level_meta()['label'], 'level': LEVEL, 'category': CATEGORY,
-            'source': SOURCE, 'description': description(), 'unit': 'stations', 'features': summ['rows'],
-            'license': LICENCE, 'r2_prefix': R2_PREFIX,
-            **pipeline.manifest_files(names, sizes),
-            'readings_file': names['readings'], 'readings_bytes': sizes['readings'],
-            'source_url': API_DOCS,
-            'source_org': 'India-WRIS (Ministry of Jal Shakti): CGWB and state ground water departments',
-            'source_version': f'pulled {summ["pull"]["pulled_at"][:10]}',
-            'notes': notes(summ, readings_url(summ, r2_public)), 'tags': TAGS}
+SPEC = pipeline.LayerSpec(LAYER_ID, 'Groundwater levels, India-WRIS stations', 'stations', description(), CATEGORY,
+                          SOURCE, LICENCE, ATTRIBUTION, BASENAME, R2_PREFIX, TAGS, level=LEVEL, source_url=API_DOCS,
+                          source_org='India-WRIS (Ministry of Jal Shakti): CGWB and state ground water departments',
+                          as_built=True)
+
+
+def upload(out_dir: Path = OUT_DIR) -> dict[str, str]:
+    """Every file, the readings parquet too, to its content-versioned key (md5-skipped)."""
+    return SPEC.upload(out_dir, extra={'readings': out_dir / f'{READINGS_BASENAME}.parquet'})
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
              summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
     """Patch catalog.json + the manifest in place (never rebuild). Idempotent."""
-    r2_public = r2_public or pipeline.R2_PUBLIC
-    summ = json.loads(summary_path.read_text())
-    pipeline.summary_names(summ)
-    pipeline.register_layer(catalog_path, manifest_path, lambda prev: catalog_entry(summ, prev, r2_public),
-                            manifest_entry(summ, r2_public), level_meta(), as_built=True, level=LEVEL,
-                            attribution=(SOURCE, ATTRIBUTION))
+    def row(summ: dict, r2: str) -> dict:
+        names, sizes = summ['names'], summ['sizes']
+        return SPEC.manifest_row(summ, notes(summ, readings_url(summ, r2)),
+                                 files={'readings_file': names['readings'], 'readings_bytes': sizes['readings']},
+                                 version={'source_version': f'pulled {summ["pull"]["pulled_at"][:10]}'})
+    SPEC.register(catalog_entry, row, catalog_path, manifest_path, summary_path, r2_public)
 
 
 def main() -> None:
@@ -766,9 +747,9 @@ def main() -> None:
             except pipeline.OutOfTime as e:
                 log(f'stopped: {e}; run again to continue')
                 sys.exit(3)
-    pipeline.step_cli(__doc__, {'pull': pull_step, 'bake': lambda a: bake(), 'upload': lambda a: upload(),
-                                'register': lambda a: register()},
-                      ('--max-minutes', {'type': float, 'default': 330}))
+    pipeline.run_cli(SPEC, {'pull': pull_step, 'bake': lambda a: bake(), 'upload': lambda a: upload(),
+                            'register': lambda a: register()},
+                     ('--max-minutes', {'type': float, 'default': 330}), doc=__doc__)
 
 
 if __name__ == '__main__':

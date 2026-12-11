@@ -1,7 +1,8 @@
 """Bake mi6_wells_districts: wells per LGD district, 6th Minor Irrigation Census.
 
-Input is the Land Ledger district aggregate (~/Projects/rural/shc/build/
-mi6_wells_district.parquet, method in its .md): census counts summed to LGD
+Input is the Land Ledger district aggregate, from another project: the file
+MI6_WELLS_PARQUET names, by default ~/Projects/rural/shc/build/
+mi6_wells_district.parquet (method in its .md): census counts summed to LGD
 districts, checked against the census report. The raw census rows (owner
 social group, gender, village) never reach this script.
 
@@ -37,10 +38,11 @@ MANIFEST = ROOT / 'scripts' / 'external-ingested.json'
 LAYER_ID = 'mi6_wells_districts'
 BASENAME = 'MI6_Wells_Districts_2017_18'
 R2_PREFIX = 'water/mi6-wells-districts'
-EXT = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+EXT = pipeline.ALL_FORMATS
 # Outside data/baked/: upload_baked.py mirrors that whole tree to the public bucket.
 SUMMARY = ROOT / 'data' / f'{LAYER_ID}.summary.json'
-DEFAULT_WELLS = Path.home() / 'Projects/rural/shc/build/mi6_wells_district.parquet'
+WELLS_ENV = 'MI6_WELLS_PARQUET'   # the aggregate lives in another project: point this at it
+DEFAULT_WELLS = pipeline.outside_path(WELLS_ENV, Path.home() / 'Projects/rural/shc/build/mi6_wells_district.parquet')
 
 CENSUS_TOTAL_WELLS = 21_931_924   # All-India report, Vol. I, Table I(A)
 LGD_DISTRICT_POLYGONS = 785
@@ -114,11 +116,6 @@ def notes() -> str:
             'Diu were not in the census; Manipur and Sikkim report no ground-water schemes.')
 
 
-def level_meta() -> dict:
-    return {'label': 'Wells by District (Minor Irrigation Census 2017-18)', 'unit': 'districts',
-            'description': description()}
-
-
 def catalog_entry(rows: int, sizes: dict[str, int], fetched_at: str, r2_public: str,
                   names: dict[str, str] | None = None) -> dict:
     names = names or pipeline.plain_names(BASENAME, EXT)
@@ -141,18 +138,6 @@ TAGS = ['wells', 'groundwater', 'irrigation', 'dugwell', 'tubewell', 'borewell',
         'district', 'Jal Shakti']
 
 
-def manifest_entry(rows: int, sizes: dict[str, int], names: dict[str, str] | None = None) -> dict:
-    names = names or pipeline.plain_names(BASENAME, EXT)
-    return {
-        'id': LAYER_ID, 'name': level_meta()['label'], 'level': LAYER_ID, 'category': 'water',
-        'source': SOURCE, 'description': description(), 'unit': 'districts', 'features': rows,
-        'license': 'GODL-India', 'r2_prefix': R2_PREFIX,
-        **pipeline.manifest_files(names, sizes),
-        'source_url': ATTRIBUTION['url'], 'source_org': ATTRIBUTION['name'],
-        'notes': notes(), 'tags': TAGS,
-    }
-
-
 # ── side-effecting steps ─────────────────────────────────────────────────
 
 def write_joined_parquet(wells: Path, districts: Path, out: Path) -> tuple[int, int]:
@@ -167,6 +152,7 @@ def write_joined_parquet(wells: Path, districts: Path, out: Path) -> tuple[int, 
 def bake(wells: Path, out_dir: Path) -> dict:
     from pipeline import rebake_flatten_bbox
 
+    pipeline.require_path(wells, WELLS_ENV)
     out_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='wells_') as tmp:
         tmp = Path(tmp)
@@ -186,30 +172,26 @@ def bake(wells: Path, out_dir: Path) -> dict:
     return summary
 
 
-def upload(out_dir: Path) -> dict[str, str]:
-    """Upload every format to its content-versioned key (<BASENAME>.<md5[:8]>.<ext>):
-    changed bytes get a new key, unchanged files keep theirs (md5-skipped)."""
-    return pipeline.upload_layer(out_dir, BASENAME, EXT, R2_PREFIX)
+SPEC = pipeline.LayerSpec(LAYER_ID, 'Wells by District (Minor Irrigation Census 2017-18)', 'districts', description(),
+                          'water', SOURCE, 'GODL-India', ATTRIBUTION, BASENAME, R2_PREFIX, TAGS)
+upload = SPEC.upload
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
              summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
-    """Patch catalog.json + external-ingested.json in place (never rebuild the
-    catalog). Idempotent: the layer keeps its place and first fetched_at."""
-    summary = json.loads(summary_path.read_text())
-    names = pipeline.summary_names(summary)
-    entry = catalog_entry(summary['rows'], summary['sizes'], pipeline.now_iso(), r2_public or pipeline.R2_PUBLIC,
-                          names=names)
-    pipeline.register_layer(catalog_path, manifest_path, entry,
-                            manifest_entry(summary['rows'], summary['sizes'], names=names),
-                            level_meta(), attribution=(SOURCE, ATTRIBUTION))
+    """Patch catalog.json + the manifest in place (never rebuild). Idempotent: the layer keeps its place
+    and first fetched_at."""
+    def entry(s: dict, prev: dict, r2: str) -> dict:
+        return catalog_entry(s['rows'], s['sizes'], pipeline.now_iso(), r2, names=s['names'])
+    SPEC.register(entry, lambda s, r2: SPEC.manifest_row(s, notes()),
+                  catalog_path, manifest_path, summary_path, r2_public)
 
 
 def main() -> None:
-    pipeline.step_cli(__doc__, {'bake': lambda a: print(json.dumps(bake(a.wells, a.out), indent=2)),
-                                'upload': lambda a: upload(a.out), 'register': lambda a: register()},
-                      ('--wells', {'type': Path, 'default': DEFAULT_WELLS}),
-                      ('--out', {'type': Path, 'default': ROOT / 'data' / 'baked' / R2_PREFIX}))
+    pipeline.run_cli(SPEC, {'bake': lambda a: print(json.dumps(bake(a.wells, a.out), indent=2)),
+                            'register': lambda a: register()},
+                     ('--wells', {'type': Path, 'default': DEFAULT_WELLS}),
+                     ('--out', {'type': Path, 'default': SPEC.out_dir}), doc=__doc__)
 
 
 if __name__ == '__main__':

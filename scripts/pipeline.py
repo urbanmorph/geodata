@@ -8,6 +8,7 @@ heavy imports): boto3 and duckdb load inside the functions that need them.
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import gzip
 import hashlib
 import http.client
@@ -18,7 +19,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -254,19 +255,33 @@ def run(cmd: list[str], *, timeout: float, check: bool = True, capture_output: b
 
 # ── data.gov.in (OGD) API ────────────────────────────────────────────────────
 
+def outside_path(env: str, default: Path | str) -> Path:
+    """An input that lives outside this repo (another project's file): $env when set, else `default`."""
+    return Path(os.environ.get(env) or default).expanduser()
+
+
+def require_path(path: Path, env: str) -> Path:
+    """`path`, or stop with a message naming the variable that points at it."""
+    if not path.exists():
+        raise SystemExit(f'input not found: {path}. Set {env} to where it is on this machine.')
+    return path
+
+
 DATAGOV_API = 'https://api.data.gov.in/resource'
-DATAGOV_ENV_FILE = Path.home() / 'Projects/rural/shc/.env'
+DATAGOV_ENV_FILE = outside_path('DATAGOV_ENV_FILE', Path.home() / 'Projects/rural/shc/.env')
 
 
 def datagov_api_key() -> str:
-    """OGD_API_KEY from the environment, else from DATAGOV_ENV_FILE."""
+    """OGD_API_KEY from the environment, else from the .env file DATAGOV_ENV_FILE names."""
     if os.environ.get('OGD_API_KEY'):
         return os.environ['OGD_API_KEY']
-    if DATAGOV_ENV_FILE.exists():
-        for line in DATAGOV_ENV_FILE.read_text().splitlines():
-            if line.startswith('OGD_API_KEY='):
-                return line.split('=', 1)[1].strip().strip('"\'')
-    raise SystemExit(f'no OGD_API_KEY in the environment or {DATAGOV_ENV_FILE}')
+    if not DATAGOV_ENV_FILE.exists():
+        raise SystemExit(f'no OGD_API_KEY in the environment and no {DATAGOV_ENV_FILE}: set OGD_API_KEY, or '
+                         'DATAGOV_ENV_FILE to a .env file that holds it')
+    for line in DATAGOV_ENV_FILE.read_text().splitlines():
+        if line.startswith('OGD_API_KEY='):
+            return line.split('=', 1)[1].strip().strip('"\'')
+    raise SystemExit(f'no OGD_API_KEY in the environment or in {DATAGOV_ENV_FILE} (DATAGOV_ENV_FILE)')
 
 
 def datagov_get(resource: str, key: str, *, tries: int = 6, timeout: float = 180,
@@ -775,11 +790,12 @@ CHECKPOINT_EVERY_S = 600
 R2_ENV = ('CLOUDFLARE_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY')
 
 
-def _cache_files(local_dir: Path) -> dict[str, Path]:
-    """{relative posix path: file}, leaving out writes in progress (*.part*)."""
+def _cache_files(local_dir: Path, pattern: str = '*') -> dict[str, Path]:
+    """{relative posix path: file} of the files under local_dir whose name matches `pattern`, leaving out writes
+    in progress (*.part*)."""
     if not local_dir.is_dir():
         return {}
-    return {p.relative_to(local_dir).as_posix(): p for p in sorted(local_dir.rglob('*'))
+    return {p.relative_to(local_dir).as_posix(): p for p in sorted(local_dir.rglob(pattern))
             if p.is_file() and '.part' not in p.name}
 
 
@@ -800,14 +816,14 @@ def _remote_etags(s3, prefix: str) -> dict[str, str]:
 CACHE_WORKERS = 16  # cache files are many and small: send them in parallel
 
 
-def checkpoint_cache(local_dir: Path, prefix: str, s3) -> int:
-    """Upload every cached answer under `local_dir` to R2 at cache/<prefix>/<path>
-    whose bytes R2 doesn't already hold (md5); returns how many went up."""
+def checkpoint_cache(local_dir: Path, prefix: str, s3, pattern: str = '*') -> int:
+    """Upload every cached answer under `local_dir` (file names matching `pattern`) to R2 at
+    cache/<prefix>/<path> whose bytes R2 doesn't already hold (md5); returns how many went up."""
     from boto3.s3.transfer import TransferConfig
     from concurrent.futures import ThreadPoolExecutor
     single_part = TransferConfig(multipart_threshold=4 * 1024**3)  # keeps the ETag an MD5
     remote = _remote_etags(s3, prefix)
-    todo = [(rel, path, md5) for rel, path in _cache_files(local_dir).items()
+    todo = [(rel, path, md5) for rel, path in _cache_files(local_dir, pattern).items()
             if remote.get(rel) != (md5 := file_md5(path))]
 
     def put(job: tuple[str, Path, str]) -> None:
@@ -841,11 +857,13 @@ def restore_cache(local_dir: Path, prefix: str, s3) -> int:
 
 
 @contextlib.contextmanager
-def cache_backup(local_dir: Path, prefix: str, s3=None, every_s: float = CHECKPOINT_EVERY_S) -> Iterator[None]:
+def cache_backup(local_dir: Path, prefix: str, s3=None, every_s: float = CHECKPOINT_EVERY_S,
+                 pattern: str = '*') -> Iterator[None]:
     """Keep `local_dir` (a data program's cache of answers) backed up on R2:
     restore what is missing locally on entry, checkpoint every `every_s`
     seconds from a background thread, and once more on exit, failure or
-    SIGTERM included. Without R2 credentials in the env it is local only."""
+    SIGTERM included. Without R2 credentials in the env it is local only.
+    `pattern` limits the backup to the file names that are costly to redo."""
     import signal
     import sys
     import threading
@@ -860,7 +878,7 @@ def cache_backup(local_dir: Path, prefix: str, s3=None, every_s: float = CHECKPO
 
     def checkpoint() -> None:
         try:
-            checkpoint_cache(local_dir, prefix, s3)
+            checkpoint_cache(local_dir, prefix, s3, pattern)
         except Exception as e:  # noqa: BLE001  (a failed checkpoint must not stop or mask the run)
             log(f'  cache checkpoint {prefix} failed: {type(e).__name__}')
 
@@ -905,6 +923,18 @@ def find_parquet(layer: dict) -> Path | None:
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+
+
+def save_pull_record(record: Path, got: dict, now: str | None = None) -> dict:
+    """What a pull got, saved as `record` with its pulled_at. While nothing else changed the saved record
+    (and its pulled_at) stays as it was, so a re-run writes nothing. Returns the record."""
+    prev = json.loads(record.read_text()) if record.exists() else {}
+    if {k: v for k, v in prev.items() if k != 'pulled_at'} == got:
+        return prev
+    rec = {**got, 'pulled_at': now or now_iso()}
+    record.parent.mkdir(parents=True, exist_ok=True)
+    write_json(record, rec)
+    return rec
 
 
 def upsert_by_id(rows: list[dict], row: dict) -> list[dict]:
@@ -1088,6 +1118,95 @@ def register_layer(catalog_path: Path, manifest_path: Path, entry: dict | Callab
         entry = entry(prev_layer(catalog, manifest_row['id']))
     write_json(catalog_path, (upsert_as_built if as_built else upsert_layer)(catalog, entry, level_meta, **kw))
     write_json(manifest_path, upsert_by_id(json.loads(manifest_path.read_text()), manifest_row))
+
+
+# ── a single-layer bake: its spec, upload, register and command line ─────────
+
+ALL_FORMATS = {'parquet': 'parquet', 'pmtiles': 'pmtiles', 'geojson': 'geojson', 'kml': 'kml', 'shapefile': 'shp.zip'}
+CATALOG_PATH = ROOT / 'catalog.json'
+MANIFEST_PATH = ROOT / 'scripts' / 'external-ingested.json'
+
+
+@dataclasses.dataclass(frozen=True)
+class LayerSpec:
+    """What a bake of one layer publishes besides its data: where its files go, its level_meta, attribution,
+    category and manifest row. The bake keeps its own catalog_entry and notes."""
+    id: str
+    label: str                    # level_meta label and manifest name
+    unit: str
+    description: str
+    category: str
+    source: str                   # the catalog's attribution key
+    licence: str
+    attribution: dict             # {'name', 'url'}: catalog['attribution'][source]
+    basename: str                 # local file names: <basename>.<ext>
+    r2_prefix: str
+    tags: Sequence[str] = ()
+    level: str | None = None      # default: the id
+    source_url: str | None = None   # manifest source_url; default: the attribution's url
+    source_org: str | None = None   # manifest source_org; default: the attribution's name
+    category_title: str | None = None   # set: register adds the category (before 'other') when it is new
+    as_built: bool = False        # register_layer as_built: the entry stands as this bake built it
+    exts: dict = dataclasses.field(default_factory=lambda: dict(ALL_FORMATS))
+
+    @property
+    def level_key(self) -> str:
+        return self.level or self.id
+
+    @property
+    def out_dir(self) -> Path:
+        return ROOT / 'data' / 'baked' / self.r2_prefix
+
+    @property
+    def summary(self) -> Path:
+        return ROOT / 'data' / f'{self.id}.summary.json'
+
+    def level_meta(self) -> dict:
+        return {'label': self.label, 'unit': self.unit, 'description': self.description}
+
+    def manifest_row(self, summ: dict, notes: str, *, files: dict | None = None,
+                     version: dict | None = None) -> dict:
+        """The layer's external-ingested.json row; `files` (more published files) go after the parquet and
+        pmtiles ones, `version` (source_version or source_commit) before the notes."""
+        return {'id': self.id, 'name': self.label, 'level': self.level_key, 'category': self.category,
+                'source': self.source, 'description': self.description, 'unit': self.unit,
+                'features': summ['rows'], 'license': self.licence, 'r2_prefix': self.r2_prefix,
+                **manifest_files(summ['names'], summ['sizes']), **(files or {}),
+                'source_url': self.source_url or self.attribution['url'],
+                'source_org': self.source_org or self.attribution['name'],
+                **(version or {}), 'notes': notes, 'tags': list(self.tags)}
+
+    def upload(self, out_dir: Path | None = None, s3=None, put: Callable | None = None,
+               extra: dict[str, Path] | None = None) -> dict[str, str]:
+        """Every format (and any `extra` file) to its content-versioned key under r2_prefix: unchanged files
+        keep theirs (md5-skipped)."""
+        paths = {**layer_paths(out_dir or self.out_dir, self.basename, self.exts), **(extra or {})}
+        return upload_versioned(s3 or r2_client(), paths, self.r2_prefix, put)
+
+    def register(self, entry: Callable[[dict, dict, str], dict], row: Callable[[dict, str], dict],
+                 catalog_path: Path = CATALOG_PATH, manifest_path: Path = MANIFEST_PATH,
+                 summary_path: Path | None = None, r2_public: str | None = None) -> None:
+        """Patch catalog.json and the manifest in place from the bake summary (never rebuild); idempotent.
+        entry(summary, previous entry or {}, r2_public) is the catalog entry, row(summary, r2_public) the
+        manifest row. Refuses a summary that records no published names."""
+        summ = json.loads((summary_path or self.summary).read_text())
+        summary_names(summ)
+        r2_public = r2_public or R2_PUBLIC
+        register_layer(catalog_path, manifest_path, lambda prev: entry(summ, prev, r2_public),
+                       row(summ, r2_public), self.level_meta(), as_built=self.as_built, level=self.level_key,
+                       attribution=(self.source, self.attribution),
+                       category=(self.category, self.category_title) if self.category_title else None)
+
+
+def run_cli(spec: LayerSpec, steps: dict[str, Callable[[Any], Any]], *options: tuple[str, dict],
+            doc: str = '', argv: list[str] | None = None) -> Any:
+    """step_cli for a LayerSpec bake: adds an `upload` step (spec.upload, into --out when the bake has that
+    option) unless the bake brings its own, and keeps `register` last. doc: the help text."""
+    steps = {**steps}
+    steps.setdefault('upload', lambda a: spec.upload(getattr(a, 'out', None)))
+    if 'register' in steps:
+        steps['register'] = steps.pop('register')
+    return step_cli(doc, steps, *options, argv=argv)
 
 
 # ── parquet: flat bbox + Hilbert order ───────────────────────────────────────
