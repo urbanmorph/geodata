@@ -93,6 +93,21 @@ describe('importInChunks', () => {
     expect((reply.errors ?? []).map((e) => e.index)).toEqual([0, 5000, 10000]);
   });
 
+  it('also keeps each request under the server\'s byte cap (big shapes go in smaller requests)', async () => {
+    const { importInChunks, IMPORT_CHUNK_BYTES } = await import('../src/import/report');
+    const row = 'x'.repeat(1_000_000); // ~1 MB of JSON per row
+    const sizes: number[] = [];
+    const reply = await importInChunks(Array.from({ length: 20 }, () => row), async (chunk) => {
+      sizes.push(chunk.length);
+      expect(JSON.stringify(chunk).length).toBeLessThanOrEqual(IMPORT_CHUNK_BYTES);
+      return { imported: chunk.length, total: chunk.length, errors: [{ index: 1, error: 'bad' }] };
+    });
+    expect(sizes.length).toBeGreaterThan(1);
+    expect(sizes.reduce((a, b) => a + b)).toBe(20);
+    expect(reply).toMatchObject({ imported: 20, total: 20 });
+    expect((reply.errors ?? []).map((e) => e.index)).toEqual([1, sizes[0] + 1, sizes[0] + sizes[1] + 1].slice(0, Math.min(3, sizes.length)));
+  });
+
   it('stops at a failed chunk: rows of later chunks are reported as not saved', async () => {
     const { importInChunks } = await import('../src/import/report');
     const { ApiError } = await import('../src/api');
