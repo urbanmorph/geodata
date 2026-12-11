@@ -84,6 +84,14 @@ def test_download_writes_atomically_and_skips_on_rerun(tmp_path):
     assert list(tmp_path.iterdir()) == [dest]  # no .part left behind
 
 
+def test_download_sends_the_callers_headers_over_its_own(tmp_path):
+    # bake_designations asks for a browser User-Agent; download() refused the argument.
+    dest = tmp_path / 'x.pdf'
+    with _server([(200, b'%PDF')]) as (url, seen):
+        assert pipeline.download(url, dest, headers={'User-Agent': 'Mozilla/5.0'}) == 4
+    assert seen == ['Mozilla/5.0']
+
+
 def test_download_retries_then_succeeds(tmp_path):
     dest = tmp_path / 'x.bin'
     with _server([(503, b'busy'), (200, b'ok')]) as (url, seen):
@@ -1039,6 +1047,40 @@ def test_a_supported_layer_that_is_non_commercial_or_community_is_refused(monkey
     for bad in ({'licence': 'CC-BY-NC-4.0'}, {'licence': 'CC0-1.0', 'provenance': 'community'}):
         with pytest.raises(pipeline.SupportedLayerNotOpen):
             pipeline.upsert_layer({'layers': []}, {'id': 'x', 'level': 'x', 'supported_by': sup, **bad}, {'label': 'X'})
+
+
+def test_a_layer_rebuilt_as_built_keeps_its_support_and_is_checked(monkeypatch):
+    gated = []
+    monkeypatch.setattr(pipeline, 'LICENCE_GATE', gated.append)
+    monkeypatch.setattr(pipeline, 'licence_labelled', lambda e: e)
+    sup = [{'name': 'Org A', 'until': '2027-11-30'}]
+    cat = {'layers': [{'id': 'x', 'licence': 'CC0-1.0', 'rows': 1, 'fetched_at': '2026-01-01', 'supported_by': sup}]}
+    pipeline.upsert_as_built(cat, {'id': 'x', 'licence': 'CC0-1.0', 'rows': 2, 'fetched_at': '2026-12-01'}, {})
+    assert cat['layers'] == [{'id': 'x', 'licence': 'CC0-1.0', 'rows': 2, 'fetched_at': '2026-12-01',
+                              'supported_by': sup}]
+    assert gated == ['x']
+    with pytest.raises(pipeline.SupportedLayerNotOpen):
+        pipeline.upsert_as_built(cat, {'id': 'x', 'licence': 'CC-BY-NC-4.0'}, {})
+
+
+def test_an_as_built_entry_without_fetched_at_keeps_the_first_one(monkeypatch):
+    monkeypatch.setattr(pipeline, 'LICENCE_GATE', lambda _id: None)
+    monkeypatch.setattr(pipeline, 'licence_labelled', lambda e: e)
+    cat = {'layers': [{'id': 'x', 'fetched_at': '2026-01-01'}]}
+    pipeline.upsert_as_built(cat, {'id': 'x', 'rows': 2}, {})
+    assert cat['layers'] == [{'id': 'x', 'rows': 2, 'fetched_at': '2026-01-01'}]
+
+
+def test_an_as_built_entry_takes_no_tiles_or_fields_the_bake_left_out(monkeypatch):
+    # Only catalog state carries over: a rebaked tile block or a format the bake no longer writes does not.
+    monkeypatch.setattr(pipeline, 'LICENCE_GATE', lambda _id: None)
+    monkeypatch.setattr(pipeline, 'licence_labelled', lambda e: e)
+    r2 = 'https://pub.r2.dev'
+    old = {'id': 'x', 'parquet': {'url': f'{r2}/X.11111111.parquet'}, 'pmtiles': {'url': f'{r2}/X.c08c0de4.pmtiles'},
+           'kml': {'url': f'{r2}/X.1.kml'}, 'fetched_at': '2026-01-01'}
+    entry = {'id': 'x', 'parquet': {'url': f'{r2}/X.11111111.parquet'}, 'fetched_at': '2026-12-01'}
+    cat = pipeline.upsert_as_built({'layers': [old]}, dict(entry), {})
+    assert cat['layers'] == [entry]
 
 
 # ── download size limits per format ──────────────────────────────────────────
