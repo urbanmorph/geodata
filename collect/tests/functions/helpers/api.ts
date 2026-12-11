@@ -3,7 +3,9 @@
 import * as h from '../../../functions/lib/handlers';
 import type { Env } from '../../../functions/types';
 
-export const O = 'https://collect.test';
+/** Local dev's origin (wrangler pages dev): the only host where a missing
+ *  TURNSTILE_SECRET skips captcha, as these tests set no secret. */
+export const O = 'http://localhost:8789';
 
 /** A request to /api/collect/v1<path>. A Uint8Array body goes as bytes (image/jpeg
  *  unless a content-type is given); anything else goes as JSON. */

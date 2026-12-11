@@ -6,7 +6,6 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { readFileSync, writeFileSync, existsSync, chmodSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { instructionsCore, SKY_POINTER, toolsFor, isReadTool, POINT_PROFILE_TOOLS, readToolRequest, shapeReadResult, toSearchParams, idSegment, pointProfilesOn, resultText, withRetry, FEEDBACK_TOOL, feedbackRequest } from "./read-tools.js";
@@ -16,6 +15,7 @@ const POINT_PROFILES = pointProfilesOn(process.env);
 import { withClientIds, importSummary } from "./import-records.js";
 import { parseShareLink, atLeastScope } from "./collect-links.js";
 import { createMapBody } from "./create-map.js";
+import { collectStore } from "./collect-store.js";
 
 /** One version for the server and its user agent; bump with every release (version.test.js). */
 const VERSION = "1.9.0";
@@ -217,22 +217,13 @@ async function callApi(path, params = {}) {
 
 // ---- collect: local credential store + scoped auth --------------------------
 
-function loadStore() {
-  try { return existsSync(COLLECT_STORE) ? JSON.parse(readFileSync(COLLECT_STORE, "utf8")) : { maps: {} }; }
-  catch { return { maps: {} }; }
-}
-// The store holds share-link tokens (admin ones included): owner-only.
-function saveStore(s) {
-  try {
-    writeFileSync(COLLECT_STORE, JSON.stringify(s, null, 2), { mode: 0o600 });
-    chmodSync(COLLECT_STORE, 0o600); // also tighten a file created before this
-  } catch { /* best effort */ }
-}
-function rememberMap(id, entry) { const s = loadStore(); s.maps[id] = { ...s.maps[id], ...entry }; saveStore(s); }
+// The store holds share-link tokens (admin ones included): owner-only, never
+// reset when unreadable, saved all or nothing; a failed save is an error.
+const store = collectStore(COLLECT_STORE);
 function mapEntry(id) {
   // An id goes into collect API paths: letters, digits, _ and - only (idSegment),
   // and only one this store holds (never an inherited key such as "__proto__").
-  const maps = loadStore().maps;
+  const maps = store.load().maps;
   const m = Object.hasOwn(maps, idSegment(id, "id")) ? maps[id] : undefined;
   if (!m) throw new Error(`map ${id} is not registered. Create it online at collect.bharatlas.com, then register_map with its share link.`);
   return m;
@@ -274,7 +265,7 @@ async function handleTool(name, args) {
         const meta = await collectApi("GET", `/collections/${id}`, { token });
         name = meta.name || meta.data?.name;
       } catch { /* metadata is best-effort; still register */ }
-      rememberMap(id, { token, scope, link, name, at: new Date().toISOString() });
+      store.remember(id, { token, scope, link, name, at: new Date().toISOString() });
       const can = scope === "admin"
         ? "moderate, edit, import and publish"
         : scope === "edit"
@@ -284,7 +275,7 @@ async function handleTool(name, args) {
     }
 
     case "list_my_maps":
-      return Object.entries(loadStore().maps).map(([id, m]) => ({ id, name: m.name, scope: m.scope, at: m.at }));
+      return Object.entries(store.load().maps).map(([id, m]) => ({ id, name: m.name, scope: m.scope, at: m.at }));
 
     case "get_map": {
       const m = mapEntry(args.id);
@@ -329,14 +320,17 @@ async function handleTool(name, args) {
       const { body, licenceNote } = createMapBody(args);
       const r = await collectApi("POST", "/collections", { apiKey: COLLECT_API_KEY, body });
       const adminLink = r.links?.admin;
-      if (adminLink) {
-        try {
-          const p = parseShareLink(adminLink);
-          rememberMap(p.id, { token: p.token, scope: p.scope, link: p.link, name: args.name, at: new Date().toISOString() });
-        } catch { /* ignore */ }
+      // The map exists now, so a failed save still answers with its links, and says
+      // plainly that the admin link was not kept.
+      let saved = "Admin link registered locally.";
+      try {
+        const p = parseShareLink(adminLink);
+        store.remember(p.id, { token: p.token, scope: p.scope, link: p.link, name: args.name, at: new Date().toISOString() });
+      } catch (e) {
+        saved = `The admin link was NOT saved locally (${e.message}). Keep links.admin safe: it is the only way to manage this map; register_map it once the store is fixed.`;
       }
       return { id: r.id, links: r.links, license: body.license,
-        note: `Share links.collect with contributors. Admin link registered locally. ${licenceNote}` };
+        note: `Share links.collect with contributors. ${saved} ${licenceNote}` };
     }
 
     default:

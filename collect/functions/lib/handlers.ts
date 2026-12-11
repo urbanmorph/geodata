@@ -87,10 +87,25 @@ async function withAttempt(
   }
 }
 
-// Turnstile: verify when a secret is configured (prod); skip in local dev.
-async function turnstileOk(env: Env, token: unknown): Promise<boolean> {
-  if (!env.TURNSTILE_SECRET) return true;
-  return typeof token === 'string' && (await verifyTurnstile(token, env.TURNSTILE_SECRET));
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+let warnedNoTurnstile = false;
+
+/** Turnstile, failing closed: the refusal to send, or null to go on. With a secret:
+ *  verify (any host). With none: skip only on a local dev host (wrangler pages dev);
+ *  anywhere else refuse with a 503, so a lost secret can never switch captcha off in
+ *  production. (Web needs no skip: it always verifies, with a local secret in
+ *  web/.dev.vars.) */
+async function captchaRefusal(env: Env, req: Request, token: unknown, reject: Rejecter): Promise<Response | null> {
+  if (env.TURNSTILE_SECRET) {
+    const ok = typeof token === 'string' && (await verifyTurnstile(token, env.TURNSTILE_SECRET));
+    return ok ? null : reject(403, 'captcha', 'captcha failed');
+  }
+  if (LOCAL_HOSTS.has(new URL(req.url).hostname)) return null;
+  if (!warnedNoTurnstile) {
+    warnedNoTurnstile = true;
+    console.error('TURNSTILE_SECRET is not set: collect refuses new maps and points until the secret is set.');
+  }
+  return reject(503, 'captcha', 'captcha is not configured on this server; please try again later', 'TURNSTILE_SECRET unset');
 }
 
 /** A refusal that logs its gate (and reason, when given) before answering. */
@@ -99,6 +114,7 @@ const rejecter = (defer: Defer | undefined, env: Env, base: Pick<CollectAttempt,
     deferLog(defer, env.DB, { ...base, outcome: 'rejected', gate, reason });
     return bad(status, error);
   };
+type Rejecter = ReturnType<typeof rejecter>;
 
 async function readJson(req: Request): Promise<Record<string, unknown> | null> {
   try {
@@ -131,7 +147,8 @@ export async function createCollection(env: Env, req: Request, defer?: Defer): P
     if (!k) return reject(401, 'apiKey', 'invalid API key');
     if (!(await checkKeyDayRate(env.DB, k.hash, k.daily_limit))) return reject(429, 'rateLimit', `API key daily limit (${k.daily_limit}) reached`);
   } else {
-    if (!(await turnstileOk(env, body.turnstile_token))) return reject(403, 'captcha', 'captcha failed');
+    const noCaptcha = await captchaRefusal(env, req, body.turnstile_token, reject);
+    if (noCaptcha) return noCaptcha;
     if (!(await checkCreateRate(env.DB, ipHash))) return reject(429, 'rateLimit', 'rate limit: 5 collections per day');
   }
 
@@ -461,7 +478,8 @@ export async function addRecord(env: Env, req: Request, id: string, defer?: Defe
   const contributor = contributorOf(body.contributor);
   if (contributor === undefined) return bad(400, CONTRIBUTOR_TOO_LONG);
 
-  if (!(await turnstileOk(env, body.turnstile_token))) return reject(403, 'captcha', 'captcha failed');
+  const noCaptcha = await captchaRefusal(env, req, body.turnstile_token, reject);
+  if (noCaptcha) return noCaptcha;
   // A repeat of a queued point that already saved: before the rate limit, so a
   // retry never spends the contributor's hourly budget.
   const seen = clientKey && (await db.recordByClientKey(env.DB, id, clientKey));
