@@ -335,3 +335,17 @@ describe('the API handlers get a full context from the hosted MCP', () => {
     expect(readFileSync(resolve(__dirname, '../functions/mcp.ts'), 'utf8')).toMatch(/waitUntil: \(p\) => ctx\.waitUntil\(p\)/);
   });
 });
+
+describe('/mcp in-process API calls carry the caller', () => {
+  it("passes the caller's IP to the API route, so a search is held to that caller's daily allowance", async () => {
+    // Without it every hosted-MCP search shared one 'unknown' bucket and stopped being logged after
+    // 300 a day across all users (audit 12 Dec 2026; search-terms.ts).
+    const ips: (string | null)[] = [];
+    const routes: ApiRoute[] = [[/^\/layers$/, async (ctx: { request: Request }) => {
+      ips.push(ctx.request.headers.get('cf-connecting-ip'));
+      return new Response('{"data":[]}', { headers: { 'content-type': 'application/json' } });
+    }]];
+    await rpc(call('list_layers', { q: 'wards' }), { routes });
+    expect(ips).toEqual(['203.0.113.9']);
+  });
+});
