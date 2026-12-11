@@ -29,6 +29,7 @@ import { arrivalZoom, resolveLocateConfig } from './locate-config';
 // user-gesture window, which mobile Chrome silently drops (no prompt, no sheet).
 // locate is tiny and folds into this already-lazy map chunk.
 import { openLocate, closeLocate } from './locate';
+import { wireKmlCheck } from './kml-check';
 import { aboutLayerHtml, downloadListHtml, wardTableHtml, type AboutMeta } from './about-layer';
 import { askAfterDownload, closeReportForm, onPin, onReportOpen, wireFeedback, type FeedbackLayer } from './layer-feedback';
 import { usageLine, type Usage } from '../functions/lib/usage';
@@ -164,6 +165,9 @@ function notifyOverlayClosed(name: Surface): void {
   surfaceHandles[name]?.btn?.setAttribute('aria-expanded', 'false');
   syncSheetPadding();
 }
+
+// A KML too big for Google My Maps asks before it downloads (Download menu, About panel, kml-check.ts).
+wireKmlCheck();
 
 // Outside-click dismisses the transient menus (basemap / download). Buttons and
 // popovers stopPropagation, so this only fires on a true outside click. The

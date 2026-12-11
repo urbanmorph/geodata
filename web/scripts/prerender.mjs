@@ -146,8 +146,10 @@ function formatTokens(layer) {
 // A layer's downloads (format-hints.ts, the same list the map's Download menu
 // shows) with their baked counts: one entry of /layer-dl/<row id>.json, which
 // src/layer-downloads.ts renders when the row opens. `fmt` is the counted format.
+// A KML also carries the layer's rows and map, for the Google My Maps check (src/kml-check.ts).
 const downloadLinks = (layer) =>
-  availableDownloads(layer).map(({ fmt, url, bytes }) => ({ fmt, url, bytes, count: layerCount(dlCounts, layer.id, fmt) }));
+  availableDownloads(layer).map(({ fmt, url, bytes }) => ({ fmt, url, bytes, count: layerCount(dlCounts, layer.id, fmt),
+    ...(fmt === 'kml' ? { rows: layer.rows ?? null, ...(layer.pmtiles?.url || layer.geojson?.url ? { map: `/view/${layer.id}` } : {}) } : {}) }));
 // Each row's download file, by row id (its level), written next to layer-index.json.
 const rowDownloads = new Map();
 /** "1,234 villages": a layer's row count in its level's unit, or '' when unknown. Not escaped. */

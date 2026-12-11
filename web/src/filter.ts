@@ -6,6 +6,7 @@
 
 import { inlineLoader, VERBS_ENGINE, VERBS_EXPORT, VERBS_GEOJSON, VERBS_KML, VERBS_COUNT } from './loading';
 import { getCatalog, type Layer } from './catalog';
+import { confirmKml } from './kml-check';
 import { escapeHtml, downloadHref, triggerDownload } from './util';
 import {
   usesServerFilter, FILTER_EXPORT_MAX_BYTES, FILTER_EXPORT_MAX_ROWS, FILTER_EXPORT_MAX_SHAPE_BYTES, SERVER_SHAPE_EXPORT,
@@ -231,6 +232,7 @@ export function mountFilterPanel(
       return;
     }
     const filename = `${layer.id}.${fmt}`;
+    if (fmt === 'kml' && !(await confirmKml({ bytes: plan.estimated_bytes.kml ?? null, rows: n }))) { status.innerHTML = '<span class="filter-panel__ok">Not downloaded.</span>'; return; }
     downloadHref(`/api/v1/layers/${encodeURIComponent(layer.id)}/export?format=${fmt}&filter=${filterParam(active)}`, filename);
     status.innerHTML = `<span class="filter-panel__ok">Downloading ${escapeHtml(filename)} (${n.toLocaleString('en-IN')} rows) from the server.</span>`;
   }
@@ -249,6 +251,7 @@ export function mountFilterPanel(
         const code = stateCodes[0];
         const bake = extracts[String(code)]?.[fmt];
         if (bake?.url) {
+          if (fmt === 'kml' && !(await confirmKml({ bytes: bake.bytes ?? null, rows: null }))) { status.innerHTML = '<span class="filter-panel__ok">Not downloaded.</span>'; return; }
           const fn = `${layer.id}__state${code}.${fmt}`;
           downloadHref(dlProxyUrl(bake.url, fmt), fn);
           status.innerHTML = `<span class="filter-panel__ok">Downloaded ${escapeHtml(fn)} (${fmtBytes(bake.bytes)}, pre-baked).</span>`;
@@ -282,9 +285,10 @@ export function mountFilterPanel(
         } else {
           blob = await exportFilteredKML(parquetUrl, where, filename);
         }
-        triggerDownload(blob, filename);
         clearTimeout(warmTimer);
         loader.dismiss();
+        if (fmt === 'kml' && !(await confirmKml({ bytes: blob.size, rows: null }))) { status.innerHTML = '<span class="filter-panel__ok">Not downloaded.</span>'; return; }
+        triggerDownload(blob, filename);
         engineWarm = true;
         countDownload(layer, fmt);
         status.innerHTML = `<span class="filter-panel__ok">Downloaded ${escapeHtml(filename)} (${fmtBytes(blob.size)}).</span>`;

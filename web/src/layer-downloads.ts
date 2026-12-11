@@ -7,13 +7,16 @@ import { escapeHtml as esc, fmtBytes, fmtCount, fmtInt } from '../../shared/form
 import { patchDownloadCounts } from './live-counts';
 
 /** One download of a layer, as the build writes it. */
-export type RowDownload = { fmt: string; url: string; bytes: number | null; count: number };
+export type RowDownload = { fmt: string; url: string; bytes: number | null; count: number; rows?: number | null; map?: string };
 /** /layer-dl/<row id>.json: layer id → its downloads, for every layer in the row. */
 export type RowDownloads = Record<string, RowDownload[]>;
 
 // The `download` and data-fmt attributes and /api/dl urls are what counting needs (live-counts.ts).
+// A KML also carries its size, rows and map, so one too big for Google My Maps is asked about first (kml-check.ts).
+const kmlAttrs = (d: RowDownload): string =>
+  d.fmt === 'kml' ? ` data-bytes="${d.bytes ?? ''}" data-rows="${d.rows ?? ''}"${d.map ? ` data-map="${esc(d.map)}"` : ''}` : '';
 const anchor = (d: RowDownload): string =>
-  `<a href="${esc(d.url)}" download data-fmt="${esc(d.fmt)}">${d.fmt === 'shapefile' ? 'shp' : esc(d.fmt)}</a>`;
+  `<a href="${esc(d.url)}" download data-fmt="${esc(d.fmt)}"${kmlAttrs(d)}>${d.fmt === 'shapefile' ? 'shp' : esc(d.fmt)}</a>`;
 
 /** The row's "Download:" line: each format with its size and count as one unit that wraps whole (the dots between are CSS). */
 export function downloadsHtml(list: RowDownload[]): string {
