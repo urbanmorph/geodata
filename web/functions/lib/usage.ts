@@ -7,7 +7,10 @@
 // local dev share the production database but are not use. The bharatlas MCP sends
 // "bharatlas-mcp/<version>" (mcp/index.js), which is how its calls are told apart.
 import { fmtCount } from '../../../shared/format.mjs';
+import { bumpWindow } from '../../../shared/rate-window';
 import { noteCall } from './api-calls';
+import { logFailure } from './http';
+import { ipHashFor, submitterSalt } from './submit-helpers';
 
 export type Channel = 'api' | 'mcp';
 type RunnableD1 = Pick<D1Database, 'prepare' | 'batch'>;
@@ -61,16 +64,27 @@ export async function incrementApiUse(db: RunnableD1, layerId: string, channel: 
 const countedChannel = (request: Request): Channel | null =>
   countedHost(new URL(request.url)) ? usageChannel(request.headers.get('user-agent')) : null;
 
-/** Count a call that names a layer, without delaying the answer (waitUntil; failures ignored). */
-export function countApiUse(
-  ctx: { request: Request; env: { DB?: RunnableD1 }; waitUntil(p: Promise<unknown>): void },
-  layerId: string,
-): void {
+/** Calls one client (a daily hash of its IP, as searches use) counts on one layer in a
+ *  UTC day. The 120/min API limit alone let one script add ~172k a day to a layer's
+ *  public "API queries" line; 1,000 is still far more than a person or an agent session
+ *  makes on one layer (a full paged read of a 20k-row layer is ~200 calls), and holds a
+ *  hosted MCP's shared egress address (many users behind one IP) to 1,000 a layer a day.
+ *  Past it the call is still answered; only the counting stops. */
+export const API_USES_PER_DAY = 1_000;
+
+type UseCtx = { request: Request; env: { DB?: RunnableD1; IP_SALT?: string }; waitUntil(p: Promise<unknown>): void };
+
+/** Count a call that names a layer, without delaying the answer (waitUntil; a failure is logged). */
+export function countApiUse(ctx: UseCtx, layerId: string, now = new Date()): void {
   const channel = countedChannel(ctx.request);
   if (!channel) return;
   noteCall(ctx.request, { subject: layerId, channel }); // its speed too (api-calls.ts), when the handler is timed
-  if (!ctx.env.DB) return;
-  ctx.waitUntil(incrementApiUse(ctx.env.DB, layerId, channel).catch(() => {}));
+  const db = ctx.env.DB;
+  if (!db) return;
+  ctx.waitUntil((async () => {
+    const caller = `use:${layerId}:${await ipHashFor(ctx.request, submitterSalt(ctx.env), () => now)}`;
+    if (await bumpWindow(db, caller, 'day', API_USES_PER_DAY, now.getTime())) await incrementApiUse(db, layerId, channel, now);
+  })().catch(logFailure('api use count')));
 }
 
 export type Usage = { downloads: number; api: number; mcp: number };

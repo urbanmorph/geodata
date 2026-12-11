@@ -6,7 +6,7 @@ import type { Env } from '../_middleware';
 import { json } from '../../lib/http';
 import { resolveLayer } from '../../lib/api-layer';
 import { shapeUsage } from '../../lib/usage';
-import { cachedLive } from '../../lib/edge-cache';
+import { CACHE_CONTROL, cachedLive } from '../../lib/edge-cache';
 
 export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const layer = new URL(ctx.request.url).searchParams.get('layer');
@@ -26,6 +26,6 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     ]);
     const usage = shapeUsage(dl.results ?? [], api.results ?? []);
     const body = layer ? { layer_id: layer, ...(usage.layers[layer] ?? { downloads: 0, api: 0, mcp: 0 }) } : usage;
-    return json(200, body, { 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
+    return json(200, body, { 'cache-control': CACHE_CONTROL.liveList });
   });
 };

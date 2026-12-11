@@ -19,3 +19,11 @@ export function serverError(what: string, e: unknown): Response {
   console.error(`${what} failed:`, e instanceof Error ? e.stack || e.message : e);
   return apiError(500, `${what} failed. Please try again; if it keeps failing, tell us at https://github.com/urbanmorph/geodata/issues.`);
 }
+
+/** A catch handler for work that must never fail the request (a counter, a rate-limit
+ *  bump, a cache write, a background refresh): logs `tag` and the error, then resolves
+ *  to `fallback`, so a dropped table or a D1 outage shows in the Worker log. */
+export const logFailure = <T = undefined>(tag: string, fallback?: T) => (e: unknown): T => {
+  console.error(`${tag} failed:`, e instanceof Error ? e.stack || e.message : e);
+  return fallback as T;
+};

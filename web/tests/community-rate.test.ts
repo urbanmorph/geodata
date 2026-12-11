@@ -61,3 +61,30 @@ describe('/api/c/<id>/rate on layer_votes', () => {
     expect(d.raw.prepare('SELECT layer_id, ip_hash FROM layer_votes').all()).toEqual([{ layer_id: 'c_commun0001', ip_hash: 'a' }]);
   });
 });
+
+describe('one vote path for /api/c/<id>/rate and /api/layer-feedback (audit 2026-12-12)', () => {
+  // The two endpoints made the same four calls by hand (stable IP hash, vote limit, write,
+  // tally), so their limits could drift apart. castVote is that path, used by both.
+  it('castVote records the vote under the stable IP hash and answers the fresh tally', async () => {
+    const { castVote } = await import('../functions/lib/layer-feedback');
+    const d = db();
+    const req = new Request('https://bharatlas.com/x', { headers: { 'cf-connecting-ip': '203.0.113.9' } });
+    expect(await castVote({ request: req, env: { DB: d } }, 'c_commun0001', 1, 'web')).toEqual({ useful: 1, myVote: 1, problems_open: 0 });
+    expect(await castVote({ request: req, env: { DB: d } }, 'c_commun0001', 0, 'web')).toEqual({ useful: 0, myVote: 0, problems_open: 0 });
+  });
+  it('castVote answers null once the vote limit is used up, and writes nothing', async () => {
+    const { castVote } = await import('../functions/lib/layer-feedback');
+    const d = db();
+    const req = new Request('https://bharatlas.com/x', { headers: { 'cf-connecting-ip': '203.0.113.9' } });
+    for (let i = 0; i < 60; i++) await castVote({ request: req, env: { DB: d } }, 'c_commun0001', 0, 'web');
+    expect(await castVote({ request: req, env: { DB: d } }, 'c_commun0001', 1, 'web')).toBeNull();
+    expect((await d.prepare('SELECT COUNT(*) AS n FROM layer_votes').first())).toEqual({ n: 0 });
+  });
+  it('both endpoints vote through castVote', () => {
+    for (const f of ['functions/api/c/[id]/rate.ts', 'functions/api/layer-feedback/[id].ts']) {
+      const src = readFileSync(resolve(__dirname, '..', f), 'utf8');
+      expect(src, f).toMatch(/castVote\(/);
+      expect(src, f).not.toMatch(/recordLayerVote\(/);
+    }
+  });
+});

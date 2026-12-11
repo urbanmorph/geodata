@@ -7,7 +7,7 @@ import { nearbyTrueDistance } from '../../lib/nearby-true-distance';
 import { queryFailure } from '../../lib/parquet-query';
 import { apiError, json } from '../../lib/http';
 import { parseIndiaPoint, resolveLayer } from '../../lib/api-layer';
-import { answerKey, cached, dataIdentity, EDGE_TTL } from '../../lib/edge-cache';
+import { answerKey, CACHE_CONTROL, cached, dataIdentity, EDGE_TTL } from '../../lib/edge-cache';
 
 export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
   const url = new URL(ctx.request.url);
@@ -27,7 +27,7 @@ export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
   return cached(ctx, answerKey('nearby', dataIdentity(layer), url), EDGE_TTL.r2, async () => {
     try {
       const result = await withColoReads(ctx, dataVersion, (r2) => nearbyTrueDistance(lat, lng, radiusKm, layer.id, catalog, r2, limit));
-      return json(200, result, { 'cache-control': 'public, max-age=3600, stale-while-revalidate=86400' });
+      return json(200, result, { 'cache-control': CACHE_CONTROL.catalog });
     } catch (e) {
       return queryFailure('Nearby')(e);
     }

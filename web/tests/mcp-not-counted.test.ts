@@ -12,7 +12,7 @@ function run(userAgent: string) {
   const waits: Promise<unknown>[] = [];
   const env = {
     API_CALLS: { writeDataPoint: (p: unknown) => points.push(p) },
-    DB: { prepare: () => ({ bind: () => ({}) }), batch: async () => { usage++; return []; } },
+    DB: { prepare: () => ({ bind: () => ({ run: async () => ({ meta: { changes: 1 } }) }) }), batch: async () => { usage++; return []; } },
   };
   // A route that counts and times itself as the real ones do.
   const route = timedCall(async (ctx: { request: Request; env: typeof env; waitUntil(p: Promise<unknown>): void }) => {

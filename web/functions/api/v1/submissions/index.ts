@@ -2,6 +2,7 @@ import type { Env } from '../../_middleware';
 import { json } from '../../../lib/http';
 import { clampNum } from '../../../lib/query-params';
 import { containsPattern, SEARCH_WHERE, submissionCountSql, submissionListSql, type SubmissionSort } from '../../../lib/submissions-sql';
+import { CACHE_CONTROL } from '../../../lib/edge-cache';
 
 export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const url = new URL(ctx.request.url);
@@ -31,6 +32,6 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const total = (countRes.results?.[0] as { n?: number } | undefined)?.n ?? 0;
 
   return json(200, { data: rows.results ?? [], total, limit, offset }, {
-    'cache-control': 'public, max-age=60, stale-while-revalidate=300',
+    'cache-control': CACHE_CONTROL.liveList,
   });
 };

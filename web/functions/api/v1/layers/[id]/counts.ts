@@ -8,7 +8,7 @@
 import type { Env } from '../../../_middleware';
 import { fetchAsset, type AssetCtx } from '../../../../lib/catalog-loader';
 import { noMatchHint, type CatalogLayer } from '../../../../lib/catalog-api';
-import { answerKey, cached, EDGE_TTL } from '../../../../lib/edge-cache';
+import { answerKey, CACHE_CONTROL, cached, EDGE_TTL } from '../../../../lib/edge-cache';
 import { countApiUse } from '../../../../lib/usage';
 import { timedCall } from '../../../../lib/api-calls';
 import { apiError, json } from '../../../../lib/http';
@@ -16,7 +16,7 @@ import { resolveLayer } from '../../../../lib/api-layer';
 import { r2KeyFromLayer, asyncBufferFromR2 } from '../../../../lib/parquet-r2';
 import { query, queryFailure, type GroupByResult, type QueryResult } from '../../../../lib/parquet-query';
 
-const CACHE = 'public, max-age=86400, stale-while-revalidate=86400';
+const CACHE = CACHE_CONTROL.schema;
 
 type CountsCtx = AssetCtx & { env: { R2: R2Bucket } };
 

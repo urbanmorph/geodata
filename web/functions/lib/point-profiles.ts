@@ -1,8 +1,8 @@
-// The release flag for the point lookups (/api/v1/ground, /api/v1/surface and the
-// MCP tools ground_at and surface_at). They stay unpublished until the release gate
-// passes: POINT_PROFILES=on (a Pages environment variable) turns them on; "off"
-// turns them off; unset, they are on only for a local host (wrangler pages dev),
-// so production is off by default and local dev and tests are on.
+// The flag for the point lookups (/api/v1/ground, /api/v1/surface and the MCP tools
+// ground_at and surface_at). They are published: POINT_PROFILES = "on" in
+// web/wrangler.toml and in CI (ci.yml), so production is on (since MCP 1.8.0). The
+// flag stays as a switch: "off" turns them off; unset, they are on only for a local
+// host (wrangler pages dev), so a deploy that forgets the variable answers 404.
 // web/scripts/point-profiles.mjs is the build-time side (docs, FAQ, credits).
 
 import { notFoundJson } from './api-not-found';

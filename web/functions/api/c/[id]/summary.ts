@@ -5,6 +5,7 @@
 import type { Env } from '../../_middleware';
 import { acceptedSubmission } from '../../../lib/submissions';
 import { json } from '../../../lib/http';
+import { CACHE_CONTROL } from '../../../lib/edge-cache';
 
 type Params = { id: string };
 
@@ -15,6 +16,6 @@ export const onRequestGet: PagesFunction<Env, keyof Params> = async (ctx) => {
   return json(
     200,
     { id: row.id, name: row.name, status: row.status, created_at: row.created_at },
-    { 'cache-control': 'public, max-age=30, stale-while-revalidate=300' },
+    { 'cache-control': CACHE_CONTROL.liveItem },
   );
 };

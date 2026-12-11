@@ -20,6 +20,7 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const identity = `${dataVersion}${shape === withLookups ? '.lookups' : ''}`;
 
   // Filtered before the cache (a few hundred layers: cheap) so a cached answer still counts its search.
+  // Counted on the first page only: a later page (offset > 0) is the same search, paged.
   const filtered = filterLayers(catalog.layers, {
     category: url.searchParams.get('category') || undefined,
     level: url.searchParams.get('level') || undefined,
@@ -28,7 +29,7 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     q: url.searchParams.get('q') || undefined,
   }, catalog.level_meta);
   const searched = url.searchParams.get('q');
-  if (searched) recordSearch(ctx, searched, filtered.length, usageChannel(ctx.request.headers.get('user-agent')) ?? 'api');
+  if (searched && !(Number(url.searchParams.get('offset')) > 0)) recordSearch(ctx, searched, filtered.length, usageChannel(ctx.request.headers.get('user-agent')) ?? 'api');
 
   return cached(ctx, answerKey('layers', identity, url), EDGE_TTL.catalog, async () => {
 

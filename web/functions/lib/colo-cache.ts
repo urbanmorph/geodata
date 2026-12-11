@@ -11,6 +11,7 @@
 // is a miss: the cache can make an answer faster, never later.
 import { defaultCache, matchWithin, type EdgeCache } from './edge-cache';
 import { noteCall } from './api-calls';
+import { logFailure } from './http';
 import { cdnReads, cdnReadsOn, withCdn } from './cdn-reads';
 
 const KEY_ORIGIN = 'https://bharatlas.com/__colo/';
@@ -40,7 +41,7 @@ export function coloCache(
   let waiting: Array<() => Promise<unknown>> | null = [];
   let hits = 0;
   const send = (put: () => Promise<unknown>) => {
-    try { defer(put().catch(() => {})); } catch { /* the request is over: the bytes are simply not kept */ }
+    try { defer(put().catch(logFailure('colo cache put'))); } catch { /* the request is over: the bytes are simply not kept */ }
   };
   return {
     async get(key) {
