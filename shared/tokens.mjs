@@ -9,10 +9,15 @@
 // DESIGN_VERSION. A renamed token keeps a deprecated alias for one release.
 import { PALETTE, THEME } from './brand.mjs';
 
-export const DESIGN_VERSION = '1.1.0';
+export const DESIGN_VERSION = '1.1.1';
 
 /** Newest first. Each entry: version, ISO date, what changed. */
 export const DESIGN_CHANGELOG = Object.freeze([
+  {
+    version: '1.1.1',
+    date: '2026-12-12',
+    changes: ['Removed the deprecated --radius alias (use --radius-sm); nothing read it.'],
+  },
   {
     version: '1.1.0',
     date: '2026-11-22',
@@ -94,8 +99,6 @@ export const SPACE = decl([
 export const RADIUS = decl([
   ['--radius-sm', '4px'], ['--radius-md', '6px'], ['--radius-lg', '8px'], ['--radius-xl', '12px'], ['--radius-pill', '999px'],
 ]);
-/** Renamed tokens, kept for one release: name → the token it points at. */
-export const DEPRECATED = decl([['--radius', 'var(--radius-sm)']]);
 export const BORDER = decl([
   ['--border-edge', '1.5px solid var(--edge)'], ['--border-strong', '2px solid var(--edge)'],
   ['--border-line', '1px solid var(--line)'], ['--border-bright', '1px solid var(--line-bright)'],
@@ -124,7 +127,7 @@ export const LAYOUT = decl([['--page-max', '1120px'], ['--header-h', '72px']]);
 /** Media-query widths (CSS cannot read custom properties in @media, so these stay numbers). */
 export const BREAKPOINTS = Object.freeze({ sm: 640, md: 900, lg: 1100 });
 
-export const SCALES = Object.freeze({ FONT, FONT_SIZE, FONT_WEIGHT, LINE_HEIGHT, SPACE, RADIUS, BORDER, SHADOW, Z, MOTION, ICON, TAP, LAYOUT, DEPRECATED });
+export const SCALES = Object.freeze({ FONT, FONT_SIZE, FONT_WEIGHT, LINE_HEIGHT, SPACE, RADIUS, BORDER, SHADOW, Z, MOTION, ICON, TAP, LAYOUT });
 
 /** { light: {'--bg': '#...', ...}, dark: {...} } */
 export const COLORS = Object.freeze({

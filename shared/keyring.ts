@@ -78,12 +78,6 @@ export async function unsealJson<T>(encKey: CryptoKey, blob: string): Promise<T>
   return JSON.parse(new TextDecoder().decode(pt)) as T;
 }
 
-/** The secret in a sync link's fragment (#sync=…), if it is one. */
-export function syncSecretFrom(hash: string): string | null {
-  const m = /^#sync=([A-Za-z0-9_-]+)$/.exec(hash);
-  return m && SECRET.test(m[1]) ? m[1] : null;
-}
-
 /** A sync link's secret is never adopted: joining one would merge this device's
  *  links (admin links among them) into a copy whoever made the link can read.
  *  Sync is passkey-only, so an opened sync link only has its secret taken out of

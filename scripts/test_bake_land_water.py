@@ -170,7 +170,7 @@ PARQUET_AND_TILES_ONLY = {'gsi_lithology_50k', 'gsi_geomorphology_250k', 'bhuvan
 
 
 def test_big_polygon_layers_skip_whole_layer_downloads_and_say_so(tmp_path, monkeypatch):
-    import pipeline  # the cap lives in pipeline since #276; ingest_ramseraph only re-exports it
+    import pipeline  # the cap lives in pipeline since #276
     monkeypatch.setattr(pipeline, 'WHOLE_LAYER_MAX_MB', 0)  # their parquet is over the cap
     by_id = {d.id: d for d in blw.DATASETS}
     for lid in PARQUET_AND_TILES_ONLY:

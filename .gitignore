@@ -38,3 +38,6 @@ Thumbs.db
 *.swp
 __pycache__/
 supporting-docs/
+
+# Claude Code: agent worktrees and local settings (tens of GB; never published)
+.claude/

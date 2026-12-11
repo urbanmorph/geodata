@@ -49,21 +49,12 @@ import bake_location_check as location_check  # noqa: E402
 from rebake_point_reads import laid_out  # noqa: E402
 from tile_keys import is_rebaked, keep_all_rebaked, versioned_key  # noqa: E402
 
-# Re-exported: other scripts import these names from here (use pipeline directly in new code).
-from pipeline import (  # noqa: E402,F401
-    BUCKET,
-    CONTENT_TYPES,
-    DBF_MAX_BYTES,
-    OGR_ENV,
+from pipeline import (  # noqa: E402
     R2_PUBLIC,
-    WHOLE_LAYER_MAX_MB,
     file_md5,
     r2_client,
     r2_upload,
     rebake_flatten_bbox,
-    row_group_size_for,
-    slug,
-    write_split_shapefiles,
     work_dir,
 )
 

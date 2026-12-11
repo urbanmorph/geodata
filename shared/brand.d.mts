@@ -16,7 +16,6 @@ type Tokens = Readonly<Record<
   string
 >>;
 export declare const THEME: Readonly<{ light: Tokens; dark: Tokens }>;
-export declare function themeDecls(mode: 'light' | 'dark'): string;
 export declare function brandMarkSvg(size?: number): string;
 export declare function faviconSvg(): string;
 export declare function collectFaviconSvg(): string;

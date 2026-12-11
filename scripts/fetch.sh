@@ -2,7 +2,8 @@
 # Pull India admin-boundary parquets and PMTiles from yashveeeeeeer/india-geodata
 # (https://github.com/yashveeeeeeer/india-geodata, CC-BY-4.0).
 # All files dropped flat into sources/india-geodata/ (build_catalog.py,
-# bake_extracts.py and bake_whole_layer.py read them there).
+# bake_extracts.py and bake_whole_layer.py read them there), then PMGSY_Blocks
+# gets its names (enrich_pmgsy_blocks.py).
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OUT="$HERE/../sources/india-geodata"
@@ -94,3 +95,6 @@ for p in "${PATHS[@]}"; do
   ls -lh "$name" | awk '{print "  size:", $5}'
 done
 [ "$failed" -eq 0 ] || { echo "$failed download(s) failed" >&2; exit 1; }
+
+# PMGSY_Blocks has IDs only: join the block/district/state names (a no-op once joined).
+python3 -u "$HERE/enrich_pmgsy_blocks.py"
