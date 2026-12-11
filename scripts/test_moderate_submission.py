@@ -81,6 +81,21 @@ def test_accept_goes_ahead_when_complete(fake_d1, monkeypatch):
     assert any(sql.startswith("UPDATE submissions SET status='accepted'") for sql in fake_d1)
 
 
+def test_accept_records_when(fake_d1, monkeypatch):
+    # The hourly CI gate rebuilds the site after an accept by looking for recent accepted_at (the
+    # created_at it used never matched: submissions are created pending, accepted later).
+    monkeypatch.setattr(m, 'r2_size', lambda key: 1000)
+    m.set_status('abc', 'accepted')
+    update = next(sql for sql in fake_d1 if sql.startswith('UPDATE'))
+    assert "accepted_at=datetime('now')" in update
+
+
+def test_reject_sets_no_accepted_at(fake_d1):
+    m.set_status('abc', 'rejected')
+    update = next(sql for sql in fake_d1 if sql.startswith('UPDATE'))
+    assert 'accepted_at' not in update
+
+
 def test_reject_records_the_reason(fake_d1):
     m.set_status('abc', 'rejected', reason="upload failed; file was not stored (contributor's error)")
     update = next(sql for sql in fake_d1 if sql.startswith('UPDATE'))

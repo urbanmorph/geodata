@@ -110,7 +110,7 @@ def test_unstated_licence_is_explained(catalog, manifest, layer_id):
 
 
 def test_ingest_config_matches_ckan(manifest):
-    ie = pytest.importorskip('ingest_external')
+    import ingest_external as ie  # a plain import: an import error must fail, not skip
     by_id = {d.id: d for d in ie.DATASETS}
     for layer_id, (slug, _) in CKAN.items():
         if layer_id in NOT_REBUILT:

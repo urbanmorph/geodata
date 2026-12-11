@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { answerKey, cached, cacheKey, NO_STORE, type EdgeCache } from '../functions/lib/edge-cache';
 import { ANSWER_V } from '../functions/lib/answer-versions';
+import { settle } from './helpers/fake-clock';
 
 /** An in-memory stand-in for caches.default (which vitest's node env lacks). */
 function memoryCache() {
@@ -123,10 +124,12 @@ describe('cached', () => {
   it('computes when the cache lookup hangs: a stuck lookup never holds the answer up', async () => {
     const hung: EdgeCache = { match: () => new Promise(() => {}), put: async () => {} };
     const c = ctxFor('https://bharatlas.com/x');
-    const t0 = Date.now();
-    const r = await cached(c.ctx, 'k', 600, body('{"a":2}'), hung, 30);
-    expect(await r.text()).toBe('{"a":2}');
-    expect(Date.now() - t0).toBeLessThan(1000);
+    vi.useFakeTimers();
+    try {
+      const { value: r, ms } = await settle(cached(c.ctx, 'k', 600, body('{"a":2}'), hung, 30));
+      expect(await r.text()).toBe('{"a":2}');
+      expect(ms).toBe(30);
+    } finally { vi.useRealTimers(); }
   });
 });
 

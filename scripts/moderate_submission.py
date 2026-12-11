@@ -123,6 +123,9 @@ def set_status(sub_id: str, status: str, reason: str | None = None) -> None:
         if problems:
             sys.exit(f"cannot accept {sub_id}: " + '; '.join(problems))
     extra = f", rejection_reason='{esc(reason)}'" if reason else ''
+    if status == 'accepted':
+        # When it went live: the hourly CI gate rebuilds the site for accepts in the last 70 minutes.
+        extra += ", accepted_at=datetime('now')"
     d1(f"UPDATE submissions SET status='{status}'{extra} WHERE id='{esc(sub_id)}'")
     print(f"✓ {sub_id} ({cur.get('name') or '(no name)'}): {cur['status']} → {status}")
     if status == 'accepted':

@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { coloBucket, coloCache, coloOf, withColoReads } from '../functions/lib/colo-cache';
 import { noteCall, timedCall } from '../functions/lib/api-calls';
 import type { EdgeCache } from '../functions/lib/edge-cache';
+import { settle } from './helpers/fake-clock';
 
 // A point lookup on a fresh isolate re-read every layer's metadata from R2 (95 of
 // its 127 reads) and re-decoded the bbox columns (most of its CPU); production
@@ -47,9 +48,12 @@ describe('coloCache', () => {
 
   it('a lookup that does not answer in time, or fails, is a miss: the cache never holds the answer up', async () => {
     const hung: EdgeCache = { match: () => new Promise(() => {}), put: async () => {} };
-    const t0 = Date.now();
-    expect(await coloCache(hung, () => {}, { timeoutMs: 30 }).get('k')).toBeNull();
-    expect(Date.now() - t0).toBeLessThan(1000);
+    vi.useFakeTimers();
+    try {
+      const { value, ms } = await settle(coloCache(hung, () => {}, { timeoutMs: 30 }).get('k'));
+      expect(value).toBeNull();
+      expect(ms).toBe(30);
+    } finally { vi.useRealTimers(); }
     const broken: EdgeCache = { match: async () => { throw new Error('down'); }, put: async () => { throw new Error('down'); } };
     const d = deferred();
     const colo = coloCache(broken, d.defer);

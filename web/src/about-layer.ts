@@ -13,7 +13,7 @@ import { licenceBadgeHtml, layerIsNonCommercial } from '../../shared/licences.mj
 import { requestedByAboutHtml, supportedByAboutHtml, supportLinkHtml } from '../../shared/requested-by.mjs';
 import { feedbackHtml } from './layer-feedback';
 
-type Fmt = { url: string; bytes: number } | null | undefined;
+type Fmt = { url: string; bytes: number | null } | null | undefined; // a file of unknown size has bytes: null (catalog)
 type TableFile = { url: string; bytes: number | null } | null | undefined;
 export type AboutLayer = {
   id: string; source?: string; licence?: string; non_commercial?: boolean; rows?: number | null; fetched_at?: string;

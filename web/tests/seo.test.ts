@@ -187,10 +187,10 @@ describe('Community cards have parity with curated rows (View + Download)', () =
   //   baked   → /view/c_<id> (the full curated viewer, comm-card--baked class)
   //             + the curated multi-format /api/dl strip.
   // Both link to the same .btn-primary "View map" pill as curated rows.
-  it('every comm-card has a "View map" link (baked → /view/c_<id>, else /preview)', () => {
+  it('every comm-card has a "View map" link (baked → /view/c_<id>, else /preview)', ({ skip }) => {
     const html = readFileSync(resolve(__dirname, '..', 'layers.html'), 'utf8');
     const cards = html.match(/<article class="comm-card[^>]+>[\s\S]*?<\/article>/g) || [];
-    if (cards.length === 0) return; // no community submissions yet — vacuous pass
+    if (cards.length === 0) skip(); // no community submissions yet: shown as skipped, not passed
     for (const card of cards) {
       const id = card.match(/data-id="([^"]+)"/)![1];
       if (/comm-card--baked/.test(card)) {
@@ -208,10 +208,10 @@ describe('Community cards have parity with curated rows (View + Download)', () =
     }
   });
 
-  it('every comm-card has inline downloads (baked → /api/dl multi-format, else single /api/r2)', () => {
+  it('every comm-card has inline downloads (baked → /api/dl multi-format, else single /api/r2)', ({ skip }) => {
     const html = readFileSync(resolve(__dirname, '..', 'layers.html'), 'utf8');
     const cards = html.match(/<article class="comm-card[^>]+>[\s\S]*?<\/article>/g) || [];
-    if (cards.length === 0) return;
+    if (cards.length === 0) skip();
     for (const card of cards) {
       const id = card.match(/data-id="([^"]+)"/)![1];
       if (/comm-card--baked/.test(card)) {
