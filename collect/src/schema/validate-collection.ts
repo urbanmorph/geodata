@@ -1,12 +1,12 @@
 // Validate a new collection's metadata + its schema document (the "meta-schema"
 // check). Licence must be in the bharatlas-acceptable open set; the schema doc's
 // "geometry" array is the single source of truth for allowed geometry types.
-// isOpenLicence is web's allow-list (web/functions/lib/licenses.ts), the same one
+// isOpenLicence is the shared allow-list (shared/licences.mjs), the same one
 // community submissions use.
 
 import { readDataYear } from './data-year';
 import { plural } from '../../../shared/format.mjs';
-import { isOpenLicence } from '../../../web/functions/lib/licenses';
+import { isOpenLicence } from '../../../shared/licences.mjs';
 import { validateRecordProperties, type Field } from './validate-record';
 import { isBasemapId } from '../basemap-ids';
 import { CATEGORY_IDS } from '../options';

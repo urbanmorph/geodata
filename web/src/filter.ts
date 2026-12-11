@@ -9,7 +9,7 @@ import { getCatalog, type Layer } from './catalog';
 import { confirmKml } from './kml-check';
 import { escapeHtml, downloadHref, triggerDownload } from './util';
 import {
-  usesServerFilter, FILTER_EXPORT_MAX_BYTES, FILTER_EXPORT_MAX_ROWS, FILTER_EXPORT_MAX_SHAPE_BYTES, SERVER_SHAPE_EXPORT,
+  usesServerFilter, exportCapMessage, FILTER_EXPORT_MAX_ROWS, SERVER_SHAPE_EXPORT,
 } from '../../shared/large-load.mjs';
 import { fmtBytes } from './format-hints';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
@@ -331,12 +331,8 @@ async function apiPlan(layerId: string, active: ActiveFilter[]): Promise<ExportP
   return body.data;
 }
 
-const MB = (n: number) => `${Math.round(n / (1024 * 1024)).toLocaleString('en-IN')} MB`;
-const FMT_LABEL: Record<ExportFmt, string> = { geojson: 'GeoJSON', kml: 'KML', csv: 'CSV' };
-
-/** Above an export cap (rows, estimated bytes, or for GeoJSON/KML the shape
- *  decoding): what to say instead of exporting, the same as the API's 400;
- *  null when the export may go ahead.
+/** Above an export cap: what to say instead of exporting, the API's 400 word
+ *  for word (shared exportCapMessage); null when the export may go ahead.
  *  A single value on one column of a layer split per state (its GeoJSON is a
  *  zip of state files) points to that zip. */
 export function overCapMessage(
@@ -346,16 +342,7 @@ export function overCapMessage(
   const instead = perStateZips && one
     ? 'For a whole state, download the per-state zip (GeoJSON, KML or shapefile) from the layer\'s files; or narrow the filter.'
     : 'Narrow the filter, or download the whole layer from its files.';
-  if (n > FILTER_EXPORT_MAX_ROWS) {
-    return `${n.toLocaleString('en-IN')} match: more than one export holds (${FILTER_EXPORT_MAX_ROWS.toLocaleString('en-IN')}). ${instead}`;
-  }
-  if (bytes > FILTER_EXPORT_MAX_BYTES) {
-    return `${n.toLocaleString('en-IN')} match, an estimated ${MB(bytes)} as ${FMT_LABEL[fmt]}: more than one export holds (${MB(FILTER_EXPORT_MAX_BYTES)}). ${instead}`;
-  }
-  if (fmt !== 'csv' && shapeBytes > FILTER_EXPORT_MAX_SHAPE_BYTES) {
-    return `${n.toLocaleString('en-IN')} match, spread over too much of this layer to export their shapes in one go. ${instead} Or export CSV (each row with its centre point).`;
-  }
-  return null;
+  return exportCapMessage({ n, bytes, fmt, shapeBytes, instead });
 }
 
 // ───── Per-affordance renderers ─────

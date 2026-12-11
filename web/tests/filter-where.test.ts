@@ -96,27 +96,31 @@ describe('whereClause — empty', () => {
 });
 
 describe('whereClause — IN', () => {
-  it('quotes string values, omits quotes on numbers', () => {
-    expect(whereClause([{ col: 'zone', kind: 'in', values: ['Adyar', 1] }])).toBe(
-      `"zone" IN ('Adyar', 1)`,
+  // Exact and case-insensitive, as the API matches (shared/filter-spec.ts; tests/filter-parity.test.ts).
+  it('compares the value as lowercased text; a number also by value in a numeric column', () => {
+    expect(whereClause([{ col: 'zone', kind: 'in', values: ['Adyar'] }])).toBe(
+      `lower(CAST("zone" AS VARCHAR)) IN ('adyar')`,
     );
+    const sql = whereClause([{ col: 'zone', kind: 'in', values: ['Adyar', 1] }]);
+    expect(sql).toMatch(/^\(lower\(CAST\("zone" AS VARCHAR\)\) IN \('adyar', '1'\) OR \(\(typeof\("zone"\) IN \(/);
+    expect(sql).toMatch(/AND CAST\("zone" AS DOUBLE\) IN \(1\)\)\)$/);
   });
 
   it('escapes single quotes inside string values', () => {
     expect(whereClause([{ col: 'ward', kind: 'in', values: [`O'Reilly`] }])).toBe(
-      `"ward" IN ('O''Reilly')`,
+      `lower(CAST("ward" AS VARCHAR)) IN ('o''reilly')`,
     );
   });
 
   it('escapes double quotes inside column names', () => {
     expect(whereClause([{ col: `weird"col`, kind: 'in', values: ['a'] }])).toBe(
-      `"weird""col" IN ('a')`,
+      `lower(CAST("weird""col" AS VARCHAR)) IN ('a')`,
     );
   });
 
-  it('coerces BigInt to Number-string (parquet COUNT outputs)', () => {
+  it('coerces BigInt to a number (parquet COUNT outputs)', () => {
     const f: ActiveFilter = { col: 'n', kind: 'in', values: [42n as unknown as number] };
-    expect(whereClause([f])).toBe(`"n" IN (42)`);
+    expect(whereClause([f])).toMatch(/^\(lower\(CAST\("n" AS VARCHAR\)\) IN \('42'\) OR .* IN \(42\)\)\)$/);
   });
 });
 
@@ -161,12 +165,12 @@ describe('whereClause — search ILIKE', () => {
 });
 
 describe('whereClause — bool', () => {
-  it('emits TRUE for true and FALSE for false', () => {
+  it('matches true/false, or the text "true"/"false" in any case', () => {
     expect(whereClause([{ col: 'approved', kind: 'bool', v: true }])).toBe(
-      `"approved" = TRUE`,
+      `lower(CAST("approved" AS VARCHAR)) = 'true'`,
     );
     expect(whereClause([{ col: 'approved', kind: 'bool', v: false }])).toBe(
-      `"approved" = FALSE`,
+      `lower(CAST("approved" AS VARCHAR)) = 'false'`,
     );
   });
 });
@@ -180,7 +184,7 @@ describe('whereClause — composition', () => {
         { col: 'name', kind: 'search', q: 'a' },
       ]),
     ).toBe(
-      `"zone" IN ('Adyar') AND "area" >= 1 AND "area" <= 5 AND "name" ILIKE '%a%' ESCAPE '\\'`,
+      `lower(CAST("zone" AS VARCHAR)) IN ('adyar') AND "area" >= 1 AND "area" <= 5 AND "name" ILIKE '%a%' ESCAPE '\\'`,
     );
   });
 });
@@ -214,17 +218,23 @@ describe('buildMaplibreFilter — search (case-insensitive contains)', () => {
       ]),
     ).toEqual([
       'all',
-      ['in', ['get', 'zone'], ['literal', ['East']]],
+      ['in', ['downcase', ['to-string', ['get', 'zone']]], ['literal', ['east']]],
       ['in', 'adyar', ['downcase', ['to-string', ['get', 'KGISWardName']]]],
     ]);
   });
 });
 
 describe('buildMaplibreFilter — single filter', () => {
-  it("wraps IN values in ['literal', ...]", () => {
+  it("wraps IN values, lowercased, in ['literal', ...] against the lowercased property", () => {
     expect(
       buildMaplibreFilter([{ col: 'zone', kind: 'in', values: ['Adyar', 'Royapuram'] }]),
-    ).toEqual(['in', ['get', 'zone'], ['literal', ['Adyar', 'Royapuram']]]);
+    ).toEqual(['in', ['downcase', ['to-string', ['get', 'zone']]], ['literal', ['adyar', 'royapuram']]]);
+  });
+
+  it('an IN number also matches the property by value', () => {
+    expect(buildMaplibreFilter([{ col: 'code', kind: 'in', values: [5] }])).toEqual(['any',
+      ['in', ['downcase', ['to-string', ['get', 'code']]], ['literal', ['5']]],
+      ['in', ['get', 'code'], ['literal', [5]]]]);
   });
 
   it('emits a bare comparison when range has one bound', () => {
@@ -241,9 +251,9 @@ describe('buildMaplibreFilter — single filter', () => {
     ]);
   });
 
-  it('emits ==  for bool', () => {
+  it('compares a bool as its text', () => {
     expect(buildMaplibreFilter([{ col: 'approved', kind: 'bool', v: true }])).toEqual([
-      '==', ['get', 'approved'], true,
+      '==', ['downcase', ['to-string', ['get', 'approved']]], 'true',
     ]);
   });
 });
@@ -257,8 +267,8 @@ describe('buildMaplibreFilter — composition', () => {
       ]),
     ).toEqual([
       'all',
-      ['in', ['get', 'zone'], ['literal', ['Adyar']]],
-      ['==', ['get', 'approved'], true],
+      ['in', ['downcase', ['to-string', ['get', 'zone']]], ['literal', ['adyar']]],
+      ['==', ['downcase', ['to-string', ['get', 'approved']]], 'true'],
     ]);
   });
 });

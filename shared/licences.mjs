@@ -24,6 +24,27 @@ export const LICENCE_URLS = Object.freeze({
   'India-WRIS terms': 'https://cwc.gov.in/sites/default/files/hddp2013.pdf',
 });
 
+/** The open licences a community submission or collect map may carry (anything
+ *  else is refused: we don't host proprietary or non-commercial content), each
+ *  with its terms URL from LICENCE_URLS. One list for the Contribute form,
+ *  /api/submit, collect and the MCP's create_map (mcp/ keeps a tested copy). */
+export const OPEN_LICENCES = Object.freeze([
+  { id: 'CC0-1.0', name: 'CC0 1.0: Public Domain Dedication', requiresAttribution: false },
+  { id: 'CC-BY-4.0', name: 'CC BY 4.0: Attribution', requiresAttribution: true },
+  { id: 'CC-BY-SA-4.0', name: 'CC BY-SA 4.0: Attribution-ShareAlike', requiresAttribution: true },
+  { id: 'ODbL-1.0', name: 'ODbL 1.0: Open Database License', requiresAttribution: true },
+  { id: 'ODC-PDDL-1.0', name: 'ODC PDDL: Public Domain Dedication', requiresAttribution: false },
+  { id: 'GODL-India', name: 'Government Open Data Licence, India', requiresAttribution: true },
+  { id: 'CDLA-Permissive-2.0', name: 'CDLA Permissive 2.0: Community Data Licence', requiresAttribution: true },
+].map((l) => Object.freeze({ ...l, url: LICENCE_URLS[l.id] })));
+
+const OPEN_IDS = new Set(OPEN_LICENCES.map((l) => l.id));
+
+/** Whether `id` is on the open-licence allow-list (exact, case-sensitive). */
+export function isOpenLicence(id) {
+  return typeof id === 'string' && OPEN_IDS.has(id);
+}
+
 /** Terms URL for a licence id; a dual licence ("CC0-1.0 / CC-BY-4.0") uses the first. */
 export function licenceUrl(id) {
   if (!id) return undefined;

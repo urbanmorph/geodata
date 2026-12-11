@@ -22,3 +22,21 @@ test("scopes rank view < edit < admin", () => {
   assert.equal(atLeastScope("view", "admin"), false);
   assert.equal(atLeastScope(undefined, "view"), false);
 });
+
+// The npm package ships mcp/ alone, so it keeps its own copy of the token
+// prefixes; this pins it to the site's list (shared/token-scope.mjs).
+test("token prefixes and scope ranks match the shared list", async () => {
+  const shared = await import("../shared/token-scope.mjs");
+  const { scopeOfToken } = await import("./collect-links.js");
+  const scopes = Object.keys(shared.TOKEN_PREFIX);
+  for (const scope of scopes) {
+    const token = `${shared.TOKEN_PREFIX[scope]}_abc`;
+    assert.equal(scopeOfToken(token), shared.scopeOfToken(token), scope);
+    assert.equal(scopeOfToken(token), scope);
+    assert.equal(scopeOfToken(shared.TOKEN_PREFIX[scope]), shared.scopeOfToken(shared.TOKEN_PREFIX[scope]), `${scope} without _`);
+    for (const need of scopes) assert.equal(atLeastScope(scope, need), shared.atLeastScope(scope, need), `${scope} >= ${need}`);
+  }
+  assert.equal(scopeOfToken("rec_abc"), null);
+  assert.throws(() => parseShareLink("https://collect.bharatlas.com/c/x#nope"),
+    new RegExp(scopes.map((s) => `#${shared.TOKEN_PREFIX[s]}_`).join(".*")));
+});

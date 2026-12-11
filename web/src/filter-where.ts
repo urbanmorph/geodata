@@ -4,14 +4,13 @@
 //   - DuckDB-WASM exports + row-count queries (via whereClause)
 //   - in-tile repaint (via buildMaplibreFilter), when the filter column
 //     is present as a PMTiles feature property
+//   - the API's filter for large layers (the same FilterSpec, shared/filter-spec.ts)
+// All three pick the same rows (tests/filter-parity.test.ts).
 
 import type { FilterSpecification } from 'maplibre-gl';
+import type { FilterSpec } from '../../shared/filter-spec';
 
-export type ActiveFilter =
-  | { col: string; kind: 'in'; values: Array<string | number> }
-  | { col: string; kind: 'range'; min?: number; max?: number }
-  | { col: string; kind: 'search'; q: string }
-  | { col: string; kind: 'bool'; v: boolean };
+export type ActiveFilter = FilterSpec;
 
 export function escIdent(s: string): string {
   return `"${s.replace(/"/g, '""')}"`;
@@ -28,11 +27,17 @@ function escLike(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
 }
 
-function valueToSql(v: string | number | bigint | boolean): string {
-  if (typeof v === 'bigint') return Number(v).toString();
-  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
-  return escString(v);
-}
+// A value's text, lowercased: how `in` and `bool` compare (shared/filter-spec.ts).
+const asText = (v: string | number | boolean) => String(v).toLowerCase();
+const textSql = (col: string) => `lower(CAST(${escIdent(col)} AS VARCHAR))`;
+// DuckDB's text of 5.0 is "5.0" where JavaScript's is "5": a number value also
+// matches a numeric column by its value (never a text column holding "05").
+const isNumericSql = (col: string) =>
+  `(typeof(${escIdent(col)}) IN ('TINYINT', 'SMALLINT', 'INTEGER', 'BIGINT', 'HUGEINT', 'UTINYINT', 'USMALLINT', ` +
+  `'UINTEGER', 'UBIGINT', 'FLOAT', 'DOUBLE') OR typeof(${escIdent(col)}) LIKE 'DECIMAL%')`;
+// A BigInt (DuckDB's COUNT and BIGINT values) counts as the number it holds.
+const numbersOf = (values: Array<string | number | bigint>) =>
+  values.map((v) => (typeof v === 'bigint' ? Number(v) : v)).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
 
 /** The filters as one SQL condition, without WHERE ('' when none applies). */
 export function whereClause(filters: ActiveFilter[]): string {
@@ -40,7 +45,11 @@ export function whereClause(filters: ActiveFilter[]): string {
   for (const f of filters) {
     if (f.kind === 'in') {
       if (!f.values.length) continue;
-      parts.push(`${escIdent(f.col)} IN (${f.values.map(valueToSql).join(', ')})`);
+      const text = `${textSql(f.col)} IN (${f.values.map((v) => escString(asText(v))).join(', ')})`;
+      const nums = numbersOf(f.values);
+      parts.push(nums.length
+        ? `(${text} OR (${isNumericSql(f.col)} AND CAST(${escIdent(f.col)} AS DOUBLE) IN (${nums.join(', ')})))`
+        : text);
     } else if (f.kind === 'range') {
       const conds: string[] = [];
       if (f.min != null) conds.push(`${escIdent(f.col)} >= ${f.min}`);
@@ -53,7 +62,7 @@ export function whereClause(filters: ActiveFilter[]): string {
         `${escIdent(f.col)} ILIKE ${escString('%' + escLike(q) + '%')} ESCAPE '\\'`,
       );
     } else if (f.kind === 'bool') {
-      parts.push(`${escIdent(f.col)} = ${f.v ? 'TRUE' : 'FALSE'}`);
+      parts.push(`${textSql(f.col)} = ${escString(String(f.v))}`);
     }
   }
   return parts.join(' AND ');
@@ -108,7 +117,9 @@ export function buildMaplibreFilter(filters: ActiveFilter[]): MaplibreFilter {
   for (const f of filters) {
     if (f.kind === 'in') {
       if (!f.values.length) continue;
-      exprs.push(['in', ['get', f.col], ['literal', f.values]]);
+      const text = ['in', ['downcase', ['to-string', ['get', f.col]]], ['literal', f.values.map(asText)]];
+      const nums = numbersOf(f.values);
+      exprs.push(nums.length ? ['any', text, ['in', ['get', f.col], ['literal', nums]]] : text);
     } else if (f.kind === 'range') {
       const conds: unknown[][] = [];
       if (f.min != null) conds.push(['>=', ['get', f.col], f.min]);
@@ -116,7 +127,7 @@ export function buildMaplibreFilter(filters: ActiveFilter[]): MaplibreFilter {
       if (conds.length === 1) exprs.push(conds[0]);
       else if (conds.length > 1) exprs.push(['all', ...conds]);
     } else if (f.kind === 'bool') {
-      exprs.push(['==', ['get', f.col], f.v]);
+      exprs.push(['==', ['downcase', ['to-string', ['get', f.col]]], String(f.v)]);
     } else if (f.kind === 'search') {
       // Case-insensitive "contains", mirroring the SQL ILIKE '%q%'. MapLibre's
       // `["in", needle, haystack]` does substring matching when haystack is a

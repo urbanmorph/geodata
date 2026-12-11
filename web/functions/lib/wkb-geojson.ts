@@ -82,8 +82,7 @@ const GEOJSON_TYPES = ['', 'Point', 'LineString', 'Polygon', 'MultiPoint', 'Mult
 /**
  * A shape's text from its WKB, in pieces of about `piece` characters: GeoJSON
  * exactly as JSON.stringify(parseWKB(buf)), or KML exactly as
- * geometryToKML(parseWKB(buf)) (shared/kml.mjs; which writes nothing for a
- * MultiPoint). Memory is one piece, whatever the shape's size.
+ * geometryToKML(parseWKB(buf)) (shared/kml.mjs). Memory is one piece, whatever the shape's size.
  */
 export function* wkbToText(buf: Uint8Array, format: 'geojson' | 'kml', piece = 64 * 1024): Generator<string> {
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
@@ -137,21 +136,14 @@ export function* wkbToText(buf: Uint8Array, format: 'geojson' | 'kml', piece = 6
       yield* polygonBody(le, stride);
     } else {
       const n = count(le);
-      const kmlParts = !json && t !== 4; // MultiPoint: no KML (as geometryToKML)
-      out += json ? (t === 7 ? '' : '[') : kmlParts ? '<MultiGeometry>' : '';
+      out += json ? (t === 7 ? '' : '[') : '<MultiGeometry>';
       for (let i = 0; i < n; i++) {
         if (json && i) out += ',';
         if (t === 7) yield* geometry();
-        else if (json || kmlParts) yield* body();
-        else skip();
+        else yield* body();
       }
-      out += json ? (t === 7 ? '' : ']') : kmlParts ? '</MultiGeometry>' : '';
+      out += json ? (t === 7 ? '' : ']') : '</MultiGeometry>';
     }
-  }
-  // Steps over a geometry without writing it (a KML MultiPoint's points).
-  function skip(): void {
-    const { stride, body: start } = geomHeader(dv, p);
-    p = start + 8 * stride;
   }
   // A whole geometry: GeoJSON {"type":...,"coordinates":...}; KML its element.
   function* geometry(): Generator<string> {

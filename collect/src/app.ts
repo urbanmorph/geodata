@@ -53,6 +53,7 @@ import { PALETTE } from '../../shared/brand.mjs';
 import { mimeFor } from '../../shared/mime.mjs';
 import { savedLine, pendingLine } from './publish/confirm';
 import { fetchAllPages } from './paging';
+import { scopeOfToken } from '../../shared/token-scope.mjs';
 import './register-sw';
 interface Counts { pending: number; published: number; total: number; rejected: number; }
 interface Meta {
@@ -1053,7 +1054,7 @@ async function editSettings(): Promise<void> {
       <label for="e-name">Name</label><input id="e-name" maxlength="120" value="${escapeHtml(meta.name)}" required />
       <label for="e-purpose">What's it for?</label><textarea id="e-purpose" maxlength="2000">${escapeHtml(meta.purpose)}</textarea>
       <label for="e-desc">Description <span class="hint">(optional)</span></label><input id="e-desc" maxlength="2000" value="${escapeHtml(meta.description || '')}" />
-      <label for="e-category">Category</label><select id="e-category">${CATEGORIES.map(([id, l]) => `<option value="${id}"${sel(id, s.category || 'other')}>${l}</option>`).join('')}</select>
+      <label for="e-category">Theme</label><select id="e-category">${CATEGORIES.map(([id, l]) => `<option value="${id}"${sel(id, s.category || 'other')}>${l}</option>`).join('')}</select>
       <label for="e-mode">How people collect</label>
       <select id="e-mode">${modeChoices(s.geometry).map((m) => `<option value="${m.id}"${sel(m.id, modeOf(s))}${m.disabled ? ' disabled' : ''}>${m.title}${m.disabled ? ' (places only)' : ''}</option>`).join('')}</select>
       <p class="hint">AI notes need a Photo question in the form (✎ Form). Points already added keep what they have.</p>
@@ -1943,7 +1944,7 @@ async function recordEditor(): Promise<void> {
 
   const panel = document.getElementById('panel')!;
   // Photos: shown with this link's token; only the map's admin can add new ones here.
-  const isAdmin = ctx.token.startsWith('adm_');
+  const isAdmin = scopeOfToken(ctx.token) === 'admin';
   const photoInputs = mountPhotoFields(panel, fields, !!rec.schema.data_saver, (f) => ({
     token: ctx.token, canAdd: isAdmin, initial: (rec.photos ?? []).filter((x) => x.field === f.key),
   }));

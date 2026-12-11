@@ -3,7 +3,7 @@
 // before they click and asked before it loads. One rule for every layer, never
 // a per-layer list (owner, 2026-11-18). Used by the build (/layers rows,
 // community cards) and the browser (web/src/large-load.ts).
-import { escapeHtml, fmtBytes } from './format.mjs';
+import { escapeHtml, fmtBytes, fmtInt } from './format.mjs';
 
 export const LARGE_BYTES = 20 * 1024 * 1024;
 export const SLOW_SECONDS = 8;
@@ -81,3 +81,27 @@ export const FILTER_EXPORT_MAX_SHAPE_BYTES = 1024 * 1024 * 1024;
 // whole ~100 MB geometry page per read ran a 128 MB Worker out of memory);
 // back on once shapes were streamed and decoded per matching row only.
 export const SERVER_SHAPE_EXPORT = true;
+
+/** The export formats by name, as the cap messages and the panel say them. */
+export const EXPORT_FORMAT_LABEL = Object.freeze({ geojson: 'GeoJSON', kml: 'KML', csv: 'CSV' });
+
+const mb = (n) => `${fmtInt(Math.round(n / (1024 * 1024)))} MB`;
+
+/** Above an export cap (rows, estimated bytes, or for GeoJSON/KML the shape
+ *  decoding): what to say instead of exporting, null when the export may go
+ *  ahead. One wording for the API's 400 and the Filter panel; `instead` says
+ *  where to go (narrow the filter, the layer's files). */
+export function exportCapMessage({
+  n, bytes, fmt, shapeBytes = 0, instead,
+  maxRows = FILTER_EXPORT_MAX_ROWS, maxBytes = FILTER_EXPORT_MAX_BYTES, maxShapeBytes = FILTER_EXPORT_MAX_SHAPE_BYTES,
+}) {
+  const match = `${fmtInt(n)} ${n === 1 ? 'row matches' : 'rows match'}`;
+  if (n > maxRows) return `${match}: more than this export's ${fmtInt(maxRows)}. ${instead}`;
+  if (bytes > maxBytes) {
+    return `${match}, an estimated ${mb(bytes)} as ${EXPORT_FORMAT_LABEL[fmt]}: more than this export's ${mb(maxBytes)}. ${instead}`;
+  }
+  if (fmt !== 'csv' && shapeBytes > maxShapeBytes) {
+    return `${match}, spread over too much of this layer to export their shapes in one go. ${instead} Or export CSV (each row with its centre point).`;
+  }
+  return null;
+}

@@ -5,13 +5,14 @@
 // and bare paths (/c/<id>?key=…). Validates the id shape and that the key
 // looks like an admin token. Domain is intentionally not whitelisted —
 // users may run their own forks or paste from preview deployments.
+import { TOKEN_PREFIX } from '../../shared/token-scope.mjs';
 
 export type ParseResult =
   | { ok: true; id: string; key: string }
   | { ok: false; reason: string };
 
 const ID_RX = /^[A-Za-z0-9_-]{8,16}$/;
-const KEY_RX = /^adm_[A-Za-z0-9_-]{8,}$/;
+const KEY_RX = new RegExp(`^${TOKEN_PREFIX.admin}_[A-Za-z0-9_-]{8,}$`);
 
 export function parseAdminUrl(input: string): ParseResult {
   const raw = input.trim();
