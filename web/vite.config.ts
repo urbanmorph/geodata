@@ -5,10 +5,12 @@ import { resolve } from 'node:path';
 // @ts-expect-error: plain .mjs
 import { renderNotFoundPage } from './scripts/not-found-page.mjs';
 import { dataId } from './scripts/data-id.mjs';
+import { prerenderWatchPaths, triggersPrerender } from './scripts/prerender-watch.mjs';
 // @ts-expect-error: plain .mjs
 import { releasePages } from './scripts/releases-page.mjs';
 
-// Re-run prerender.mjs whenever any template or catalog.json changes.
+// Re-run prerender.mjs whenever a template, a build script, shared/ or catalog.json
+// changes (scripts/prerender-watch.mjs).
 // Vite's HMR then reloads the page automatically.
 function prerenderPlugin(): Plugin {
   const run = () => {
@@ -22,19 +24,10 @@ function prerenderPlugin(): Plugin {
     name: 'geodata-prerender',
     configureServer(server) {
       run(); // initial build
-      const watched = [
-        resolve(server.config.root, 'index.template.html'),
-        resolve(server.config.root, 'layers.template.html'),
-        resolve(server.config.root, 'about.template.html'),
-        resolve(server.config.root, 'design.template.html'),
-        resolve(server.config.root, 'preview.template.html'),
-        resolve(server.config.root, 'take-part.template.html'),
-        resolve(server.config.root, 'scripts', 'prerender.mjs'),
-        resolve(server.config.root, '..', 'catalog.json'),
-      ];
-      watched.forEach((f) => server.watcher.add(f));
+      const root = server.config.root;
+      server.watcher.add(prerenderWatchPaths(root));
       server.watcher.on('change', (file) => {
-        if (watched.some((w) => file === w)) {
+        if (triggersPrerender(file, root)) {
           console.log('[prerender] regenerating (change in', file.split('/').pop(), ')');
           run();
           server.ws.send({ type: 'full-reload' });
