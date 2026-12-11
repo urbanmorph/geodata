@@ -7,6 +7,7 @@ import { noMatchOffers } from '../../shared/requested-by.mjs';
 import { fetchLayerIndex, filterCards, layersPerGroup, matchLine, type CardLike } from './catalog-filter';
 import { noteSearch } from './search-log';
 import { escapeHtml } from './util';
+import { plural } from '../../shared/format.mjs';
 import { refreshLiveCounts } from './live-counts';
 import { focusOnSlash } from './search-pop';
 import { markLargeViews } from './large-load';
@@ -53,7 +54,7 @@ if (input && grid) {
     groups.forEach((sec, i) => {
       const { head, index } = countEls[i];
       const n = perGroup ? perGroup.get(sec) ?? 0 : null;
-      if (head) head.textContent = n == null ? baked[i].head : `${n} layer${n === 1 ? '' : 's'}`;
+      if (head) head.textContent = n == null ? baked[i].head : plural(n, 'layer');
       const num = index?.querySelector('.theme-index__n');
       if (num) num.textContent = n == null ? baked[i].index : String(n);
       index?.classList.toggle('is-empty', n === 0);

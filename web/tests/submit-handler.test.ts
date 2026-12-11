@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { sqliteD1 } from '../../collect/tests/functions/helpers/sqlite-d1';
+import { sqliteD1 } from './helpers/sqlite-d1';
 import { onRequestPost } from '../functions/api/submit';
 import { THEME_IDS } from '../../shared/themes.mjs';
 

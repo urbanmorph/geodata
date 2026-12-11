@@ -4,7 +4,7 @@
 // adding options or optional fields always works; anything that would make a
 // saved point invalid is refused, saying how many points and why.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 import { req, j, makeMap } from './helpers/api';
 import * as h from '../../functions/lib/handlers';
 import type { Env } from '../../functions/types';

@@ -70,7 +70,7 @@ ATTRIBUTION = {'name': 'GEM Foundation, GEM Global Active Faults Database (Styro
 TILE_FIELDS = ('catalog_id', 'fs_name', 'slip_type', 'net_slip_rate', 'catalog_name')   # `name` is empty in India
 TILE_MAXZOOM = 12
 TAGS = ['active faults', 'faults', 'fault lines', 'earthquakes', 'seismic hazard', 'tectonics', 'Himalaya',
-        'Main Frontal Thrust', 'GEM', 'Global Earthquake Model']
+        'Main Frontal Thrust', 'GEM', 'Global Earthquake Model', 'natural hazard', 'tectonic plates']
 
 
 # ── pull ─────────────────────────────────────────────────────────────────────

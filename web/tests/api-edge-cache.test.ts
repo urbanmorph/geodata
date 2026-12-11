@@ -15,6 +15,7 @@ import { onRequestGet as schema } from '../functions/api/v1/layers/[id]/schema';
 import { onRequestGet as queryRoute } from '../functions/api/v1/layers/[id]/query';
 import { onRequestGet as nearbyRoute } from '../functions/api/v1/nearby';
 import { onRequestGet as openapi } from '../functions/api/v1/openapi.json';
+import { memoryCache } from './helpers/edge-cache';
 
 const CATALOG = {
   categories: { boundaries: 'Boundaries' },
@@ -25,17 +26,6 @@ const CATALOG = {
 };
 const STATS = { row_count: 6, columns: { state: { type: 'VARCHAR', distinct: 2, row_count: 6, values: { S1: 3, S2: 3 } } } };
 const PARQUET = readFileSync(new URL('./fixtures/sum-agg.parquet', import.meta.url));
-
-function memoryCache() {
-  const store = new Map<string, Response>();
-  return {
-    store,
-    default: {
-      async match(key: string) { return store.get(key)?.clone(); },
-      async put(key: string, res: Response) { store.set(key, res); },
-    },
-  };
-}
 
 let cache: ReturnType<typeof memoryCache>;
 let counted: string[];

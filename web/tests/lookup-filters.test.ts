@@ -14,6 +14,7 @@ import { onRequestGet as layersIndex } from '../functions/api/v1/layers/index';
 import { onRequestGet as layerDetail } from '../functions/api/v1/layers/[id]';
 import type { CatalogData, CatalogLayer } from '../functions/lib/catalog-api';
 import type { LocateResponse } from '../functions/lib/locate';
+import { memoryCache } from './helpers/edge-cache';
 
 const params = (q: string) => new URLSearchParams(q);
 
@@ -172,11 +173,6 @@ describe('a filtered lookup', () => {
 });
 
 // ── the endpoint: 400s, and the filter in the edge-cache key ─────────────────
-
-function memoryCache() {
-  const store = new Map<string, Response>();
-  return { store, default: { async match(k: string) { return store.get(String(k))?.clone(); }, async put(k: string, r: Response) { store.set(String(k), r); } } };
-}
 
 describe('the lookup endpoint with filters', () => {
   let cache: ReturnType<typeof memoryCache>;

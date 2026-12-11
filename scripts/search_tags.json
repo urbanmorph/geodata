@@ -15,38 +15,12 @@
   "farming region",
   "nbss&lup"
  ],
- "airports": [
-  "aai",
-  "aerodrome",
-  "airports authority of india",
-  "airstrip",
-  "helipad"
- ],
  "amrit_sarovar_ponds": [
   "mgnrega",
   "nrega",
   "talab",
   "water body",
   "water conservation"
- ],
- "asi_monuments": [
-  "ancient monuments",
-  "archaeological sites",
-  "caves",
-  "forts",
-  "heritage sites",
-  "historical monuments",
-  "stupas",
-  "temples"
- ],
- "aspirational_districts": [
-  "112 districts",
-  "adp",
-  "aspirational districts programme",
-  "backward districts"
- ],
- "atal_bhujal_wells": [
-  "observation wells"
  ],
  "bda_jurisdiction": [
   "bangalore",
@@ -182,17 +156,6 @@
   "groundwater depletion",
   "overexploited"
  ],
- "cityfinance_ulb_balance_sheets": [
-  "municipal borrowing",
-  "nagar nigam"
- ],
- "cityfinance_ulbs": [
-  "city budget",
-  "corporation budget",
-  "municipal budget",
-  "nagar nigam",
-  "nagar palika"
- ],
  "core_mws_drought": [
   "drought areas",
   "drought prone",
@@ -262,10 +225,6 @@
   "inland waterways",
   "jetty"
  ],
- "filariasis_districts": [
-  "lf",
-  "mda"
- ],
  "fsi_beats": [
   "beat guard",
   "forest compartment",
@@ -311,19 +270,12 @@
   "admin level 4",
   "geoboundaries"
  ],
- "gem_active_faults": [
-  "natural hazard",
-  "tectonic plates"
- ],
  "geoheritage_sites": [
   "fossils",
   "geological monuments",
   "geopark",
   "geosites",
   "unesco"
- ],
- "glhymps_permeability": [
-  "soil permeability"
  ],
  "gs_highways": [
   "highway map",
@@ -440,9 +392,6 @@
   "judiciary",
   "madras high court"
  ],
- "hriday_cities": [
-  "heritage city"
- ],
  "india_boundary": [
   "aksai chin",
   "bharat",
@@ -469,20 +418,12 @@
   "railway line",
   "railway lines"
  ],
- "je_districts": [
-  "brain fever",
-  "chamki bukhar"
- ],
  "jjm_facilities": [
   "anganwadi",
   "drinking water",
   "har ghar jal",
   "schools",
   "water source"
- ],
- "landslide_districts": [
-  "landslide risk",
-  "landslip"
  ],
  "lgd_assembly": [
   "assembly seats",
@@ -537,46 +478,13 @@
   "revenue village",
   "village boundaries"
  ],
- "lwe_districts": [
-  "naxalism",
-  "naxalite"
- ],
  "marine_police_stations": [
   "coastal police",
   "coastal security"
  ],
- "mgnrega_districts": [
-  "100 days work",
-  "employment guarantee",
-  "mahatma gandhi nrega",
-  "mnrega",
-  "narega"
- ],
- "mh_industrial_zones": [
-  "industrial subsidy",
-  "psi 2019"
- ],
- "minority_blocks": [
-  "minority concentration areas",
-  "pradhan mantri jan vikas karyakram"
- ],
- "minority_towns": [
-  "minority concentration areas"
- ],
  "nclt_benches": [
   "company law",
   "tribunal"
- ],
- "ncr_districts": [
-  "faridabad",
-  "gautam budh nagar",
-  "ghaziabad",
-  "gurgaon",
-  "gurugram",
-  "meerut",
-  "ncr planning board",
-  "ncrpb",
-  "noida"
  ],
  "ndem_cyclone_tracks": [
   "arabian sea",
@@ -641,9 +549,6 @@
   "sub centre",
   "urban health centre"
  ],
- "odop_districts": [
-  "handicrafts"
- ],
  "osm_mines_caves": [
   "abandoned mines",
   "adits",
@@ -695,12 +600,6 @@
  "police_stations_tn": [
   "chennai",
   "madras"
- ],
- "property_tax_chennai_wards": [
-  "house tax"
- ],
- "sagy_panchayats": [
-  "model village"
  ],
  "sbm_ulbs": [
   "city boundary",
@@ -756,19 +655,6 @@
   "varanasi",
   "vasai virar"
  ],
- "scheduled_areas_fifth": [
-  "5th schedule",
-  "pesa act",
-  "schedule v",
-  "scheduled tribes"
- ],
- "scheduled_areas_sixth": [
-  "6th schedule",
-  "adc",
-  "btc",
-  "schedule vi",
-  "scheduled tribes"
- ],
  "seismic_zones": [
   "bhukamp",
   "disaster",
@@ -796,10 +682,6 @@
   "soil testing",
   "soil type"
  ],
- "smart_cities": [
-  "scm",
-  "smart city"
- ],
  "soi_districts": [
   "district boundaries"
  ],
@@ -820,16 +702,6 @@
  "soi_village_points": [
   "village centroids",
   "village locations"
- ],
- "state_finance": [
-  "gdp",
-  "mudra loans",
-  "state budget",
-  "state gdp",
-  "tax collection"
- ],
- "subsidence_megacities": [
-  "ground sinking"
  ],
  "traffic_police_stations_tn": [
   "chennai"
@@ -902,9 +774,6 @@
   "wind power",
   "wind turbines",
   "windmill"
- ],
- "vibrant_village_blocks": [
-  "china border"
  ],
  "wards_ahmedabad": [
   "amdavad",
@@ -1046,9 +915,6 @@
  "wb_amrut_wards": [
   "nagar gis"
  ],
- "wbc1_water_bodies": [
-  "talab"
- ],
  "wildlife_corridors": [
   "buffer zone",
   "core zone",
@@ -1068,9 +934,6 @@
  "wris_dams": [
   "central water commission",
   "large dams"
- ],
- "wris_groundwater_levels": [
-  "borewell"
  ],
  "wris_lakes": [
   "jheel",

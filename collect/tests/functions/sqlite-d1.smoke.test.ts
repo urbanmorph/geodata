@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { sqliteD1 } from './helpers/sqlite-d1';
+import { sqliteD1 } from '../../../web/tests/helpers/sqlite-d1';
 it('applies migrations and round-trips a row', async () => {
   const db = sqliteD1();
   await db.prepare('INSERT INTO collect_attempts (event, outcome) VALUES (?, ?)').bind('create', 'ok').run();

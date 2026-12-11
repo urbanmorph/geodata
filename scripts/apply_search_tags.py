@@ -5,6 +5,8 @@ search_tags.json holds the words people type for each layer that its title
 does not already hold (from the December 2026 search review, and whatever
 later reviews add). A bake that rewrites a layer's entry can drop them; this
 puts them back, and web/tests/search-tags.test.ts fails until it is run.
+A layer whose bake script sets TAGS keeps all its tags there instead, so a
+re-bake writes them (test_apply_search_tags.py keeps the two apart).
 
     python3 scripts/apply_search_tags.py          # patch catalog.json in place
     python3 scripts/apply_search_tags.py --check  # exit 1 if any tag is missing

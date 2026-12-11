@@ -61,7 +61,8 @@ TYPES = {'id': 'BIGINT', 'latitude_deg': 'DOUBLE', 'longitude_deg': 'DOUBLE', 'e
 TILE_FIELDS = ('name', 'type', 'iata_code', 'icao_code', 'municipality', 'scheduled_service', 'state', 'district')
 TILE_MAXZOOM = 12  # -zg guessed z2 (~2 km steps: a point beside its runway); z12 is ~2 m
 TILE_KEEP_ALL = True  # 661 points: thinned at low zoom, the map of India showed 4
-TAGS = ['airports', 'airfields', 'heliports', 'aviation', 'IATA', 'ICAO', 'transport', 'OurAirports']
+TAGS = ['airports', 'airfields', 'heliports', 'aviation', 'IATA', 'ICAO', 'transport', 'OurAirports', 'aai', 'aerodrome',
+        'airports authority of india', 'airstrip', 'helipad']
 
 
 # ── pull ─────────────────────────────────────────────────────────────────────

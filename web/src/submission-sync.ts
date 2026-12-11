@@ -7,18 +7,15 @@
 //
 // Turning it off here deletes only bharatlas's copy, never the passkey's stored
 // secret, which collect's sync may still use.
-import {
-  deriveKeys, keyringHttp, newSecret, sealJson, syncDoc, SyncGone, unsealJson,
-  type KeyringServer,
-} from '../../shared/keyring';
-import { createPasskeyPrf, passkeyPrf, recoverSecret, storeWrappedSecret, type PasskeyHandle } from '../../shared/passkey';
+import { keyringHttp, type KeyringServer } from '../../shared/keyring';
+import { createKeyringSync, listCodec } from '../../shared/keyring-sync';
+import { createPasskeyPrf, passkeyPrf } from '../../shared/passkey';
 import { listSubmissions, saveSubmission, type StoredSubmission } from './my-submissions';
 
+export type { SyncState } from '../../shared/keyring-sync';
 
 export const SUBMISSIONS_LABEL = 'bharatlas-submissions';
 const STATE_KEY = 'bharatlas:keyring';
-
-export interface SyncState { secret: string; synced_at?: string; passkey?: PasskeyHandle }
 
 /** Both devices' links, each once (same id, same link), newest first. */
 export function mergeSubmissions(a: StoredSubmission[], b: StoredSubmission[]): StoredSubmission[] {
@@ -26,16 +23,6 @@ export function mergeSubmissions(a: StoredSubmission[], b: StoredSubmission[]): 
   for (const s of [...a, ...b]) if (!byId.has(s.id)) byId.set(s.id, s);
   return [...byId.values()].sort((x, y) => y.created_at - x.created_at);
 }
-
-const codec = {
-  seal: (encKey: CryptoKey, subs: StoredSubmission[]) => sealJson(encKey, { v: 1, submissions: subs }),
-  async unseal(encKey: CryptoKey, blob: string): Promise<StoredSubmission[]> {
-    const doc = await unsealJson<{ v: number; submissions: StoredSubmission[] }>(encKey, blob);
-    if (doc.v !== 1 || !Array.isArray(doc.submissions)) throw new Error('unknown keyring format');
-    return doc.submissions;
-  },
-  merge: mergeSubmissions,
-};
 
 export interface SubmissionSyncDeps {
   api: KeyringServer;
@@ -45,61 +32,17 @@ export interface SubmissionSyncDeps {
 }
 
 export function createSubmissionSync({ api, storage, passkey }: SubmissionSyncDeps) {
-  const state = (): SyncState | null => {
-    try { return JSON.parse(storage.getItem(STATE_KEY) || 'null') as SyncState | null; } catch { return null; }
-  };
-  const saveState = (s: SyncState | null) => {
-    try { if (s) storage.setItem(STATE_KEY, JSON.stringify(s)); else storage.removeItem(STATE_KEY); } catch { /* best effort */ }
-  };
   const list = () => listSubmissions(storage);
-
-  // One round: pull, merge, push, then keep the merged list here.
-  async function syncNow(): Promise<void> {
-    const st = state();
-    if (!st) return;
-    try {
-      const keys = await deriveKeys(st.secret, SUBMISSIONS_LABEL);
-      // Only a device that synced bharatlas's copy before treats a missing copy as
-      // "turned off". A passkey from collect, used here the first time, finds none
-      // yet and creates it (unlike collect, whose copy always exists behind its passkey).
-      const out = await syncDoc(keys, list(), api, codec, { joined: !!st.synced_at });
-      for (const s of out.value) saveSubmission(s, storage);
-      saveState({ ...st, synced_at: new Date().toISOString() });
-    } catch (e) {
-      if (e instanceof SyncGone) saveState(null); // turned off elsewhere: stop here too
-      throw e;
-    }
-  }
-
+  const sync = createKeyringSync({
+    label: SUBMISSIONS_LABEL, storageKey: STATE_KEY, storage, api, passkey, list,
+    codec: listCodec('submissions', mergeSubmissions),
+    apply: (subs) => { for (const s of subs) saveSubmission(s, storage); },
+  });
   return {
-    state,
+    ...sync,
     list,
-    syncNow,
     /** Keep a new submission's link here (and in the synced copy at the next sync). */
     saveLocal: (s: StoredSubmission) => saveSubmission(s, storage),
-    async turnOn() {
-      saveState({ secret: newSecret() });
-      await syncNow();
-    },
-    async turnOff() {
-      const st = state();
-      if (!st) return;
-      const keys = await deriveKeys(st.secret, SUBMISSIONS_LABEL);
-      await api.delete(keys.id, keys.writeKey);
-      saveState(null);
-    },
-    async addPasskey() {
-      const st = state();
-      if (!st) throw new Error('turn on sync first');
-      saveState({ ...st, passkey: await storeWrappedSecret(await passkey.create(), st.secret, api) });
-    },
-    /** A new device: the passkey (made here or in collect) recovers the secret. */
-    async unlockWithPasskey() {
-      const found = await recoverSecret(await passkey.get(), api);
-      if (!found) throw new Error('no synced copy for this passkey (it may have been turned off)');
-      saveState({ secret: found.secret, passkey: found.handle });
-      await syncNow();
-    },
   };
 }
 

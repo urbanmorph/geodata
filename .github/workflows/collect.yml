@@ -26,6 +26,7 @@ on:
       - 'web/src/install-button.ts'
       - 'web/src/util.ts'
       - 'web/tests/helpers/manifest-checks.ts'
+      - 'web/tests/helpers/sqlite-d1.ts'
   pull_request:
     branches: [main]
     paths:
@@ -47,6 +48,7 @@ on:
       - 'web/src/install-button.ts'
       - 'web/src/util.ts'
       - 'web/tests/helpers/manifest-checks.ts'
+      - 'web/tests/helpers/sqlite-d1.ts'
   workflow_dispatch:
 
 # The GITHUB_TOKEN only reads the repo: deploys use the Cloudflare token.

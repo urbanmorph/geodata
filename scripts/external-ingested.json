@@ -1898,7 +1898,12 @@
       "public spending",
       "district",
       "economy",
-      "finance"
+      "finance",
+      "100 days work",
+      "employment guarantee",
+      "mahatma gandhi nrega",
+      "mnrega",
+      "narega"
     ]
   },
   {
@@ -1933,7 +1938,12 @@
       "municipality",
       "nagar panchayat",
       "NMAM",
-      "MoHUA"
+      "MoHUA",
+      "city budget",
+      "corporation budget",
+      "municipal budget",
+      "nagar nigam",
+      "nagar palika"
     ]
   },
   {
@@ -1970,7 +1980,12 @@
       "public finance",
       "state",
       "economy",
-      "finance"
+      "finance",
+      "gdp",
+      "mudra loans",
+      "state budget",
+      "state gdp",
+      "tax collection"
     ]
   },
   {
@@ -2242,7 +2257,8 @@
       "encroachment",
       "irrigation",
       "Jal Shakti",
-      "minor irrigation"
+      "minor irrigation",
+      "talab"
     ]
   },
   {
@@ -2272,7 +2288,8 @@
       "GCC",
       "tax collection",
       "tax demand",
-      "Smart Cities Mission"
+      "Smart Cities Mission",
+      "house tax"
     ]
   },
   {
@@ -2310,7 +2327,9 @@
       "municipality",
       "nagar panchayat",
       "NMAM",
-      "MoHUA"
+      "MoHUA",
+      "municipal borrowing",
+      "nagar nigam"
     ]
   },
   {
@@ -2603,7 +2622,12 @@
       "IATA",
       "ICAO",
       "transport",
-      "OurAirports"
+      "OurAirports",
+      "aai",
+      "aerodrome",
+      "airports authority of india",
+      "airstrip",
+      "helipad"
     ]
   },
   {
@@ -2712,7 +2736,8 @@
       "Bengaluru",
       "Chennai",
       "Kolkata",
-      "Nature Sustainability"
+      "Nature Sustainability",
+      "ground sinking"
     ]
   },
   {
@@ -2744,7 +2769,8 @@
       "Atal Bhujal Yojana",
       "Atal Jal",
       "CGWB",
-      "depth to water"
+      "depth to water",
+      "observation wells"
     ]
   },
   {
@@ -2776,7 +2802,9 @@
       "Himalaya",
       "Main Frontal Thrust",
       "GEM",
-      "Global Earthquake Model"
+      "Global Earthquake Model",
+      "natural hazard",
+      "tectonic plates"
     ]
   },
   {
@@ -2808,7 +2836,8 @@
       "subsurface",
       "GLHYMPS",
       "unconsolidated sediments",
-      "permafrost"
+      "permafrost",
+      "soil permeability"
     ]
   },
   {
@@ -3005,7 +3034,8 @@
       "telemetry",
       "India-WRIS",
       "CGWB",
-      "monsoon"
+      "monsoon",
+      "borewell"
     ]
   },
   {
@@ -3035,7 +3065,11 @@
       "gram sabha",
       "panchayat",
       "village",
-      "boundaries"
+      "boundaries",
+      "5th schedule",
+      "pesa act",
+      "schedule v",
+      "scheduled tribes"
     ]
   },
   {
@@ -3065,7 +3099,12 @@
       "Khasi Hills",
       "Garo Hills",
       "Karbi Anglong",
-      "boundaries"
+      "boundaries",
+      "6th schedule",
+      "adc",
+      "btc",
+      "schedule vi",
+      "scheduled tribes"
     ]
   },
   {
@@ -3185,7 +3224,11 @@
       "NITI Aayog",
       "development",
       "districts",
-      "scheme"
+      "scheme",
+      "112 districts",
+      "adp",
+      "aspirational districts programme",
+      "backward districts"
     ]
   },
   {
@@ -3239,7 +3282,9 @@
       "Naxal",
       "Maoist",
       "red corridor",
-      "districts"
+      "districts",
+      "naxalism",
+      "naxalite"
     ]
   },
   {
@@ -3265,7 +3310,16 @@
       "NCR",
       "Delhi",
       "districts",
-      "region"
+      "region",
+      "faridabad",
+      "gautam budh nagar",
+      "ghaziabad",
+      "gurgaon",
+      "gurugram",
+      "meerut",
+      "ncr planning board",
+      "ncrpb",
+      "noida"
     ]
   },
   {
@@ -3291,7 +3345,8 @@
       "VVP",
       "border villages",
       "villages",
-      "scheme"
+      "scheme",
+      "china border"
     ]
   },
   {
@@ -3317,7 +3372,9 @@
       "cities",
       "urban",
       "scheme",
-      "funds"
+      "funds",
+      "scm",
+      "smart city"
     ]
   },
   {
@@ -3342,7 +3399,8 @@
       "HRIDAY",
       "heritage cities",
       "urban",
-      "scheme"
+      "scheme",
+      "heritage city"
     ]
   },
   {
@@ -3370,7 +3428,8 @@
       "crafts",
       "handloom",
       "districts",
-      "scheme"
+      "scheme",
+      "handicrafts"
     ]
   },
   {
@@ -3397,7 +3456,9 @@
       "mass drug administration",
       "health",
       "endemic",
-      "districts"
+      "districts",
+      "lf",
+      "mda"
     ]
   },
   {
@@ -3426,7 +3487,9 @@
       "vaccination",
       "health",
       "endemic",
-      "districts"
+      "districts",
+      "brain fever",
+      "chamki bukhar"
     ]
   },
   {
@@ -3452,7 +3515,8 @@
       "SAGY",
       "MP adopted villages",
       "gram panchayat",
-      "scheme"
+      "scheme",
+      "model village"
     ]
   },
   {
@@ -3478,7 +3542,9 @@
       "MsDP",
       "PMJVK",
       "blocks",
-      "scheme"
+      "scheme",
+      "minority concentration areas",
+      "pradhan mantri jan vikas karyakram"
     ]
   },
   {
@@ -3504,7 +3570,8 @@
       "MsDP",
       "PMJVK",
       "towns",
-      "scheme"
+      "scheme",
+      "minority concentration areas"
     ]
   },
   {
@@ -3587,7 +3654,15 @@
       "protected monuments",
       "heritage",
       "monuments",
-      "archaeology"
+      "archaeology",
+      "ancient monuments",
+      "archaeological sites",
+      "caves",
+      "forts",
+      "heritage sites",
+      "historical monuments",
+      "stupas",
+      "temples"
     ]
   },
   {
@@ -3614,7 +3689,9 @@
       "NRSC",
       "hazard",
       "exposure",
-      "districts"
+      "districts",
+      "landslide risk",
+      "landslip"
     ]
   },
   {
@@ -3642,7 +3719,9 @@
       "PSI",
       "MIDC",
       "talukas",
-      "industry"
+      "industry",
+      "industrial subsidy",
+      "psi 2019"
     ]
   },
   {

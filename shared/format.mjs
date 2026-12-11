@@ -9,6 +9,13 @@ export function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
 }
 
+const HTML_UNESCAPES = Object.fromEntries(Object.entries(HTML_ESCAPES).map(([c, e]) => [e, c]));
+
+/** The reverse of escapeHtml: decodes its five entities, and no others. */
+export function unescapeHtml(s) {
+  return String(s ?? '').replace(/&(amp|lt|gt|quot|#39);/g, (e) => HTML_UNESCAPES[e]);
+}
+
 const LD_ESCAPES = { '<': '\\u003c', '>': '\\u003e', '&': '\\u0026' };
 
 /** A JSON-LD <script> tag for `obj`. < > & become \u escapes, so no string in
@@ -37,8 +44,22 @@ export function fmtCount(n) {
   return compact(n / 1_000_000, 'M');
 }
 
-/** "1 point", "3 points": a count and its noun, plural unless the count is one. */
-export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+/** "1 point", "3 points": a count and its noun, plural unless the count is one.
+ *  `many` is an irregular plural ("cities"). */
+export const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
+
+const DAY_MS = 86_400_000;
+
+/** How long ago `then` was, in words: "today", "yesterday", "3 days ago",
+ *  "1 month ago", "2 years ago". Takes ms, an ISO string or a Date. */
+export function relativeTime(then, now = Date.now()) {
+  const days = Math.floor(Math.max(0, +now - +new Date(then)) / DAY_MS);
+  if (days < 1) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 30) return `${days} days ago`;
+  if (days < 365) return `${plural(Math.floor(days / 30), 'month')} ago`;
+  return `${plural(Math.floor(days / 365), 'year')} ago`;
+}
 
 /** "26 May 2026" from an ISO date or timestamp (the date part, in UTC). */
 export function fmtDate(iso) {
