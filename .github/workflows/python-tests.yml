@@ -15,6 +15,9 @@ on:
       - 'web/functions/lib/ward-bboxes.ts'
       - 'web/functions/lib/locate-layers.ts'
       - 'web/public/api-data/point-index.json'
+      # data files the tests read (test_bake_soilgrids.py, test_bake_surface_rasters.py, fixtures)
+      - 'shared/*.json'
+      - 'web/tests/fixtures/**'
   push:
     branches: [main]
     paths:
@@ -27,6 +30,9 @@ on:
       - 'web/functions/lib/ward-bboxes.ts'
       - 'web/functions/lib/locate-layers.ts'
       - 'web/public/api-data/point-index.json'
+      # data files the tests read (test_bake_soilgrids.py, test_bake_surface_rasters.py, fixtures)
+      - 'shared/*.json'
+      - 'web/tests/fixtures/**'
   workflow_dispatch:
 
 permissions:
@@ -58,7 +64,7 @@ jobs:
           exit 1
 
       - name: install Python packages
-        run: python3 -m pip install --quiet 'duckdb==1.5.2' boto3 pyarrow pytest fonttools flake8 shapely
+        run: python3 -m pip install --quiet -r scripts/requirements-test.txt
 
       - name: lint
         run: python3 -m flake8 scripts  # config: .flake8
@@ -66,7 +72,8 @@ jobs:
       - name: tests
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
-        run: python3 -m pytest scripts -q -p no:cacheprovider
+        # -rs lists every skipped test and why, so a missing package shows instead of passing quietly.
+        run: python3 -m pytest scripts -q -rs -p no:cacheprovider
 
       - name: D1 migrations apply cleanly
         run: python3 scripts/verify_migrations.py

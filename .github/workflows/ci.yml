@@ -39,7 +39,7 @@ jobs:
     outputs:
       has-new: ${{ steps.check.outputs.has-new }}
     steps:
-      - name: query D1 for recent accepted submissions + housekeep rate_limits
+      - name: query D1 for submissions accepted in the last 70 minutes
         id: check
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -49,12 +49,7 @@ jobs:
           D1_DATABASE_ID: c7c0c69e-02aa-482c-ac9a-541b36f21cc4
         run: |
           set -euo pipefail
-          # Direct REST call to the CF D1 query API — replaces the
-          # `npm install -g wrangler@4 && wrangler d1 execute` chain that
-          # cost 30+ seconds per cron tick AND occasionally hung for 2
-          # minutes before exiting non-zero. curl + jq are preinstalled on
-          # ubuntu-latest, so this step now runs in ~1 second and has no
-          # silent-install failure mode.
+          # Direct REST call to the CF D1 query API (curl + jq are on ubuntu-latest).
           d1_query() {
             curl -sS --fail-with-body --max-time 30 -X POST \
               "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/$D1_DATABASE_ID/query" \
@@ -63,46 +58,64 @@ jobs:
               -d "$1"
           }
 
-          # 1. Count accepted submissions in the last 70 min (the cron-window
-          #    slack). If >0, trigger a deploy to rebake the home grid.
-          RAW=$(d1_query '{"sql":"SELECT COUNT(*) AS n FROM submissions WHERE status='\''accepted'\'' AND created_at >= datetime('\''now'\'', '\''-70 minutes'\'')"}')
+          # Accepted in the last 70 min (the cron window + slack): rebuild the home grid.
+          # accepted_at, set by scripts/moderate_submission.py (migration 0026): created_at never
+          # matched, as every submission is created pending and accepted later (audit 12 Dec 2026).
+          RAW=$(d1_query '{"sql":"SELECT COUNT(*) AS n FROM submissions WHERE status='\''accepted'\'' AND accepted_at >= datetime('\''now'\'', '\''-70 minutes'\'')"}')
           COUNT=$(echo "$RAW" | jq -r '.result[0].results[0].n // 0')
-          echo "Found $COUNT new submission(s) in the last 70 min"
+          echo "Found $COUNT submission(s) accepted in the last 70 min"
           if [ "$COUNT" -gt 0 ]; then
             echo "has-new=true" >> "$GITHUB_OUTPUT"
           else
             echo "has-new=false" >> "$GITHUB_OUTPUT"
           fi
 
-          # 2. Housekeeping: the rate_limits table keys per (ip_hash, day);
-          #    each active IP adds a row daily. Without cleanup the table
-          #    grows unbounded — fine for D1 storage in the short term, but
-          #    eventually the index degrades. Hourly DELETE of rows older
-          #    than 2 days keeps it bounded to recent traffic.
-          PRUNED=$(d1_query '{"sql":"DELETE FROM rate_limits WHERE day_window_start < date('\''now'\'', '\''-2 days'\'')"}')
-          DEL_ROWS=$(echo "$PRUNED" | jq -r '.result[0].meta.changes // 0')
-          echo "Pruned $DEL_ROWS stale rate_limits rows"
+      # Housekeeping and the privacy retention /privacy promises: its own step, run even when the
+      # gate fails, and every statement runs even when one before it fails (each failure is a
+      # warning, and the step fails at the end so it shows). Before, one failure under set -e
+      # skipped every retention statement after it that hour (audit 12 Dec 2026).
+      - name: housekeeping and privacy retention
+        if: always()
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          # D1 binding-name → database-id mapping. Public identifier — same
+          # value lives in web/wrangler.toml (database_id).
+          D1_DATABASE_ID: c7c0c69e-02aa-482c-ac9a-541b36f21cc4
+        run: |
+          set -uo pipefail
+          # Direct REST call to the CF D1 query API (curl + jq are on ubuntu-latest).
+          d1_query() {
+            curl -sS --fail-with-body --max-time 30 -X POST \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database/$D1_DATABASE_ID/query" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -H "content-type: application/json" \
+              -d "$1"
+          }
 
-          # 3. Privacy: the optional contact email on a contributed layer is kept
-          #    12 months from submitting, as the form and /privacy promise
-          #    (web/tests/contact-email-retention.test.ts runs this statement).
-          FORGOT=$(d1_query '{"sql":"UPDATE submissions SET contact_email = NULL WHERE contact_email IS NOT NULL AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}')
-          FORGOT_ROWS=$(echo "$FORGOT" | jq -r '.result[0].meta.changes // 0')
-          echo "Deleted $FORGOT_ROWS contact email(s) older than 12 months"
+          FAILED=0
+          run() {  # run <label> <json>: one statement; a failure warns and is counted, the rest still run
+            local out
+            if out=$(d1_query "$2"); then
+              echo "$1: $(echo "$out" | jq -r '.result[0].meta.changes // 0') row(s)"
+            else
+              echo "::warning::$1 failed: $out"; FAILED=$((FAILED + 1))
+            fi
+          }
 
-          # 4. Privacy: the email on the /docs form (a request, support or a grant)
-          #    is kept 12 months from sending, as the form and /privacy promise
-          #    (contact-email-retention.test.ts runs this statement). email is NOT NULL, so '' means deleted.
-          FORGOT=$(d1_query '{"sql":"UPDATE layer_requests SET email = '\'''\'' WHERE email <> '\'''\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}')
-          FORGOT_ROWS=$(echo "$FORGOT" | jq -r '.result[0].meta.changes // 0')
-          echo "Deleted $FORGOT_ROWS request email(s) older than 12 months"
+          # rate_limits keys per (ip_hash, day); hourly DELETE of rows older than 2 days keeps it bounded.
+          run "pruned stale rate_limits" '{"sql":"DELETE FROM rate_limits WHERE day_window_start < date('\''now'\'', '\''-2 days'\'')"}'
+          # The optional contact email on a contributed layer is kept 12 months from submitting, as the
+          # form and /privacy promise (web/tests/contact-email-retention.test.ts runs this statement).
+          run "contact emails older than 12 months deleted" '{"sql":"UPDATE submissions SET contact_email = NULL WHERE contact_email IS NOT NULL AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          # The email on the /take-part form is kept 12 months from sending, as the form and /privacy
+          # promise (contact-email-retention.test.ts runs this statement). email is NOT NULL, so '' means deleted.
+          run "request emails older than 12 months deleted" '{"sql":"UPDATE layer_requests SET email = '\'''\'' WHERE email <> '\'''\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          # Search terms are kept 90 days, as /privacy says (web/functions/lib/search-terms.ts
+          # SEARCH_TERMS_RETENTION_SQL; search-terms.test.ts checks this line).
+          run "search term rows older than 90 days deleted" '{"sql":"DELETE FROM search_terms WHERE day < date('\''now'\'', '\''-90 days'\'')"}'
 
-          # 5. Privacy: search terms (site search, list_layers q) are kept 90 days, as
-          #    /privacy says (web/functions/lib/search-terms.ts SEARCH_TERMS_RETENTION_SQL;
-          #    search-terms.test.ts checks this line). No table yet = an error answer, ignored.
-          FORGOT=$(d1_query '{"sql":"DELETE FROM search_terms WHERE day < date('\''now'\'', '\''-90 days'\'')"}')
-          FORGOT_ROWS=$(echo "$FORGOT" | jq -r '.result[0].meta.changes // 0')
-          echo "Deleted $FORGOT_ROWS search term row(s) older than 90 days"
+          [ "$FAILED" -eq 0 ] || { echo "$FAILED statement(s) failed"; exit 1; }
 
   test-and-deploy:
     needs: [check-community-queue]

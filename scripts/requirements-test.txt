@@ -1,0 +1,14 @@
+# What CI installs to run scripts/test_*.py (.github/workflows/python-tests.yml).
+# numpy, scipy, pillow and openpyxl: the Gujarat DP tests importorskip them, so
+# without them about 12 tests skipped silently in CI (audit 12 Dec 2026).
+duckdb==1.5.2
+boto3
+pyarrow
+pytest
+fonttools
+flake8
+shapely
+numpy
+scipy
+pillow
+openpyxl
