@@ -172,7 +172,7 @@ def _served_md5(resp, url: str) -> str | None:
 
 
 def download(url: str, dest: Path, *, tries: int = 6, timeout: float = 300,
-             wait: Callable[[int], None] | None = None, md5: str | None = None) -> int:
+             wait: Callable[[int], None] | None = None, md5: str | None = None, headers: dict | None = None) -> int:
     """Stream `url` to `dest` unless it is already there; returns its size.
 
     The body goes to part_path(dest), renamed into place only when it is
@@ -183,6 +183,7 @@ def download(url: str, dest: Path, *, tries: int = 6, timeout: float = 300,
     download once stopped at 232 of 455 MB), and the next try resumes from the
     bytes already on disk (HTTP Range), as does a later run after a kill.
     Retries network errors and 5xx/429 with backoff; a 4xx fails at once.
+    `headers` go over the house ones (USER_AGENT), as in get_bytes.
     Progress lines go to the log every 200 MB."""
     import urllib.error
     import urllib.request
@@ -199,10 +200,10 @@ def download(url: str, dest: Path, *, tries: int = 6, timeout: float = 300,
 
     def once() -> None:
         start = part.stat().st_size if part.exists() else 0
-        headers = {'User-Agent': USER_AGENT, **({'Range': f'bytes={start}-'} if start else {})}
+        sent = {'User-Agent': USER_AGENT, **(headers or {}), **({'Range': f'bytes={start}-'} if start else {})}
         log(f'  fetching {dest.name}' + (f' (resuming at {start:,} bytes)' if start else ''))
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=sent), timeout=timeout) as r:
                 if start and r.status != 206:
                     start = 0  # the server ignored the Range: start over
                 total, served = _total_size(r, start), _served_md5(r, url)
@@ -940,13 +941,17 @@ def refuse_unopen_support(entry: dict) -> None:
                                     "only an open, curated layer can be supported")
 
 
+# Set on a catalog entry by tools other than its bake (set_supported_by.py): kept when a bake's entry leaves it out.
+CATALOG_STATE = ('supported_by',)
+
+
 def licence_labelled(entry: dict) -> dict:
     """The entry with the licence, non-commercial flag and credit its reviewed terms set (licence-terms.json)."""
     import licence_watch
     return licence_watch.labelled(entry, licence_watch.load_registry())
 
 
-def upsert_layer(catalog: dict, entry: dict, level_meta: dict, level: str | None = None,
+def upsert_layer(catalog: dict, entry: dict, level_meta: dict | None, level: str | None = None,
                  attribution: tuple[str, dict] | None = None,
                  category: tuple[str, str] | None = None) -> dict:
     """Patch one layer into a catalog dict in place (never rebuild the catalog).
@@ -954,8 +959,9 @@ def upsert_layer(catalog: dict, entry: dict, level_meta: dict, level: str | None
     Idempotent: the layer keeps its place, its rebaked tiles and parquet
     (tile_keys.keep_all_rebaked) and its first `fetched_at` (the
     card's "Updated" date), so a second run with the same inputs changes
-    nothing. Also sets level_meta[level], appends the level to level_order
-    (the home page iterates it), and adds the attribution and the category
+    nothing. Also sets level_meta[level] (unless level_meta is None),
+    appends the level to level_order (the home page iterates it), and adds
+    the attribution and the category
     (before 'other', which stays last) when given. Stops first if the layer's
     licence terms changed since they were reviewed (LICENCE_GATE)."""
     from tile_keys import keep_all_rebaked
@@ -964,13 +970,13 @@ def upsert_layer(catalog: dict, entry: dict, level_meta: dict, level: str | None
     prev = prev_layer(catalog, entry['id'])
     catalog.setdefault('layers', [])
     entry = {**entry, 'fetched_at': prev.get('fetched_at') or entry.get('fetched_at') or now_iso()}
-    if prev.get('supported_by') and 'supported_by' not in entry:   # support is catalog state (set_supported_by.py)
-        entry['supported_by'] = prev['supported_by']
+    entry.update({k: prev[k] for k in CATALOG_STATE if prev.get(k) and k not in entry})
     refuse_unopen_support(entry)
     keep_all_rebaked(entry, prev)  # rebaked tiles (filter columns) stay while the data is unchanged
     catalog['layers'] = upsert_by_id(catalog['layers'], entry)
     level = level or entry.get('level') or entry['id']
-    catalog.setdefault('level_meta', {})[level] = level_meta
+    if level_meta is not None:
+        catalog.setdefault('level_meta', {})[level] = level_meta
     order = catalog.setdefault('level_order', [])
     if level not in order:
         order.append(level)
@@ -1056,13 +1062,18 @@ def prev_layer(catalog: dict, layer_id: str) -> dict:
     return next((x for x in catalog.get('layers', []) if x.get('id') == layer_id), {})
 
 
-def upsert_as_built(catalog: dict, entry: dict, level_meta: dict, **kw) -> dict:
+def upsert_as_built(catalog: dict, entry: dict, level_meta: dict | None, **kw) -> dict:
     """upsert_layer for a bake that makes every file of the layer: its entry
     stands as built. upsert_layer alone would keep the first fetched_at and,
     while the parquet is unchanged, the previous tiles as if someone had
-    rebaked them."""
+    rebaked them. What the entry leaves out of fetched_at and CATALOG_STATE
+    stays as upsert_layer kept it. With level_meta None the level's meta
+    stays as it is."""
     upsert_layer(catalog, entry, level_meta, **kw)
-    catalog['layers'] = upsert_by_id(catalog['layers'], licence_labelled(entry))
+    kept = prev_layer(catalog, entry['id'])
+    built = {**licence_labelled(entry)}
+    built.update({k: kept[k] for k in ('fetched_at', *CATALOG_STATE) if k in kept and k not in built})
+    catalog['layers'] = upsert_by_id(catalog['layers'], built)
     return catalog
 
 

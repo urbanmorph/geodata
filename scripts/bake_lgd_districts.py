@@ -242,8 +242,8 @@ def catalog_entry(prev: dict, s: dict, fetched_at: str) -> dict:
 def register() -> None:
     s = json.loads((OUT / 'summary.json').read_text())
     catalog = json.loads(CATALOG.read_text())
-    i = next(n for n, x in enumerate(catalog['layers']) if x['id'] == LAYER)
-    catalog['layers'][i] = pipeline.licence_labelled(catalog_entry(catalog['layers'][i], s, s['fetched_at']))
+    prev = next(x for x in catalog['layers'] if x['id'] == LAYER)
+    pipeline.upsert_as_built(catalog, catalog_entry(prev, s, s['fetched_at']), None)  # the level's meta stays
     pipeline.write_json(CATALOG, catalog)
     pipeline.log(f'{LAYER}: catalog entry patched')
 

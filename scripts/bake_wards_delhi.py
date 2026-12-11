@@ -169,9 +169,8 @@ def catalog_entry(prev: dict, s: dict) -> dict:
 def register() -> None:
     s = json.loads((WORK / 'out' / 'summary.json').read_text())
     catalog = json.loads(CATALOG.read_text())
-    i = next(n for n, x in enumerate(catalog['layers']) if x['id'] == LAYER)
-    catalog['layers'][i] = pipeline.licence_labelled(catalog_entry(catalog['layers'][i], s))
-    catalog['level_meta'][LAYER] = level_meta()
+    prev = next(x for x in catalog['layers'] if x['id'] == LAYER)
+    pipeline.upsert_as_built(catalog, catalog_entry(prev, s), level_meta(), level=LAYER)
     pipeline.write_json(CATALOG, catalog)
     pipeline.log(f'{LAYER}: catalog entry patched')
 

@@ -240,11 +240,10 @@ def register(layer: str) -> None:
     cfg = LAYERS[layer]
     s = json.loads((work(layer) / 'out' / 'summary.json').read_text())
     catalog = json.loads(CATALOG.read_text())
-    i = next(n for n, x in enumerate(catalog['layers']) if x['id'] == layer)
-    prev = catalog['layers'][i]
-    catalog['layers'][i] = pipeline.licence_labelled(catalog_entry(prev, cfg, s))
+    prev = next(x for x in catalog['layers'] if x['id'] == layer)
     level = prev.get('level') or layer
-    catalog['level_meta'][level] = {**catalog['level_meta'].get(level, {}), 'description': cfg['description']}
+    pipeline.upsert_as_built(catalog, catalog_entry(prev, cfg, s),
+                             {**catalog['level_meta'].get(level, {}), 'description': cfg['description']}, level=level)
     pipeline.write_json(CATALOG, catalog)
     # build_catalog.py rebuilds ingested layers from the manifest: keep it in step.
     rows = json.loads(MANIFEST.read_text())
