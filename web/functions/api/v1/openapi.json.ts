@@ -3,7 +3,7 @@
 // to the site's HTML. Built once per flag state: an ETag (and 304) is all the
 // caching it needs. The point lookups appear only while POINT_PROFILES is on.
 import { describeApi } from '../../lib/lookups';
-import { etagFor, notModified } from '../../lib/edge-cache';
+import { CACHE_CONTROL, etagFor, notModified } from '../../lib/edge-cache';
 import { pointProfilesOn } from '../../lib/point-profiles';
 
 const bodies = new Map<boolean, { body: string; etag: string }>();
@@ -22,7 +22,7 @@ export const onRequestGet: PagesFunction<{ POINT_PROFILES?: string }> = async (c
   return notModified(ctx.request, new Response(body, {
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'public, max-age=3600, stale-while-revalidate=86400',
+      'cache-control': CACHE_CONTROL.catalog,
       etag,
     },
   }));

@@ -5,25 +5,25 @@
 // layer's map; the answer keeps its old shape so a page already open keeps working.
 import type { Env } from '../../_middleware';
 import { acceptedSubmission } from '../../../lib/submissions';
-import { COMMUNITY_PREFIX, feedbackAllowed, layerFeedback, recordLayerVote } from '../../../lib/layer-feedback';
-import { ipHashStable, submitterSalt } from '../../../lib/submit-helpers';
+import { castVote, COMMUNITY_PREFIX, feedbackFor } from '../../../lib/layer-feedback';
 import { json as j } from '../../../lib/http';
+import { CACHE_CONTROL } from '../../../lib/edge-cache';
 
 type Params = { id: string };
 type Ctx = Parameters<PagesFunction<Env, keyof Params>>[0];
 
 const tally = (f: { useful: number; myVote: 0 | 1 }) => ({ up: f.useful, down: 0, score: f.useful, myVote: f.myVote });
 
-async function voter(ctx: Ctx) {
+/** The layer id (c_<id>) of an accepted submission, or null. */
+async function layerOf(ctx: Ctx): Promise<string | null> {
   const id = ctx.params.id as string;
-  if (!(await acceptedSubmission(ctx.env.DB, id))) return null;
-  return { layer: COMMUNITY_PREFIX + id, ipHash: await ipHashStable(ctx.request, submitterSalt(ctx.env)) };
+  return (await acceptedSubmission(ctx.env.DB, id)) ? COMMUNITY_PREFIX + id : null;
 }
 
 export const onRequestGet: PagesFunction<Env, keyof Params> = async (ctx) => {
-  const v = await voter(ctx);
-  if (!v) return j(404, { error: 'not found' });
-  return j(200, tally(await layerFeedback(ctx.env.DB, v.layer, v.ipHash)), { 'cache-control': 'private, no-cache' });
+  const layer = await layerOf(ctx);
+  if (!layer) return j(404, { error: 'not found' });
+  return j(200, tally(await feedbackFor(ctx, layer)), { 'cache-control': CACHE_CONTROL.personal });
 };
 
 export const onRequestPost: PagesFunction<Env, keyof Params> = async (ctx) => {
@@ -35,11 +35,9 @@ export const onRequestPost: PagesFunction<Env, keyof Params> = async (ctx) => {
   }
   const vote = body?.vote;
   if (vote !== 1 && vote !== 0) return j(400, { error: 'vote must be 1 (useful) or 0 (clear)' });
-  const v = await voter(ctx);
-  if (!v) return j(404, { error: 'not found' });
-  if (!(await feedbackAllowed(ctx.env.DB, 'vote', v.ipHash))) {
-    return j(429, { error: 'too many votes from here; try again later' }, { 'retry-after': '3600' });
-  }
-  await recordLayerVote(ctx.env.DB, v.layer, v.ipHash, vote, 'web');
-  return j(200, tally(await layerFeedback(ctx.env.DB, v.layer, v.ipHash)));
+  const layer = await layerOf(ctx);
+  if (!layer) return j(404, { error: 'not found' });
+  const feedback = await castVote(ctx, layer, vote, 'web');
+  if (!feedback) return j(429, { error: 'too many votes from here; try again later' }, { 'retry-after': '3600' });
+  return j(200, tally(feedback));
 };

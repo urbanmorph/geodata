@@ -11,13 +11,14 @@ import { checkRateLimit } from '../../lib/ratelimit';
 import { json } from '../../lib/http';
 import { ipHashFor, ipHashStable, nanoid, submitterSalt } from '../../lib/submit-helpers';
 import {
-  feedbackAllowed, layerExists, layerFeedback, recordLayerVote, saveProblem, validateProblem, type Channel,
+  castVote, feedbackAllowed, feedbackFor, layerExists, saveProblem, validateProblem, type Channel,
 } from '../../lib/layer-feedback';
+import { CACHE_CONTROL } from '../../lib/edge-cache';
 
 type Ctx = EventContext<Env, 'id', Record<string, unknown>>;
 
 // The count is the same for everyone, but myVote is this person's: a browser may keep it, a shared cache never.
-const PRIVATE = { 'cache-control': 'private, no-cache' };
+const PRIVATE = { 'cache-control': CACHE_CONTROL.personal };
 const notFound = () => json(404, { error: 'no such layer' });
 const tooMany = (retryAfter = 3600) =>
   json(429, { error: 'too many from here; try again later' }, { 'retry-after': String(retryAfter) });
@@ -25,8 +26,7 @@ const tooMany = (retryAfter = 3600) =>
 export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
   const id = String(ctx.params.id);
   if (!(await layerExists(ctx, id))) return notFound();
-  const ipHash = await ipHashStable(ctx.request, submitterSalt(ctx.env));
-  return json(200, await layerFeedback(ctx.env.DB, id, ipHash), PRIVATE);
+  return json(200, await feedbackFor(ctx, id), PRIVATE);
 };
 
 export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
@@ -44,10 +44,8 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   if (kind === 'useful') {
     if (body.vote !== 1 && body.vote !== 0) return json(400, { error: 'vote must be 1 (useful) or 0 (take it back)' });
     if (!(await layerExists(ctx, id))) return notFound();
-    const stable = await ipHashStable(ctx.request, submitterSalt(ctx.env));
-    if (!(await feedbackAllowed(ctx.env.DB, channel === 'mcp' ? 'mcp' : 'vote', stable))) return tooMany();
-    await recordLayerVote(ctx.env.DB, id, stable, body.vote, channel);
-    return json(200, await layerFeedback(ctx.env.DB, id, stable), PRIVATE);
+    const feedback = await castVote(ctx, id, body.vote, channel);
+    return feedback ? json(200, feedback, PRIVATE) : tooMany();
   }
 
   // A problem report. The MCP passes on no email.

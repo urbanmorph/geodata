@@ -10,6 +10,7 @@
  */
 
 import { ipSalt, sha256Hex } from './crypto';
+import { logFailure } from './http';
 
 type RunnableD1 = Pick<D1Database, 'prepare'>;
 
@@ -98,7 +99,7 @@ export function takeToken(id: string, limit: number, now = Date.now()): Verdict 
   return { ok: true };
 }
 
-/** Allow or refuse one call now; D1 is bumped in waitUntil (failures ignored). */
+/** Allow or refuse one call now; D1 is bumped in waitUntil (a failure is logged, never blocks). */
 export function apiLimit(opts: {
   db: RunnableD1;
   key: string;
@@ -120,7 +121,7 @@ export function apiLimit(opts: {
   opts.waitUntil(
     checkApiRateLimit(db, key, limit)
       .then((r) => { if (!r.ok) remember(blockedUntil, key, Date.now() + r.retryAfter * 1000); })
-      .catch(() => {}), // a D1 failure should not block reads
+      .catch(logFailure('api rate-limit bump')), // a D1 failure should not block reads
   );
   return { ok: true };
 }

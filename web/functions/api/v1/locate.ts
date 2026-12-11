@@ -10,6 +10,7 @@ import { apiError, json } from '../../lib/http';
 import { parseIndiaPoint } from '../../lib/api-layer';
 import { successorOf } from '../../lib/retired-layers';
 import { notAMapError, tableLayer } from '../../lib/catalog-api';
+import { CACHE_CONTROL } from '../../lib/edge-cache';
 
 export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
   const url = new URL(ctx.request.url);
@@ -60,5 +61,5 @@ export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
     return first;
   });
 
-  return json(200, unknown.length ? { ...result, unknown_layers: unknown } : result, { 'cache-control': 'private, no-store' });
+  return json(200, unknown.length ? { ...result, unknown_layers: unknown } : result, { 'cache-control': CACHE_CONTROL.noStore });
 });

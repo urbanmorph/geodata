@@ -14,6 +14,8 @@
 import { R2_PUBLIC_BASE } from './r2-keys';
 import { fetchAsset, type AssetCtx } from './catalog-loader';
 import { ResolvedCache } from './isolate-cache';
+import { logFailure } from './http';
+import { CACHE_CONTROL } from './edge-cache';
 
 export type ReleaseRoute =
   | { kind: 'page'; dataset: string | null }
@@ -40,9 +42,7 @@ const staticFile = (name: string): ReleaseRoute => ({
   headers: {
     'content-type': STATIC_TYPES[name],
     'access-control-allow-origin': '*',
-    'cache-control': name === 'index.json'
-      ? 'public, max-age=300, stale-while-revalidate=86400'
-      : 'public, max-age=3600, stale-while-revalidate=86400',
+    'cache-control': name === 'index.json' ? CACHE_CONTROL.page : CACHE_CONTROL.catalog,
   },
 });
 const FILE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
@@ -88,7 +88,7 @@ export function loadReleaseIndex(ctx: AssetCtx): Promise<ReleaseIndex | null> {
     const r = await fetchAsset(ctx, '/releases/index.json');
     if (!r.ok) throw new Error(`release index: ${r.status}`);
     return r.json() as Promise<ReleaseIndex>;   // the SPA fallback (HTML) fails to parse
-  }, ctx.request).catch(() => null);
+  }, ctx.request).catch(logFailure('release index', null));
 }
 
 export function __resetReleaseIndexForTest(): void {

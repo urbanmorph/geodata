@@ -62,8 +62,9 @@ const assets = {
 const db = {
   prepare: (sql: string) => ({
     bind: (...args: unknown[]) => ({
-      // one count per call: the running-total row (the day row rides in the same batch)
-      run: async () => { if (/INTO api_usage \(/.test(sql)) counted.push(String(args[0])); return { meta: {} }; },
+      // one count per call: the running-total row (the day row rides in the same batch); the
+      // client's daily allowance (rate_limits) is never used up here
+      run: async () => { if (/INTO api_usage \(/.test(sql)) counted.push(String(args[0])); return { meta: { changes: 1 } }; },
     }),
   }),
   batch: async (stmts: { run(): Promise<unknown> }[]) => Promise.all(stmts.map((s) => s.run())),

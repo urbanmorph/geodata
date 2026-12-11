@@ -1,6 +1,6 @@
 import { VectorTile } from '@mapbox/vector-tile';
 import Pbf from 'pbf';
-import { tilePointToLngLat } from './tile-math';
+import { polygonsOfRings, tilePointToLngLat } from './tile-math';
 import { pointInPolygon } from './point-in-polygon';
 import { GIS_ARTEFACT_COLUMNS as JUNK_PROPS } from './junk-columns';
 
@@ -32,7 +32,7 @@ export function findFeaturesAtPoint(
       if (!rings.length) continue;
 
       // MultiPolygon: test each polygon separately
-      const polys = splitMultiPolygon(rings);
+      const polys = polygonsOfRings(rings);
       for (const poly of polys) {
         if (pointInPolygon([lng, lat], poly)) {
           hits.push({ layer_name: layerName, properties: cleanProperties(feat.properties), ...(feat.id !== undefined ? { id: feat.id } : {}) });
@@ -51,35 +51,6 @@ function toGeoRings(
   extent: number,
 ): [number, number][][] {
   return feat.loadGeometry().map((ring) => ring.map((p) => tilePointToLngLat(z, x, y, p.x, p.y, extent)));
-}
-
-/**
- * MVT packs MultiPolygons as a flat list of rings. After conversion to
- * geographic coordinates, outer rings have negative signed area (CCW in
- * screen space becomes CW in lng/lat). Split into separate polygons at
- * each outer ring boundary.
- */
-function splitMultiPolygon(rings: [number, number][][]): [number, number][][][] {
-  const polys: [number, number][][][] = [];
-  let current: [number, number][][] | null = null;
-  for (const ring of rings) {
-    if (signedArea(ring) < 0) {
-      if (current) polys.push(current);
-      current = [ring];
-    } else if (current) {
-      current.push(ring);
-    }
-  }
-  if (current) polys.push(current);
-  return polys;
-}
-
-function signedArea(ring: [number, number][]): number {
-  let sum = 0;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    sum += (ring[j][0] - ring[i][0]) * (ring[j][1] + ring[i][1]);
-  }
-  return sum;
 }
 
 // FIX #6: strip internal/computed fields from MVT properties (junk-columns.ts).

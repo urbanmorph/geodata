@@ -10,7 +10,7 @@ import type { Env } from './api/_middleware';
 import { SECURITY_HEADERS_NON_HTML } from './lib/security-headers';
 import { loadCatalog } from './lib/catalog-loader';
 import type { CatalogLayer } from './lib/catalog-api';
-import { cachedLive } from './lib/edge-cache';
+import { CACHE_CONTROL, cachedLive } from './lib/edge-cache';
 import { loadReleaseIndex, type ReleaseIndex } from './lib/releases';
 import { STATIC_PAGES, SITE_ORIGIN, releasePages, urlset } from '../../shared/sitemap.mjs';
 
@@ -56,7 +56,7 @@ async function render(ctx: Parameters<PagesFunction<Env>>[0]): Promise<Response>
   return new Response(xml, {
     headers: {
       'content-type': 'application/xml; charset=utf-8',
-      'cache-control': 'public, max-age=3600, stale-while-revalidate=86400',
+      'cache-control': CACHE_CONTROL.catalog,
       ...SECURITY_HEADERS_NON_HTML,
     },
   });

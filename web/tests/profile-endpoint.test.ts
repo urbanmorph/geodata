@@ -14,7 +14,8 @@ describe('the point lookups count their calls', () => {
   const run = async (handler: typeof ground, url: string, env: Record<string, unknown>, ua = 'bharatlas-mcp/1.8.0') => {
     const batches: unknown[][][] = [];
     const DB = {
-      prepare: () => ({ bind: (...args: unknown[]) => args }),
+      // the daily allowance (rate_limits, run) is never used up; the count is the batch
+      prepare: () => ({ bind: (...args: unknown[]) => Object.assign(args, { run: async () => ({ meta: { changes: 1 } }) }) }),
       batch: async (stmts: unknown[][]) => { batches.push(stmts); return []; },
     };
     const waits: Promise<unknown>[] = [];

@@ -108,3 +108,27 @@ describe('POST /api/search-terms: the site search box reports a settled search',
     expect((await post('{"q":"wards","n":1}', 'https://bharatlas.com', 0)).terms).toEqual([]);
   });
 });
+
+describe('list_layers counts a search once, on its first page (audit 2026-12-12)', () => {
+  // Paging through results (offset > 0) is the same search: counting every page skewed
+  // the searches and zero-result tallies.
+  const CATALOG = { categories: { boundaries: 'Boundaries' }, level_meta: {}, levels: {},
+    layers: [{ id: 'lgd_states', level: 'state', category: 'boundaries', source: 'LGD', rows: 36, provenance: 'curated', title: 'States' }] };
+  const assets = { fetch: async (u: string) => (new URL(u).pathname === '/catalog.json' ? new Response(JSON.stringify(CATALOG)) : new Response('', { status: 404 })) };
+  async function search(query: string) {
+    const { onRequestGet } = await import('../functions/api/v1/layers/index');
+    const { __resetCatalogForTest } = await import('../functions/lib/catalog-loader');
+    __resetCatalogForTest();
+    const { ctx, calls, waits } = fakeCtx(`https://bharatlas.com/api/v1/layers?${query}`);
+    await onRequestGet({ ...ctx, env: { ...ctx.env, ASSETS: assets }, params: {} } as never);
+    await Promise.all(waits);
+    return calls.filter((c) => /search_terms/.test(c.sql));
+  }
+  it('the first page counts', async () => {
+    expect(await search('q=states')).toHaveLength(1);
+    expect(await search('q=states&offset=0')).toHaveLength(1);
+  });
+  it('a later page does not', async () => {
+    expect(await search('q=states&offset=20')).toHaveLength(0);
+  });
+});

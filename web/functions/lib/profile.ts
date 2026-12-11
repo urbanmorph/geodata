@@ -14,6 +14,7 @@ import { nearby as nearbyEngine } from './nearby';
 import { nearbyByGeometry } from './nearby-geometry';
 import { nearbyFromTiles } from './nearby-tiles';
 import { R2_CONCURRENCY, turns } from './concurrency';
+import { logFailure } from './http';
 import { licenceUrl } from '../../../shared/licences.mjs';
 
 export type Props = Record<string, unknown>;
@@ -548,7 +549,9 @@ export async function profileAt(
       // it settles, so promises it leaves in the isolate's caches settle in the request that made them.
       if (e instanceof OutOfTime) {
         mine.release();
-        opts.waitUntil?.(work.catch(() => {}));
+        // Its own OutOfTime (the bucket refuses reads once released) is expected; anything else is logged.
+        const logged = logFailure(`profile: ${id} after its deadline`);
+        opts.waitUntil?.(work.catch((err) => { if (!(err instanceof OutOfTime)) logged(err); }));
       }
       throw e;
     } finally {

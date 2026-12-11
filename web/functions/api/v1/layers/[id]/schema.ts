@@ -7,9 +7,9 @@ import { getSchema, queryFailure } from '../../../../lib/parquet-query';
 import { bakedSchema } from '../../../../lib/baked-schema';
 import { apiError, json } from '../../../../lib/http';
 import { resolveLayer } from '../../../../lib/api-layer';
-import { answerKey, cached, EDGE_TTL } from '../../../../lib/edge-cache';
+import { answerKey, CACHE_CONTROL, cached, EDGE_TTL } from '../../../../lib/edge-cache';
 
-const CACHE = 'public, max-age=86400, stale-while-revalidate=86400';
+const CACHE = CACHE_CONTROL.schema;
 
 export const onRequestGet: PagesFunction<Env> = timedCall(async (ctx) => {
   const r = await resolveLayer(ctx, { tables: true });
