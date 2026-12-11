@@ -2,6 +2,7 @@
 // Toasts are announced by screen readers: one live region that stays in the page
 // and changes its text (a region added with its text already in it is often not read).
 import { describe, it, expect, vi } from 'vitest';
+import { appSource } from './app-source';
 import { toast } from '../src/toast';
 
 describe('toast', () => {
@@ -52,11 +53,9 @@ describe('how long a toast stays', () => {
   });
 });
 
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 describe('error toasts in collect', () => {
   it("every caught error is shown as an error, not a passing note", () => {
-    const app = readFileSync(resolve(__dirname, '../src/app.ts'), 'utf8');
+    const app = appSource();
     expect(app).not.toMatch(/toast\(\(e as Error\)\.message\)/);
     expect(app).not.toMatch(/toast\(loadErrorText\(e\)\)/);
     expect(app).not.toMatch(/onError: toast\b/);

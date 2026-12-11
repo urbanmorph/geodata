@@ -2,11 +2,12 @@
 // their look on desktop; on touch screens they grow, or (photo remove, the back
 // arrow, MapLibre's zoom) get an invisible 44 px hit area around the same icon.
 import { describe, it, expect } from 'vitest';
+import { appSource } from './app-source';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const css = readFileSync(resolve(__dirname, '../src/styles.css'), 'utf8');
-const app = readFileSync(resolve(__dirname, '../src/app.ts'), 'utf8');
+const app = appSource();
 const touch = css.match(/@media \(pointer: coarse\), \(max-width: 640px\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
 
 describe('touch targets', () => {

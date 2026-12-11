@@ -10,6 +10,9 @@ import type { Field } from './validate-record';
 /** The form's hidden fields. */
 export const hiddenFields = (fields: Field[]): Field[] => fields.filter((f) => f.deleted);
 
+/** The fields still on the form (what people fill in and see). */
+export const visibleFields = (fields: Field[]): Field[] => fields.filter((f) => !f.deleted);
+
 /** The keys of the form's hidden fields. */
 export const hiddenKeys = (fields: Field[]): Set<string> => new Set(hiddenFields(fields).map((f) => f.key));
 

@@ -4,8 +4,7 @@
 // exists (focus falls to <body>). Each new sheet focuses its title; Back
 // returns focus to where the person came from.
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { appSource } from './app-source';
 import { focusSheet, SHEET_TITLE } from '../src/sheet-focus';
 
 describe('focusSheet', () => {
@@ -29,7 +28,7 @@ describe('focusSheet', () => {
   });
 });
 
-const app = readFileSync(resolve(__dirname, '../src/app.ts'), 'utf8');
+const app = appSource();
 const body = (name: string): string => {
   const start = app.indexOf(`function ${name}(`);
   return app.slice(start, app.indexOf('\n}\n', start));
