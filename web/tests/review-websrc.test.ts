@@ -187,7 +187,7 @@ describe('one India bbox', () => {
 
 describe('filter SQL', () => {
   it('whereClause is the bare condition', () => {
-    expect(whereClause([{ col: 'a', kind: 'bool' as const, v: true }])).toBe('"a" = TRUE');
+    expect(whereClause([{ col: 'a', kind: 'bool' as const, v: true }])).toBe(`lower(CAST("a" AS VARCHAR)) = 'true'`);
     expect(whereClause([])).toBe('');
   });
   it('no caller strips WHERE back off', () => {

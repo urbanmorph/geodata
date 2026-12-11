@@ -4,8 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { licenceUrl, isNonCommercial, LICENCE_URLS, layerIsNonCommercial, licenceBadgeHtml, NC_NOTICE } from '../../shared/licences.mjs';
-import { OPEN_LICENCES } from '../functions/lib/licenses';
+import { licenceUrl, isNonCommercial, LICENCE_URLS, layerIsNonCommercial, licenceBadgeHtml, NC_NOTICE, OPEN_LICENCES } from '../../shared/licences.mjs';
 
 describe('licenceUrl', () => {
   it('maps exact ids', () => {

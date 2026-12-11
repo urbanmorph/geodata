@@ -31,7 +31,9 @@ import { byteArrayColumnRows } from './parquet-column-stream';
 import { wkbToText } from './wkb-geojson';
 import { kmlHead, kmlPlacemarkHead, KML_TAIL } from '../../../shared/kml.mjs';
 import { csvCell as sharedCsvCell } from '../../../shared/csv.mjs';
-import { FILTER_EXPORT_MAX_BYTES, FILTER_EXPORT_MAX_ROWS, FILTER_EXPORT_MAX_SHAPE_BYTES } from '../../../shared/large-load.mjs';
+import {
+  exportCapMessage, FILTER_EXPORT_MAX_BYTES, FILTER_EXPORT_MAX_ROWS, FILTER_EXPORT_MAX_SHAPE_BYTES,
+} from '../../../shared/large-load.mjs';
 
 export { READ_WINDOW_ROWS, readWindows } from './parquet-query';
 
@@ -219,9 +221,6 @@ export async function planExport(file: AsyncBuffer, sel: Selection): Promise<Exp
   return { total, estimatedBytes, shapeBytes };
 }
 
-const MB = (n: number) => `${Math.round(n / (1024 * 1024)).toLocaleString('en-IN')} MB`;
-const FORMAT_LABEL: Record<ExportFormat, string> = { geojson: 'GeoJSON', kml: 'KML', csv: 'CSV' };
-
 /**
  * Count the rows matching `where` and `filters` and estimate the output;
  * refuse above `maxRows` or `maxBytes` (QueryInputError, no row read);
@@ -245,27 +244,13 @@ export async function exportRows(
   const maxBytes = opts.maxBytes ?? EXPORT_MAX_BYTES;
   const { metadata, perGroup, total, geomCol, propCols, hasBbox, bboxCols, estimatedBytes, shapeBytes } = await scan(file, opts, maxRows);
   const instead = `Narrow the filter${opts.tooManyHint ? `, or ${opts.tooManyHint}` : ''}.`;
-  if (total > maxRows) {
-    throw new QueryInputError(
-      `${total.toLocaleString('en-IN')} rows match: more than this export's ${maxRows.toLocaleString('en-IN')}. ${instead}`,
-    );
-  }
-  const est = estimatedBytes[opts.format];
-  if (est > maxBytes) {
-    throw new QueryInputError(
-      `${total.toLocaleString('en-IN')} rows match, an estimated ${MB(est)} as ${FORMAT_LABEL[opts.format]}: `
-      + `more than this export's ${MB(maxBytes)}. ${instead}`,
-    );
-  }
-
   const format = opts.format;
   const shapeCol = format === 'csv' ? undefined : geomCol;
-  if (shapeCol && shapeBytes > (opts.maxShapeBytes ?? EXPORT_MAX_SHAPE_BYTES)) {
-    throw new QueryInputError(
-      `${total.toLocaleString('en-IN')} rows match, spread over too much of this layer to export their shapes in one go. `
-      + `${instead} Or export CSV (each row with its centre point).`,
-    );
-  }
+  const refusal = exportCapMessage({
+    n: total, bytes: estimatedBytes[format], fmt: format, shapeBytes: shapeCol ? shapeBytes : 0, instead,
+    maxRows, maxBytes, maxShapeBytes: opts.maxShapeBytes ?? EXPORT_MAX_SHAPE_BYTES,
+  });
+  if (refusal) throw new QueryInputError(refusal);
   const readCols = readColumnsFor(format, propCols, bboxCols);
 
   async function* rowsOf(): AsyncGenerator<Record<string, unknown>> {

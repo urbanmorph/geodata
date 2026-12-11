@@ -173,23 +173,9 @@ YASHVEER_HOSTED = {'LGD', 'SOI', 'Bhuvan', 'PMGSY', 'GatiShakti', 'Bharatmaps', 
 UPSTREAM_BASE = 'https://github.com/yashveeeeeeer/india-geodata/releases/download'
 UPSTREAM_GEOBOUNDARIES = 'https://github.com/wmgeolab/geoBoundaries/raw/9469f09'  # pinned commit
 
-# Categories drive the home-page filter chips and the /submit dropdown.
-# Order here is the order the chips render in. Keep in sync with
-# web/submit.template.html and the /about page copy.
-CATEGORIES = {
-    'boundaries': 'Boundaries',
-    'city-wards': 'City wards',
-    'people': 'People & places',
-    'environment': 'Environment',
-    'water': 'Water',
-    'agriculture': 'Agriculture & land use',
-    'transport': 'Transport & mobility',
-    'infrastructure': 'Infrastructure & utilities',
-    'culture': 'Culture & heritage',
-    'health-edu': 'Health & education',
-    'economy': 'Economy & finance',
-    'other': 'Other',
-}
+# The themes (categories), in display order: shared/themes.json, the one list
+# /layers, the Contribute form, /api/submit and collect read.
+CATEGORIES = json.loads((ROOT / 'shared' / 'themes.json').read_text())
 
 # (id, level, source, parquet, pmtiles, rows, licence, notes)
 LAYERS = [

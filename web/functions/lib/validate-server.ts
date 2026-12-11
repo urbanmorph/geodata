@@ -3,7 +3,8 @@
 // without a live D1 / Turnstile.
 
 import { detectCRS, validate as validateFC, type FC } from '../../src/validate';
-import { isOpenLicence } from './licenses';
+import { isOpenLicence } from '../../../shared/licences.mjs';
+import { isTheme, THEME_IDS } from '../../../shared/themes.mjs';
 
 export type SubmissionInput = {
   turnstileToken: string;
@@ -142,6 +143,14 @@ export async function validateSubmission(
     return reject(report, 'name', 'name invalid');
   }
   report.name = { ok: true };
+
+  // A theme /layers knows (shared/themes.json). The input is never echoed: the
+  // reason picks the status code by its words (submit.ts codeForReason).
+  if (!isTheme(input.category)) {
+    report.category = { ok: false };
+    return reject(report, 'category', `unknown theme; use one of: ${THEME_IDS.join(', ')}`);
+  }
+  report.category = { ok: true };
 
   if (!isOpenLicence(input.license)) {
     report.license = { ok: false };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { OPEN_LICENCES, isOpenLicence } from '../functions/lib/licenses';
+import { OPEN_LICENCES, isOpenLicence } from '../../shared/licences.mjs';
 
 describe('OPEN_LICENCES', () => {
   it('includes the seven expected open licences', () => {

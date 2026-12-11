@@ -14,3 +14,9 @@ export declare const FILTER_EXPORT_MAX_BYTES: number;
 export declare function usesServerFilter(layer: { parquet?: { url?: string; bytes?: number | null } | null } | null | undefined): boolean;
 export declare const FILTER_EXPORT_MAX_SHAPE_BYTES: number;
 export declare const SERVER_SHAPE_EXPORT: boolean;
+export type ExportFormat = 'geojson' | 'kml' | 'csv';
+export declare const EXPORT_FORMAT_LABEL: Readonly<Record<ExportFormat, string>>;
+export declare function exportCapMessage(o: {
+  n: number; bytes: number; fmt: ExportFormat; shapeBytes?: number; instead: string;
+  maxRows?: number; maxBytes?: number; maxShapeBytes?: number;
+}): string | null;
