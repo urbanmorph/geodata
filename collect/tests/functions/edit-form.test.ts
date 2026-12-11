@@ -115,4 +115,16 @@ describe('edit form after create', () => {
     expect(logs[0]).toMatchObject({ outcome: 'rejected', gate: 'points' });
     expect(String(logs[0].detail)).toContain('Surface: "Bad" is not an allowed option (2)');
   });
+
+  it('an unexpected error is answered with a reference and logged, like import and publish', async () => {
+    const m = await mapWith(POINTS);
+    env.DB.raw.prepare('UPDATE records SET properties = ? WHERE collection_id = ?').run('{not json', m.id);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const r = await edit(m, FORM);
+    expect(r.status).toBe(500);
+    expect(r.body.attempt_id).toMatch(/^att_/);
+    const log = (await env.DB.prepare(`SELECT * FROM collect_attempts WHERE event = 'edit_form'`).first()) as Record<string, unknown>;
+    expect(log).toMatchObject({ outcome: 'rejected', gate: 'internal', attempt_id: r.body.attempt_id });
+    expect(String(log.detail)).toMatch(/JSON/);
+  });
 });

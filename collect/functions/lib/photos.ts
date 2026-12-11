@@ -16,6 +16,9 @@ import { schemaOf } from './db';
 import { isInIndia } from '../../src/geo/bounds';
 import { readExif, writeExif } from '../../src/photos/exif';
 import { PHOTO_ID, CLIENT_ID, type Field } from '../../src/schema/validate-record';
+import { hiddenKeys } from '../../src/schema/hidden';
+import { photoFields } from '../../src/schema/modes';
+import { background } from './handler-kit';
 
 export const MAX_PHOTO_BYTES = 2_000_000; // the phone sends ~300 KB; this is a safety cap
 // A phone can be offline for days after uploading a point's photos (the point
@@ -100,8 +103,7 @@ export async function uploadPhoto(env: Env, req: Request, collectionId: string, 
     if (raced) return json(200, { id: raced.id, url: photoUrl(new URL(req.url).origin, raced.id) });
     throw e;
   }
-  const task = purgeOrphans(env, collectionId).catch(() => {});
-  if (defer) defer(task); else await task;
+  await background(defer, 'purgeOrphans', purgeOrphans(env, collectionId));
   return json(200, { id, url: photoUrl(new URL(req.url).origin, id) });
 }
 
@@ -131,7 +133,7 @@ export async function getPhoto(env: Env, req: Request, id: string): Promise<Resp
   ).bind(id).first()) as { r2_key: string; collection_id: string; record_id: string | null; status: string | null; edit_token_hash: string | null; schema_doc: string } | null;
   if (!p) return bad(404, 'not found');
 
-  const hidden = new Set(schemaOf(p).fields.filter((f) => f.deleted).map((f) => f.key));
+  const hidden = hiddenKeys(schemaOf(p).fields);
   const isPublic = p.status === 'published' && !(hidden.size && (await photoInHiddenField(env, p.record_id!, id, hidden)));
   if (!isPublic) {
     const token = bearer(req);
@@ -202,7 +204,7 @@ export const PHOTO_MISSING = 'a photo was not uploaded to this map; take it agai
 
 /** The point's photos as links, for lists, downloads and published data. */
 export function photoLinks(fields: Field[], props: Record<string, unknown>, origin: string): Array<{ field: string; id: string; url: string }> {
-  return fields.filter((f) => f.type === 'photo' && !f.deleted)
+  return photoFields(fields)
     .flatMap((f) => (Array.isArray(props[f.key]) ? (props[f.key] as string[]) : []).map((id) => ({ field: f.key, id, url: photoUrl(origin, id) })));
 }
 

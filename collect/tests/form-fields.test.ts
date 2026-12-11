@@ -3,8 +3,7 @@
 // on its control (unique ids), a named group for chips and photos, and chips
 // that say whether they are picked.
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { appSource } from './app-source';
 import { fieldsHtml, setPressed, wireChips, fillAnswers, readAnswers } from '../src/form-fields';
 import type { Field } from '../src/schema/validate-record';
 
@@ -69,7 +68,7 @@ describe('setPressed', () => {
 });
 
 describe('the other collect forms', () => {
-  const app = readFileSync(resolve(__dirname, '../src/app.ts'), 'utf8');
+  const app = appSource();
   it('no <label> without for sits in front of a control (settings form)', () => {
     expect(app).not.toMatch(/<label>[^<]*(<span[^>]*>[^<]*<\/span>)?\s*<\/label>\s*<(input|select|textarea)\b/);
   });

@@ -2,8 +2,7 @@
 // settings) and checked again on the server. One reading for all three, so a
 // typo like "2026a" is refused with a message instead of clearing the year.
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { appSource } from './app-source';
 import { readDataYear } from '../src/schema/data-year';
 
 describe('readDataYear', () => {
@@ -27,7 +26,7 @@ describe('readDataYear', () => {
 
 describe('Edit settings', () => {
   it('checks the year with readDataYear instead of Number()', () => {
-    const app = readFileSync(resolve(__dirname, '../src/app.ts'), 'utf8');
+    const app = appSource();
     expect(app).not.toMatch(/data_year: yr === '' \? null : Number\(yr\)/);
     expect(app).toMatch(/readDataYear\(/);
   });

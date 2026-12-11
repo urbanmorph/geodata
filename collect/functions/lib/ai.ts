@@ -13,6 +13,7 @@ import * as db from './db';
 import { photoIdsIn, firstPhotoBytes } from './photos';
 import { modeOf, usesAi, aiFillable } from '../../src/schema/modes';
 import { validateRecordProperties, type Field } from '../../src/schema/validate-record';
+import { keepHidden } from '../../src/schema/hidden';
 
 export const AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const DEFAULT_DAILY_PHOTOS = 600; // ~5 neurons a photo (measured Oct 2026): well inside the free 10,000 a day
@@ -252,9 +253,8 @@ export async function reviewAi(env: Env, req: Request, recordId: string): Promis
   const approve = body.approve === true;
   const valid = validateRecordProperties(schema.fields, merged, { photosOnly: !approve && modeOf(schema) === 'photos_ai' });
   if (!valid.ok) return bad(400, approve ? `${valid.error} before approving` : valid.error);
-  const hiddenKept = Object.fromEntries(schema.fields.filter((f) => f.deleted && props[f.key] !== undefined).map((f) => [f.key, props[f.key]]));
 
-  await db.updateRecord(env.DB, recordId, { properties: JSON.stringify({ ...hiddenKept, ...valid.properties }), ...(approve ? { status: 'published' } : {}) });
+  await db.updateRecord(env.DB, recordId, { properties: JSON.stringify(keepHidden(props, valid.properties, schema.fields)), ...(approve ? { status: 'published' } : {}) });
   await saveNotes(env, recordId, {
     ...notes, review: 'accepted', reviewed_at,
     description: body.description !== undefined ? cleanText(body.description) : notes.description,
