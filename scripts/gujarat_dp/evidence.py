@@ -132,7 +132,7 @@ def population_seats(rows: list[dict], printed: dict, pop: dict, level: str) -> 
 
 def raise_by_population(rows: list[dict], seats: list[dict]) -> int:
     """Probable whole-village rows of seats whose printed total closes become confirmed (a hamlet logged on its
-    village, shared_ok, stays as it is). Returns how many were raised."""
+    village, shared_ok, or a row the owner ruled probable, stays as it is). Returns how many were raised."""
     by_id = {r['id']: r for r in rows}
     n = 0
     for s in seats:
@@ -143,7 +143,7 @@ def raise_by_population(rows: list[dict], seats: list[dict]) -> int:
             r = by_id[i]
             # a row the population itself chose (fill_by_population) is not raised by the same figure
             if (r['status'] == 'probable' and not r['part'] and not r.get('shared_ok')
-                    and r['resolved_by'] != 'population'):
+                    and r['resolved_by'] != 'population' and not r.get('owner_probable')):
                 r['status'] = 'confirmed'
                 r['evidence'] = '; '.join(x for x in (r['evidence'], f"population: {s['level'].upper()} seat "
                                                       f"{s['seat']} printed total equals the Census 2011 sum of its "
@@ -355,6 +355,10 @@ def polygon_sanity(rows: list[dict], polys: dict, poly_district: dict, district:
         c = draw_code(r)               # the polygon drawn for the row
         if not r['final_code'] or c not in polys:
             continue
+        # a hamlet, a part, or a village printed in two orders: the third look keeps it undrawn here and its
+        # polygon is drawn in another seat, so nothing about the polygon is wrong
+        if r.get('no_polygon') and r.get('shared_ok'):
+            continue
         problems = []
         # far from its TP seat's other villages and from its DP seat's (a TP seat of two villages, one of them
         # wrong, must not blame the right one)
@@ -365,12 +369,11 @@ def polygon_sanity(rows: list[dict], polys: dict, poly_district: dict, district:
         if d and not same_district(d, district) and not nb.of(c) & own:
             problems.append(f'polygon filed under {d} district, touching no village of {district}')
         if not problems:
-            # the third look judged this polygon wrong (two polygons swapped); a hamlet or part of a village
-            # printed in another seat (shared_ok) is kept undrawn there for a different reason
+            # the third look judged this polygon wrong (two polygons swapped, or geometry=none)
             if r.get('geometry_from') and not r.get('no_polygon'):
                 errors.append(error(r, f"polygon swapped in the source with {c}'s: drawn with {c}'s polygon",
                                     'corrected', r.get('log_note', '')))
-            elif r.get('no_polygon') and not r.get('shared_ok'):
+            elif r.get('no_polygon'):
                 errors.append(error(r, 'polygon judged wrong by the third look (review log geometry=none; see the '
                                        'row evidence)', evidence=r.get('log_note', '')))
             continue

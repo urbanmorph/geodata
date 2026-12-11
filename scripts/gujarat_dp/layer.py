@@ -172,12 +172,13 @@ def notes(s: dict) -> str:
     method, coverage, older and preliminary orders, overlaps, what is not drawn, corrections, towns, authority, credit."""
     years = ' or '.join(str(y) for y in sorted(set(s['older'].values()), reverse=True))
     older = f" {len(s['older'])} of them polled in 2026 on older orders ({years});" if s['older'] else ''
-    prelim = (f" {_plural(len(s['preliminary']), 'district is', 'districts are')} drawn from the only order "
-              "published, a preliminary one.") if s['preliminary'] else ''
+    k = len(s['preliminary'])
+    prelim = (f" {_plural(k, 'district is', 'districts are')} drawn from "
+              f"{'the only order published, a preliminary one' if k == 1 else 'preliminary orders, the only ones published'}"
+              ".") if k else ''
     left = f" {len(s['checking'])} districts are left out while their seats are still being checked." \
         if s['checking'] else ''
-    n = s['split_villages']
-    shared = 'this village' if n == 1 else f'these {n} villages'
+    n, m = s['split_villages'], s['not_drawn']
     coverage = (older + left).rstrip(';')
     if older and not left:
         coverage = coverage.rstrip(';') + '.'
@@ -185,14 +186,15 @@ def notes(s: dict) -> str:
         f"District Panchayat seats ({s['seats']}) in {len(s['included'])} Gujarat districts, drawn from the State "
         "Election Commission's delimitation orders as the union of the LGD village boundaries each order lists."
         + coverage + prelim + ' '
-        f"Villages split between seats by ward are drawn whole in each seat, so the seats sharing {shared} "
-        f"overlap ({SPLIT_FLAG} marks them). "
-        f"{_plural(s['not_drawn'], 'place', 'places')} the orders list, mostly forest settlements and hamlets with "
-        f"no boundary of their own, {'is' if s['not_drawn'] == 1 else 'are'} named but not drawn ({LISTED_COLUMN}). "
-        f"{_plural(s['corrected'], 'boundary', 'boundaries')} the source had swapped between villages "
+        f"{_plural(n, 'village', 'villages')} split between seats by ward {'is' if n == 1 else 'are'} drawn whole "
+        f"in each, so those seats overlap ({SPLIT_FLAG}). "
+        f"{_plural(m, 'place', 'places')} the orders list, mostly hamlets and forest settlements, "
+        f"{'has' if m == 1 else 'have'} no published boundary and {'is' if m == 1 else 'are'} named but not drawn "
+        f"({LISTED_COLUMN}); some are populated, so a seat can look smaller than its printed population. "
+        f"{_plural(s['corrected'], 'boundary', 'boundaries')} the source had swapped "
         f"{'was' if s['corrected'] == 1 else 'were'} corrected. "
-        "Towns are not part of District Panchayats and show as gaps, and this is not an official map: the order's "
-        "own map is the authority. "
+        "Towns are not in District Panchayats and show as gaps; this is not an official map, the order's own map "
+        "is the authority. "
         f"Licence {LICENCE}: credit the State Election Commission, Gujarat; village boundaries from LGD/NIC via "
         "ramSeraph.")
 
