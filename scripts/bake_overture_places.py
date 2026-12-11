@@ -4,7 +4,8 @@ Replaces the Dec 2023 ramSeraph mirror with a bake straight from Overture's
 public S3 release, clipped to India (points inside an LGD district polygon). The data is presented as
 Overture publishes it (every column, nested types kept in Parquet/GeoJSON);
 the only transforms are generic: clip, flat bbox + Hilbert sort for
-/api/v1/nearby, popup-only fields in the tiles, and a flattened field subset
+/api/v1/nearby, the parquet laid out for point reads (rebake_point_reads.PLAN),
+popup-only fields in the tiles, and a flattened field subset
 for the shapefile (DBF cannot hold nested values; columns.txt maps names).
 
 R2 keys are versioned by release because R2 objects are served
@@ -216,7 +217,7 @@ def description_for(release: str) -> str:
 
 
 def patched_manifest_entry(entry: dict, release: str, sizes: dict[str, int], rows: int) -> dict:
-    """external-ingested.json entry; build_catalog rebuilds URLs from r2_prefix + file names."""
+    """external-ingested.json entry: r2_prefix + file names of the published keys."""
     keys = r2_keys(release)
     new = copy.deepcopy(entry)
     new.update({
@@ -322,6 +323,7 @@ def bake(release: str, src: Path, out: Path) -> dict:
     """Each stage writes atomically and skips an output that already exists:
     delete one file and re-run to rebuild just that format."""
     from pipeline import rebake_flatten_bbox
+    from rebake_point_reads import laid_out
 
     (out / 'tmp').mkdir(parents=True, exist_ok=True)
     con = make_con(out / 'tmp', ordered=False)   # ~4.8M rows with nested columns: stream and spill
@@ -335,13 +337,15 @@ def bake(release: str, src: Path, out: Path) -> dict:
             con.execute(f"COPY ({place_states_sql(files, str(districts))}) TO '{part}' (FORMAT PARQUET)")
 
     if not path['parquet'].exists():
-        clipped = out / 'clipped.parquet'
+        clipped, flat = out / 'clipped.parquet', out / 'flat.parquet'
         try:
             con.execute(f"COPY ({clip_sql(files, str(place_states))}) TO '{clipped}' (FORMAT PARQUET, COMPRESSION ZSTD)")
-            with atomic_output(path['parquet']) as part:
-                rebake_flatten_bbox(clipped, part, con=con)
+            rebake_flatten_bbox(clipped, flat, con=con)
+            # The layout /nearby needs (rebake_point_reads.PLAN): DuckDB's row groups ran a cold answer out of memory.
+            laid_out(LAYER_ID, flat).replace(path['parquet'])
         finally:
-            clipped.unlink(missing_ok=True)
+            for f in (clipped, flat):
+                f.unlink(missing_ok=True)
     parquet = path['parquet']
     check_no_personal_columns([c[0] for c in con.execute(f"DESCRIBE SELECT * FROM read_parquet('{parquet}')").fetchall()])
     rows = con.execute(f"SELECT count(*) FROM read_parquet('{parquet}')").fetchone()[0]

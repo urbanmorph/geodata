@@ -99,7 +99,7 @@ def test_r2_upload_compares_checksums_not_sizes(tmp_path):
     ir.r2_upload(s3, f, 'k')
     assert s3.uploads == 1  # unchanged: skipped
     f.write_text('[25.6,85.1]')  # same size, different content
-    ir.r2_upload(s3, f, 'k')
+    ir.r2_upload(s3, f, 'k', new_only=False)
     assert s3.uploads == 2
 
 
@@ -358,3 +358,76 @@ def test_a_run_stops_cleanly_at_its_own_time_limit(monkeypatch):
     assert done == []
     assert ir.main(['x', '--no-upload', '--max-minutes', '60', ir.DATASETS[0].id]) == 0
     assert done == [ir.DATASETS[0].id]
+
+
+def _live_repo(tmp_path: Path, catalog: dict) -> Path:
+    import json
+    (tmp_path / 'scripts').mkdir(parents=True)
+    (tmp_path / 'catalog.json').write_text(json.dumps(catalog))
+    (tmp_path / 'scripts' / 'external-ingested.json').write_text('[]')
+    return tmp_path
+
+
+def test_upload_publishes_every_file_under_a_content_versioned_key(tmp_path, monkeypatch):
+    # R2 objects are served immutable: a re-ingest must never put new bytes under a published key
+    # (audit 2026-12-12 B2). Each file goes to <stem>.<md5:8>.<ext> with new_only; the catalog and
+    # manifest name exactly those keys.
+    import json
+    from tile_keys import versioned_key
+    work, repo = tmp_path / 'work', _live_repo(tmp_path / 'repo', {'layers': []})
+    monkeypatch.setattr(ir, 'WORK', work)
+    monkeypatch.setattr(ir, 'ROOT', repo)
+    monkeypatch.setattr(pipeline, 'LICENCE_GATE', lambda lid: None)
+    src = _ward_parquet(tmp_path)
+    monkeypatch.setattr(ir, 'http_download', lambda url, dest: dest.write_bytes(src.read_bytes()))
+    monkeypatch.setattr(ir, 'r2_client', lambda: 'S3')
+    sent = []
+    monkeypatch.setattr(ir, 'r2_upload', lambda s3, local, key, **kw: sent.append((local, key, kw)))
+    ir.ingest(_ds({'pmtiles_url': '', 'bake_all_formats': True}))
+    assert all(kw == {'new_only': True} for _, _, kw in sent)
+    keys = {key for _, key, _ in sent}
+    plain = {local: local.name if 'bake_' in str(local) else 'Test.parquet' for local, _, _ in sent}
+    assert keys == {f'environment/test-layer/{versioned_key(plain[local], pipeline.file_md5(local))}' for local in plain}
+    assert len(keys) == 4  # parquet, geojson, kml, shapefile
+    layer = json.loads((repo / 'catalog.json').read_text())['layers'][0]
+    assert {layer[f]['url'].removeprefix(f'{pipeline.R2_PUBLIC}/') for f in ('parquet', 'geojson', 'kml', 'shapefile')} == keys
+    row = json.loads((repo / 'scripts' / 'external-ingested.json').read_text())[0]
+    assert f"environment/test-layer/{row['parquet_file']}" == layer['parquet']['url'].removeprefix(f'{pipeline.R2_PUBLIC}/')
+
+
+def test_upload_keeps_the_tiles_it_did_not_publish(tmp_path, monkeypatch):
+    # Tiles bharatlas rebaked are not re-downloaded (wants_upstream_pmtiles); with new data the
+    # entry must keep naming them, never an upstream-named key this run did not upload.
+    import json
+    rebaked = {'url': f'{pipeline.R2_PUBLIC}/environment/test-layer/Test.0123abcd.pmtiles', 'bytes': 7}
+    prev = {'id': 'test_layer', 'parquet': {'url': f'{pipeline.R2_PUBLIC}/environment/test-layer/Test.ffffffff.parquet'},
+            'pmtiles': rebaked}
+    repo = _live_repo(tmp_path / 'repo', {'layers': [prev]})
+    monkeypatch.setattr(ir, 'WORK', tmp_path / 'work')
+    monkeypatch.setattr(ir, 'ROOT', repo)
+    monkeypatch.setattr(pipeline, 'LICENCE_GATE', lambda lid: None)
+    src = _ward_parquet(tmp_path)
+    monkeypatch.setattr(ir, 'http_download', lambda url, dest: dest.write_bytes(src.read_bytes()))
+    monkeypatch.setattr(ir, 'r2_client', lambda: 'S3')
+    monkeypatch.setattr(ir, 'r2_upload', lambda *a, **kw: None)
+    ir.ingest(_ds())
+    assert json.loads((repo / 'catalog.json').read_text())['layers'][0]['pmtiles'] == rebaked
+
+
+def test_a_point_read_layer_is_published_in_its_planned_layout(tmp_path, monkeypatch):
+    # slusi_soil_health is a ramSeraph layer that rebake_point_reads laid out for /ground (audit B1).
+    import rebake_point_reads as rpr
+    from test_rebake_point_reads import assert_point_read_layout
+    small = rpr.Layout(rows_per_group=1, page_bytes=64)
+    monkeypatch.setitem(rpr.PLAN, 'test_layer', small)
+    monkeypatch.setattr(ir, 'WORK', tmp_path / 'work')
+    monkeypatch.setattr(ir, 'ROOT', _live_repo(tmp_path / 'repo', {'layers': []}))
+    monkeypatch.setattr(pipeline, 'LICENCE_GATE', lambda lid: None)
+    src = _ward_parquet(tmp_path)
+    monkeypatch.setattr(ir, 'http_download', lambda url, dest: dest.write_bytes(src.read_bytes()))
+    monkeypatch.setattr(ir, 'r2_client', lambda: 'S3')
+    sent = []
+    monkeypatch.setattr(ir, 'r2_upload', lambda s3, local, key, **kw: sent.append((local, key)))
+    ir.ingest(_ds({'pmtiles_url': ''}))
+    (parquet, key), = [(p, k) for p, k in sent if k.endswith('.parquet')]
+    assert_point_read_layout(parquet, small)

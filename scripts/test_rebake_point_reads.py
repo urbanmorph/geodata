@@ -184,3 +184,56 @@ def test_a_layer_already_rebaked_is_skipped(tmp_path: Path, monkeypatch) -> None
     monkeypatch.setattr(rpr, 'download', lambda *a, **k: pytest.fail('must not download'))
     layer = {'id': 'x', 'parquet': {'url': f'{R2}/{key}', 'bytes': 1}}
     assert rpr.rebake(layer, rpr.Layout(rows_per_group=8, page_bytes=64), rpr.Deadline(1)) is None
+
+
+# ── the bakes publish the layout themselves (audit 2026-12-12 B1) ────────────
+
+def assert_point_read_layout(path: Path, layout: 'rpr.Layout') -> None:
+    """`path` is laid out as `layout`: rows per row group, page version, codec,
+    page index, dictionary pages and min/max statistics only where planned. The
+    check a bake's own output must pass (test_bake_overture_places, test_rebake_layer)."""
+    md = pq.ParquetFile(path).metadata
+    groups = [md.row_group(i).num_rows for i in range(md.num_row_groups)]
+    assert groups[:-1] == [layout.rows_per_group] * (len(groups) - 1) and 0 < groups[-1] <= layout.rows_per_group
+    codec = 'UNCOMPRESSED' if layout.compression == 'none' else layout.compression.upper()
+    for i in range(md.num_row_groups):
+        rg = md.row_group(i)
+        for j in range(md.num_columns):
+            col = rg.column(j)
+            name = col.path_in_schema.split('.')[0]
+            stats = layout.statistics is None or name in layout.statistics
+            assert col.compression == codec
+            assert col.has_offset_index and col.has_column_index == stats, name  # a column index needs statistics
+            assert col.is_stats_set == stats, name
+            planned_dict = layout.dictionary if isinstance(layout.dictionary, bool) else name in layout.dictionary
+            assert col.has_dictionary_page == planned_dict, name
+    kinds = rpr.page_kinds_in_first_chunk(path, 'xmin')
+    assert kinds == ({3} if layout.page_version == '2.0' else {0})
+
+
+def test_laid_out_writes_the_planned_layout_and_keeps_the_data(tmp_path: Path, monkeypatch) -> None:
+    layout = rpr.Layout(rows_per_group=8, page_bytes=64, dictionary=('pH',), statistics=rpr.BBOX,
+                        page_version='2.0')
+    monkeypatch.setitem(rpr.PLAN, 'x', layout)
+    src = _source(tmp_path / 'x.parquet')
+    out = rpr.laid_out('x', src)
+    assert out != src
+    assert_point_read_layout(out, layout)
+    assert rpr.fingerprint(out) == rpr.fingerprint(src)
+
+
+def test_laid_out_leaves_an_unplanned_layer_alone(tmp_path: Path) -> None:
+    src = _source(tmp_path / 'y.parquet')
+    assert rpr.laid_out('not_planned', src) == src
+    assert sorted(p.name for p in tmp_path.iterdir()) == ['y.parquet']
+
+
+def test_laid_out_redoes_the_layout_when_the_source_changes(tmp_path: Path, monkeypatch) -> None:
+    import os
+    monkeypatch.setitem(rpr.PLAN, 'x', rpr.Layout(rows_per_group=8, page_bytes=64))
+    src = _source(tmp_path / 'x.parquet')
+    first = rpr.laid_out('x', src)
+    assert rpr.laid_out('x', src) == first and rpr.describe(first)['row_groups'] == 7  # re-run: same file
+    _source(src, n=20)
+    os.utime(src, (first.stat().st_mtime + 10,) * 2)
+    assert rpr.describe(rpr.laid_out('x', src))['row_groups'] == 3  # refreshed source: laid out again
