@@ -2,22 +2,61 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-// The home page and /about say what the map does that Google My Maps (5 MB, 2,000 rows) can't:
-// every layer in full (owner, 2026-12-11). The counts come from the catalog at build time.
+// The home page and /about say plainly what the maps here do that Google My Maps (5 MB, 2,000
+// rows) can't (owner, 2026-12-11). The counts come from the catalog at build time.
 const page = (name: string) => resolve(__dirname, '..', name);
 const catalog = JSON.parse(readFileSync(resolve(__dirname, '../../catalog.json'), 'utf8'));
-const rows = (id: string) => (catalog.layers.find((l: { id: string }) => l.id === id) as { rows: number }).rows;
+type L = { id: string; rows: number; category: string; attribution?: { primary?: { name: string } } };
+const layers: L[] = catalog.layers;
+const rows = (id: string) => layers.find((l) => l.id === id)!.rows;
 const fmt = (n: number) => n.toLocaleString('en-IN');
+const built = existsSync(page('index.html')) && existsSync(page('about.html'));
+const html = (name: string) => readFileSync(page(name), 'utf8');
+const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-describe.runIf(existsSync(page('index.html')) && existsSync(page('about.html')))('every layer in full, on the home page and /about', () => {
+describe.runIf(built)('every layer in full: the My Maps limits, said plainly', () => {
   for (const name of ['index.html', 'about.html']) {
     it(name, () => {
-      const html = readFileSync(page(name), 'utf8');
-      expect(html).not.toContain('<!-- FULL_LAYERS -->');
-      expect(html).toContain('Every layer opens in full, however big');
-      expect(html).toContain(`<a href="/view/gs_wildlife">${fmt(rows('gs_wildlife'))} wildlife areas</a>`);
-      expect(html).toContain(`<a href="/view/nhp_hospitals">${fmt(rows('nhp_hospitals'))} hospitals</a>`);
-      expect(html).toContain('Take a filtered part to Google My Maps, QGIS or a spreadsheet.');
+      const h = html(name);
+      expect(h).not.toContain('<!-- FULL_LAYERS -->');
+      expect(h).toContain('Google My Maps officially opens files of up to 5 MB and 2,000 rows.');
+      expect(h).toContain('The maps here have no such limit');
+      expect(h).toContain(`<a data-full-ex href="/view/gs_wildlife">${fmt(rows('gs_wildlife'))} wildlife areas</a>`);
+      expect(h).toContain(`<a data-full-ex href="/view/nhp_hospitals">${fmt(rows('nhp_hospitals'))} hospitals</a>`);
     });
   }
+  it('the home page carries a pool to pick two examples from, each a layer too big for My Maps, no wards', () => {
+    const m = html('index.html').match(/<p class="hero__full" data-pool="([^"]*)"/);
+    const pool: { href: string; text: string }[] = JSON.parse(m![1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;/g, "'"));
+    expect(pool.length).toBeGreaterThanOrEqual(4);
+    for (const ex of pool) {
+      const l = layers.find((x) => `/view/${x.id}` === ex.href)!;
+      expect(l, ex.href).toBeTruthy();
+      expect(ex.text.startsWith(fmt(l.rows)), ex.text).toBe(true);
+      expect(l.category).not.toBe('city-wards');
+    }
+  });
+  it('/about says it under Download, where the file is chosen', () => {
+    const h = html('about.html');
+    const download = h.slice(h.indexOf('<span class="k">Download</span>'), h.indexOf('<span class="k">Compare</span>'));
+    expect(download).toContain('The maps here have no such limit');
+  });
+});
+
+describe.runIf(built)('/about: sources come from the layers, so they never drift', () => {
+  it('names every source a layer credits, once, in the FAQ; the old footer list is gone', () => {
+    const h = html('about.html');
+    // The visible FAQ, after the structured-data copy in <head> (where "&" is written \u0026).
+    const faq = h.slice(h.lastIndexOf('What data sources does bharatlas use?'), h.lastIndexOf('What licences apply?'));
+    expect(faq).toMatch(/<strong>Agriculture (&amp;|&) land use\.<\/strong>/); // grouped under each theme's own name
+    const missing = [...new Set(layers.map((l) => l.attribution!.primary!.name))].filter((n) => !faq.includes(escHtml(n)) && !faq.includes(n));
+    expect(missing, missing.join(' | ')).toEqual([]);
+    expect(h).not.toContain('<strong>Data sources:</strong>');
+    expect(h).not.toContain('The full list of sources is at the foot of this page');
+  });
+  it('answers why a KML won\'t open in Google My Maps', () => {
+    const h = html('about.html');
+    expect(h, h.slice(h.indexOf('KML files open'), h.indexOf('KML files open') + 10) || 'question missing').toMatch(/Why won(&#39;|'|&#x27;)t some KML files open in Google My Maps?/);
+    expect(h).toMatch(/up to 5 MB and 2,000 rows/);
+  });
 });

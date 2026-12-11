@@ -34,6 +34,24 @@ export function fitQuickSearch(nav: HTMLElement, random?: () => number): void {
   if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(nav);
 }
 
+/** "all 665 wildlife areas, all 10,843 hospitals and every ward open in full": swap the two example
+ *  links for two picked at random from data-pool (prerender: the layers too big for Google My Maps),
+ *  like the pills above. Leaves the built text alone when the pool can't give two. */
+export function rotateFullExamples(p: HTMLElement, random?: () => number): void {
+  let pool: { href: string; text: string }[];
+  try {
+    pool = JSON.parse(p.dataset.pool || '[]');
+  } catch {
+    return;
+  }
+  const slots = Array.from(p.querySelectorAll<HTMLAnchorElement>('a[data-full-ex]'));
+  if (!Array.isArray(pool) || pool.length < slots.length || !slots.length) return;
+  shuffle(pool, random).slice(0, slots.length).forEach((ex, i) => {
+    slots[i].href = ex.href;
+    slots[i].textContent = ex.text;
+  });
+}
+
 /**
  * "Open a file": the link (to /preview, for no-JS) opens the file picker
  * straight from the click, which a picker needs, and hands the file on.
