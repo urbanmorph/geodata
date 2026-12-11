@@ -3,7 +3,7 @@
 // Valid rows become records to POST; invalid rows go to the error file.
 
 import { validateRecordProperties, type Field } from '../schema/validate-record';
-import { checkIndiaBounds, geometryAllowed } from '../geo/bounds';
+import { checkGeometry, geometryAllowed } from '../geo/bounds';
 import { isDate, datePart } from '../schema/dates';
 import type { ParsedFeature } from './parse';
 import { csvCell } from '../../../shared/csv.mjs';
@@ -92,7 +92,7 @@ export function buildRecords(
       if (Number.isFinite(lng) && Number.isFinite(lat)) geometry = { type: 'Point', coordinates: [lng, lat] } as { type: string };
     }
     if (!geometry) { errors.push({ row: i, error: 'no geometry (needs a geometry or lng/lat columns)', source: f.props }); return; }
-    const b = checkIndiaBounds(geometry);
+    const b = checkGeometry(geometry);
     if (!b.ok) { errors.push({ row: i, error: b.error, source: f.props }); return; }
     if (!geometryAllowed(geometry, geometryTypes)) { errors.push({ row: i, error: `geometry ${geometry.type} not allowed here`, source: f.props }); return; }
 
