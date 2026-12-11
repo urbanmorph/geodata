@@ -4,11 +4,12 @@
 // one Kolkata surface answer listed 13 layers as unavailable. Reads now take turns, the
 // layers earlier in the table first, and a layer's clock stops while all it does is wait
 // for a turn; one deadline bounds the whole answer.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { BASE_DEPS, LAYER_BUDGET_MS, ANSWER_DEADLINE_MS, partialByChance, profileAt, type ProfileDeps, type ProfileSpec } from '../functions/lib/profile';
 import { turns } from '../functions/lib/concurrency';
 import type { CatalogData, CatalogLayer } from '../functions/lib/catalog-api';
 import type { LocateResponse } from '../functions/lib/locate';
+import { settle } from './helpers/fake-clock';
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -52,19 +53,23 @@ const readingDeps = (n = 1): ProfileDeps => ({
 });
 
 describe('a fair budget for a point profile', () => {
+  // fake timers (helpers/fake-clock): every read and budget below is exact, not raced against a loaded machine
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
   it('a congested call does not drop the layers at the back of the queue', async () => {
-    // 24 layers, two reads each, six connections, 30 ms a read: 240 ms in all, though no layer reads for more than 60
+    // 24 layers, two reads each, six connections, 30 ms a read: 240 ms or more in all (270 on the fake clock), though no layer reads for more than 60
     const { bucket } = slowBucket(30);
-    const p = await profileAt(spec, 22.55, 88.36, catalog, bucket, readingDeps(2), { budgetMs: 90, deadlineMs: 2000 });
+    const { value: p, ms } = await settle(profileAt(spec, 22.55, 88.36, catalog, bucket, readingDeps(2), { budgetMs: 90, deadlineMs: 2000 }));
+    expect(ms).toBeGreaterThan(90); // the whole answer outlasts any one layer's budget
     expect(p.unavailable).toEqual([]);
     expect(Object.keys(p.sections.place)).toHaveLength(24);
   });
 
   it('one deadline bounds the answer: a layer whose reads never got a turn is named, and the answer is not kept', async () => {
     const { bucket, reads } = slowBucket(30);
-    const t0 = Date.now();
-    const p = await profileAt(spec, 22.55, 88.36, catalog, bucket, readingDeps(), { budgetMs: 50, deadlineMs: 70 });
-    expect(Date.now() - t0).toBeLessThan(150);
+    const { value: p, ms } = await settle(profileAt(spec, 22.55, 88.36, catalog, bucket, readingDeps(), { budgetMs: 50, deadlineMs: 70 }));
+    expect(ms).toBe(70); // answered at the deadline, not when the cut reads end
     // turns at 0, 30 and 60 ms: the third is cut at 70, the fourth never reads
     expect(reads).toHaveLength(18);
     expect(p.unavailable).toHaveLength(12);
@@ -77,7 +82,7 @@ describe('a fair budget for a point profile', () => {
     const stuck = new Set(['l0', 'l1', 'l2', 'l3', 'l4', 'l5']);
     const { bucket } = slowBucket(5, stuck);
     const held: Promise<unknown>[] = [];
-    const p = await profileAt(spec, 22.55, 88.36, catalog, bucket, readingDeps(), { budgetMs: 40, deadlineMs: 1000, waitUntil: (w) => held.push(w) });
+    const { value: p } = await settle(profileAt(spec, 22.55, 88.36, catalog, bucket, readingDeps(), { budgetMs: 40, deadlineMs: 1000, waitUntil: (w) => held.push(w) }));
     expect(p.unavailable.map((u) => u.layer_id).sort()).toEqual([...stuck].sort());
     for (const u of p.unavailable) expect(u.reason).toBe('took longer than 40 ms');
     expect(Object.keys(p.sections.place)).toHaveLength(18);
@@ -86,7 +91,8 @@ describe('a fair budget for a point profile', () => {
 
   it('a layer that waits for no read runs on its clock from the start', async () => {
     const deps: ProfileDeps = { ...readingDeps(), locate: () => new Promise(() => {}) };
-    const p = await profileAt(spec, 22.55, 88.36, catalog, slowBucket(1).bucket, deps, { budgetMs: 20, deadlineMs: 1000 });
+    const { value: p, ms } = await settle(profileAt(spec, 22.55, 88.36, catalog, slowBucket(1).bucket, deps, { budgetMs: 20, deadlineMs: 1000 }));
+    expect(ms).toBe(20);
     expect(p.unavailable).toHaveLength(24);
     for (const u of p.unavailable) expect(u.reason).toBe('took longer than 20 ms');
   });

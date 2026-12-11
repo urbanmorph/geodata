@@ -46,10 +46,10 @@ describe('basemaps — registry', () => {
     }
   });
 
-  it('satellite, when offered, uses Esri World Imagery through the keyed service, never the keyless one', () => {
-    const sat = BASEMAPS.find((b) => b.id === 'satellite');
-    if (!sat) return; // no ArcGIS key in this build: the option is simply not offered
-    const tiles = Object.values(sat.sources).flatMap((src) => (src as { tiles?: string[] }).tiles || []);
+  // no ArcGIS key in this build: the option is simply not offered, and the test shows as skipped
+  const sat = BASEMAPS.find((b) => b.id === 'satellite');
+  it.runIf(!!sat)('satellite, when offered, uses Esri World Imagery through the keyed service, never the keyless one', () => {
+    const tiles = Object.values(sat!.sources).flatMap((src) => (src as { tiles?: string[] }).tiles || []);
     expect(tiles.length).toBeGreaterThan(0);
     for (const t of tiles) {
       expect(t.startsWith('https://ibasemaps-api.arcgis.com/')).toBe(true);

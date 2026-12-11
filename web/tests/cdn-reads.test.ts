@@ -4,13 +4,14 @@
 // cache made the CDN fetch all of it first (12 s). So each read asks the CDN first and,
 // with no answer within a short head start, R2 as well: the first good answer wins, and
 // anything the CDN cannot vouch for (status, range, length, etag) is read from R2.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { cdnReads, cdnReadsOn, sameEtag, withCdn, cdnOf, CDN_CACHE_MAX_BYTES, CDN_HEAD_START_MS } from '../functions/lib/cdn-reads';
 import { asyncBufferFromR2, clearHeadCache, clearMetadataCache, StaleObjectError } from '../functions/lib/parquet-r2';
 import { coloBucket, coloCache, coloOf, withColoReads } from '../functions/lib/colo-cache';
 import { noteCall, timedCall } from '../functions/lib/api-calls';
 import { fakeR2 } from './helpers/fake-r2';
+import { settle } from './helpers/fake-clock';
 
 const A = readFileSync(new URL('./fixtures/value-index.parquet', import.meta.url));
 const B = readFileSync(new URL('./fixtures/nearby-points-rounded.parquet', import.meta.url));
@@ -80,6 +81,7 @@ const expectBytes = (got: ArrayBuffer, buf: Buffer, start: number, end: number) 
   expect(new Uint8Array(got)).toEqual(new Uint8Array(buf.subarray(start, end)));
 
 beforeEach(() => { clearHeadCache(); clearMetadataCache(); });
+afterEach(() => { vi.useRealTimers(); });
 
 describe('hedged reads: the CDN first, R2 after a head start', () => {
   it('a warm CDN answers: no R2 read, the bytes are the file\'s', async () => {
@@ -93,10 +95,11 @@ describe('hedged reads: the CDN first, R2 after a head start', () => {
   });
 
   it('a CDN slower than the head start loses to R2, which is then read for the rest of the call', async () => {
+    vi.useFakeTimers();
     const { file, cdn, gets, calls } = await setup({ delay: 400 });
-    const t0 = Date.now();
-    expectBytes(await file.slice(10, 50), A, 10, 50);
-    expect(Date.now() - t0).toBeLessThan(300);
+    const { value, ms } = await settle(file.slice(10, 50));
+    expectBytes(value, A, 10, 50);
+    expect(ms).toBe(30); // R2 answers at the end of the 30 ms head start, not when the CDN would (400)
     expect(gets).toEqual([[KEY, 10, 50]]);
     expect(calls[0].aborted()).toBe(true); // the loser is let go
     expect(cdn.hits()).toBe(0);
@@ -105,20 +108,24 @@ describe('hedged reads: the CDN first, R2 after a head start', () => {
   });
 
   it('headers in time but bytes late (a colo filling its cache) lose to R2 too', async () => {
+    vi.useFakeTimers();
     const { file, cdn, gets } = await setup({ bodyDelay: 400 });
-    const t0 = Date.now();
-    expectBytes(await file.slice(10, 50), A, 10, 50);
-    expect(Date.now() - t0).toBeLessThan(300);
+    const { value, ms } = await settle(file.slice(10, 50));
+    expectBytes(value, A, 10, 50);
+    expect(ms).toBe(30);
     expect(gets).toEqual([[KEY, 10, 50]]);
     expect(cdn.hits()).toBe(0);
   });
 
   it('a CDN answer that arrives after the head start still wins when R2 is slower, and the CDN is asked again', async () => {
+    vi.useFakeTimers();
     const { file, cdn, gets, calls } = await setup({ delay: 60 }, { r2Delay: 300 });
-    expectBytes(await file.slice(0, 64), A, 0, 64);
+    const { value, ms } = await settle(file.slice(0, 64));
+    expectBytes(value, A, 0, 64);
+    expect(ms).toBe(60);
     expect(cdn.hits()).toBe(1);
     expect(gets).toEqual([]); // R2 was asked (and is ignored) but its slow get never got to the bytes
-    expectBytes(await file.slice(64, 128), A, 64, 128);
+    expectBytes((await settle(file.slice(64, 128))).value, A, 64, 128);
     expect(calls).toHaveLength(2); // slow but warm: not taken for cold
   });
 
@@ -144,19 +151,23 @@ describe('hedged reads: the CDN first, R2 after a head start', () => {
     const unhandled: unknown[] = [];
     const on = (e: unknown) => unhandled.push(e);
     process.on('unhandledRejection', on);
+    vi.useFakeTimers();
     try {
       // CDN slow then failing, R2 wins
       const one = await setup({ delay: 80, fail: true });
-      expectBytes(await one.file.slice(0, 10), A, 0, 10);
+      expectBytes((await settle(one.file.slice(0, 10))).value, A, 0, 10);
+      await vi.advanceTimersByTimeAsync(100); // the CDN fails at 80
       // CDN wins after the head start, R2 then fails (the object changed under the key)
       const objects = { [KEY]: A };
       const two = await setup({ delay: 50 }, { objects, r2Delay: 100 });
       const p = two.file.slice(0, 10);
-      await sleep(70);
+      await vi.advanceTimersByTimeAsync(70); // the CDN answered at 50; R2's get is still asleep
       objects[KEY] = B;
       expectBytes(await p, A, 0, 10);
-      await sleep(150);
+      await vi.advanceTimersByTimeAsync(150); // R2 wakes at 130 into the changed object and fails
     } finally {
+      vi.useRealTimers();
+      await new Promise((r) => setImmediate(r)); // let node report any unhandled rejection
       process.off('unhandledRejection', on);
     }
     expect(unhandled).toEqual([]);
