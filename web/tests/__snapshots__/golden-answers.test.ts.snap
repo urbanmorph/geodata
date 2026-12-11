@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > counts: from the baked counts, and filtered from the parquet > counts@v1 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > counts: from the baked counts, and filtered from the parquet > counts@v2 1`] = `
 [
   {
     "body": {
@@ -235,7 +235,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > 
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > export estimate > export@v1 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > export estimate > export@v2 1`] = `
 [
   {
     "body": {
@@ -1389,7 +1389,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > nearby > 
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > query > query@v2 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > query > query@v3 1`] = `
 [
   {
     "body": {
@@ -1582,7 +1582,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > query > q
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > schema and query of a layer's table > query:table@v2 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > schema and query of a layer's table > query:table@v3 1`] = `
 [
   {
     "body": {
