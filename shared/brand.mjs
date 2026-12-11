@@ -56,11 +56,6 @@ export const THEME = Object.freeze({
   }),
 });
 
-/** CSS declarations for one scheme, e.g. "--fg: #0B1B3F; --accent: ...;" */
-export function themeDecls(mode) {
-  return Object.entries(THEME[mode]).map(([k, v]) => `${k}: ${v};`).join(' ');
-}
-
 // The mark: three stacked map layers, saffron over white over green.
 // The white layer keeps a navy outline so it reads on white and dark grounds.
 function markPaths(stroke) {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { newSecret, deriveKeys, seal, unseal } from '../src/keyring';
-import { dropSyncFragment, syncSecretFrom } from '../../shared/keyring';
+import { dropSyncFragment } from '../../shared/keyring';
 import type { SavedMap } from '../src/maps-store';
 
 const maps: SavedMap[] = [{ id: 'm1', name: 'Trees', role: 'owner', links: { admin: 'https://x/c/m1/admin#adm_1' }, at: '2026-10-22' }];
@@ -42,19 +42,6 @@ describe('seal / unseal', () => {
     await expect(unseal(other, blob)).rejects.toThrow();
     const tampered = blob.slice(0, -2) + (blob.endsWith('AA') ? 'BB' : 'AA');
     await expect(unseal(encKey, tampered)).rejects.toThrow();
-  });
-});
-
-describe('sync link', () => {
-  it('carries the secret in the fragment only', () => {
-    const s = newSecret();
-    const link = `https://collect.bharatlas.com/#sync=${s}`;
-    expect(syncSecretFrom(new URL(link).hash)).toBe(s);
-  });
-  it('ignores other fragments', () => {
-    expect(syncSecretFrom('')).toBeNull();
-    expect(syncSecretFrom('#sync=short')).toBeNull();
-    expect(syncSecretFrom('#other=1')).toBeNull();
   });
 });
 

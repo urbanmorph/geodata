@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "node scripts/prerender.mjs && vitest run && vite build",
+    "build:ci": "node scripts/prerender.mjs && vite build",
     "preview": "vite preview",
     "test": "COMMUNITY_FROM=fixture sh -c 'node scripts/prerender.mjs && vitest run' && npm run typecheck",
     "typecheck": "tsc -p tsconfig.functions.json && tsc --noEmit -p tsconfig.json",

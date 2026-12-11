@@ -4,7 +4,6 @@ import { resolve } from 'node:path';
 import {
   PALETTE,
   THEME,
-  themeDecls,
   brandMarkSvg,
   wordmarkHtml,
   faviconSvg,
@@ -66,11 +65,6 @@ describe('theme tokens meet WCAG AA', () => {
       expect(contrast(t['--accent-strong'], bg[mode])).toBeGreaterThanOrEqual(3);
     });
   }
-
-  it('themeDecls renders one CSS declaration per token', () => {
-    const css = themeDecls('light');
-    for (const [k, v] of Object.entries(THEME.light)) expect(css).toContain(`${k}: ${v};`);
-  });
 });
 
 describe('logo and wordmark', () => {

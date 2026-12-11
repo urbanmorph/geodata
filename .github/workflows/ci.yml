@@ -171,7 +171,10 @@ jobs:
           # remote); a pull request's build runs without it (audit 12 Dec 2026). A failed remote read
           # now stops the build (web/scripts/community-fetch.mjs) instead of deploying an empty grid.
           CLOUDFLARE_API_TOKEN: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && secrets.CLOUDFLARE_API_TOKEN || '' }}
-        run: npm run build
+        # A deploy build runs the suite again over the pages it prerendered from the live D1
+        # (npm run build); a pull request's build only prerenders and bundles (build:ci), as the
+        # vitest step above already ran the suite (web/tests/ci-build.test.ts).
+        run: npm run ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && 'build' || 'build:ci' }}
 
       - name: deploy to cloudflare pages
         # Deploy when:

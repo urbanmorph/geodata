@@ -35,7 +35,7 @@ import { trailOf } from '../../shared/breadcrumbs.mjs';
 import { fetchUsageTotals, usageBlockHtml, homeUsageSuffix } from './usage-totals.mjs';
 import { docsStats, layerTotal } from './docs-stats.mjs';
 import { renderCommunityActions, channelOf, CHANNEL_LABEL } from './community-card.mjs';
-import { expandAliases, buildBodyHaystack, buildPrimaryHaystack } from '../src/search-aliases.mjs';
+import { expandAliases, buildBodyHaystack, buildPrimaryHaystack } from '../../shared/search.mjs';
 import { publicCatalogJson } from './public-catalog.mjs';
 import { availableDownloads } from '../src/format-hints.ts';
 import { buildWardNames } from '../src/ward-names.ts';
@@ -124,7 +124,7 @@ const CATEGORY_ORDER = Object.keys(catalog.categories || {});
 const catOf = (c) => (c && CATEGORY_ORDER.includes(c) ? c : 'other');
 
 // Search-index alias dictionary + haystack builders live in
-// ../src/search-aliases.mjs so they have a red-green unit test
+// shared/search.mjs so they have a red-green unit test
 // (web/tests/search-aliases.test.ts) and can fold per-layer `tags` into the
 // body. expandAliases / buildBodyHaystack are imported at the top.
 

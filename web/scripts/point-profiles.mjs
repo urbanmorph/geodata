@@ -9,14 +9,6 @@ export function gatePointProfiles(html, on) {
   return on ? html.replace(MARKS, '') : html.replace(BLOCK, '');
 }
 
-/** Added to the /about "Data sources" links: the rasters the lookups read (not layers, so not in catalog.json). */
-export const POINT_PROFILE_ATTRIBUTION = {
-  ISRIC: { name: 'ISRIC SoilGrids 2.0 (Poggio et al. 2021)', url: 'https://soilgrids.org' },
-  WorldPop: { name: 'WorldPop 2020 (University of Southampton)', url: 'https://doi.org/10.5258/SOTON/WP00684' },
-  CopernicusDEM: { name: 'Copernicus DEM GLO-90 (ESA, DLR, Airbus)', url: 'https://doi.org/10.5270/ESA-c5d3d65' },
-  WorldCover: { name: 'ESA WorldCover 2021', url: 'https://doi.org/10.5281/zenodo.7254221' },
-};
-
 export const POINT_PROFILE_FAQ = [
   {
     q: 'How do I find what is below a point (soil, rock, groundwater, seismic zone)?',
