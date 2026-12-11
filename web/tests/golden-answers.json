@@ -49,5 +49,9 @@
   "surface@v7": "9331a81b66738312",
   "surface@v8": "9331a81b66738312",
   "surface@v9": "3fc9840631ad7516",
-  "surface:tiles@v9": "9dc91635d5f2d3cb"
+  "surface:tiles@v9": "9dc91635d5f2d3cb",
+  "counts@v2": "29ec80a34bf9a2ee",
+  "export@v2": "b77bbe98e7ae17c7",
+  "query:table@v3": "49298ee4bd995d66",
+  "query@v3": "44b7ad2ce4b984ae"
 }

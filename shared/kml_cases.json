@@ -1,0 +1,266 @@
+{
+  "cases": [
+    {
+      "why": "the most specific name key wins (village before district and state)",
+      "feature": {
+        "type": "Feature",
+        "properties": {
+          "stname": "Bihar",
+          "dtname": "Patna",
+          "vilname11": null,
+          "vname": "Rampur"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            85.1376,
+            25.5941
+          ]
+        }
+      },
+      "kml": "<Placemark><name>Rampur</name><ExtendedData><Data name=\"stname\"><value>Bihar</value></Data><Data name=\"dtname\"><value>Patna</value></Data><Data name=\"vname\"><value>Rampur</value></Data></ExtendedData><Point><coordinates>85.1376,25.5941</coordinates></Point></Placemark>"
+    },
+    {
+      "why": "text is escaped; empty and null attributes are left out",
+      "feature": {
+        "type": "Feature",
+        "properties": {
+          "name": "A & <B> \"c\" 'd'",
+          "count": 12,
+          "share": 0.25,
+          "empty": "",
+          "none": null
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              77,
+              28.5
+            ],
+            [
+              77.25,
+              28.75
+            ]
+          ]
+        }
+      },
+      "kml": "<Placemark><name>A &amp; &lt;B&gt; &quot;c&quot; &apos;d&apos;</name><ExtendedData><Data name=\"name\"><value>A &amp; &lt;B&gt; &quot;c&quot; &apos;d&apos;</value></Data><Data name=\"count\"><value>12</value></Data><Data name=\"share\"><value>0.25</value></Data></ExtendedData><LineString><coordinates>77,28.5 77.25,28.75</coordinates></LineString></Placemark>"
+    },
+    {
+      "why": "a polygon keeps its holes",
+      "feature": {
+        "type": "Feature",
+        "properties": {
+          "dtname": "Patna"
+        },
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                85,
+                25
+              ],
+              [
+                86,
+                25
+              ],
+              [
+                86,
+                26
+              ],
+              [
+                85,
+                25
+              ]
+            ],
+            [
+              [
+                85.2,
+                25.2
+              ],
+              [
+                85.3,
+                25.2
+              ],
+              [
+                85.3,
+                25.3
+              ],
+              [
+                85.2,
+                25.2
+              ]
+            ]
+          ]
+        }
+      },
+      "kml": "<Placemark><name>Patna</name><ExtendedData><Data name=\"dtname\"><value>Patna</value></Data></ExtendedData><Polygon><outerBoundaryIs><LinearRing><coordinates>85,25 86,25 86,26 85,25</coordinates></LinearRing></outerBoundaryIs><innerBoundaryIs><LinearRing><coordinates>85.2,25.2 85.3,25.2 85.3,25.3 85.2,25.2</coordinates></LinearRing></innerBoundaryIs></Polygon></Placemark>"
+    },
+    {
+      "why": "a MultiPoint keeps every point",
+      "feature": {
+        "type": "Feature",
+        "properties": {
+          "NAME": "Bus stands"
+        },
+        "geometry": {
+          "type": "MultiPoint",
+          "coordinates": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        }
+      },
+      "kml": "<Placemark><name>Bus stands</name><ExtendedData><Data name=\"NAME\"><value>Bus stands</value></Data></ExtendedData><MultiGeometry><Point><coordinates>1,2</coordinates></Point><Point><coordinates>3,4</coordinates></Point></MultiGeometry></Placemark>"
+    },
+    {
+      "why": "a MultiLineString keeps every line",
+      "feature": {
+        "type": "Feature",
+        "properties": {
+          "ward_name": "Ward 7"
+        },
+        "geometry": {
+          "type": "MultiLineString",
+          "coordinates": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                6
+              ],
+              [
+                7,
+                8
+              ]
+            ]
+          ]
+        }
+      },
+      "kml": "<Placemark><name>Ward 7</name><ExtendedData><Data name=\"ward_name\"><value>Ward 7</value></Data></ExtendedData><MultiGeometry><LineString><coordinates>1,2 3,4</coordinates></LineString><LineString><coordinates>5,6 7,8</coordinates></LineString></MultiGeometry></Placemark>"
+    },
+    {
+      "why": "a MultiPolygon keeps every polygon",
+      "feature": {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {
+          "type": "MultiPolygon",
+          "coordinates": [
+            [
+              [
+                [
+                  1,
+                  2
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            ],
+            [
+              [
+                [
+                  7,
+                  8
+                ],
+                [
+                  9,
+                  10
+                ],
+                [
+                  11,
+                  12
+                ],
+                [
+                  7,
+                  8
+                ]
+              ]
+            ]
+          ]
+        }
+      },
+      "kml": "<Placemark><name></name><ExtendedData></ExtendedData><MultiGeometry><Polygon><outerBoundaryIs><LinearRing><coordinates>1,2 3,4 5,6 1,2</coordinates></LinearRing></outerBoundaryIs></Polygon><Polygon><outerBoundaryIs><LinearRing><coordinates>7,8 9,10 11,12 7,8</coordinates></LinearRing></outerBoundaryIs></Polygon></MultiGeometry></Placemark>"
+    },
+    {
+      "why": "a GeometryCollection keeps every part",
+      "feature": {
+        "type": "Feature",
+        "properties": {
+          "STNAME": "Goa"
+        },
+        "geometry": {
+          "type": "GeometryCollection",
+          "geometries": [
+            {
+              "type": "Point",
+              "coordinates": [
+                1,
+                2
+              ]
+            },
+            {
+              "type": "MultiPoint",
+              "coordinates": [
+                [
+                  3,
+                  4
+                ]
+              ]
+            },
+            {
+              "type": "LineString",
+              "coordinates": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "kml": "<Placemark><name>Goa</name><ExtendedData><Data name=\"STNAME\"><value>Goa</value></Data></ExtendedData><MultiGeometry><Point><coordinates>1,2</coordinates></Point><MultiGeometry><Point><coordinates>3,4</coordinates></Point></MultiGeometry><LineString><coordinates>0,0 1,1</coordinates></LineString></MultiGeometry></Placemark>"
+    },
+    {
+      "why": "no properties and no geometry: an empty placemark",
+      "feature": {
+        "type": "Feature",
+        "properties": null,
+        "geometry": null
+      },
+      "kml": "<Placemark><name></name><ExtendedData></ExtendedData></Placemark>"
+    }
+  ]
+}

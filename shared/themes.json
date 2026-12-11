@@ -1,0 +1,14 @@
+{
+  "boundaries": "Boundaries",
+  "city-wards": "City wards",
+  "people": "People & places",
+  "environment": "Environment",
+  "water": "Water",
+  "agriculture": "Agriculture & land use",
+  "transport": "Transport & mobility",
+  "infrastructure": "Infrastructure & utilities",
+  "culture": "Culture & heritage",
+  "health-edu": "Health & education",
+  "economy": "Economy & finance",
+  "other": "Other"
+}

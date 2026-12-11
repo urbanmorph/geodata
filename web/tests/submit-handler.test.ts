@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { sqliteD1 } from '../../collect/tests/functions/helpers/sqlite-d1';
 import { onRequestPost } from '../functions/api/submit';
+import { THEME_IDS } from '../../shared/themes.mjs';
 
 // End to end through the real /api/submit handler, against the real schema.
 // A contributor's submission is saved completely or not at all, every attempt
@@ -119,6 +120,21 @@ describe('/api/submit', () => {
     const [a] = await attempts(db);
     expect(a).toMatchObject({ outcome: 'accepted', attempt_id: body.attempt_id, submission_id: body.id });
     expect(a.duration_ms).toEqual(expect.any(Number));
+  });
+
+  it.each(['administrative', 'corporate-rates', ''])('an unknown theme (%j) is a 400 that lists the themes, and nothing is kept', async (category) => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    const { status, body } = await call(form({ category }), { DB: db, R2: r2 });
+    expect(status).toBe(400);
+    expect(body.error).toBe(`unknown theme; use one of: ${THEME_IDS.join(', ')}`);
+    expect(r2.objects.size).toBe(0);
+    expect(await count(db, 'submissions')).toBe(0);
+  });
+
+  it.each(THEME_IDS)('accepts the theme %s', async (category) => {
+    const { status } = await call(form({ category }), { DB: sqliteD1(), R2: fakeR2() });
+    expect(status).toBe(200);
   });
 
   it('keeps nothing when the file cannot be stored, tells the contributor, and logs why', async () => {

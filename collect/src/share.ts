@@ -6,6 +6,7 @@
 //   · a QR of a link (see qr.ts) covers laptop -> phone.
 // linksText is the shared plain-text block used by both the mail body and the
 // "download my links" file, so the two never drift.
+import { scopeOfToken } from '../../shared/token-scope.mjs';
 
 export interface MapLinks {
   edit?: string;
@@ -91,5 +92,5 @@ export function shareTabLinks(links: LinkInfo[]): ShareTabLink[] {
 // `reuse` so the server hands that link back instead of minting another).
 export function heldToken(link: string | undefined, perm: 'edit' | 'view'): string | undefined {
   const token = link?.split('#')[1];
-  return token?.startsWith(perm === 'edit' ? 'edt_' : 'viw_') ? token : undefined;
+  return scopeOfToken(token) === perm ? token : undefined;
 }

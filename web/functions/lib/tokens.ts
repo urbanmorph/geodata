@@ -6,17 +6,12 @@
 // Server stores token_prefix (first 8) + sha256(token); plaintext never persisted.
 
 import { randomUrlSafe, sha256Hex } from './crypto';
+import { TOKEN_PREFIX } from '../../../shared/token-scope.mjs';
 
 export type Permission = 'admin' | 'edit' | 'view';
 
-const PREFIX_MAP: Record<Permission, string> = {
-  admin: 'adm',
-  edit: 'edt',
-  view: 'viw',
-};
-
 export function generateToken(permission: Permission): string {
-  const prefix = PREFIX_MAP[permission];
+  const prefix = TOKEN_PREFIX[permission];
   if (!prefix) throw new Error('unknown permission: ' + permission);
   return `${prefix}_${randomUrlSafe(32)}`; // 32 x 6 bits: ~192 bits of entropy
 }

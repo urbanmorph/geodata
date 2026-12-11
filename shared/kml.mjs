@@ -1,19 +1,15 @@
 // GeoJSON features -> KML, one placemark at a time (no dependency). Shared by
 // the browser's filtered export (web/src/db.ts) and the API's streamed export
-// (web/functions/lib/parquet-export.ts). Keep in sync with
-// scripts/bake_extracts.py KML section.
+// (web/functions/lib/parquet-export.ts, via wkb-geojson.ts wkbToText).
+// scripts/bake_extracts.py writes the same KML: both read the name keys from
+// kml_name_keys.json and both pass kml_cases.json (web/tests/kml-parity.test.ts,
+// scripts/test_shared_lists.py).
+import KEYS from './kml_name_keys.json' with { type: 'json' };
 
-// Try most-specific first (village name) so a feature's KML <name> matches
-// the level you're looking at, not its parent.
-const NAME_KEYS = [
-  'vilname11', 'vilnam_soi', 'vname',     // village
-  'blkname11', 'blkname', 'block_name',   // block
-  'sdtname', 'subdt_name',                // sub-district
-  'dtname',                                // district
-  'stname', 'STNAME',                     // state
-  'wardname', 'ward_name', 'WARD_NAME',   // city ward
-  'NAME', 'name',                          // generic fallback
-];
+// Most specific first (village, block, sub-district, district, state, ward,
+// then a generic name), so a feature's KML <name> matches the level you're
+// looking at, not its parent.
+export const NAME_KEYS = Object.freeze([...KEYS]);
 
 /** Text for a KML element or attribute. */
 export function escXml(s) {
@@ -28,6 +24,7 @@ export function escXml(s) {
 const coordPair = (c) => `${c[0]},${c[1]}`;
 const ring = (r) => `<LinearRing><coordinates>${r.map(coordPair).join(' ')}</coordinates></LinearRing>`;
 const line = (l) => `<LineString><coordinates>${l.map(coordPair).join(' ')}</coordinates></LineString>`;
+const point = (c) => `<Point><coordinates>${coordPair(c)}</coordinates></Point>`;
 
 function polygon(p) {
   const [outer, ...inners] = p;
@@ -39,9 +36,10 @@ function polygon(p) {
 export function geometryToKML(g) {
   if (!g || typeof g !== 'object' || !('type' in g)) return '';
   switch (g.type) {
-    case 'Point': return `<Point><coordinates>${coordPair(g.coordinates)}</coordinates></Point>`;
+    case 'Point': return point(g.coordinates);
     case 'LineString': return line(g.coordinates);
     case 'Polygon': return polygon(g.coordinates);
+    case 'MultiPoint': return `<MultiGeometry>${g.coordinates.map(point).join('')}</MultiGeometry>`;
     case 'MultiPolygon': return `<MultiGeometry>${g.coordinates.map(polygon).join('')}</MultiGeometry>`;
     case 'MultiLineString': return `<MultiGeometry>${g.coordinates.map(line).join('')}</MultiGeometry>`;
     case 'GeometryCollection': return `<MultiGeometry>${g.geometries.map(geometryToKML).join('')}</MultiGeometry>`;

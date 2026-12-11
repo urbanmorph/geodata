@@ -3,6 +3,7 @@
 
 import { keepOfflineCopy } from './offline-copies';
 import { parseMapPath } from './map-path';
+import { scopeOfToken } from '../../shared/token-scope.mjs';
 
 export type Mode = 'capture' | 'admin' | 'view' | 'record';
 
@@ -19,8 +20,9 @@ export function parseCtx(): Ctx | null {
   if (!p) return null;
   if (p.recordId) return { id: p.id, mode: 'record', token, recordId: p.recordId };
   let mode: Mode = 'capture';
-  if (p.page === 'admin' || token.startsWith('adm_')) mode = 'admin';
-  else if (p.page === 'view' || token.startsWith('viw_')) mode = 'view';
+  const scope = scopeOfToken(token);
+  if (p.page === 'admin' || scope === 'admin') mode = 'admin';
+  else if (p.page === 'view' || scope === 'view') mode = 'view';
   return { id: p.id, mode, token };
 }
 

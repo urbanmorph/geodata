@@ -12,6 +12,7 @@ import { QUERY_JUNK_COLUMNS } from './junk-columns';
 import { apiError, serverError } from './http';
 import { schemaHint } from './catalog-api';
 import type { ValueIndex } from './value-index';
+import type { FilterSpec } from '../../../shared/filter-spec';
 
 export interface ColumnSchema {
   name: string;
@@ -65,19 +66,14 @@ export const queryFailure = (what: string, layerId?: string) => (e: unknown): Re
   return apiError(400, e instanceof ColumnInputError && layerId ? `${e.message} ${schemaHint(layerId)}` : e.message);
 };
 
-/** The Filter panel's filters (web/src/filter-where.ts ActiveFilter), sent as
- *  `filter=` JSON for layers too large to filter in the browser. */
-export type FilterSpec =
-  | { col: string; kind: 'in'; values: Array<string | number> }
-  | { col: string; kind: 'range'; min?: number; max?: number }
-  | { col: string; kind: 'search'; q: string }
-  | { col: string; kind: 'bool'; v: boolean };
+/** The Filter panel's filters, sent as `filter=` JSON for layers too large to
+ *  filter in the browser; matched as the browser matches them (shared/filter-spec.ts). */
+export type { FilterSpec };
 
 type RowMatch = (row: Record<string, unknown>) => boolean;
 
-/** One predicate for `where` (case-insensitive equality) and `filters`:
- *  `in` is case-insensitive membership, `range` numeric bounds, `search` a
- *  case-insensitive substring, `bool` exact. Nulls never match. */
+/** One predicate for `where` (case-insensitive equality) and `filters`, each
+ *  kind as shared/filter-spec.ts says. Nulls never match. */
 export function rowMatcher(where: Array<[string, string]>, filters: FilterSpec[] = []): RowMatch {
   const tests: RowMatch[] = where.map(([col, val]) => (row) => {
     const rv = row[col];
@@ -87,7 +83,12 @@ export function rowMatcher(where: Array<[string, string]>, filters: FilterSpec[]
     const get = (row: Record<string, unknown>) => row[f.col];
     if (f.kind === 'in') {
       const set = new Set(f.values.map((v) => String(v).toLowerCase()));
-      tests.push((row) => { const v = get(row); return v != null && set.has(String(v).toLowerCase()); });
+      const nums = new Set(f.values.filter((v) => typeof v === 'number'));
+      const isNum = (v: unknown) => typeof v === 'number' || typeof v === 'bigint';
+      tests.push((row) => {
+        const v = get(row);
+        return v != null && (set.has(String(v).toLowerCase()) || (isNum(v) && nums.has(Number(v))));
+      });
     } else if (f.kind === 'range') {
       tests.push((row) => {
         const v = get(row);
@@ -99,7 +100,8 @@ export function rowMatcher(where: Array<[string, string]>, filters: FilterSpec[]
       const q = f.q.toLowerCase();
       tests.push((row) => { const v = get(row); return v != null && String(v).toLowerCase().includes(q); });
     } else {
-      tests.push((row) => { const v = get(row); return v != null && Boolean(v) === f.v; });
+      const want = String(f.v);
+      tests.push((row) => { const v = get(row); return v != null && String(v).toLowerCase() === want; });
     }
   }
   return (row) => tests.every((t) => t(row));

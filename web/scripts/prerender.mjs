@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { execSync, execFileSync } from 'node:child_process';
 import { TOKENS, MAP_TOKENS, renderNav, FOOTER, DROP_OVERLAY_CSS } from './shared-chrome.mjs';
 import { escapeHtml as esc, fmtBytes, fmtCount, fmtDate, fmtInt } from '../../shared/format.mjs';
-import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL, OPEN_DATA_NOTE } from '../../shared/licences.mjs';
+import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL, OPEN_DATA_NOTE, OPEN_LICENCES } from '../../shared/licences.mjs';
+import { THEMES } from '../../shared/themes.mjs';
+import { themeOptionsHtml, licenceOptionsHtml } from './form-options.mjs';
 import { usefulButtonHtml } from '../../shared/useful.mjs';
 import { requestedByTagHtml, requestedFirst } from '../../shared/requested-by.mjs';
 import { viewMapLink, wholeFileBytes, inlineMapLink } from '../../shared/large-load.mjs';
@@ -1047,7 +1049,10 @@ await renderPage(
       ],
     },
   },
-  { TURNSTILE_SITEKEY, TOKENS: MAP_TOKENS },
+  {
+    TURNSTILE_SITEKEY, TOKENS: MAP_TOKENS,
+    THEME_OPTIONS: themeOptionsHtml(THEMES), LICENCE_OPTIONS: licenceOptionsHtml(OPEN_LICENCES),
+  },
 );
 
 // Shared minimal WebSite ref for isPartOf (legal pages, /take-part).

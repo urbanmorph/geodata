@@ -3,9 +3,13 @@
 // must be a plain id (idSegment).
 import { idSegment } from "./read-tools.js";
 
+// A copy of shared/token-scope.mjs (the package ships mcp/ alone); collect-links.test.js pins it.
 const SCOPE_BY_PREFIX = { adm: "admin", edt: "edit", viw: "view" };
 const SCOPE_RANK = { view: 0, edit: 1, admin: 2 };
-export const scopeOfToken = (t) => SCOPE_BY_PREFIX[String(t || "").slice(0, 3)] || null;
+export const scopeOfToken = (t) => {
+  const m = /^([a-z]{3})_/.exec(String(t || ""));
+  return (m && SCOPE_BY_PREFIX[m[1]]) || null;
+};
 export const atLeastScope = (have, need) => (SCOPE_RANK[have] ?? -1) >= SCOPE_RANK[need];
 
 export function parseShareLink(link) {

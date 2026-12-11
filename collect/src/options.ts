@@ -1,28 +1,19 @@
 // Option lists for the create + edit forms (id, label), and the server's check
 // of them (validate-collection.ts).
-import { OPEN_LICENCES as ALLOWED } from '../../web/functions/lib/licenses';
+import { OPEN_LICENCES as ALLOWED } from '../../shared/licences.mjs';
+import { THEMES, themeLabel } from '../../shared/themes.mjs';
 
-// Catalogue facets a published map slots into ('other' first = the default).
-export const CATEGORIES: [string, string][] = [
-  ['other', 'Other'],
-  ['boundaries', 'Boundaries'],
-  ['city-wards', 'City wards'],
-  ['people', 'People & places'],
-  ['environment', 'Environment'],
-  ['water', 'Water'],
-  ['agriculture', 'Agriculture & land use'],
-  ['transport', 'Transport & mobility'],
-  ['infrastructure', 'Infrastructure & utilities'],
-  ['culture', 'Culture & heritage'],
-  ['health-edu', 'Health & education'],
-];
+// The bharatlas themes a published map slots into (shared/themes.json, the same
+// list as /layers), with 'other' first: the default.
+export const CATEGORIES: [string, string][] = [...THEMES]
+  .sort(([a], [b]) => Number(b === 'other') - Number(a === 'other'))
+  .map(([id, label]) => [id, label]);
 
 export const CATEGORY_IDS: readonly string[] = CATEGORIES.map(([id]) => id);
-const CATEGORY_LABEL = new Map(CATEGORIES);
-/** A category's name (layer picker groups); its id when collect doesn't know it. */
-export const categoryLabel = (id: string): string => CATEGORY_LABEL.get(id) ?? id;
+/** A theme's name (layer picker groups); its id when it isn't a theme. */
+export const categoryLabel = (id: string): string => themeLabel(id);
 
-// Licences: the allow-list community submissions use (web/functions/lib/licenses.ts),
+// Licences: the allow-list community submissions use (shared/licences.mjs),
 // with collect's shorter names, CC0 first: the default for a new map (owner, 2026-11-20). The form
 // says so beside the choice, so nobody publishes under it without being told.
 const SHORT: Record<string, string> = {

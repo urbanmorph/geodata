@@ -24,10 +24,10 @@ GeoJSON path: duckdb-spatial's GDAL GeoJSON writer (streams; GDAL is
 required, as for every other format: the old hand-built fallback held the
 whole table in memory and dropped null properties).
 
-KML path: pure-Python translator mirroring web/src/db.ts's
-geoJSONFeaturesToKML. Streams the just-written geojson one feature at a
-time (constant memory), escapes XML, wraps
-Polygon/MultiPolygon/Point/LineString/MultiLineString/GeometryCollection.
+KML path: pure-Python translator writing the same KML as shared/kml.mjs
+(shared/kml_cases.json pins both). Streams the just-written geojson one
+feature at a time (constant memory), escapes XML, wraps every GeoJSON
+geometry type.
 """
 
 from __future__ import annotations
@@ -162,19 +162,14 @@ def write_geojson_gdal(con: duckdb.DuckDBPyConnection, src: Path, col: str,
 
 
 # ---------------------------------------------------------------------------
-# GeoJSON -> KML (mirrors web/src/db.ts geoJSONFeaturesToKML)
-# Keep in sync with web/src/db.ts KML section
+# GeoJSON -> KML, the same KML as shared/kml.mjs: both read the name keys from
+# shared/kml_name_keys.json and both pass shared/kml_cases.json
+# (scripts/test_shared_lists.py, web/tests/kml-parity.test.ts).
 # ---------------------------------------------------------------------------
 
-NAME_KEYS = (
-    "vilname11", "vilnam_soi", "vname",    # village
-    "blkname11", "blkname", "block_name",  # block
-    "sdtname", "subdt_name",               # sub-district
-    "dtname",                              # district
-    "stname", "STNAME",                    # state
-    "wardname", "ward_name", "WARD_NAME",  # city ward
-    "NAME", "name",                        # generic fallback
-)
+# Most specific first (village ... state, ward, then a generic name).
+NAME_KEYS = tuple(json.loads(
+    (Path(__file__).resolve().parent.parent / "shared" / "kml_name_keys.json").read_text()))
 
 
 def esc_xml(s: str) -> str:
@@ -206,17 +201,23 @@ def _polygon(p) -> str:
     )
 
 
+def _point(c) -> str:
+    return f"<Point><coordinates>{_coord_pair(c)}</coordinates></Point>"
+
+
 def geometry_to_kml(g) -> str:
     if not g or not isinstance(g, dict) or "type" not in g:
         return ""
     t = g["type"]
     if t == "Point":
-        return f"<Point><coordinates>{_coord_pair(g['coordinates'])}</coordinates></Point>"
+        return _point(g["coordinates"])
     if t == "LineString":
         coords = " ".join(_coord_pair(p) for p in g["coordinates"])
         return f"<LineString><coordinates>{coords}</coordinates></LineString>"
     if t == "Polygon":
         return _polygon(g["coordinates"])
+    if t == "MultiPoint":
+        return f"<MultiGeometry>{''.join(_point(c) for c in g['coordinates'])}</MultiGeometry>"
     if t == "MultiPolygon":
         inner = "".join(_polygon(p) for p in g["coordinates"])
         return f"<MultiGeometry>{inner}</MultiGeometry>"
