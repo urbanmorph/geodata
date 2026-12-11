@@ -1937,18 +1937,12 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > schema: r
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > surface: the national ward map and a city one; open_only and a sections filter > surface@v8 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > surface: the national ward map and a city one; open_only and a sections filter > surface@v9 1`] = `
 [
   {
     "air": {
-      "mcp": {
-        "arguments": {
-          "place": "13.993,74.522",
-        },
-        "server": "https://mugilu.live/mcp",
-        "tool": "conditions_at",
-      },
-      "note": "For the air above this point (air quality, heat, rain, fog, official warnings) ask mugilu, the open sky of India.",
+      "note": "The air above this point (air quality, heat, rain, fog, official warnings) is not covered here. mugilu, the open sky of India, covers it.",
+      "url": "https://mugilu.live/c/13.993,74.522",
     },
     "attribution": [
       "Pub lgd_districts (CC0-1.0)",
@@ -2859,14 +2853,8 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > surface: 
   },
   {
     "air": {
-      "mcp": {
-        "arguments": {
-          "place": "28.6315,77.2167",
-        },
-        "server": "https://mugilu.live/mcp",
-        "tool": "conditions_at",
-      },
-      "note": "For the air above this point (air quality, heat, rain, fog, official warnings) ask mugilu, the open sky of India.",
+      "note": "The air above this point (air quality, heat, rain, fog, official warnings) is not covered here. mugilu, the open sky of India, covers it.",
+      "url": "https://mugilu.live/c/28.6315,77.2167",
     },
     "attribution": [
       "Pub lgd_districts (CC0-1.0)",
@@ -3777,14 +3765,8 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > surface: 
   },
   {
     "air": {
-      "mcp": {
-        "arguments": {
-          "place": "28.6315,77.2167",
-        },
-        "server": "https://mugilu.live/mcp",
-        "tool": "conditions_at",
-      },
-      "note": "For the air above this point (air quality, heat, rain, fog, official warnings) ask mugilu, the open sky of India.",
+      "note": "The air above this point (air quality, heat, rain, fog, official warnings) is not covered here. mugilu, the open sky of India, covers it.",
+      "url": "https://mugilu.live/c/28.6315,77.2167",
     },
     "attribution": [
       "Pub lgd_districts (CC0-1.0)",
@@ -4477,7 +4459,7 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > the tile 
 ]
 `;
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > the tile path > ground and surface: locate and the nearest shapes, from tiles > surface:tiles@v8 1`] = `
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > the tile path > ground and surface: locate and the nearest shapes, from tiles > surface:tiles@v9 1`] = `
 [
   {
     "point": {

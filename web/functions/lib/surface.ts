@@ -241,11 +241,13 @@ function healthUnlessAbroad(sections: ProfileResponse['sections']): string[] {
 
 export const SURFACE_DEPS: ProfileDeps = { ...BASE_DEPS, pixels: SURFACE_PIXELS };
 
-/** The air above the point: mugilu answers that (air quality, heat, rain, warnings), not bharatlas. */
+/** The air above the point is not in bharatlas; mugilu (the open sky of India) covers it. A fact and a
+ *  link to mugilu's page for the point, never a call to make: OpenAI's review flagged a server telling the
+ *  model to use another connector (#429). The npm server's instructions still name mugilu's MCP (SKY_POINTER). */
 export function airPointer(lat: number, lng: number) {
   return {
-    note: 'For the air above this point (air quality, heat, rain, fog, official warnings) ask mugilu, the open sky of India.',
-    mcp: { server: 'https://mugilu.live/mcp', tool: 'conditions_at', arguments: { place: `${lat},${lng}` } },
+    note: 'The air above this point (air quality, heat, rain, fog, official warnings) is not covered here. mugilu, the open sky of India, covers it.',
+    url: `https://mugilu.live/c/${lat},${lng}`,
   };
 }
 

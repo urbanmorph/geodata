@@ -11,7 +11,7 @@ export const ANSWER_V = {
   export: 1,   // the estimate (export rows themselves are never cached)
   nearby: 3,   // v3: __mlocate fields dropped (25 Nov 2026); v2: Mercator latitudes (24 Nov 2026)
   ground: 7,   // v7: geo-heritage sites in the geology section (8 Dec 2026); v6: a zone within 2 km of a coarse coast answers (Great Nicobar); v5: water is no rock (25 Nov 2026)
-  surface: 8,  // v8: India's outline measured on a copy simplified to 100 m that ships with the code, not the 5 MB parquet (6 Dec 2026); v7: outside India or at sea, the outline distance said once and no Indian services abroad; v6: airports with a code (25 Nov 2026)
+  surface: 9,  // v9: `air` is a note and mugilu's page for the point, no longer another server's tool to call (11 Dec 2026); v8: India's outline measured on a copy simplified to 100 m that ships with the code, not the 5 MB parquet (6 Dec 2026); v7: outside India or at sea, the outline distance said once and no Indian services abroad; v6: airports with a code (25 Nov 2026)
 } as const;
 
 export type AnswerEndpoint = keyof typeof ANSWER_V;
