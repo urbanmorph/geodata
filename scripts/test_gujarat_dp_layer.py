@@ -132,13 +132,16 @@ def test_notes_say_what_to_watch_out_for_briefly_and_plainly(tmp_path):
     assert f"{len(s['older'])} of them polled in 2026 on older orders (2015)" in text
     assert f"{len(s['checking'])} districts are left out" in text
     assert 'preliminary' in text                                         # Vadodara is drawn from a preliminary order
-    assert 'sharing these 1 village' not in text and 'sharing this village overlap' in text and layer.SPLIT_FLAG in text
+    assert '1 village split between seats by ward is drawn whole' in text and '1 villages' not in text
+    assert layer.SPLIT_FLAG in text
     assert '4 places' in text and layer.LISTED_COLUMN in text
+    # some listed places are populated localities no one publishes a boundary for (owner, 2026-12-11)
+    assert 'no published boundary' in text and 'smaller than its printed population' in text
     assert '2 boundaries' in text and 'swapped' in text
     assert 'gaps' in text and 'not an official map' in text
     assert '—' not in text and 'catalog' not in text.lower()
     assert 5 <= len(re.findall(r'[.!?](?:\s|$)', text)) <= 8
-    assert len(text.split()) <= 160          # the real release reads 145 words; a preliminary-order sentence adds ~15
+    assert len(text.split()) <= 160          # the 2026-12-11 release reads 159 words
 
 
 def test_catalog_entry_credits_the_commission_and_lgd_and_names_no_requester(tmp_path):
@@ -155,6 +158,12 @@ def test_catalog_entry_credits_the_commission_and_lgd_and_names_no_requester(tmp
     assert e['requested_by'] == {'anonymous': True}     # a request through Take part, no credit name given
     assert e['notes'] == layer.notes(s) and e['fetched_at'] == '2026-12-09T00:00:00+00:00'
     assert '—' not in json.dumps(e, ensure_ascii=False)
+
+
+def test_notes_count_preliminary_orders_in_the_plural(tmp_path):
+    s = layer.stats(roots(tmp_path), POLYS)
+    text = layer.notes({**s, 'preliminary': ['vadodara', 'gandhinagar']})
+    assert '2 districts are drawn from preliminary orders, the only ones published.' in text
 
 
 def test_layer_notes_markdown_is_written(tmp_path):
