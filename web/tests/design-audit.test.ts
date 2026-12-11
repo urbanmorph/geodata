@@ -110,7 +110,7 @@ const tmplLayers = read('layers.template.html');
 const coarse = (css: string) => [...css.matchAll(/@media \((?:any-)?pointer: coarse\)(?:, \([^)]*\))? \{([\s\S]*?)\n\s*\}\n/g)].map((m) => m[1]).join('\n');
 
 describe('H3. an active filter shows when the Filter panel is closed', () => {
-  const map = read('src/map.ts');
+  const map = read('src/map-filter-ui.ts');
   const filter = read('src/filter.ts');
   it('the Filter button carries a count badge', () => {
     expect(map).toContain('btn.dataset.filterCount = ');

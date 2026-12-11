@@ -90,7 +90,7 @@ describe('fileToFC', () => {
 
 describe('framing filter matches', () => {
   it('frames every geometry type, line layers included', () => {
-    const body = fnBody('src/map.ts', 'applyActiveFilters');
+    const body = fnBody('src/map-filter-ui.ts', 'applyActiveFilters');
     expect(body).toContain('featureCollectionBounds(');
     expect(body).toContain('INTERACTIVE_LAYERS');
     expect(body).not.toContain("f.geometry.type === 'Polygon'");
@@ -215,7 +215,7 @@ describe('map.ts small fixes', () => {
     expect(code('src/map.ts')).not.toContain("import('./loading')");
   });
   it('fetches layer usage when the About panel first shows', () => {
-    const body = fnBody('src/map.ts', 'wireAboutButton');
+    const body = fnBody('src/map-toolbar.ts', 'wireAboutButton');
     expect(body.indexOf('/api/v1/usage')).toBeGreaterThan(body.indexOf('show: () =>'));
   });
 });

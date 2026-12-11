@@ -69,7 +69,7 @@ describe('image-export — captureMapPng', () => {
 describe('one download helper (util.triggerDownload)', () => {
   const src = (f: string) => readFileSync(resolve(__dirname, '..', 'src', f), 'utf8');
   it('no module keeps its own copy of the anchor-click download', () => {
-    for (const f of ['filter.ts', 'preview.ts', 'map.ts', 'image-export.ts']) {
+    for (const f of ['filter.ts', 'preview.ts', 'map.ts', 'map-toolbar.ts', 'map-filter-ui.ts', 'image-export.ts']) {
       expect(src(f), f).not.toMatch(/\.download\s*=/);
     }
   });

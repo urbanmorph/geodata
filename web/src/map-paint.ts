@@ -46,3 +46,6 @@ export const DATA_BASE_FILTERS = {
 export function fillOutlineColor(fill: string | ExpressionSpecification): ExpressionSpecification {
   return ['case', ['has', OVERVIEW_MARKER], 'rgba(0, 0, 0, 0)', fill];
 }
+
+/** The layer map's data layers a reader can hover and click (popups, filter framing). */
+export const INTERACTIVE_LAYERS = ['fill', 'line-hit', 'point'] as const;

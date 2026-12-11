@@ -28,3 +28,15 @@ export function triggerDownload(blob: Blob, filename: string, doc: Document = do
   downloadHref(url, filename, doc);
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
+
+/** Show `text` on a label for `ms`, then put back `original` (its text now, by
+ *  default). An empty original is left as is. */
+export function flashLabel(
+  el: { textContent: string | null },
+  text: string,
+  ms: number,
+  original: string | null = el.textContent,
+): void {
+  el.textContent = text;
+  setTimeout(() => { if (original) el.textContent = original; }, ms);
+}
