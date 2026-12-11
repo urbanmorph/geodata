@@ -158,3 +158,24 @@ export function columnStatsSource(hasBaked: boolean, serverFilter: boolean): 'ba
   if (hasBaked) return 'baked';
   return serverFilter ? 'none' : 'probe';
 }
+
+/** A layer's baked filter stats as the panel's columns: the baked field names
+ *  renamed, and of each group of columns carrying the same information
+ *  (state_lgd, stcode11, stname) only the canonical one kept. */
+export function columnsFromBaked(baked: import('./catalog').LayerFilterStats): ColumnStats[] {
+  const drop = new Set<string>();
+  for (const g of baked.column_groups ?? []) {
+    for (const m of g.members) if (m !== g.canonical) drop.add(m);
+  }
+  return baked.columns
+    .filter((c) => !drop.has(c.name))
+    .map((c) => ({
+      name: c.name,
+      type: c.type,
+      distinct: c.distinct,
+      nullFrac: c.null_frac,
+      min: c.min,
+      max: c.max,
+      topValues: c.top_values,
+    }));
+}

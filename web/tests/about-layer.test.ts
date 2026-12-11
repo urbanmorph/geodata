@@ -94,7 +94,7 @@ describe('aboutLayerHtml: usage and downloads up front', () => {
   const html = aboutLayerHtml({ layer, meta, heading });
   it('has a usage line slot under the facts, filled live from /api/v1/usage', () => {
     expect(html).toMatch(/<p class="about-panel__facts">[\s\S]*?<\/p><p class="about-panel__usage" data-usage hidden><\/p>/);
-    const map = readFileSync(resolve(__dirname, '../src/map.ts'), 'utf8');
+    const map = readFileSync(resolve(__dirname, '../src/map-toolbar.ts'), 'utf8');
     expect(map).toContain('/api/v1/usage?layer=');
     expect(map).toMatch(/usageLine\(/);
   });
@@ -115,11 +115,11 @@ describe('downloadListHtml: one list for the About panel and the Download menu',
   });
   it('the About panel and the map menu both use it', () => {
     expect(aboutLayerHtml({ layer, meta, heading })).toContain(list);
-    const map = readFileSync(resolve(__dirname, '../src/map.ts'), 'utf8');
+    const map = readFileSync(resolve(__dirname, '../src/map-toolbar.ts'), 'utf8');
     expect(map).toMatch(/downloadListHtml\(layer\)/);
   });
   it('the menu points to Filter only for a layer that has it (a parquet file)', () => {
-    const map = readFileSync(resolve(__dirname, '../src/map.ts'), 'utf8');
+    const map = readFileSync(resolve(__dirname, '../src/map-toolbar.ts'), 'utf8');
     expect(map).toMatch(/layer\.parquet\?\.url\s*\?\s*`<div class="map-popover__foot">/);
   });
 });

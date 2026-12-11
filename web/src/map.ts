@@ -1,11 +1,13 @@
 // Lazy-loaded map renderer. Imports MapLibre + PMTiles only when the user clicks "view".
+// This module is the map's lifecycle (open, attach data, close) and its overlay
+// controller; the toolbar is map-toolbar.ts and the Filter panel map-filter-ui.ts.
 import maplibregl, { Map as MlMap } from 'maplibre-gl';
 import { Protocol, PMTiles } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { overlayLoader, VERBS_ENGINE, VERBS_MAP } from './loading';
-import { catalogHolding, getCatalog, type Layer } from './catalog';
-import { escapeHtml, triggerDownload } from './util';
-import { popupValueHtml, popupEntries } from './popup-value';
+import { overlayLoader, VERBS_MAP } from './loading';
+import { catalogHolding, type Layer } from './catalog';
+import { escapeHtml } from './util';
+import { popupValueHtml, popupEntries, popupFeatureId } from './popup-value';
 import {
   BASEMAPS, baseStyle, basemapById, basemapInsertBefore, basemapLayers, getStoredBasemap, minimalPaint, setStoredBasemap,
   type BasemapId,
@@ -13,37 +15,31 @@ import {
 import { onFirstRender, openGenerations, framesFromFile, showPopupAt } from './map-startup';
 import {
   DATA_FILL, DATA_FILL_OPACITY, DATA_LINE, DATA_POINT, DATA_SELECTED, DATA_BASE_FILTERS, POLYGON_GEOM_FILTER,
-  fillOutlineColor,
+  INTERACTIVE_LAYERS, fillOutlineColor,
 } from './map-paint';
 import { showLayerError } from './layer-errors';
-import { embedIframeHtml } from './embed-snippet';
-import { imageFilename, captureMapPng } from './image-export';
-import { filterColumnsInTiles, filterSummary, matchCountText, type ActiveFilter, type MaplibreFilter } from './filter-where';
 import { featureCollectionBounds, INDIA_BBOX, type FC } from './validate';
 import { reduceOverlay, initialOverlayState, type OverlayState, type OverlayAction, type Surface } from './view-overlays';
-import { layerHeading, type LayerHeading } from './layer-display';
-import { basePadding, paddingForPanelRect, sheetCameraPadding, type Padding } from './map-padding';
-import { arrivalZoom, resolveLocateConfig } from './locate-config';
-// Static (not dynamic) import: geolocation must be requested synchronously
-// inside the tap handler. A dynamic import() pushes getCurrentPosition past the
-// user-gesture window, which mobile Chrome silently drops (no prompt, no sheet).
-// locate is tiny and folds into this already-lazy map chunk.
-import { openLocate, closeLocate } from './locate';
+import { layerHeading } from './layer-display';
+import { basePadding, maxPadding, paddingForPanelRect, sheetCameraPadding, type Padding } from './map-padding';
+import { asBounds, containsBounds, isPointSized, snapToIndiaIfLarge, type Bounds } from './map-bounds';
+import { arrivalZoom } from './locate-config';
 import { wireKmlCheck } from './kml-check';
-import { aboutLayerHtml, downloadListHtml, wardTableHtml, type AboutMeta } from './about-layer';
-import { askAfterDownload, closeReportForm, onPin, onReportOpen, wireFeedback, type FeedbackLayer } from './layer-feedback';
-import { usageLine, type Usage } from '../functions/lib/usage';
+import { closeReportForm, onPin, onReportOpen } from './layer-feedback';
 import { confirmLargeLoad, clearLargeLoad } from './large-load';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
 import { breadcrumbsHtml, layerTrail } from '../../shared/breadcrumbs.mjs';
-import { usesServerFilter } from '../../shared/large-load.mjs';
-import { fetchWardIndex, type WardIndexFile } from './ward-index';
-import { wireWardList } from './ward-list';
+import type { WardIndexFile } from './ward-index';
 import { wardRowFor } from './locate-format';
 import { buildFeatureFilter, parseAtParam } from './locate-actions';
 import {
   fillColorExpr, noDataFilter, hatchPixels, legendHtml, combineFilters, type ChoroplethSpec,
 } from '../../shared/choropleth.mjs';
+import {
+  closeToolbar, setMapTitle, wireAboutButton, wireBasemapButton, wireDownloadButton, wireLocateButton,
+  type MapContext, type SurfaceHandle,
+} from './map-toolbar';
+import { closeFilterUi, wireFilterButton } from './map-filter-ui';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -51,7 +47,6 @@ import {
 
 const MAX_POPUP_PROPS = 10;
 const DATA_LAYERS = ['fill', 'fill-nodata', 'line-hit', 'line-halo', 'line', 'point'] as const;
-const INTERACTIVE_LAYERS = ['fill', 'line-hit', 'point'] as const;
 const POINT_GEOM_FILTER: maplibregl.FilterSpecification = DATA_BASE_FILTERS.point;
 // The width of a line feature's invisible click and hover target, in px.
 const LINE_HIT_WIDTH = 12;
@@ -64,9 +59,8 @@ let map: MlMap | null = null;
 // A data layer's own filter, kept under any user filter (each layer's geometry
 // type, overview pieces, the no-data hatch of a value layer).
 let baseFilters: Partial<Record<(typeof DATA_LAYERS)[number], maplibregl.FilterSpecification>> = {};
-let filterAbort: AbortController | null = null;
 let activeBasemap: BasemapId = 'minimal';
-let layerBounds: [number, number, number, number] = INDIA_BBOX;
+let layerBounds: Bounds = INDIA_BBOX;
 // Source-layer + level of the open layer, used by the locate "Zoom to it"
 // highlight (filter the same source; pick a sensible arrival zoom by level).
 let currentSourceLayer: string | undefined;
@@ -90,7 +84,6 @@ const styleLoaded = new WeakMap<MlMap, Promise<void>>();
 // reducer in view-overlays.ts is the single source of truth for which surface
 // is open; this DOM layer applies that state. See spec-view-mobile-controls.md.
 
-type SurfaceHandle = { btn: HTMLElement | null; show: () => void; hide: () => void };
 const surfaceHandles: Partial<Record<Surface, SurfaceHandle>> = {};
 let overlayState: OverlayState = initialOverlayState;
 
@@ -129,8 +122,7 @@ function syncSheetPadding(): void {
   // The whole layer in view stays whole (above the sheet, or back on the full
   // map); a reader's own spot stays centred in the part of the map left clear.
   const v = m.getBounds();
-  const whole = v.getWest() <= layerBounds[0] && v.getSouth() <= layerBounds[1] && v.getEast() >= layerBounds[2] && v.getNorth() >= layerBounds[3];
-  if (whole) {
+  if (containsBounds([v.getWest(), v.getSouth(), v.getEast(), v.getNorth()], layerBounds)) {
     m.setPadding(next);
     flyTo(layerBounds, { duration: 300 });
   } else {
@@ -186,29 +178,6 @@ document.getElementById('map-scrim')?.addEventListener('click', () =>
   dispatchOverlay({ type: 'close' }),
 );
 
-// Register a popover-style surface (basemap, download). The button toggles it;
-// returns a close fn for callers that complete an action and want to dismiss.
-function registerPopover(name: Surface, btn: HTMLButtonElement, popover: HTMLElement): () => void {
-  surfaceHandles[name] = {
-    btn,
-    show: () => popover.classList.add('open'),
-    hide: () => popover.classList.remove('open'),
-  };
-  btn.onclick = (e) => {
-    e.stopPropagation();
-    dispatchOverlay({ type: 'toggle', surface: name });
-  };
-  popover.onclick = (e) => e.stopPropagation();
-  return () => dispatchOverlay({ type: 'close' });
-}
-
-// Toolbar buttons hold an icon + a .tb-label span; set the text on the span so
-// the icon survives (plain textContent would wipe it).
-function setToolLabel(btn: HTMLElement, text: string): void {
-  const label = btn.querySelector('.tb-label');
-  if (label) label.textContent = text;
-  else btn.textContent = text;
-}
 
 // ---------------------------------------------------------------------------
 // PMTiles protocol + archive cache
@@ -250,12 +219,8 @@ const whenIdle = (cb: () => void): void => {
 // Helpers
 // ---------------------------------------------------------------------------
 
-function asBounds(b: [number, number, number, number]): [[number, number], [number, number]] {
-  return [[b[0], b[1]], [b[2], b[3]]];
-}
-
 function flyTo(
-  bounds: [number, number, number, number],
+  bounds: Bounds,
   opts?: { padding?: Padding; duration?: number },
 ): void {
   if (!map) return;
@@ -265,22 +230,10 @@ function flyTo(
   });
 }
 
-function snapToIndiaIfLarge(bounds: [number, number, number, number]): [number, number, number, number] {
-  const indiaArea = (INDIA_BBOX[2] - INDIA_BBOX[0]) * (INDIA_BBOX[3] - INDIA_BBOX[1]);
-  const layerArea = (bounds[2] - bounds[0]) * (bounds[3] - bounds[1]);
-  return layerArea / indiaArea > 0.5 ? INDIA_BBOX : bounds;
-}
-
-
 // Arrival framing: the base padding (clears the top controls), widened on the
 // side an open panel covers.
 function arrivalPadding(): Padding {
-  const p = panelAwarePadding();
-  const b = fitPadding();
-  return {
-    top: Math.max(b.top, p.top), bottom: Math.max(b.bottom, p.bottom),
-    left: Math.max(b.left, p.left), right: Math.max(b.right, p.right),
-  };
+  return maxPadding(fitPadding(), panelAwarePadding());
 }
 
 function panelAwarePadding(): Padding {
@@ -474,7 +427,7 @@ function highlightAndZoom(props: Record<string, unknown>, lng: number, lat: numb
       if (!feats.length) return;
       const b = featureCollectionBounds({ type: 'FeatureCollection', features: feats } as unknown as FC);
       if (!b) return;
-      if (b[2] - b[0] < 1e-4 && b[3] - b[1] < 1e-4) return; // a point — already framed
+      if (isPointSized(b)) return; // a point — already framed
       map.fitBounds(asBounds(b), { padding: panelAwarePadding(), maxZoom: 15, duration: 500 });
     } catch { /* query/fit is best-effort */ }
   };
@@ -530,14 +483,7 @@ function bindPopupToLayers() {
   const showPopup = (e: maplibregl.MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
     const f = e.features?.[0];
     if (!f) return;
-    const fid = (f.id as string | number | undefined)
-      ?? f.properties?.OBJECTID
-      ?? f.properties?.objectid
-      ?? f.properties?.vil_lgd
-      ?? f.properties?.soi_code
-      // Stable per feature (never the cursor position, which changed on every
-      // pixel and rebuilt the popup HTML on each mousemove).
-      ?? JSON.stringify(f.properties ?? {});
+    const fid = popupFeatureId(f);
     if (fid !== popupId) {
       popup.setHTML(buildRows(f.properties));
       popupId = fid;
@@ -652,66 +598,6 @@ async function addLgdOverlay(m: MlMap, catalogLayers: Layer[], activeLayerId: st
 }
 
 // ---------------------------------------------------------------------------
-// Filter column loading
-// ---------------------------------------------------------------------------
-
-async function loadFilterColumns(
-  layer: Layer,
-  signal: AbortSignal,
-): Promise<{ columns: import('./filter-schema').ColumnStats[]; rowCount: number } | null> {
-  if (!layer.parquet?.url) return null;
-
-  const { rankColumns, columnStatsSource } = await import('./filter-schema');
-  const { loadBakedStats } = await import('./filter-stats');
-  const large = usesServerFilter(layer);
-  const baked = await loadBakedStats(layer.id, await getCatalog(), large);
-  const source = columnStatsSource(!!baked, large);
-  if (source === 'none') {
-    console.warn('no filter stats file for large layer', layer.id); // scripts/bake_filter_stats.py
-    return null;
-  }
-
-  let columns: import('./filter-schema').ColumnStats[];
-  let rowCount: number;
-  if (baked) { // source === 'baked'
-    rowCount = baked.row_count;
-    columns = baked.columns.map((c) => ({
-      name: c.name,
-      type: c.type,
-      distinct: c.distinct,
-      nullFrac: c.null_frac,
-      min: c.min,
-      max: c.max,
-      topValues: c.top_values,
-    }));
-  } else {
-    try {
-      const { describeParquet } = await import('./filter-probe');
-      if (signal.aborted) return null;
-      const probe = await describeParquet(layer.parquet!.url);
-      rowCount = probe.rowCount;
-      columns = probe.columns;
-    } catch (e) {
-      console.warn('filter-probe failed for', layer.id, e);
-      return null;
-    }
-  }
-  if (signal.aborted) return null;
-
-  if (baked?.column_groups?.length) {
-    const drop = new Set<string>();
-    for (const g of baked.column_groups) {
-      for (const m of g.members) if (m !== g.canonical) drop.add(m);
-    }
-    columns = columns.filter((c) => !drop.has(c.name));
-  }
-
-  const ranked = rankColumns(columns, rowCount);
-  if (!ranked.length) return null;
-  return { columns: ranked, rowCount };
-}
-
-// ---------------------------------------------------------------------------
 // Filter application
 // ---------------------------------------------------------------------------
 
@@ -746,386 +632,9 @@ function tilePropertyKeys(): Set<string> | null {
   return keys;
 }
 
-// The fit waiting for the map to settle after the latest filter change: one at a
-// time, so typing doesn't stack a fit per keystroke.
-let pendingFit: (() => void) | null = null;
-
-function applyActiveFilters(
-  filters: ActiveFilter[],
-  mapFilter: MaplibreFilter,
-): void {
-  if (!map) return;
-  const m = map;
-  if (pendingFit) m.off('idle', pendingFit);
-  pendingFit = null;
-  const padding = panelAwarePadding();
-  // No filter, or a column the tiles don't carry (it can't be drawn): show the
-  // whole layer rather than a blank map (the DuckDB count and export still
-  // apply the filter).
-  if (!filters.length || !filterColumnsInTiles(filters, tilePropertyKeys())) {
-    setDataFilters(null);
-    flyTo(layerBounds, { padding, duration: 600 });
-    return;
-  }
-  setDataFilters(mapFilter);
-
-  // Frame the matches once the map settles. None in view means they may be off
-  // screen: zoom out to the whole layer once and look again.
-  let widened = false;
-  const fit = () => {
-    const features = m.queryRenderedFeatures(undefined, {
-      layers: INTERACTIVE_LAYERS.filter((id) => m.getLayer(id)),
-    });
-    if (!features.length && !widened) {
-      widened = true;
-      m.once('idle', fit);
-      flyTo(layerBounds, { padding, duration: 600 });
-      return;
-    }
-    pendingFit = null;
-    // Every geometry type: a line layer's matches (rivers, rail lines) frame too.
-    const bounds = featureCollectionBounds({ type: 'FeatureCollection', features } as unknown as FC);
-    if (bounds) m.fitBounds(asBounds(bounds), { padding, duration: 600 });
-  };
-  pendingFit = fit;
-  m.once('idle', fit);
-}
-
 // ---------------------------------------------------------------------------
-// Header button wiring
+// Report form
 // ---------------------------------------------------------------------------
-
-function wireDownloadButton(layer: Layer, heading: LayerHeading): void {
-  const btn = document.getElementById('map-download') as HTMLButtonElement | null;
-  const popover = document.getElementById('map-download-popover');
-  if (!btn || !popover) return;
-  const downloads = downloadListHtml(layer);
-  btn.classList.add('shown');
-  popover.innerHTML =
-    (downloads
-      ? `<div class="map-popover__title">Download whole layer</div>${downloads}` +
-        // Filter exists only for a layer with a parquet file (wireFilterButton).
-        (layer.parquet?.url ? `<div class="map-popover__foot">Need a slice? Use <strong>Filter</strong> to download only the features you pick.</div>` : '')
-      : '') +
-    `<div class="map-popover__title">Share this view</div>` +
-    `<button class="map-popover__item map-popover__item--btn" data-action="copy-embed">
-      <span class="map-popover__fmt">Copy embed code</span>
-      <span class="map-popover__hint">paste into a blog post or report</span>
-    </button>` +
-    `<button class="map-popover__item map-popover__item--btn" data-action="export-png">
-      <span class="map-popover__fmt">Export image (PNG)</span>
-      <span class="map-popover__hint">current viewport, your active base map</span>
-    </button>`;
-  askOnDownload(popover, { id: layer.id, title: heading.title });
-  const copyBtn = popover.querySelector<HTMLButtonElement>('[data-action="copy-embed"]');
-  const exportBtn = popover.querySelector<HTMLButtonElement>('[data-action="export-png"]');
-  copyBtn?.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    const snippet = embedIframeHtml(layer.id, location.origin);
-    try {
-      await navigator.clipboard.writeText(snippet);
-      const fmt = copyBtn.querySelector<HTMLElement>('.map-popover__fmt');
-      if (fmt) {
-        const original = fmt.textContent;
-        fmt.textContent = '✓ Copied';
-        setTimeout(() => { if (original) fmt.textContent = original; }, 1400);
-      }
-    } catch {
-      prompt('Copy this iframe snippet:', snippet);
-    }
-  });
-  exportBtn?.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    if (!map) return;
-    const fmt = exportBtn.querySelector<HTMLElement>('.map-popover__fmt');
-    const original = fmt?.textContent ?? '';
-    if (fmt) fmt.textContent = 'Rendering…';
-    try {
-      triggerDownload(await captureMapPng(map), imageFilename(layer.id));
-      if (fmt) {
-        fmt.textContent = '✓ Saved';
-        setTimeout(() => { if (original) fmt.textContent = original; }, 1400);
-      }
-    } catch (err) {
-      console.error('PNG export failed', err);
-      if (fmt) {
-        fmt.textContent = 'Export failed';
-        setTimeout(() => { if (original) fmt.textContent = original; }, 1800);
-      }
-    }
-  });
-  registerPopover('download', btn, popover);
-}
-
-function wireBasemapButton(): void {
-  const btn = document.getElementById('map-basemap') as HTMLButtonElement | null;
-  const popover = document.getElementById('map-basemap-popover');
-  if (!btn || !popover) return;
-  btn.classList.add('shown');
-  const closePopover = registerPopover('basemap', btn, popover);
-  const render = () => {
-    popover.innerHTML =
-      `<div class="map-popover__title">Base map</div>` +
-      BASEMAPS.map(
-        (b) =>
-          `<button class="map-popover__item map-popover__item--btn${
-            b.id === activeBasemap ? ' is-active' : ''
-          }" data-basemap="${b.id}" aria-pressed="${b.id === activeBasemap}">
-            <span class="map-popover__fmt">${escapeHtml(b.name)}</span>
-            <span class="map-popover__hint">${escapeHtml(b.hint)}</span>
-          </button>`,
-      ).join('');
-    for (const el of popover.querySelectorAll<HTMLButtonElement>('[data-basemap]')) {
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const id = el.dataset.basemap as BasemapId;
-        setBasemap(id);
-        render();
-        closePopover();
-      });
-    }
-  };
-  render();
-}
-
-// The filter's panel, its "Filtered" pill and the badge on the Filter button,
-// gone (a new layer, or the map closing).
-function removeFilterUi(btn: HTMLElement | null): void {
-  document.querySelector('.filter-panel')?.remove();
-  document.querySelector('.filter-pill')?.remove();
-  if (btn) delete btn.dataset.filterCount;
-  btn?.removeAttribute('aria-label');
-}
-
-// The map bar: the layer's title, then its meta line (hidden on phones).
-function setMapTitle(el: HTMLElement, heading: LayerHeading): void {
-  const name = document.createElement('span');
-  name.className = 'map-title__name';
-  name.textContent = heading.title;
-  const meta = document.createElement('span');
-  meta.className = 'map-title__meta';
-  meta.textContent = heading.meta;
-  el.replaceChildren(name, ' ', meta);
-}
-
-async function wireFilterButton(layer: Layer) {
-  const btn = document.getElementById('map-filter') as HTMLButtonElement | null;
-  if (!btn) return;
-  filterAbort?.abort();
-  filterAbort = new AbortController();
-  const signal = filterAbort.signal;
-
-  delete surfaceHandles.filter;
-  btn.classList.remove('shown');
-  removeFilterUi(btn);
-  if (!layer.parquet?.url) return;
-
-  btn.classList.add('shown');
-  setToolLabel(btn, 'Filter');
-  btn.disabled = false;
-
-  // What the map is filtered by. Closing the panel keeps the filter, so while it
-  // is closed a count badge on the Filter button and a pill over the map say so;
-  // the pill's × clears it.
-  let active: ActiveFilter[] = [];
-  let activeMapFilter: MaplibreFilter = null;
-  let matched: number | null = null;
-  let total = 0;
-  const pill = document.createElement('div');
-  pill.className = 'filter-pill';
-  pill.hidden = true;
-  pill.innerHTML = `<button type="button" class="filter-pill__open"></button>` +
-    `<button type="button" class="filter-pill__clear" aria-label="Clear filter">×</button>`;
-  document.getElementById('map')?.appendChild(pill);
-  const pillText = pill.querySelector<HTMLButtonElement>('.filter-pill__open')!;
-  const filterPanel = () => document.querySelector<HTMLElement>('.filter-panel');
-  // Opening the panel takes focus into it (its heading), not left on the map.
-  const focusFilterPanel = () => filterPanel()?.querySelector<HTMLElement>('.filter-panel__title')?.focus({ preventScroll: true });
-  const showFilterState = () => {
-    if (active.length) {
-      btn.dataset.filterCount = String(active.length);
-      btn.setAttribute('aria-label', `Filter, ${active.length} active`);
-    } else {
-      delete btn.dataset.filterCount;
-      btn.removeAttribute('aria-label');
-    }
-    const panel = filterPanel();
-    pill.hidden = !active.length || !!(panel && !panel.hidden);
-    pillText.textContent = `Filtered: ${filterSummary(active)}` + (matched != null ? ` · ${matchCountText(matched, total)}` : '');
-  };
-  const hideFilterPanel = () => {
-    const panel = filterPanel();
-    if (!panel || panel.hidden) return;
-    panel.hidden = true;
-    showFilterState();
-    // Re-frame the matches for the map without the panel beside or over it.
-    if (active.length) applyActiveFilters(active, activeMapFilter);
-  };
-  pillText.addEventListener('click', (e) => {
-    e.stopPropagation();
-    dispatchOverlay({ type: 'open', surface: 'filter' });
-  }, { signal });
-  pill.querySelector('.filter-pill__clear')!.addEventListener('click', (e) => {
-    e.stopPropagation();
-    clearFilter();
-  }, { signal });
-
-  // The columns are read the first time the panel opens, not with the map: for a
-  // layer without baked stats that means DuckDB-WASM and a scan of the parquet.
-  let columnsPromise: ReturnType<typeof loadFilterColumns> | null = null;
-  const filterColumns = () => (columnsPromise ??= loadFilterColumns(layer, signal).catch((e) => {
-    console.warn('filter columns failed for', layer.id, e);
-    return null;
-  }));
-
-  const resetFilterChrome = () => {
-    btn.disabled = false;
-    setToolLabel(btn, 'Filter');
-    applyActiveFilters([], null);
-    flyTo(layerBounds, { padding: fitPadding() });
-  };
-
-  // The pill's ×: drop the panel (and with it the picked values) and the filter.
-  const clearFilter = () => {
-    filterPanel()?.remove();
-    active = [];
-    activeMapFilter = null;
-    matched = null;
-    resetFilterChrome();
-    showFilterState();
-  };
-
-  const openFilterPanel = async () => {
-    const existing = filterPanel();
-    if (existing) { // already built (open, or closed with its filter kept)
-      existing.hidden = false;
-      showFilterState();
-      focusFilterPanel();
-      return;
-    }
-    const container = document.getElementById('map')!;
-
-    const panel = document.createElement('div');
-    panel.className = 'filter-panel';
-    panel.innerHTML = `<div style="padding:24px;color:var(--muted);font-size:var(--fs-base)"></div>`;
-    container.appendChild(panel);
-    const msg = panel.firstElementChild!;
-    let vi = 0;
-    msg.textContent = VERBS_ENGINE[0];
-    const timer = setInterval(() => { msg.textContent = VERBS_ENGINE[++vi % VERBS_ENGINE.length]; }, 1800);
-
-    const result = await filterColumns();
-    clearInterval(timer);
-    panel.remove();
-    if (signal.aborted || !result) {
-      notifyOverlayClosed('filter');
-      return;
-    }
-
-    const { columns: ranked, rowCount } = result;
-    btn.disabled = true;
-    setToolLabel(btn, 'Loading…');
-    try {
-      const { mountFilterPanel } = await import('./filter');
-      if (signal.aborted) {
-        notifyOverlayClosed('filter');
-        return;
-      }
-      total = rowCount;
-      mountFilterPanel(layer, container, ranked, rowCount, {
-        onClose: () => {
-          hideFilterPanel();
-          notifyOverlayClosed('filter');
-        },
-        onActiveFiltersChange: (filters, mapFilter) => {
-          active = filters;
-          activeMapFilter = mapFilter;
-          applyActiveFilters(filters, mapFilter);
-          showFilterState();
-        },
-        onCount: (n) => {
-          matched = n;
-          showFilterState();
-        },
-      });
-      focusFilterPanel();
-      if (map) {
-        requestAnimationFrame(() => {
-          if (isMobileViewport()) syncSheetPadding();
-          else flyTo(layerBounds, { padding: panelAwarePadding(), duration: 300 });
-        });
-      }
-    } catch (e) {
-      console.error('filter panel failed to load', e);
-    } finally {
-      btn.disabled = false;
-      setToolLabel(btn, 'Filter');
-    }
-  };
-
-  // The filter panel is a persistent workspace, not a transient menu: on
-  // desktop it stays beside the basemap/download dropdowns and closes only from
-  // its own button or ×. On mobile every surface is a bottom sheet competing for
-  // the same space, so switching away closes it. Closing keeps the filter.
-  surfaceHandles.filter = {
-    btn,
-    show: () => { void openFilterPanel(); },
-    hide: () => { if (isMobileViewport() || overlayState.active === null) hideFilterPanel(); },
-  };
-
-  btn.addEventListener(
-    'click',
-    () => dispatchOverlay({ type: 'toggle', surface: 'filter' }),
-    { signal },
-  );
-}
-
-// Find-my-location toolbar item. Shows only on locate-enabled layers (ward
-// layers built-in for now; others opt in via level_meta.locate_label). Uses the
-// reserved `findward` overlay surface; the flow + result sheet live in locate.ts.
-function wireLocateButton(
-  layer: Layer,
-  levelMeta: { locate_label?: string; locate_mode?: string } | undefined,
-): void {
-  const btn = document.getElementById('map-locate') as HTMLButtonElement | null;
-  const sheet = document.getElementById('locate-sheet');
-  if (!btn || !sheet) return;
-
-  delete surfaceHandles.findward;
-  btn.classList.remove('shown', 'locating');
-
-  const config = resolveLocateConfig(layer, levelMeta);
-  if (!config) return; // layer not locate-enabled → no item in the bar
-
-  setToolLabel(btn, config.label);
-  btn.setAttribute('aria-label', config.label);
-  btn.classList.add('shown');
-
-  surfaceHandles.findward = {
-    btn,
-    show: () => {
-      btn.classList.add('locating');
-      // Synchronous: opens the sheet ("Locating you…") and fires
-      // getCurrentPosition in the same tap, so the prompt actually appears.
-      openLocate({
-        layerId: layer.id, config, sheet, btn,
-        onZoom: highlightAndZoom,
-        coords: pendingLocateCoords ?? undefined,
-        onClose: () => dispatchOverlay({ type: 'close' }),
-      });
-      pendingLocateCoords = null;
-    },
-    hide: () => {
-      btn.classList.remove('locating');
-      closeLocate(sheet);
-    },
-  };
-
-  btn.onclick = (e) => {
-    e.stopPropagation();
-    dispatchOverlay({ type: 'toggle', surface: 'findward' });
-  };
-}
 
 // The report form takes the bottom of a phone screen and a tap on the map places
 // its pin: an open sheet (and the scrim over the map behind it) goes first, or
@@ -1139,78 +648,31 @@ onPin((p) => {
   (pinMarker ??= new maplibregl.Marker({ color: '#F28C28' })).setLngLat([p.lng, p.lat]).addTo(map);
 });
 
-/** After a download from `root` (the About panel or the Download menu), ask once whether the layer was useful.
- *  On the links themselves: the Download menu outlives a layer, its links do not. */
-function askOnDownload(root: HTMLElement, layer: FeedbackLayer): void {
-  for (const a of root.querySelectorAll('a[download]')) a.addEventListener('click', () => askAfterDownload(layer, () => map));
-}
-
-// "About this layer": the answer, licence, downloads and (ward maps) the ward
-// list, in a left drawer on desktop and a bottom sheet on phones. Opens by
-// default on wide screens so the page leads with the answer; the ward list is
-// fetched the first time the panel shows.
-const ABOUT_OPEN_BY_DEFAULT = '(min-width: 1100px)';
-
-function wireAboutButton(layer: Layer, levelMeta: AboutMeta, heading: LayerHeading, container: HTMLElement): void {
-  const btn = document.getElementById('map-about') as HTMLButtonElement | null;
-  delete surfaceHandles.about;
-  if (!btn) return;
-  const panel = document.createElement('aside');
-  panel.className = 'about-panel';
-  panel.id = 'map-about-panel';
-  panel.hidden = true;
-  panel.setAttribute('aria-labelledby', 'about-title');
-  panel.innerHTML = `<button type="button" class="about-panel__close" aria-label="Close">×</button>` +
-    aboutLayerHtml({ layer, meta: levelMeta, heading });
-  panel.querySelector('.about-panel__close')?.addEventListener('click', () => dispatchOverlay({ type: 'close' }));
-  const fbLayer = { id: layer.id, title: heading.title };
-  askOnDownload(panel, fbLayer);
-  container.appendChild(panel);
-  // The usage line and the ward list are fetched the first time the panel shows
-  // (closed by default on phones and narrow screens, where many never open it).
-  let asked = false;
-  surfaceHandles.about = {
-    btn,
-    show: () => {
-      panel.hidden = false;
-      if (asked) return;
-      asked = true;
-      fetch(`/api/v1/usage?layer=${encodeURIComponent(layer.id)}`)
-        .then((r) => (r.ok ? (r.json() as Promise<Usage>) : null))
-        .then((u) => {
-          // How much the layer is used (downloads, API and MCP queries).
-          const el = panel.querySelector<HTMLElement>('[data-usage]');
-          if (u && el) { el.textContent = usageLine(u); el.hidden = false; }
-        })
-        .catch(() => {});
-      // Useful (its count and this person's vote), Report a problem, and how many problems are open.
-      void wireFeedback(panel, fbLayer, () => map);
-      // Fills only the ward slot: re-rendering the panel would drop the reader's focus.
-      fetchWardIndex(layer.id).then((idx) => {
-        const slot = panel.querySelector<HTMLElement>('[data-ward-slot]');
-        if (!idx || !slot || !panel.isConnected) return;
-        slot.innerHTML = wardTableHtml(idx);
-        wireWardList(slot, idx.rows, (row) => {
-          // On a phone the sheet goes, so the ward shows on the whole map; About reopens as it was.
-          if (isMobileViewport()) dispatchOverlay({ type: 'close' });
-          void flyToWard(idx, row).then((found) => {
-            const say = slot.querySelector<HTMLElement>('[data-ward-count]');
-            if (!found && say) say.textContent = `Ward ${idx.rows[row].no} is not on the map here.`;
-          });
-        });
-      });
-    },
-    hide: () => { panel.hidden = true; },
-  };
-  btn.classList.add('shown');
-  btn.onclick = (e) => {
-    e.stopPropagation();
-    dispatchOverlay({ type: 'toggle', surface: 'about' });
-  };
-  if (window.matchMedia(ABOUT_OPEN_BY_DEFAULT).matches && !new URLSearchParams(location.search).has('at')) {
-    dispatchOverlay({ type: 'open', surface: 'about' });
-  }
-}
+// What the toolbar and the filter panel reach of the open map (map-toolbar.ts).
+const ctx: MapContext = {
+  map: () => map,
+  layerBounds: () => layerBounds,
+  surfaces: surfaceHandles,
+  activeSurface: () => overlayState.active,
+  dispatchOverlay,
+  notifyOverlayClosed,
+  isMobileViewport,
+  fitPadding,
+  panelAwarePadding,
+  syncSheetPadding,
+  flyTo,
+  tilePropertyKeys,
+  setDataFilters,
+  activeBasemap: () => activeBasemap,
+  setBasemap,
+  highlightAndZoom,
+  flyToWard,
+  takeLocateCoords: () => {
+    const at = pendingLocateCoords;
+    pendingLocateCoords = null;
+    return at;
+  },
+};
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -1280,12 +742,12 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
     // Home / All layers / <theme> above the title, the page's own trail (functions/view).
     if (crumbs) crumbs.innerHTML = breadcrumbsHtml(layerTrail(layer, heading.title, cat.categories), { className: 'crumbs map-crumbs' });
 
-    wireFilterButton(layer).catch((e) => console.warn('wireFilterButton failed', e));
-    wireDownloadButton(layer, heading);
-    wireBasemapButton();
+    wireFilterButton(ctx, layer).catch((e) => console.warn('wireFilterButton failed', e));
+    wireDownloadButton(ctx, layer, heading);
+    wireBasemapButton(ctx);
     currentLayerLevel = layer.level;
-    wireLocateButton(layer, levelMeta);
-    wireAboutButton(layer, levelMeta, heading, container);
+    wireLocateButton(ctx, layer, levelMeta);
+    wireAboutButton(ctx, layer, levelMeta, heading, container);
 
     await loaded;
     if (!live()) return;
@@ -1326,19 +788,10 @@ export function closeLayer() {
     map.remove();
     map = null;
   }
-  pendingFit = null;
   tileKeys = null;
-  filterAbort?.abort();
-  filterAbort = null;
   resetOverlays();
-  const btn = document.getElementById('map-filter') as HTMLButtonElement | null;
-  btn?.classList.remove('shown');
-  removeFilterUi(btn);
-  const locateBtn = document.getElementById('map-locate');
-  locateBtn?.classList.remove('shown', 'locating');
-  const locateSheet = document.getElementById('locate-sheet');
-  if (locateSheet) { locateSheet.classList.remove('open'); locateSheet.innerHTML = ''; }
-  for (const p of document.querySelectorAll('.map-popover.open')) p.classList.remove('open');
+  closeFilterUi();
+  closeToolbar();
 }
 
 /** Escape: close what is open on the map (a popover, sheet, the filter panel or the

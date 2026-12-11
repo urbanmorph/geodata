@@ -103,14 +103,14 @@ describe('framesFromFile: which whole-file layers are read on the page to frame 
 
 describe('map startup order (map.ts)', () => {
   const MAP = src('src/map.ts');
-  const fnBody = (name: string) => {
-    const start = MAP.indexOf(name);
+  const fnBody = (name: string, file = MAP) => {
+    const start = file.indexOf(name);
     expect(start).toBeGreaterThan(-1);
-    const next = MAP.indexOf('\nfunction ', start + 1);
-    const nextAsync = MAP.indexOf('\nasync function ', start + 1);
-    const nextExport = MAP.indexOf('\nexport ', start + 1);
+    const next = file.indexOf('\nfunction ', start + 1);
+    const nextAsync = file.indexOf('\nasync function ', start + 1);
+    const nextExport = file.indexOf('\nexport ', start + 1);
     const ends = [next, nextAsync, nextExport].filter((i) => i > 0);
-    return MAP.slice(start, ends.length ? Math.min(...ends) : undefined);
+    return file.slice(start, ends.length ? Math.min(...ends) : undefined);
   };
 
   it('builds the map before waiting on the catalog', () => {
@@ -132,7 +132,7 @@ describe('map startup order (map.ts)', () => {
   });
 
   it('reads filter columns only when the Filter panel opens, never on map open', () => {
-    const wire = fnBody('async function wireFilterButton');
+    const wire = fnBody('async function wireFilterButton', src('src/map-filter-ui.ts'));
     const open = wire.slice(wire.indexOf('const openFilterPanel'));
     const beforeOpen = wire.slice(0, wire.indexOf('const openFilterPanel'));
     expect(beforeOpen).not.toMatch(/loadFilterColumns\(layer, signal\)\s*;/);

@@ -29,3 +29,15 @@ export function popupEntries(props: Record<string, unknown> | null | undefined, 
     .filter(([k, v]) => !k.startsWith('_') && v != null && v !== '')
     .slice(0, max);
 }
+
+/** A feature's identity for the pop-up: stable per feature (never the cursor
+ *  position, which changed on every pixel and rebuilt the pop-up on each mousemove). */
+export function popupFeatureId(f: { id?: unknown; properties?: Record<string, unknown> | null }): string | number {
+  const p = f.properties;
+  return (f.id as string | number | undefined)
+    ?? (p?.OBJECTID as string | number | undefined)
+    ?? (p?.objectid as string | number | undefined)
+    ?? (p?.vil_lgd as string | number | undefined)
+    ?? (p?.soi_code as string | number | undefined)
+    ?? JSON.stringify(p ?? {});
+}

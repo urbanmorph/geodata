@@ -26,7 +26,7 @@ describe('closing the map while it first loads', () => {
 
 describe('focus and names on the map surfaces', () => {
   it('opening the Filter panel moves focus into it (its heading), on first build and on reopen', () => {
-    const m = code('src/map.ts');
+    const m = code('src/map-filter-ui.ts');
     expect(m).toMatch(/const focusFilterPanel = \(\) => filterPanel\(\)\?\.querySelector<HTMLElement>\('\.filter-panel__title'\)\?\.focus\(\{ preventScroll: true \}\);/);
     expect((m.match(/focusFilterPanel\(\);/g) || []).length).toBe(2);
     expect(code('src/filter.ts')).toMatch(/<span class="filter-panel__title" tabindex="-1">Filter &amp; export<\/span>/);
@@ -37,7 +37,7 @@ describe('focus and names on the map surfaces', () => {
   });
 
   it('the ward list arrives in its own slot, so the About panel keeps focus', () => {
-    const m = code('src/map.ts');
+    const m = code('src/map-toolbar.ts');
     expect(m).toMatch(/\[data-ward-slot\]/);
     expect(m).not.toMatch(/render\(idx\)/);
   });
