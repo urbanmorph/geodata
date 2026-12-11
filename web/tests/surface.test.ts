@@ -266,11 +266,14 @@ describe('surfaceAt', () => {
     expect(s.summary).toMatch(/1,234 mapped places within 1 km/);
   });
 
-  it('points to mugilu for the air above, with the same point', async () => {
+  it('says the air above is not covered and links mugilu\'s page for the point, with no call to another server', async () => {
     const s = await surfaceAt(22.57, 88.36, catalog, {} as R2Bucket, deps);
     expect(s.air).toEqual(airPointer(22.57, 88.36));
-    // mugilu's conditions_at takes one `place`: a name or "lat,lon" (it answered {lat, lng} with "place is required").
-    expect(s.air.mcp).toEqual({ server: 'https://mugilu.live/mcp', tool: 'conditions_at', arguments: { place: '22.57,88.36' } });
+    expect(s.air.url).toBe('https://mugilu.live/c/22.57,88.36');
+    expect(s.air.note).toMatch(/not covered here/);
+    // OpenAI's review flagged telling the model to use another connector (#429): a fact and a link, never a tool call.
+    expect(s.air).not.toHaveProperty('mcp');
+    expect(JSON.stringify(s.air)).not.toMatch(/conditions_at|\/mcp|\bask\b/i);
   });
 
   it('carries the disclaimer and the place', async () => {

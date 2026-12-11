@@ -910,7 +910,7 @@
     "nhp_hospitals": {
       "label": "Hospitals directory (NHP 2025)",
       "unit": "hospitals",
-      "description": "Hospitals listed in the National Health Portal directory, with category, care type, system of medicine, address and phone numbers. About 170 entries have coordinates outside India in the source."
+      "description": "Hospitals listed in the National Health Portal directory, with category, care type, system of medicine, address and phone numbers. Each hospital has a location_check: ok, outside_state, outside_india or city_centre (a point shared by 5 or more hospitals, so the location is only approximate). Only states from Andaman and Nicobar to Maharashtra are in the source."
     },
     "nin_health_facilities": {
       "label": "Health facilities (NIN 2025)",
@@ -8677,14 +8677,12 @@
       "source": "NHP",
       "rows": 10843,
       "parquet": {
-        "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.parquet",
-        "upstream_url": "https://github.com/ramSeraph/indian_facilities/releases/download/health/NHP_Hospital_Directory_2025.parquet",
-        "bytes": 831959
+        "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.7e9d4d56.parquet",
+        "bytes": 833592
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.pmtiles",
-        "upstream_url": "https://github.com/ramSeraph/indian_facilities/releases/download/health/NHP_Hospital_Directory_2025.pmtiles",
-        "bytes": 1739334
+        "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.8638a886.pmtiles",
+        "bytes": 5339260
       },
       "licence": "GODL-India",
       "attribution": {
@@ -8696,18 +8694,18 @@
       },
       "category": "health-edu",
       "provenance": "curated",
-      "notes": "Pre-baked parquet + pmtiles compiled by ramSeraph/indianopenmaps (DataMeet community) from the data.gov.in NHP hospital directory. Licence: GODL-India.",
+      "notes": "Pre-baked parquet + pmtiles compiled by ramSeraph/indianopenmaps (DataMeet community) from the data.gov.in NHP hospital directory. Licence: GODL-India. Each of the 10,843 rows has a location_check column, tested against LGD state boundaries and India's outline: ok (6,963): inside India and in the state the row names; outside_state (556): in India but in another state; outside_india (231): the coordinates fall outside India; city_centre (3,093): 5 or more hospitals share exactly this point, so it marks a town or locality, not the building. Where several apply, outside_india comes first, then outside_state, then city_centre. Points are as published, not moved or corrected: for \"near me\" use, prefer rows marked ok.",
       "geojson": {
-        "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.geojson",
-        "bytes": 15806487
+        "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.1a3a66ba.geojson",
+        "bytes": 16103106
       },
       "kml": {
-        "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.kml",
-        "bytes": 32299550
+        "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.617593af.kml",
+        "bytes": 31735201
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.shp.zip",
-        "bytes": 1315986
+        "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.18033950.shp.zip",
+        "bytes": 1143556
       },
       "fetched_at": "2026-11-15T09:42:58+00:00",
       "source_check": {

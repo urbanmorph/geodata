@@ -371,12 +371,12 @@ test("get_layer_schema and query_layer take a table id; a dotted path is refused
 });
 
 // The ChatGPT plugin was reviewed and published with this text: a change to any tool's text or schema,
-// or to the shared instructions, triggers a rescan. This hash is of the text as published before tables were added (fc471e9); change
-// it only on purpose, for a release that is meant to change what the tools say.
+// or to the shared instructions, triggers a rescan. Changed on purpose 11 Dec 2026 (after approval): the
+// instructions name layer tables. Change it only on purpose, for a release meant to change what the tools say.
 test("the tools' descriptions, schemas and the shared instructions are unchanged", async () => {
   const { createHash } = await import("node:crypto");
   const { FEEDBACK_TOOL, toolsFor, SKY_POINTER } = await import("./read-tools.js");
   const text = JSON.stringify({ tools: [toolsFor(true), toolsFor(false)], feedback: FEEDBACK_TOOL,
     core: [instructionsCore(true), instructionsCore(false)], sky: SKY_POINTER });
-  assert.equal(createHash("sha256").update(text).digest("hex"), "010c7fbace7e3e3ed384e6a172f79fa1a94f85f5c2207c5d518e9e87526e4d2e");
+  assert.equal(createHash("sha256").update(text).digest("hex"), "45a5013094304269740309d32e0305cc3b8a9193e7b07355ea9be98161902886");
 });
