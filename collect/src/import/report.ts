@@ -36,23 +36,46 @@ export function importFailure(e: unknown): ImportReply {
   return { failed: e.message, imported, attemptId: typeof e.body.attempt_id === 'string' ? e.body.attempt_id : undefined, errors, notSaved };
 }
 
-const IMPORT_CHUNK = 5000; // the server's per-request limit
+const IMPORT_CHUNK = 5000; // the server's per-request row limit
+/** Most JSON bytes of records per request, under the server's 10 MB cap
+ *  (MAX_IMPORT_BYTES) with room for the rest of the body. */
+export const IMPORT_CHUNK_BYTES = 8_000_000;
 
-/** Send records in requests of at most 5000 and merge the replies, with row
- *  indices across the whole list. A failed request stops the rest: its own
- *  lists are kept and every row of the chunks not sent is reported not saved. */
+/** Where each request's rows start: at most 5000 rows and IMPORT_CHUNK_BYTES of
+ *  JSON each (a row bigger than that goes alone). Always at least one chunk. */
+function chunkStarts<T>(records: T[]): number[] {
+  const utf8 = new TextEncoder();
+  const starts = [0];
+  let rows = 0;
+  let bytes = 0;
+  records.forEach((r, i) => {
+    const size = utf8.encode(JSON.stringify(r)).length + 1;
+    if (rows > 0 && (rows === IMPORT_CHUNK || bytes + size > IMPORT_CHUNK_BYTES)) { starts.push(i); rows = 0; bytes = 0; }
+    rows++;
+    bytes += size;
+  });
+  return starts;
+}
+
+/** Send records in requests of at most 5000 rows (and 8 MB) and merge the
+ *  replies, with row indices across the whole list. A failed request stops the
+ *  rest: its own lists are kept and every row of the chunks not sent is
+ *  reported not saved. */
 export async function importInChunks<T>(records: T[], send: (chunk: T[]) => Promise<ImportReply>): Promise<ImportReply> {
   let imported = 0;
   const errors: RowError[] = [];
   let attempt: string | undefined;
-  for (let start = 0; start < records.length || start === 0; start += IMPORT_CHUNK) {
-    const chunk = records.slice(start, start + IMPORT_CHUNK);
+  const starts = chunkStarts(records);
+  for (let k = 0; k < starts.length; k++) {
+    const start = starts[k];
+    const end = starts[k + 1] ?? records.length;
+    const chunk = records.slice(start, end);
     let reply: ImportReply;
     try { reply = await send(chunk); } catch (e) { reply = importFailure(e); }
     const shift = (rs: RowError[] = []) => rs.map((r) => ({ index: r.index + start, error: r.error }));
     if ('failed' in reply) {
       if (reply.imported === undefined) return { failed: reply.failed, attemptId: reply.attemptId };
-      const rest = Array.from({ length: Math.max(0, records.length - start - IMPORT_CHUNK) }, (_, i) => start + IMPORT_CHUNK + i);
+      const rest = Array.from({ length: records.length - end }, (_, i) => end + i);
       return {
         failed: reply.failed, imported: imported + reply.imported, attemptId: reply.attemptId ?? attempt,
         errors: [...errors, ...shift(reply.errors)],
@@ -63,7 +86,6 @@ export async function importInChunks<T>(records: T[], send: (chunk: T[]) => Prom
     imported += reply.imported;
     errors.push(...shift(reply.errors));
     attempt = reply.attempt_id ?? attempt;
-    if (chunk.length < IMPORT_CHUNK) break;
   }
   return { imported, total: records.length, errors, attempt_id: attempt };
 }

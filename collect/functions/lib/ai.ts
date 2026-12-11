@@ -7,7 +7,7 @@
 // The model is set in one place (AI_MODEL, or the env override) and recorded
 // with every note, so moving to a newer model is a one-line change.
 import type { Env } from '../types';
-import { bad, json } from './http';
+import { bad, json, readJson, TooLarge } from './http';
 import { adminMap } from './auth';
 import * as db from './db';
 import { photoIdsIn, firstPhotoBytes } from './photos';
@@ -229,8 +229,9 @@ export async function reviewAi(env: Env, req: Request, recordId: string): Promis
   if (!r) return bad(404, 'not found');
   const c = await adminMap(env, req, r.collection_id);
   if (c instanceof Response) return c;
-  let body: Record<string, unknown>;
-  try { body = (await req.json()) as Record<string, unknown>; } catch { return bad(400, 'invalid JSON body'); }
+  const body = await readJson(req);
+  if (body instanceof TooLarge) return bad(413, body.error);
+  if (!body) return bad(400, 'invalid JSON body');
   const notes = (r.ai ? JSON.parse(r.ai) : null) as AiNotes | null;
   if (!notes || notes.status !== 'done') return bad(409, 'no notes from the photo yet');
   const reviewed_at = new Date().toISOString();

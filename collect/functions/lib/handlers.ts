@@ -6,7 +6,7 @@
 // filled out of band after it is saved (enrich, below).
 
 import type { Env } from '../types';
-import { bad, json } from './http';
+import { bad, json, readJson, TooLarge, MAX_IMPORT_BYTES } from './http';
 import { generateToken, tokenPrefix, hashToken, generateRecordToken, verifyToken, firstVerified } from './tokens';
 import { bearer, permissionFor, linkFor, atLeast, isAdmin, adminMap, type Refuse } from './auth';
 import { checkCreateRate, checkRecordRate, recordRateKey, checkKeyDayRate, checkKeyringRate } from './ratelimit';
@@ -16,7 +16,7 @@ import * as db from './db';
 import { recordStatusFor } from './moderation';
 import { validateNewCollection, validateCollectionEdit, validateFormEdit, schemaFits } from '../../src/schema/validate-collection';
 import { validateRecordProperties, CLIENT_ID, type Field } from '../../src/schema/validate-record';
-import { checkIndiaBounds, geometryAllowed } from '../../src/geo/bounds';
+import { checkGeometry, geometryAllowed } from '../../src/geo/bounds';
 import { distillAdminCtx, mergeAdminCtx, representativeCoord } from '../../src/geo/admin-ctx';
 import { composeAttribution } from '../../src/publish/attribution';
 import { modeOf, usesAi } from '../../src/schema/modes';
@@ -116,15 +116,6 @@ const rejecter = (defer: Defer | undefined, env: Env, base: Pick<CollectAttempt,
   };
 type Rejecter = ReturnType<typeof rejecter>;
 
-async function readJson(req: Request): Promise<Record<string, unknown> | null> {
-  try {
-    const b = await req.json();
-    return b && typeof b === 'object' && !Array.isArray(b) ? (b as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-}
-
 // ---- POST /collections -----------------------------------------------------
 
 // Programmatic-abuse gate: verify an X-API-Key (prefix lookup + constant-time
@@ -138,6 +129,7 @@ export async function createCollection(env: Env, req: Request, defer?: Defer): P
   const ipHash = await collectIpHash(req, env);
   const reject = rejecter(defer, env, { event: 'create', ip_hash: ipHash });
   const body = await readJson(req);
+  if (body instanceof TooLarge) return bad(413, body.error);
   if (!body) return bad(400, 'invalid JSON body');
 
   // Programmatic callers (MCP/REST) present an API key instead of Turnstile.
@@ -237,6 +229,7 @@ export async function editCollection(env: Env, req: Request, id: string): Promis
   const c = await adminMap(env, req, id);
   if (c instanceof Response) return c;
   const body = await readJson(req);
+  if (body instanceof TooLarge) return bad(413, body.error);
   if (!body) return bad(400, 'invalid JSON body');
 
   const counts = await db.statusCounts(env.DB, id);
@@ -269,6 +262,7 @@ export async function editForm(env: Env, req: Request, id: string, defer?: Defer
   const c = await adminMap(env, req, id, refuse);
   if (c instanceof Response) return c;
   const body = await readJson(req);
+  if (body instanceof TooLarge) return refuse(413, 'body', body.error);
   if (!body) return refuse(400, 'body', 'invalid JSON body');
 
   const doc = db.schemaOf(c);
@@ -294,6 +288,7 @@ export async function mintToken(env: Env, req: Request, id: string): Promise<Res
   if (c instanceof Response) return c;
 
   const body = await readJson(req);
+  if (body instanceof TooLarge) return bad(413, body.error);
   const want = body?.permission;
   if (want !== 'edit' && want !== 'view') return bad(400, 'permission must be edit or view');
   // Optional name for the link ("Ward 12 team"), so the admin can tell links
@@ -470,6 +465,7 @@ export async function addRecord(env: Env, req: Request, id: string, defer?: Defe
   if (c.status === 'closed') return bad(403, 'this collection is closed to new records');
 
   const body = await readJson(req);
+  if (body instanceof TooLarge) return bad(413, body.error);
   if (!body) return bad(400, 'invalid JSON body');
   if (body.client_id !== undefined && !(typeof body.client_id === 'string' && CLIENT_ID.test(body.client_id))) {
     return bad(400, 'client_id must be 16 to 64 letters, digits, - or _');
@@ -487,8 +483,8 @@ export async function addRecord(env: Env, req: Request, id: string, defer?: Defe
   if (!(await checkRecordRate(env.DB, recordRateKey(via!.id, ipHash)))) return reject(429, 'rateLimit', 'rate limit: 200 records per hour');
 
   const geometry = body.geometry;
-  const bounds = checkIndiaBounds(geometry);
-  if (!bounds.ok) return reject(400, 'bounds', bounds.error, bounds.error);
+  const shape = checkGeometry(geometry);
+  if (!shape.ok) return reject(400, 'bounds', shape.error, shape.error);
 
   const schema = db.schemaOf(c);
   if (!geometryAllowed(geometry, schema.geometry)) return bad(400, `this collection accepts ${schema.geometry.join(', ')} geometry`);
@@ -592,6 +588,7 @@ export async function moderateRecord(env: Env, req: Request, recordId: string): 
   if (!(await isAdmin(env, req, rec.collection_id))) return bad(401, 'unauthorised');
 
   const body = await readJson(req);
+  if (body instanceof TooLarge) return bad(413, body.error);
   const status = body?.status;
   if (status !== 'published' && status !== 'rejected' && status !== 'pending') {
     return bad(400, 'status must be published, rejected, or pending');
@@ -617,6 +614,7 @@ export async function moderateAll(env: Env, req: Request, id: string): Promise<R
   const c = await adminMap(env, req, id);
   if (c instanceof Response) return c;
   const body = await readJson(req);
+  if (body instanceof TooLarge) return bad(413, body.error);
   const from = body?.from === 'rejected' ? 'rejected' : 'pending';
   const to = body?.to === 'rejected' ? 'rejected' : 'published';
   const schema = db.schemaOf(c);
@@ -680,6 +678,7 @@ export async function editRecord(env: Env, req: Request, recordId: string, defer
   const c = await db.getCollection(env.DB, auth.record.collection_id);
   if (!c) return bad(404, 'not found');
   const body = await readJson(req);
+  if (body instanceof TooLarge) return bad(413, body.error);
   if (!body) return bad(400, 'invalid JSON body');
 
   const schema = db.schemaOf(c);
@@ -688,8 +687,8 @@ export async function editRecord(env: Env, req: Request, recordId: string, defer
   let photoIds: string[] | undefined;
 
   if (body.geometry !== undefined) {
-    const bounds = checkIndiaBounds(body.geometry);
-    if (!bounds.ok) return bad(400, bounds.error);
+    const shape = checkGeometry(body.geometry);
+    if (!shape.ok) return bad(400, shape.error);
     if (!geometryAllowed(body.geometry, schema.geometry)) return bad(400, `this collection accepts ${schema.geometry.join(', ')} geometry`);
     patch.geometry = JSON.stringify(body.geometry);
     movedGeometry = body.geometry;
@@ -766,7 +765,8 @@ async function importInto(env: Env, req: Request, id: string, ipHash: string, { 
   if (c instanceof Response) return c;
   if (c.status === 'closed') return refuse(403, 'closed', 'this collection is closed');
 
-  const body = await readJson(req);
+  const body = await readJson(req, MAX_IMPORT_BYTES);
+  if (body instanceof TooLarge) return refuse(413, 'body', body.error);
   if (!body) return refuse(400, 'body', 'invalid JSON body');
   const recs = body.records;
   if (!Array.isArray(recs)) return refuse(400, 'body', 'records must be an array');
@@ -800,8 +800,8 @@ async function importInto(env: Env, req: Request, id: string, ipHash: string, { 
       const first = firstRowOf.get(clientId);
       if (first !== undefined) { errors.push({ index: i, error: `client_id ${JSON.stringify(clientId)} repeats row ${first + 1}` }); continue; }
     }
-    const bounds = checkIndiaBounds(r?.geometry);
-    if (!bounds.ok) { errors.push({ index: i, error: bounds.error }); continue; }
+    const shape = checkGeometry(r?.geometry);
+    if (!shape.ok) { errors.push({ index: i, error: shape.error }); continue; }
     if (!geometryAllowed(r.geometry, schema.geometry)) { errors.push({ index: i, error: `geometry not allowed here` }); continue; }
     const v = validateRecordProperties(schema.fields, r?.properties);
     if (!v.ok) { errors.push({ index: i, error: v.error }); continue; }
@@ -1056,6 +1056,7 @@ export async function putKeyring(env: Env, req: Request, id: string): Promise<Re
   if (!key) return bad(401, 'unauthorised');
   if (!(await checkKeyringRate(env.DB, await collectIpHash(req, env)))) return bad(429, 'rate limit: too many sync writes');
   const body = await readJson(req);
+  if (body instanceof TooLarge) return bad(413, body.error);
   const blob = body?.blob;
   if (typeof blob !== 'string' || !blob) return bad(400, 'blob required');
   if (blob.length > KEYRING_MAX) return bad(413, 'keyring too large');
