@@ -42,6 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pipeline  # noqa: E402
 import licence_watch  # noqa: E402
+import bake_location_check as location_check  # noqa: E402
 from tile_keys import is_rebaked, keep_all_rebaked  # noqa: E402
 
 # Re-exported: other scripts import these names from here (use pipeline directly in new code).
@@ -578,9 +579,7 @@ DATASETS: list[Dataset] = [
         level='nhp_hospitals',
         category='health-edu',
         source='NHP',
-        description=('Hospitals listed in the National Health Portal directory, with category, care type, '
-                     'system of medicine, address and phone numbers. About 170 entries have coordinates '
-                     'outside India in the source.'),
+        description=location_check.DESCRIPTION,
         unit='hospitals',
         license='GODL-India',
         r2_prefix='healthcare/nhp-hospitals',
@@ -906,6 +905,8 @@ def ingest(d: Dataset, upload: bool = True) -> None:
     append_manifest(d, pq_bytes, pm_bytes, features)
     patch_catalog(d, pq_bytes, pm_bytes, features, bakes)
     print(f'  ✓ {d.id}: catalog + manifest patched ({len(bakes)} extra bakes)')
+    if d.id in location_check.LAYERS:   # the published layer carries location_check: bake it again
+        print(f'  next: python3 -u scripts/bake_location_check.py {d.id} fetch|bake|upload|register')
 
 
 def main(argv: list[str]) -> int:
