@@ -32,6 +32,7 @@ import {
   type StoredSubmission,
 } from './my-submissions';
 import { parseAdminUrl } from './paste-back';
+import { submitRequired } from './submit-required';
 import { contributeNameFrom } from '../../shared/requested-by.mjs';
 import { relativeTime } from '../../shared/format.mjs';
 
@@ -481,23 +482,23 @@ form.addEventListener('change', updateSubmitEnabled);
 const srcInput = document.getElementById('f-src') as HTMLInputElement;
 const srcLabel = document.getElementById('src-label')!;
 const srcHint = document.getElementById('src-hint')!;
-const srcReq = document.getElementById('src-req')!;
+const srcNeed = document.getElementById('f-src-need')!;
 function applyProvenanceMode(): void {
   const original = (form.querySelector('input[name="is_original"]:checked') as HTMLInputElement)?.value === '1';
+  // Required, and marked so, only when /api/submit needs it (a public source's URL).
+  const need = submitRequired(original).includes('source_url');
+  srcInput.required = need;
+  srcNeed.hidden = !need;
   if (original) {
     srcLabel.textContent = 'Method';
     srcHint.textContent = 'How was this created? e.g. "Hand-digitized in QGIS, Aug 2025" (optional).';
     srcInput.type = 'text';
-    srcInput.required = false;
     srcInput.placeholder = 'Hand-digitized in QGIS, GPS traces, …';
-    srcReq.style.display = 'none';
   } else {
     srcLabel.textContent = 'Source URL';
     srcHint.textContent = 'The page where this data was originally published.';
     srcInput.type = 'url';
-    srcInput.required = true;
     srcInput.placeholder = 'https://example.gov.in/dataset';
-    srcReq.style.display = '';
   }
   updateSubmitEnabled();
 }

@@ -101,7 +101,11 @@
       form h3 { font-size: var(--fs-sm); font-weight: 600; margin: 0 0 var(--sp-3-5); }
       .field { margin-bottom: var(--sp-3-5); }
       .field label { display: block; font-weight: 500; font-size: var(--fs-xs); margin-bottom: var(--sp-1); }
-      .field label .req { color: var(--err); margin-left: var(--sp-0-5); }
+      /* Fields /api/submit needs (submit-required.ts): said in words, after the label. */
+      .field label .req-need { font-weight: 400; color: var(--muted); }
+      .req-need::before { content: "("; }
+      .req-need::after { content: ")"; }
+      .req-need[hidden] { display: none; }
       .field .hint { color: var(--muted); font-size: var(--fs-xs); margin-top: 3px; line-height: 1.4; }
       .field textarea { resize: vertical; min-height: 50px; }
       .legal {
@@ -304,7 +308,7 @@
           </div>
 
           <div class="field">
-            <label for="f-name">Name <span class="req">*</span></label>
+            <label for="f-name">Name <span class="req-need" id="f-name-need" aria-hidden="true">required</span></label>
             <input id="f-name" name="name" maxlength="120" required placeholder="Bangalore bike lanes" />
           </div>
 
@@ -314,14 +318,14 @@
           </div>
 
           <div class="field">
-            <label for="f-cat">Theme <span class="req">*</span></label>
+            <label for="f-cat">Theme <span class="req-need" id="f-cat-need" aria-hidden="true">required</span></label>
             <select id="f-cat" name="category" required>
               <!-- THEME_OPTIONS -->
             </select>
           </div>
 
           <div class="field">
-            <label for="f-lic">Licence <span class="req">*</span></label>
+            <label for="f-lic">Licence <span class="req-need" id="f-lic-need" aria-hidden="true">required</span></label>
             <select id="f-lic" name="license" required>
               <!-- LICENCE_OPTIONS -->
             </select>
@@ -329,13 +333,13 @@
           </div>
 
           <div class="field">
-            <label for="f-attr">Attribution <span class="req">*</span></label>
+            <label for="f-attr">Attribution <span class="req-need" id="f-attr-need" aria-hidden="true">required</span></label>
             <input id="f-attr" name="attribution" minlength="3" maxlength="200" required placeholder="e.g. BBMP Open Data Portal" />
             <div class="hint">Credit line shown on every card and the view page.</div>
           </div>
 
           <div class="field">
-            <label>Provenance <span class="req">*</span></label>
+            <label>Provenance</label>
             <div class="radio-group">
               <label><input type="radio" name="is_original" value="0" checked /> <span>Republished from a public source</span></label>
               <label><input type="radio" name="is_original" value="1" /> <span>Original work (I created this)</span></label>
@@ -343,7 +347,7 @@
           </div>
 
           <div class="field" id="src-field">
-            <label for="f-src"><span id="src-label">Source URL</span> <span class="req" id="src-req">*</span></label>
+            <label for="f-src"><span id="src-label">Source URL</span> <span class="req-need" id="f-src-need" aria-hidden="true">required</span></label>
             <input id="f-src" name="source_url" type="url" required placeholder="https://example.gov.in/dataset" />
             <div class="hint" id="src-hint">The page where this data was originally published.</div>
           </div>

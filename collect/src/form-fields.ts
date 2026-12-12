@@ -8,6 +8,12 @@ import { fitsLocalPicker } from './schema/dates';
 
 const idOf = (f: Field): string => `fld-${f.key}`;
 
+/** "(required)" after a label, as on every bharatlas form (styles.css .req-need). A control with the required
+ *  attribute says it to screen readers, so the word is hidden from them; a group (chips, photos) can't carry
+ *  the attribute, so its name says it. */
+export const requiredMark = (spoken = false): string =>
+  `<span class="req-need"${spoken ? '' : ' aria-hidden="true"'}>required</span>`;
+
 function fieldInput(f: Field, a11y: string): string {
   const k = `data-k="${f.key}" id="${idOf(f)}"${a11y}`;
   const req = f.required ? ' required' : '';
@@ -32,7 +38,7 @@ function fieldInput(f: Field, a11y: string): string {
 function fieldHtml(f: Field): string {
   const id = idOf(f);
   const group = f.type === 'multiselect' || f.type === 'photo';
-  const label = `<label id="${id}-label"${group ? '' : ` for="${id}"`}>${escapeHtml(f.label)}${f.required ? ' *' : ''}</label>`;
+  const label = `<label id="${id}-label"${group ? '' : ` for="${id}"`}>${escapeHtml(f.label)}${f.required ? ` ${requiredMark(group)}` : ''}</label>`;
   const hint = f.hint ? `<p class="hint" id="${id}-hint" style="margin:-2px 0 4px">${escapeHtml(f.hint)}</p>` : '';
   return label + hint + fieldInput(f, f.hint ? ` aria-describedby="${id}-hint"` : '');
 }
