@@ -20,7 +20,7 @@ import {
 import { showLayerError } from './layer-errors';
 import { featureCollectionBounds, INDIA_BBOX, type FC } from './validate';
 import { reduceOverlay, initialOverlayState, type OverlayState, type OverlayAction, type Surface } from './view-overlays';
-import { layerHeading } from './layer-display';
+import { mapBar, mapTitleHtml } from './map-bar';
 import { basePadding, maxPadding, paddingForPanelRect, sheetCameraPadding, type Padding } from './map-padding';
 import { asBounds, containsBounds, isPointSized, snapToIndiaIfLarge, type Bounds } from './map-bounds';
 import { arrivalZoom } from './locate-config';
@@ -28,7 +28,6 @@ import { wireKmlCheck } from './kml-check';
 import { closeReportForm, onPin, onReportOpen } from './layer-feedback';
 import { confirmLargeLoad, clearLargeLoad } from './large-load';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
-import { breadcrumbsHtml, layerTrail } from '../../shared/breadcrumbs.mjs';
 import type { WardIndexFile } from './ward-index';
 import { wardRowFor } from './locate-format';
 import { buildFeatureFilter, parseAtParam } from './locate-actions';
@@ -36,7 +35,7 @@ import {
   fillColorExpr, noDataFilter, hatchPixels, legendHtml, combineFilters, type ChoroplethSpec,
 } from '../../shared/choropleth.mjs';
 import {
-  closeToolbar, setMapTitle, wireAboutButton, wireBasemapButton, wireDownloadButton, wireLocateButton,
+  closeToolbar, wireAboutButton, wireBasemapButton, wireDownloadButton, wireLocateButton,
   type MapContext, type SurfaceHandle,
 } from './map-toolbar';
 import { closeFilterUi, wireFilterButton } from './map-filter-ui';
@@ -737,10 +736,11 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
     // The bar shows the layer's /layers card title ("Districts (2024)") and a
     // short meta line ("785 districts · LGD"), never a raw id or a row count.
     const levelMeta = cat.level_meta?.[layerId];
-    const heading = layerHeading(layer, cat.level_meta, cat.layers ?? []);
-    setMapTitle(opts.titleEl, heading);
     // Home / All layers / <theme> above the title, the page's own trail (functions/view).
-    if (crumbs) crumbs.innerHTML = breadcrumbsHtml(layerTrail(layer, heading.title, cat.categories), { className: 'crumbs map-crumbs' });
+    // A /view/<id> page already carries the same bar from the edge (map-bar.ts).
+    const { heading, crumbsHtml } = mapBar(layer, cat);
+    opts.titleEl.innerHTML = mapTitleHtml(heading);
+    if (crumbs) crumbs.innerHTML = crumbsHtml;
 
     wireFilterButton(ctx, layer).catch((e) => console.warn('wireFilterButton failed', e));
     wireDownloadButton(ctx, layer, heading);

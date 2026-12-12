@@ -171,6 +171,10 @@
         border-radius: var(--radius-sm); padding: var(--sp-4) var(--sp-4-5);
       }
       #my-subs[hidden] { display: none; }
+      /* Its list and sync controls need the script. */
+      @media (scripting: none) {
+        #my-subs { display: none; }
+      }
       /* When the user has dropped a file (workspace.show), the verify flow
          takes over the canvas; hide the past-submissions panel so they don't
          stack and overlap the map. Returns when workspace.show is removed. */
@@ -254,16 +258,25 @@
       <input type="file" id="file" accept=".geojson,.json,.kml,.kmz,.gpx,.tcx,.parquet" />
     </label>
 
-    <aside id="my-subs" hidden aria-label="Your submissions">
+    <!-- Drawn here as preview.ts draws it on a first visit, so the page doesn't
+         shift when the script fills it in (tests/preview-my-subs-static.test.ts). -->
+    <aside id="my-subs" aria-label="Your submissions">
       <h2>Your submissions</h2>
-      <div id="my-subs-list"></div>
+      <div id="my-subs-list"><p class="my-subs-empty">None on this device yet.</p></div>
       <button type="button" id="paste-back-toggle" aria-expanded="false" aria-controls="paste-back-form">+ Add an existing submission by admin URL</button>
       <form id="paste-back-form" hidden>
         <input type="text" id="paste-back-url" placeholder="https://bharatlas.com/c/Xa9Kp7n?key=adm_…" autocomplete="off" />
         <button type="submit" class="btn btn--fill">Add</button>
       </form>
       <div id="paste-back-status" class="paste-back-status" role="status" aria-live="polite"></div>
-      <div id="subs-sync" class="subs-sync"></div>
+      <div id="subs-sync" class="subs-sync">
+        <h3>Keep these links on all your devices <span class="hint">(optional)</span></h3>
+        <p class="hint">Keeps an <strong>encrypted copy</strong> of the links and tokens of your submissions on bharatlas, so your other devices can have them too: unlock it there with your passkey. bharatlas can't read it and doesn't know whose it is. It's deleted after <strong>12 months</strong> without use, or as soon as you turn sync off.</p>
+        <button type="button" class="btn btn--fill" id="subs-sync-on">Turn on sync</button>
+        <button type="button" class="btn btn--line" id="subs-pk-unlock">Unlock with your passkey</button>
+        <p class="hint">Already synced on another device, or in collect? Use the passkey you added there.</p>
+        <p class="subs-sync-note" id="subs-sync-note" role="status"></p>
+      </div>
     </aside>
 
     <section id="workspace" aria-live="polite">

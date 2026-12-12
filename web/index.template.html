@@ -217,8 +217,11 @@
       /* Crawler / no-JS SEO article injected on /view/<id> (sits behind the map
          overlay). Theme-aware tokens so it meets WCAG contrast in dark mode and
          reads correctly for no-JS users; links underlined to be distinguishable
-         from body text (was hardcoded #444/#0a58ca inline — failed both). */
-      .view-seo { max-width: 720px; margin: 80px auto; padding: 0 var(--sp-6);
+         from body text (was hardcoded #444/#0a58ca inline — failed both).
+         Padding, not margin, above it: a top margin collapses through <body>,
+         which then jumps 80px when the open map makes body a new block
+         formatting context (a layout shift at tablet widths). */
+      .view-seo { max-width: 720px; margin: 0 auto; padding: 80px var(--sp-6);
         font: var(--fs-base)/1.6 var(--font-sans); color: var(--fg); }
       .view-seo h1 { font-size: var(--fs-2xl); font-weight: 600; margin: var(--sp-2) 0; }
       .view-seo p { margin: var(--sp-2) 0; }
@@ -838,6 +841,12 @@
       body.embed > *:not(#map-overlay) { display: none !important; }
       body.embed #map-overlay { display: flex; position: fixed; inset: 0; z-index: 0; }
       body.embed #map-overlay header.map-bar { display: none; }
+      /* /view/<id> (functions/view/[id].ts marks the body): the map opens over
+         the page at once, so the home page under it is not laid out or painted
+         until the map is closed (main.ts). Without scripts the page shows as is. */
+      @media (scripting: enabled) {
+        body.view-first > :is(header, main, footer) { display: none; }
+      }
       #map { flex: 1; background: var(--bg); position: relative; }
       #map-loading { color: var(--muted); padding: var(--sp-4); }
       /* Whole-file loads over the size/time rule (src/large-load.ts): the reader chooses first. */

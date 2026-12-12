@@ -20,6 +20,8 @@ describe('closing the map while it first loads', () => {
     const show = fnBody('src/main.ts', 'showMap');
     expect(show).toMatch(/const show = \+\+shows;/);
     expect(show).toMatch(/await loadMap\(\);\s*if \(show !== shows\) return;/);
+    // The yield before building the map (its own task, not one long one) is checked again too.
+    expect(show).toMatch(/await new Promise\(\(r\) => setTimeout\(r\)\);\s*if \(show !== shows\) return;\s*await m\.openLayer/);
     expect(fnBody('src/main.ts', 'hideMap')).toMatch(/shows\+\+;/);
   });
 });

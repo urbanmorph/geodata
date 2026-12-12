@@ -15,6 +15,7 @@ import { notFoundResponse, suggestLayers } from '../lib/not-found';
 import { escapeHtml as esc, ldJsonScript } from '../../../shared/format.mjs';
 import { SITE_ORIGIN } from '../../../shared/brand.mjs';
 import { findLayer } from '../lib/api-layer';
+import { mapBar, mapBarEdits } from '../../src/map-bar';
 
 type Params = { id: string };
 
@@ -96,8 +97,19 @@ async function renderPage(ctx: AssetCtx, layer: CatalogLayer, catalog: CatalogDa
     .map(ldJsonScript)
     .join('\n    ');
 
+  // The map bar as the map will draw it, so it has its final size at first
+  // paint and the map under it doesn't shift when the map's code fills it in.
+  const barRewriter = mapBarEdits(mapBar(layer, catalog)).reduce((rw, [sel, e]) => rw.on(sel, {
+    element(el) {
+      if (e.html != null) el.setInnerContent(e.html, { html: true });
+      if (e.text != null) el.setInnerContent(e.text);
+      if (e.addClass) el.setAttribute('class', `${el.getAttribute('class') ?? ''} ${e.addClass}`.trim());
+      if (e.attr) el.setAttribute(e.attr[0], e.attr[1]);
+    },
+  }), new HTMLRewriter());
+
   return attrs
-    .reduce((rw, [sel, attr, value]) => rw.on(sel, { element(el) { el.setAttribute(attr, value); } }), new HTMLRewriter())
+    .reduce((rw, [sel, attr, value]) => rw.on(sel, { element(el) { el.setAttribute(attr, value); } }), barRewriter)
     .on('title', {
       element(el) { el.setInnerContent(`${title} · bharatlas`); },
     })
@@ -105,7 +117,11 @@ async function renderPage(ctx: AssetCtx, layer: CatalogLayer, catalog: CatalogDa
       element(el) { el.replace(ldScripts, { html: true }); },
     })
     .on('body', {
-      element(el) { el.prepend(contentHtml, { html: true }); },
+      element(el) {
+        el.prepend(contentHtml, { html: true });
+        // The map opens over the page at once: the home page under it waits (index.template.html).
+        el.setAttribute('class', `${el.getAttribute('class') ?? ''} view-first`.trim());
+      },
     })
     // Home hero h1 is left in DOM by index.html so it's there after JS hydrates
     // and the user closes the map overlay. On /view/<id> the only h1 a crawler
