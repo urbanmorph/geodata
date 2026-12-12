@@ -88,6 +88,10 @@
 "layer": "asi_monuments"
 },
 {
+"q": "arsenic",
+"layer": "gw_quality_cgwb_2023"
+},
+{
 "q": "aspirational district programme",
 "layer": "aspirational_districts"
 },
@@ -942,6 +946,10 @@
 "layer": "india_flood_inventory"
 },
 {
+"q": "fluoride",
+"layer": "gw_quality_cgwb_2023"
+},
+{
 "q": "forest cover",
 "layer": "soi_forests"
 },
@@ -1076,6 +1084,10 @@
 {
 "q": "groundwater potential",
 "layer": "bhuvan_gw_prospects"
+},
+{
+"q": "groundwater quality 2023",
+"layer": "gw_quality_cgwb_2023"
 },
 {
 "q": "groundwater recharge",
@@ -2092,6 +2104,10 @@
 "layer": "gs_highways"
 },
 {
+"q": "nitrate",
+"layer": "gw_quality_cgwb_2023"
+},
+{
 "q": "noida",
 "layer": "ncr_districts"
 },
@@ -2722,6 +2738,10 @@
 {
 "q": "unesco geopark",
 "layer": "geoheritage_sites"
+},
+{
+"q": "uranium",
+"layer": "gw_quality_cgwb_2023"
 },
 {
 "q": "ut boundaries",

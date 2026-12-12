@@ -111,6 +111,7 @@ OVERRIDES: dict[str, dict] = {
                                                            'pinned at its figshare version'},
     'core_mws_water_balance': {'class': 'slow', 'reason': CORE_MWS_YEARLY},
     'core_mws_drought': {'class': 'slow', 'reason': CORE_MWS_YEARLY},
+    'gw_quality_cgwb_2023': {'class': 'frozen', 'reason': HISTORICAL + ' (CGWB samples of pre-monsoon 2023)'},
     'atal_bhujal_wells': {'class': 'frozen', 'reason': HISTORICAL + ' (well levels for 2015-2022)'},
     'glhymps_permeability': {'class': 'frozen', 'reason': 'a paper\'s published data (GLHYMPS 2.0, Huscroft et al. '
                                                           '2018), pinned at its Borealis version'},

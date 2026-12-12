@@ -1850,6 +1850,21 @@
     "gujarat_dp_seats_2026"
    ],
    "decided": "2026-12-06 (owner): data taken straight from a government source is CC-BY-4.0 with credit; 2026-12-08 (owner): derived layers allowed"
+  },
+  {
+   "id": "cgwb_website_policy",
+   "publisher": "Central Ground Water Board (CGWB), DoWR, RD & GR, Ministry of Jal Shakti",
+   "url": "https://cgwb.gov.in/en/website-policies",
+   "kind": "manual",
+   "reason": "cgwb.gov.in sends an incomplete TLS certificate chain, so the weekly fetch fails; the quote was read from the page on 2026-12-12 (COPYRIGHT POLICY section)",
+   "stated": "CC-BY-4.0, credit Central Ground Water Board (CGWB): the site's material may be reproduced free of charge with the source prominently acknowledged",
+   "quote": "Material featured on this site belongs to Central Ground Water Board, DoWR, RD & GR, Ministry of Jal shakti, Govt of India and the same may be reproduced free of charge in any format or media without requiring specific permission subject to the facts that the materials are being reproduced accurately and not being used in a derogatory manner or in a misleading context. Wherever the materials are being published/issued to others, the source must be prominently acknowledged/declared.",
+   "verdict": "ok",
+   "seen_at": "2026-12-12",
+   "layers": [
+    "gw_quality_cgwb_2023"
+   ],
+   "decided": "2026-12-06 (owner): data taken straight from a government source is CC-BY-4.0 with credit"
   }
  ]
 }
