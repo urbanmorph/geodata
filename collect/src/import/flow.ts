@@ -3,6 +3,7 @@
 import { apiJson } from '../api';
 import type { ImportReply } from './report';
 import { escapeHtml, downloadText, plural } from '../util';
+import { requiredMark } from '../form-fields';
 import { toast } from '../toast';
 import type { Parsed } from './parse';
 import type { Mapping } from './build';
@@ -39,11 +40,11 @@ export async function importFlow(file: File): Promise<void> {
          <div class="maprow"><span>Latitude</span><select data-map="lat" aria-label="Latitude column">${opts(guess.lat)}</select></div>`
       : `<p class="hint">Locations come from the file's own geometry, so there's nothing to match for coordinates.</p>`}
     <div class="maplabel">Fields <span class="hint">(which column fills each)</span></div>
-    ${fields.map((f) => `<div class="maprow"><span>${escapeHtml(f.label)}${f.required ? ' *' : ''}</span><select data-field="${f.key}" aria-label="Column for ${escapeHtml(f.label)}">${opts(guess.fields[f.key])}</select></div>`).join('')}
+    ${fields.map((f) => `<div class="maprow"><span>${escapeHtml(f.label)}${f.required ? ` ${requiredMark()}` : ''}</span><select data-field="${f.key}" aria-label="Column for ${escapeHtml(f.label)}">${opts(guess.fields[f.key])}</select></div>`).join('')}
     <div id="map-preview" class="hint" style="margin:10px 0"></div>
-    <div class="maplabel">Where's this data from? <span class="hint">(the source, shown in the published credit)</span></div>
-    <input id="imp-source" placeholder="e.g. SOI Forest Atlas 2021, or a link" maxlength="200" aria-label="Where's this data from?" />
-    <label class="chip" style="gap:8px;margin-top:10px;align-items:flex-start;border-radius:var(--radius-xl);padding:10px 12px"><input type="checkbox" id="imp-rights" style="width:auto;min-height:auto;margin-top:3px"><span style="white-space:normal;font-weight:400;font-size:var(--fs-sm)">I have the right to publish this under the map's licence (${escapeHtml(S.meta.license)}): it's my own data, or from a source whose terms allow it.</span></label>
+    <div class="maplabel">Where's this data from? ${requiredMark()} <span class="hint">(the source, shown in the published credit)</span></div>
+    <input id="imp-source" placeholder="e.g. SOI Forest Atlas 2021, or a link" maxlength="200" aria-label="Where's this data from?" required />
+    <label class="chip" style="gap:8px;margin-top:10px;align-items:flex-start;border-radius:var(--radius-xl);padding:10px 12px"><input type="checkbox" id="imp-rights" required style="width:auto;min-height:auto;margin-top:3px"><span style="white-space:normal;font-weight:400;font-size:var(--fs-sm)">I have the right to publish this under the map's licence (${escapeHtml(S.meta.license)}): it's my own data, or from a source whose terms allow it. ${requiredMark()}</span></label>
     <button class="primary" id="do-import" style="margin-top:12px">Import all ${n} rows</button>
     <div id="import-result"></div>`;
 

@@ -14,6 +14,8 @@ vi.mock('../src/syncing', () => ({
 }));
 vi.mock('../src/send-queue', () => ({ queuedFor: async () => [], sendWhenOnline: () => {}, OUTBOX_CHANGED: 'x' }));
 
+import { validateNewCollection } from '../src/schema/validate-collection';
+
 const LINKS = { edit: 'https://collect.bharatlas.com/c/map0000001#edt_x', admin: 'https://collect.bharatlas.com/c/map0000001/admin#adm_x', view: 'https://collect.bharatlas.com/c/map0000001/view#viw_x' };
 let imports: Array<{ records: Array<{ client_id?: string }> }> = [];
 let savedWhenImportStarted: boolean | null = null;
@@ -42,7 +44,7 @@ const $ = <T extends HTMLElement>(sel: string) => app().querySelector<T>(sel)!;
 const flush = async () => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); };
 const CSV = 'name,lng,lat\nNeem,77.59,12.97\nNeem,77.59,12.97\nPeepal,77.6,12.98\n';
 
-async function createFromCsv(): Promise<void> {
+async function toNameStep(): Promise<void> {
   $<HTMLButtonElement>('#start').click(); // the wizard is loaded when tapped
   await vi.waitFor(() => expect(app().querySelector('#seed-file')).toBeTruthy());
   const input = $<HTMLInputElement>('#seed-file');
@@ -51,6 +53,10 @@ async function createFromCsv(): Promise<void> {
   await flush();
   $<HTMLButtonElement>('#wz-next').click(); // how people mark
   $<HTMLButtonElement>('#wz-next').click(); // the questions
+}
+
+async function createFromCsv(): Promise<void> {
+  await toNameStep();
   $<HTMLInputElement>('#name').value = 'Trees';
   $<HTMLTextAreaElement>('#purpose').value = 'Mark trees';
   $<HTMLInputElement>('#seed-source').value = 'Ward survey 2026';
@@ -58,6 +64,28 @@ async function createFromCsv(): Promise<void> {
   $<HTMLButtonElement>('#create').click();
   await flush();
 }
+
+describe('the last step marks what the server needs', () => {
+  it('a name and what people should do (POST /collections), and for a file its source and the rights box (its import)', async () => {
+    await toNameStep();
+    const need = [...app().querySelectorAll('[required]')].map((el) => el.id);
+    expect(need).toEqual(['name', 'purpose', 'seed-source', 'seed-rights']);
+    for (const id of need) {
+      const label = app().querySelector(`label[for="${id}"]`) ?? app().querySelector(`#${id}`)!.closest('label')!;
+      const mark = label.querySelector('.req-need');
+      expect(mark?.textContent, id).toBe('required');
+      expect(mark?.getAttribute('aria-hidden'), id).toBe('true');
+    }
+    expect(app().querySelectorAll('.req-need')).toHaveLength(need.length);
+    expect(validateNewCollection({ name: '', purpose: 'x', license: 'CC0-1.0', schema_doc: {} }).ok).toBe(false);
+    expect(validateNewCollection({ name: 'Trees', purpose: '', license: 'CC0-1.0', schema_doc: {} }).ok).toBe(false);
+    $<HTMLAnchorElement>('#wz-back-top').click();
+    $<HTMLAnchorElement>('#wz-back-top').click();
+    $<HTMLAnchorElement>('#wz-back-top').click();
+    $<HTMLAnchorElement>('#wz-back-top').click();
+    await flush();
+  });
+});
 
 describe('creating a map from a spreadsheet', () => {
   it('saves the map to Your maps before importing its rows', async () => {
