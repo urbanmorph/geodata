@@ -66,6 +66,10 @@ async function showMap(layerId: string) {
   try {
     const m = await loadMap();
     if (show !== shows) return; // closed meanwhile
+    // The map's code (MapLibre) has just run; build the map in a task of its
+    // own, so the two aren't one long task on a slow phone.
+    await new Promise((r) => setTimeout(r));
+    if (show !== shows) return;
     await m.openLayer(layerId, { titleEl: mapTitle });
   } catch (e) {
     if (show !== shows) return;
@@ -86,6 +90,7 @@ async function hideMap() {
   closeDialog(overlay);
   overlay.classList.remove('open');
   document.body.style.overflow = '';
+  document.body.classList.remove('view-first'); // the home page under the map, laid out again
   (await loadMap()).closeLayer();
   // The crawler-only SEO article (.view-seo, server-injected on /view/<id>)
   // must not linger above the catalog view once the map is closed and the URL

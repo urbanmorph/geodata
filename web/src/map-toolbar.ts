@@ -62,17 +62,6 @@ export function setToolLabel(btn: HTMLElement, text: string): void {
   else btn.textContent = text;
 }
 
-// The map bar: the layer's title, then its meta line (hidden on phones).
-export function setMapTitle(el: HTMLElement, heading: LayerHeading): void {
-  const name = document.createElement('span');
-  name.className = 'map-title__name';
-  name.textContent = heading.title;
-  const meta = document.createElement('span');
-  meta.className = 'map-title__meta';
-  meta.textContent = heading.meta;
-  el.replaceChildren(name, ' ', meta);
-}
-
 // Register a popover-style surface (basemap, download). The button toggles it;
 // returns a close fn for callers that complete an action and want to dismiss.
 function registerPopover(ctx: MapContext, name: Surface, btn: HTMLButtonElement, popover: HTMLElement): () => void {
