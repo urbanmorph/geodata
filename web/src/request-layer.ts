@@ -55,6 +55,11 @@ const COPY: Record<Kind, { nameLabel: string; nameHint: string; emailHint: strin
 };
 export const kindCopy = (k: Kind) => COPY[k];
 
+/** The fields a kind can't be sent without, as /api/request-layer checks them: a credit (a name, handle or
+ *  "anonymous") and an email always, plus what is needed (a request) or what to fund (a grant). */
+const REQUIRED: Record<Kind, readonly string[]> = { new: ['what', 'name', 'email'], support: ['name', 'email'], grant: ['fund', 'name', 'email'] };
+export const requiredFields = (k: Kind): readonly string[] => REQUIRED[k];
+
 /** The layers that can be supported: open (never non-commercial) and curated (a community layer belongs to its
  *  author), supported already or not; by their title, with the source after a comma where layers share a title
  *  (States from LGD, Survey of India and Bhuvan). */
@@ -143,15 +148,17 @@ export function wireRequestForm(): void {
     picks.querySelectorAll<HTMLLabelElement>('label').forEach((l) => { l.hidden = !!t && !l.textContent!.toLowerCase().includes(t); });
   });
 
-  // The chosen card is pressed; only its explanation and fields show, only they are required, and the name and
-  // email fields say what they are for.
+  // The chosen card is pressed; only its explanation and fields show, only they are required (and marked so),
+  // and the name and email fields say what they are for.
   const show = (k: Kind) => {
     kind = k;
     for (const c of cards) c.setAttribute('aria-pressed', String(c.dataset.kind === k));
     panel.querySelectorAll<HTMLElement>('[data-kind]').forEach((el) => { el.hidden = !el.dataset.kind!.split(' ').includes(k); });
-    field('what').required = k === 'new';
-    field('fund').required = k === 'grant';
-    field('name').required = k === 'grant';
+    for (const id of ['what', 'fund', 'name', 'email']) {
+      const need = requiredFields(k).includes(id);
+      field(id).required = need;
+      text(`${id}-need`).hidden = !need;
+    }
     const copy = kindCopy(k);
     text('name-label').textContent = copy.nameLabel;
     text('name-hint').textContent = copy.nameHint;
@@ -182,6 +189,8 @@ export function wireRequestForm(): void {
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    // A required field left empty: the browser points at it, before the check or the server is asked.
+    if (!form.reportValidity()) return;
     const token = turnstile.token();
     const wait = notReady(token);
     if (wait) {
