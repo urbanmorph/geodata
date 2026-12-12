@@ -17,7 +17,8 @@ Every other point keeps its published place:
   ok_coast       in no state polygon but within COAST_KM of the stated state (a coastal or river point)
   outside_state  inside another state (e.g. a station labelled Andhra Pradesh that lies in Telangana)
   outside_india  in no state polygon and not near the stated state
-  no_point       the coordinates are not numbers on the globe, and no fix applies: no geometry
+  no_point       the coordinates are not numbers, or lie far from India (|lat| > 40 or lon outside 60-100),
+                 and no fix applies: no geometry
 
 A fix is accepted at state level; whether it also lands in the stated district (a loose name match against LGD
 districts) is recorded for the summary. State names are compared after normalising case, '&' and punctuation,
@@ -94,6 +95,15 @@ def parse_coord(text) -> tuple[float | None, bool]:
 
 def _on_globe(lon: float, lat: float) -> bool:
     return -180 <= lon <= 180 and -90 <= lat <= 90
+
+
+# A point outside this box is no place in or near India (owner, 12 Dec 2026): when no fix places it, it gets no
+# geometry (a row publishing one number as both latitude and longitude lands near the pole).
+NEAR_INDIA = {'lat': 40.0, 'lon': (60.0, 100.0)}
+
+
+def _near_india(lon: float, lat: float) -> bool:
+    return abs(lat) <= NEAR_INDIA['lat'] and NEAR_INDIA['lon'][0] <= lon <= NEAR_INDIA['lon'][1]
 
 
 def _same_district(stated: str | None, found: str | None) -> bool:
@@ -179,7 +189,7 @@ def check(lat_text, lon_text, state: str | None, district: str | None, places: P
     for status, x, y in tries:
         if _on_globe(x, y) and places.state_at(x, y) in want:
             return found(status, x, y)
-    if lat_dms or lon_dms or not _on_globe(lon, lat):
+    if lat_dms or lon_dms or not _near_india(lon, lat):
         return Located('no_point', None, None)
     return Located('outside_state' if places.state_at(lon, lat) else 'outside_india', lon, lat)
 
@@ -205,7 +215,7 @@ def note(s: dict, lat_col: str, lon_col: str) -> str:
     meaning = {'ok_coast': f'ok_coast is in no state polygon but within {COAST_KM} km of the stated state',
                'outside_state': 'outside_state points lie in another state and stay where published',
                'outside_india': 'outside_india points lie outside India and stay where published',
-               'no_point': 'no_point rows have no usable coordinates and no point'}
+               'no_point': 'no_point rows have no usable coordinates (not numbers, or far from India) and no point'}
     said = [text for v, text in meaning.items() if c.get(v)]
     return out + (' ' + '; '.join(said) + '.' if said else '')
 

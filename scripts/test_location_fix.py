@@ -130,3 +130,15 @@ def test_records_get_their_check_and_point_and_keep_their_published_text(places)
     assert [(r['location_check'], r['__x'], r['__y'], r['Latitude']) for r in recs] == [
         ('fixed_swap', 87.57, 22.89, '87.57'), ('outside_state', 78.5, 17.4, '17.4')]
     assert s['outside_state_pairs'] == {'Andhra Pradesh -> telangana': 1} and s['fixed'] == 1
+
+
+@pytest.mark.parametrize('lat,lon', [('88.39397378', '88.39397378'), ('45.1', '88.0'), ('22.5', '55.0'),
+                                     ('22.5', '101.0'), ('-41', '88')])
+def test_a_point_far_outside_india_that_no_fix_places_gets_no_point(places, lat, lon):
+    """Owner, 12 Dec: |lat| > 40 or lon outside 60-100 is no place in or near India: no geometry."""
+    r = lf.check(lat, lon, 'West Bengal', '', places)
+    assert (r.status, r.lon, r.lat) == ('no_point', None, None)
+
+
+def test_a_point_off_the_coast_but_near_india_stays_outside_india(places):
+    assert lf.check('10', '70', 'West Bengal', '', places).status == 'outside_india'

@@ -15433,24 +15433,24 @@
       "source": "West Bengal groundwater quality (NWDP)",
       "rows": 4304,
       "parquet": {
-        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.a8fda8d6.parquet",
-        "bytes": 262816
+        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.71ef11a1.parquet",
+        "bytes": 262709
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.c1463656.pmtiles",
-        "bytes": 476656
+        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.22a65669.pmtiles",
+        "bytes": 476659
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.4dbab3c5.geojson",
-        "bytes": 4040476
+        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.bdf7a2d6.geojson",
+        "bytes": 4039748
       },
       "kml": {
-        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.482b1a1c.kml",
-        "bytes": 7238047
+        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.1fc87d99.kml",
+        "bytes": 7235871
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.7d0478cf.shp.zip",
-        "bytes": 347294
+        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.b15dfc85.shp.zip",
+        "bytes": 347150
       },
       "licence": "NWDP Other (Non-Commercial)",
       "attribution": {
@@ -15462,7 +15462,7 @@
       },
       "category": "water",
       "provenance": "curated",
-      "notes": "From the National Water Data Portal (NWDP, NWIC, Ministry of Jal Shakti), datasets \"ground-water-quality-manual-west-bengal\" (quality). 4,304 published samples dated 2024, one point each, every column as published. These published columns hold no value in any row: CO3 (mg/L), HCO3 (mg/L), PO4 (mg/L), SiO2 (mg/L). Each point has a location_check, tested against LGD state boundaries: ok 3,842, ok_coast 30, fixed_dms 112, fixed_swap 123, outside_state 4, outside_india 26, no_point 167. A point is fixed only when the fix lands inside the state its row names (degrees-minutes text read as degrees, latitude and longitude swapped, a latitude missing its tens, or a latitude ten degrees off); the map and downloads use the fixed point, and the Latitude and Longitude columns keep the published values. 233 of the 235 fixed points also land in the stated district. ok_coast is in no state polygon but within 5 km of the stated state; outside_state points lie in another state and stay where published; outside_india points lie outside India and stay where published; no_point rows have no usable coordinates and no point. The file names no station, and a site's name and coordinates can differ between the April and November rounds, so each point is one published sample. Some rows publish coordinates as degrees and minutes or as \"-\", some swap latitude and longitude or lose the decimal point; the Latitude and Longitude columns keep that text, and location_check says which points were read or fixed and which have none. \"_\" (not measured) and \"BDL\" (below detection limit) are kept as published. Column names are the published headers with their line breaks made spaces. NWDP lists this dataset as \"Other (Non-Commercial)\": use it for non-commercial purposes only, with credit to the department and NWIC.",
+      "notes": "From the National Water Data Portal (NWDP, NWIC, Ministry of Jal Shakti), datasets \"ground-water-quality-manual-west-bengal\" (quality). 4,304 published samples dated 2024, one point each, every column as published. These published columns hold no value in any row: CO3 (mg/L), HCO3 (mg/L), PO4 (mg/L), SiO2 (mg/L). Each point has a location_check, tested against LGD state boundaries: ok 3,842, ok_coast 30, fixed_dms 112, fixed_swap 123, outside_state 4, outside_india 18, no_point 175. A point is fixed only when the fix lands inside the state its row names (degrees-minutes text read as degrees, latitude and longitude swapped, a latitude missing its tens, or a latitude ten degrees off); the map and downloads use the fixed point, and the Latitude and Longitude columns keep the published values. 233 of the 235 fixed points also land in the stated district. ok_coast is in no state polygon but within 5 km of the stated state; outside_state points lie in another state and stay where published; outside_india points lie outside India and stay where published; no_point rows have no usable coordinates (not numbers, or far from India) and no point. The file names no station, and a site's name and coordinates can differ between the April and November rounds, so each point is one published sample. Some rows publish coordinates as degrees and minutes or as \"-\", some swap latitude and longitude or lose the decimal point; the Latitude and Longitude columns keep that text, and location_check says which points were read or fixed and which have none. \"_\" (not measured) and \"BDL\" (below detection limit) are kept as published. Column names are the published headers with their line breaks made spaces. NWDP lists this dataset as \"Other (Non-Commercial)\": use it for non-commercial purposes only, with credit to the department and NWIC.",
       "tags": [
         "groundwater quality",
         "water quality",
@@ -15534,7 +15534,7 @@
       },
       "category": "water",
       "provenance": "curated",
-      "notes": "From CGWB's well-wise table \"Ground Water Quality of Unconfined Aquifers, Central Ground Water Board (CGWB), 2023\", a 200-page PDF; CGWB's website policy allows reproduction with the source acknowledged. Every row and column is as published, read from the PDF and checked: 16,776 rows, one for each serial number 1 to 16,776. Units are those in the column names: mg/L for the ions, \u00b5S/cm at 25 \u00b0C for EC, ppm for iron, ppb (micrograms per litre) for arsenic and uranium. A \"-\" in the table means not analysed and is empty here; several States report only some parameters (Odisha mostly only iron, arsenic and uranium). PO4 stays text because it also holds \"BDL\" and \"#REF!\". A long location or district wraps onto a second line that the PDF hides under the next row; that text is kept with its own row. pdf_page is the PDF page the row is on. Some wells share a coordinate, as published. Each point has a location_check, tested against LGD state boundaries: ok 16,647, ok_coast 16, fixed_dms 1, fixed_swap 32, fixed_x10 4, outside_state 57, outside_india 11, no_point 8. A point is fixed only when the fix lands inside the state its row names (degrees-minutes text read as degrees, latitude and longitude swapped, a latitude missing its tens, or a latitude ten degrees off); the map and downloads use the fixed point, and the Latitude and Longitude columns keep the published values. 27 of the 37 fixed points also land in the stated district. ok_coast is in no state polygon but within 5 km of the stated state; outside_state points lie in another state and stay where published; outside_india points lie outside India and stay where published; no_point rows have no usable coordinates and no point. These are CGWB's own 2023 samples; the older Bhuvan layers gw_quality_premonsoon and gw_quality_postmonsoon hold state drinking-water source tests, mostly 2009 to 2016, at many more places.",
+      "notes": "From CGWB's well-wise table \"Ground Water Quality of Unconfined Aquifers, Central Ground Water Board (CGWB), 2023\", a 200-page PDF; CGWB's website policy allows reproduction with the source acknowledged. Every row and column is as published, read from the PDF and checked: 16,776 rows, one for each serial number 1 to 16,776. Units are those in the column names: mg/L for the ions, \u00b5S/cm at 25 \u00b0C for EC, ppm for iron, ppb (micrograms per litre) for arsenic and uranium. A \"-\" in the table means not analysed and is empty here; several States report only some parameters (Odisha mostly only iron, arsenic and uranium). PO4 stays text because it also holds \"BDL\" and \"#REF!\". A long location or district wraps onto a second line that the PDF hides under the next row; that text is kept with its own row. pdf_page is the PDF page the row is on. Some wells share a coordinate, as published. Each point has a location_check, tested against LGD state boundaries: ok 16,647, ok_coast 16, fixed_dms 1, fixed_swap 32, fixed_x10 4, outside_state 57, outside_india 11, no_point 8. A point is fixed only when the fix lands inside the state its row names (degrees-minutes text read as degrees, latitude and longitude swapped, a latitude missing its tens, or a latitude ten degrees off); the map and downloads use the fixed point, and the Latitude and Longitude columns keep the published values. 27 of the 37 fixed points also land in the stated district. ok_coast is in no state polygon but within 5 km of the stated state; outside_state points lie in another state and stay where published; outside_india points lie outside India and stay where published; no_point rows have no usable coordinates (not numbers, or far from India) and no point. These are CGWB's own 2023 samples; the older Bhuvan layers gw_quality_premonsoon and gw_quality_postmonsoon hold state drinking-water source tests, mostly 2009 to 2016, at many more places.",
       "tags": [
         "groundwater quality",
         "groundwater quality 2023",
