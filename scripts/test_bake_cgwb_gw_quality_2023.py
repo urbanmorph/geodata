@@ -219,6 +219,27 @@ def test_the_pull_fetches_the_pdf_once_and_pins_its_md5(tmp_path):
     assert g.pull(tmp_path, download, now='2026-12-13T10:00:00+00:00') == first and got == [g.PDF_URL]
 
 
+def test_a_moved_work_folder_does_not_re_date_the_pull(tmp_path):
+    """Only the PDF's md5 dates the pull (owner, 12 Dec): the cache copied to another folder keeps pulled_at."""
+    def download(url, dest):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(b'%PDF-1.4 test')
+    first = g.pull(tmp_path / 'a', download, now='2026-12-12T10:00:00+00:00')
+    import shutil
+    shutil.copytree(tmp_path / 'a', tmp_path / 'b')
+    moved = g.pull(tmp_path / 'b', download, now='2026-12-14T10:00:00+00:00')
+    assert moved['pulled_at'] == first['pulled_at'] and moved['path'] == str(tmp_path / 'b' / 'source' / g.PDF_NAME)
+
+
+def test_the_pdf_mirrors_under_the_layer_s_source_prefix(tmp_path):
+    pdf = tmp_path / g.PDF_NAME
+    pdf.write_bytes(b'%PDF-1.4 test')
+    put = []
+    keys = g.upload_sources(pdf, s3='s3', put=lambda s3, path, key: put.append(key))
+    assert keys == put == [f'water/gw-quality-cgwb-2023/source/final_nhs-wq_pre_2023_compressed.'
+                           f'{hashlib.md5(b"%PDF-1.4 test").hexdigest()[:8]}.pdf']
+
+
 def test_a_download_that_is_not_a_pdf_is_refused(tmp_path):
     def download(url, dest):
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -229,15 +250,22 @@ def test_a_download_that_is_not_a_pdf_is_refused(tmp_path):
 
 # ── bake: numbers as numbers where every value is one, "-" as empty ──────────
 
+def places():
+    import location_fix
+    from shapely.geometry import box
+    return location_fix.Places([('ANDAMAN & NICOBAR', box(92, 6, 94, 14)), ('ODISHA', box(81, 17, 88, 23)),
+                                ('KARNATAKA', box(74, 11, 78.6, 18.5))])
+
+
 def test_the_table_keeps_columns_in_order_and_types_only_all_number_columns(tmp_path):
     rows = parse(*HEADER, *P1_ROWS)[0] + parse(*HEADER, *P200_ROW, page=200)[0]
     rows[1]['As (ppb)'] = 'BDL'
     rows[2]['Location'] = ''
     out = tmp_path / 't.parquet'
-    assert g.build_table(pipeline.make_con(), rows, out) == 3
+    assert g.build_table(pipeline.make_con(), rows, out, places())['counts']['ok'] == 3
     con = pipeline.make_con()
     cols = {r[0]: r[1] for r in con.execute(f"DESCRIBE SELECT * FROM '{out}'").fetchall()}
-    assert list(cols) == [*g.COLUMNS, 'pdf_page', 'geometry']
+    assert list(cols) == [*g.COLUMNS, 'pdf_page', 'location_check', 'geometry']
     assert cols['S. No.'] == 'BIGINT' and cols['pH'] == 'DOUBLE' and cols['Location'] == 'VARCHAR'
     assert cols['As (ppb)'] == 'VARCHAR' and cols['U (ppb)'] == 'DOUBLE'
     got = con.execute(f"""SELECT "S. No.", pH, "As (ppb)", "U (ppb)", ST_X(geometry), ST_Y(geometry)
@@ -247,14 +275,19 @@ def test_the_table_keeps_columns_in_order_and_types_only_all_number_columns(tmp_
     assert con.execute(f"""SELECT Location FROM '{out}' WHERE "S. No." = 16717""").fetchall() == [(None,)]
 
 
-def test_coordinates_that_are_not_decimal_degrees_keep_their_text_and_get_no_point(tmp_path):
-    rows = parse(*HEADER, *P1_ROWS)[0]
-    rows[0]['Longitude'], rows[0]['Latitude'] = '74 41 25', '13 03 03'
+def test_published_coordinates_stay_and_the_point_is_the_checked_one(tmp_path):
+    """Degrees-minutes-seconds text (two Udupi wells) is read when it lands in the stated state; a swap too."""
+    rows = parse(*HEADER, *P1_ROWS)[0] + parse(*HEADER, *P200_ROW, page=200)[0]
+    rows[0].update(State='Karnataka', District='Udupi', Longitude='74 41 25', Latitude='13 03 03')
     rows[1]['Latitude'] = ''
+    rows[2]['Longitude'], rows[2]['Latitude'] = '21.53056', '83.89722'
     out = tmp_path / 't.parquet'
-    g.build_table(pipeline.make_con(), rows, out)
-    got = pipeline.make_con().execute(f"SELECT Longitude, Latitude, geometry IS NULL FROM '{out}'").fetchall()
-    assert got == [('74 41 25', '13 03 03', True), ('92.7670', None, True)]
+    s = g.build_table(pipeline.make_con(), rows, out, places())
+    assert (s['counts']['fixed_dms'], s['counts']['no_point'], s['counts']['fixed_swap']) == (1, 1, 1)
+    got = pipeline.make_con().execute(f"""SELECT Longitude, Latitude, location_check, round(ST_X(geometry), 5),
+                                                 round(ST_Y(geometry), 5) FROM '{out}'""").fetchall()
+    assert got == [('74 41 25', '13 03 03', 'fixed_dms', 74.69028, 13.05083), ('92.7670', None, 'no_point', None, None),
+                   ('21.53056', '83.89722', 'fixed_swap', 83.89722, 21.53056)]
 
 
 # ── register ─────────────────────────────────────────────────────────────────
@@ -265,7 +298,11 @@ NAMES = {f: f'CGWB_GW_Quality_2023.0123abcd.{e}' for f, e in g.EXT.items()}
 
 
 def summary():
-    return {'rows': 16776, 'states': {'Rajasthan': 1}, 'points': {'none': 9, 'outside_india': 38},
+    import location_fix
+    loc = {'counts': {**{v: 0 for v in location_fix.VALUES}, 'ok': 16647, 'fixed_swap': 32, 'fixed_x10': 4,
+                      'fixed_dms': 1, 'outside_state': 57, 'outside_india': 11, 'no_point': 8, 'ok_coast': 16},
+           'fixed': 37, 'fixed_in_stated_district': 27, 'outside_state_pairs': {}}
+    return {'rows': 16776, 'states': {'Rajasthan': 1}, 'location': loc,
             'sizes': {f: 100 for f in g.EXT}, 'names': NAMES, 'pull': PULL}
 
 
@@ -284,7 +321,8 @@ def test_the_entry_is_cc_by_credited_to_cgwb_and_says_what_it_is():
     assert 'pre-monsoon 2023' in g.description() and 'Bhuvan groundwater quality' in g.description()
     assert 'gw_quality_premonsoon' in e['notes']
     assert '16,776 rows, one for each serial number 1 to 16,776' in e['notes']
-    assert '9 rows have no point' in e['notes'] and '38 points lie outside India' in e['notes']
+    assert 'fixed_swap 32' in e['notes'] and 'no_point 8' in e['notes'] and 'keep the published values' in e['notes']
+    assert 'location_check' in g.TILE_FIELDS
     for tag in ('fluoride', 'arsenic', 'uranium', 'nitrate', 'groundwater quality 2023'):
         assert tag in e['tags']
 

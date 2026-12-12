@@ -15204,24 +15204,24 @@
       "source": "CWC water quality (NWDP)",
       "rows": 849,
       "parquet": {
-        "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.763e1909.parquet",
-        "bytes": 130983
+        "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.7c27baea.parquet",
+        "bytes": 112516
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.3132ec7d.pmtiles",
-        "bytes": 107321
+        "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.93e95d0a.pmtiles",
+        "bytes": 102802
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.0e62eba4.geojson",
-        "bytes": 1633094
+        "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.dbb908a9.geojson",
+        "bytes": 1651893
       },
       "kml": {
-        "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.ddf8befc.kml",
-        "bytes": 2485940
+        "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.5495e1f7.kml",
+        "bytes": 2053304
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.fec63c48.shp.zip",
-        "bytes": 155480
+        "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.624a1b00.shp.zip",
+        "bytes": 131565
       },
       "licence": "CC-BY-4.0",
       "attribution": {
@@ -15233,7 +15233,7 @@
       },
       "category": "water",
       "provenance": "curated",
-      "notes": "From the National Water Data Portal (NWDP, NWIC, Ministry of Jal Shakti), datasets \"surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc\" (chemical); \"surface-water-quality-manual-physical-parameters-central-water-commission-cwc\" (physical); \"surface-water-quality-manual-biological-parameters-cwc\" (biological). 849 stations from 275,176 published samples dated 2021 to 2025. Each point is one station: its published station columns (as its latest sample gives them) and, for each parameter, its latest published value; a blank or a dash counts as no value, so a value can come from an earlier sample than last_sample. samples, first_sample and last_sample are added by bharatlas. Values, units and column names are as published. These published columns hold no value in any row: Boron (mg/L), Fluoride (mg/L), Potassium (mg/L), Chemical Oxygen Demand (mg/L). 1 point sits outside India as published. Jharkhand's biological samples are published twice, under two file names; both copies are kept in the samples file and counted once per station. One station (Chilla Gaon/ Hindon Cut, Delhi) has a published latitude of 38.59, outside India. NWDP lists it as \"Other (Open)\"; the National Water Data Policy 2026 (s.4.4.1-4.4.2) treats water quality data as unclassified, free to download, with credit to the data producer, so bharatlas publishes it under CC BY 4.0 with that credit. Every published sample, with every column, its dataset and file, is a separate Parquet download: https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality_Samples.951873be.parquet",
+      "notes": "From the National Water Data Portal (NWDP, NWIC, Ministry of Jal Shakti), datasets \"surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc\" (chemical); \"surface-water-quality-manual-physical-parameters-central-water-commission-cwc\" (physical); \"surface-water-quality-manual-biological-parameters-cwc\" (biological). 849 stations from 275,176 published samples dated 2021 to 2025. Each point is one station: its published station columns (as its latest sample gives them) and the values of its last sample (last_sample), from every dataset part sampled at that time; a parameter not measured then is blank, and older values are in the samples file. samples, first_sample, last_sample and location_check are added by bharatlas. Values, units and column names are as published. These published columns hold no value in any row: Boron (mg/L), Fluoride (mg/L), Potassium (mg/L), Chemical Oxygen Demand (mg/L). Each point has a location_check, tested against LGD state boundaries: ok 828, ok_coast 1, fixed_typo 1, outside_state 18, outside_india 1. A point is fixed only when the fix lands inside the state its row names (degrees-minutes text read as degrees, latitude and longitude swapped, a latitude missing its tens, or a latitude ten degrees off); the map and downloads use the fixed point, and the Latitude and Longitude columns keep the published values. 1 of the 1 fixed points also land in the stated district. ok_coast is in no state polygon but within 5 km of the stated state; outside_state points lie in another state and stay where published; outside_india points lie outside India and stay where published. Jharkhand's biological samples are published twice, under two file names; both copies are kept in the samples file and counted once per station. One station (Chilla Gaon/ Hindon Cut, Delhi) publishes latitude 38.59; its point uses 28.59 (fixed_typo). NWDP lists it as \"Other (Open)\"; the National Water Data Policy 2026 (s.4.4.1-4.4.2) treats water quality data as unclassified, free to download, with credit to the data producer, so bharatlas publishes it under CC BY 4.0 with that credit. Every published sample, with every column, its dataset and file, is a separate Parquet download: https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality_Samples.951873be.parquet",
       "tags": [
         "river water quality",
         "surface water quality",
@@ -15282,24 +15282,24 @@
       "source": "CPCB water quality (NWDP)",
       "rows": 3826,
       "parquet": {
-        "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.9586c5cb.parquet",
-        "bytes": 363819
+        "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.6c0fa15d.parquet",
+        "bytes": 359263
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.fb627645.pmtiles",
-        "bytes": 773325
+        "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.7a0c3f2f.pmtiles",
+        "bytes": 775670
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.bb8f3844.geojson",
-        "bytes": 7262268
+        "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.5b2c1f7b.geojson",
+        "bytes": 7356260
       },
       "kml": {
-        "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.12348643.kml",
-        "bytes": 6803793
+        "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.6d1ccda4.kml",
+        "bytes": 6864806
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.9c436a87.shp.zip",
-        "bytes": 400725
+        "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.72970412.shp.zip",
+        "bytes": 389048
       },
       "licence": "CC-BY-4.0",
       "attribution": {
@@ -15311,7 +15311,7 @@
       },
       "category": "water",
       "provenance": "curated",
-      "notes": "From the National Water Data Portal (NWDP, NWIC, Ministry of Jal Shakti), datasets \"surface-water-quality-manual-chemical-parameters-cpcb\" (chemical); \"surface-water-quality-manual-physical-parameters-cpcb\" (physical); \"surface-water-quality-manual-biological-parameters-cpcb\" (biological). 3,826 stations from 73,765 published samples dated 2021. Each point is one station: its published station columns (as its latest sample gives them) and, for each parameter, its latest published value; a blank or a dash counts as no value, so a value can come from an earlier sample than last_sample. samples, first_sample and last_sample are added by bharatlas. Values, units and column names are as published. These published columns hold no value in any row: Boron (mg/L), Carbonate (mg/L), Calcium (mg/L), Fluoride (mg/L), Bicarbonate (mg/L), Potassium (mg/L), Magnesium (mg/L), Sodium (mg/L), Nitrite N+Nitrate N (mgN/L), Sulphate (mg/L), Total Phosphorus (mgP/L), Manganese (mg/L), Nitrate (mg/L), Copper (mg/L), Temperature (\u00baC), Total Solids (mg/L), Chemical Oxygen Demand (mg/L). Every published row is dated 2021: NWDP's CPCB files for 2022 to 2025 hold no rows yet. The set includes groundwater stations (bore wells and tube wells, named so in the Station column) with no column for the kind of water body; they are kept as published. Some distinct stations share one published coordinate, kept as published. The rows of Dadra and Nagar Haveli and Daman and Diu appear in two files; both copies are in the samples file. Some cells hold two numbers run together (a pH of \"7.47.5\"), kept as published, so those columns are text. The CPCB chemical dataset on NWDP also holds a CWC biological file for Meghalaya; its rows are all in CWC's own dataset, so it is left out here. NWDP lists it as \"Other (Open)\"; the National Water Data Policy 2026 (s.4.4.1-4.4.2) treats water quality data as unclassified, free to download, with credit to the data producer, so bharatlas publishes it under CC BY 4.0 with that credit. Every published sample, with every column, its dataset and file, is a separate Parquet download: https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality_Samples.9251bc3a.parquet",
+      "notes": "From the National Water Data Portal (NWDP, NWIC, Ministry of Jal Shakti), datasets \"surface-water-quality-manual-chemical-parameters-cpcb\" (chemical); \"surface-water-quality-manual-physical-parameters-cpcb\" (physical); \"surface-water-quality-manual-biological-parameters-cpcb\" (biological). 3,826 stations from 73,765 published samples dated 2021. Each point is one station: its published station columns (as its latest sample gives them) and the values of its last sample (last_sample), from every dataset part sampled at that time; a parameter not measured then is blank, and older values are in the samples file. samples, first_sample, last_sample and location_check are added by bharatlas. Values, units and column names are as published. These published columns hold no value in any row: Boron (mg/L), Carbonate (mg/L), Calcium (mg/L), Fluoride (mg/L), Bicarbonate (mg/L), Potassium (mg/L), Magnesium (mg/L), Sodium (mg/L), Nitrite N+Nitrate N (mgN/L), Sulphate (mg/L), Total Phosphorus (mgP/L), Manganese (mg/L), Nitrate (mg/L), Copper (mg/L), Temperature (\u00baC), Total Solids (mg/L), Chemical Oxygen Demand (mg/L). Each point has a location_check, tested against LGD state boundaries: ok 3,589, ok_coast 41, outside_state 194, outside_india 2. A point is fixed only when the fix lands inside the state its row names (degrees-minutes text read as degrees, latitude and longitude swapped, a latitude missing its tens, or a latitude ten degrees off); the map and downloads use the fixed point, and the Latitude and Longitude columns keep the published values. ok_coast is in no state polygon but within 5 km of the stated state; outside_state points lie in another state and stay where published; outside_india points lie outside India and stay where published. 98 stations labelled Andhra Pradesh lie in Telangana: outside_state as published, the label most likely from before Telangana was formed in 2014. Every published row is dated 2021: NWDP's CPCB files for 2022 to 2025 hold no rows yet. The set includes groundwater stations (bore wells and tube wells, named so in the Station column) with no column for the kind of water body; they are kept as published. Some distinct stations share one published coordinate, kept as published. The rows of Dadra and Nagar Haveli and Daman and Diu appear in two files; both copies are in the samples file. Some cells hold two numbers run together (a pH of \"7.47.5\"), kept as published, so those columns are text. The CPCB chemical dataset on NWDP also holds a CWC biological file for Meghalaya; its rows are all in CWC's own dataset, so it is left out here. NWDP lists it as \"Other (Open)\"; the National Water Data Policy 2026 (s.4.4.1-4.4.2) treats water quality data as unclassified, free to download, with credit to the data producer, so bharatlas publishes it under CC BY 4.0 with that credit. Every published sample, with every column, its dataset and file, is a separate Parquet download: https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality_Samples.9251bc3a.parquet",
       "tags": [
         "surface water quality",
         "river water quality",
@@ -15359,36 +15359,36 @@
       "source": "Tamil Nadu groundwater quality (NWDP)",
       "rows": 3828,
       "parquet": {
-        "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.de6ce4f5.parquet",
-        "bytes": 354046
+        "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.a3e510f3.parquet",
+        "bytes": 354254
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.8f3f8d9f.pmtiles",
-        "bytes": 717653
+        "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.afdcd37e.pmtiles",
+        "bytes": 721251
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.08214263.geojson",
-        "bytes": 4001743
+        "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.327f29ba.geojson",
+        "bytes": 4093854
       },
       "kml": {
-        "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.ccc3a0c7.kml",
-        "bytes": 7875312
+        "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.f5eaa824.kml",
+        "bytes": 8037686
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.f9c5e80a.shp.zip",
-        "bytes": 458429
+        "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.ce92ad83.shp.zip",
+        "bytes": 459570
       },
       "licence": "NWDP Other (Non-Commercial)",
       "attribution": {
         "primary": {
-          "name": "Tamil Nadu ground water department, via NWIC National Water Data Portal",
+          "name": "State Ground and Surface Water Resources Data Centre (SG&SWRDC), Water Resources Department, Tamil Nadu, via NWIC National Water Data Portal",
           "url": "https://nwdp.nwic.gov.in/dataset/graund-water-qualiy-manual-half-yearly-tamil-nadu"
         },
         "publisher": null
       },
       "category": "water",
       "provenance": "curated",
-      "notes": "From the National Water Data Portal (NWDP, NWIC, Ministry of Jal Shakti), datasets \"graund-water-qualiy-manual-half-yearly-tamil-nadu\" (quality). 3,828 stations from 113,586 published samples dated 1972 to 2025. Each point is one station: its published station columns (as its latest sample gives them) and, for each parameter, its latest published value; a blank or a dash counts as no value, so a value can come from an earlier sample than last_sample. samples, first_sample and last_sample are added by bharatlas. Values, units and column names are as published. Sample dates are mostly day-month-year; a few 2021 rows give \"08-Jan-21\" and are read the same way. Many older samples have no fluoride or nitrate value. NWDP lists this dataset as \"Other (Non-Commercial)\": use it for non-commercial purposes only, with credit to the department and NWIC. Every published sample, with every column, its dataset and file, is a separate Parquet download: https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality_Samples.6480a01f.parquet",
+      "notes": "From the National Water Data Portal (NWDP, NWIC, Ministry of Jal Shakti), datasets \"graund-water-qualiy-manual-half-yearly-tamil-nadu\" (quality). 3,828 stations from 113,586 published samples dated 1972 to 2025. Each point is one station: its published station columns (as its latest sample gives them) and the values of its last sample (last_sample), from every dataset part sampled at that time; a parameter not measured then is blank, and older values are in the samples file. samples, first_sample, last_sample and location_check are added by bharatlas. Values, units and column names are as published. Each point has a location_check, tested against LGD state boundaries: ok 3,822, outside_state 3, outside_india 3. A point is fixed only when the fix lands inside the state its row names (degrees-minutes text read as degrees, latitude and longitude swapped, a latitude missing its tens, or a latitude ten degrees off); the map and downloads use the fixed point, and the Latitude and Longitude columns keep the published values. outside_state points lie in another state and stay where published; outside_india points lie outside India and stay where published. Sample dates are mostly day-month-year; a few 2021 rows give \"08-Jan-21\" and are read the same way. Many older samples have no fluoride or nitrate value. NWDP lists this dataset as \"Other (Non-Commercial)\": use it for non-commercial purposes only, with credit to the department and NWIC. Every published sample, with every column, its dataset and file, is a separate Parquet download: https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality_Samples.6480a01f.parquet",
       "tags": [
         "groundwater quality",
         "water quality",
@@ -15433,36 +15433,36 @@
       "source": "West Bengal groundwater quality (NWDP)",
       "rows": 4304,
       "parquet": {
-        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.63cb2df2.parquet",
-        "bytes": 259132
+        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.a8fda8d6.parquet",
+        "bytes": 262816
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.44e6aab3.pmtiles",
-        "bytes": 445062
+        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.c1463656.pmtiles",
+        "bytes": 476656
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.63c06bae.geojson",
-        "bytes": 3922940
+        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.4dbab3c5.geojson",
+        "bytes": 4040476
       },
       "kml": {
-        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.09fad982.kml",
-        "bytes": 6979855
+        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.482b1a1c.kml",
+        "bytes": 7238047
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.194fbd01.shp.zip",
-        "bytes": 345078
+        "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.7d0478cf.shp.zip",
+        "bytes": 347294
       },
       "licence": "NWDP Other (Non-Commercial)",
       "attribution": {
         "primary": {
-          "name": "West Bengal ground water department, via NWIC National Water Data Portal",
+          "name": "State Water Investigation Directorate (SWID), Water Resources Investigation and Development Department, West Bengal, via NWIC National Water Data Portal",
           "url": "https://nwdp.nwic.gov.in/dataset/ground-water-quality-manual-west-bengal"
         },
         "publisher": null
       },
       "category": "water",
       "provenance": "curated",
-      "notes": "From the National Water Data Portal (NWDP, NWIC, Ministry of Jal Shakti), datasets \"ground-water-quality-manual-west-bengal\" (quality). 4,304 published samples dated 2024, one point each, every column as published. These published columns hold no value in any row: CO3 (mg/L), HCO3 (mg/L), PO4 (mg/L), SiO2 (mg/L). 279 rows have no usable coordinates and no point. 131 points sit outside India as published. The file names no station, and a site's name and coordinates can differ between the April and November rounds, so each point is one published sample. Some rows publish coordinates as degrees and minutes or as \"-\", some swap latitude and longitude or lose the decimal point: such rows keep their text and get a point only where both are numbers on the globe, as published. \"_\" (not measured) and \"BDL\" (below detection limit) are kept as published. Column names are the published headers with their line breaks made spaces. NWDP lists this dataset as \"Other (Non-Commercial)\": use it for non-commercial purposes only, with credit to the department and NWIC.",
+      "notes": "From the National Water Data Portal (NWDP, NWIC, Ministry of Jal Shakti), datasets \"ground-water-quality-manual-west-bengal\" (quality). 4,304 published samples dated 2024, one point each, every column as published. These published columns hold no value in any row: CO3 (mg/L), HCO3 (mg/L), PO4 (mg/L), SiO2 (mg/L). Each point has a location_check, tested against LGD state boundaries: ok 3,842, ok_coast 30, fixed_dms 112, fixed_swap 123, outside_state 4, outside_india 26, no_point 167. A point is fixed only when the fix lands inside the state its row names (degrees-minutes text read as degrees, latitude and longitude swapped, a latitude missing its tens, or a latitude ten degrees off); the map and downloads use the fixed point, and the Latitude and Longitude columns keep the published values. 233 of the 235 fixed points also land in the stated district. ok_coast is in no state polygon but within 5 km of the stated state; outside_state points lie in another state and stay where published; outside_india points lie outside India and stay where published; no_point rows have no usable coordinates and no point. The file names no station, and a site's name and coordinates can differ between the April and November rounds, so each point is one published sample. Some rows publish coordinates as degrees and minutes or as \"-\", some swap latitude and longitude or lose the decimal point; the Latitude and Longitude columns keep that text, and location_check says which points were read or fixed and which have none. \"_\" (not measured) and \"BDL\" (below detection limit) are kept as published. Column names are the published headers with their line breaks made spaces. NWDP lists this dataset as \"Other (Non-Commercial)\": use it for non-commercial purposes only, with credit to the department and NWIC.",
       "tags": [
         "groundwater quality",
         "water quality",
@@ -15505,24 +15505,24 @@
       "source": "CGWB",
       "rows": 16776,
       "parquet": {
-        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.b833dba4.parquet",
-        "bytes": 952143
+        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.024d6da6.parquet",
+        "bytes": 951746
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.b60e64c9.pmtiles",
-        "bytes": 952566
+        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.15a653e9.pmtiles",
+        "bytes": 954076
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.144f9626.geojson",
-        "bytes": 11177474
+        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.cd5cd4b8.geojson",
+        "bytes": 11581370
       },
       "kml": {
-        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.f52972a9.kml",
-        "bytes": 23612200
+        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.59f738dd.kml",
+        "bytes": 24486005
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.ada10824.shp.zip",
-        "bytes": 1423861
+        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.3fe436e6.shp.zip",
+        "bytes": 1433362
       },
       "licence": "CC-BY-4.0",
       "attribution": {
@@ -15534,7 +15534,7 @@
       },
       "category": "water",
       "provenance": "curated",
-      "notes": "From CGWB's well-wise table \"Ground Water Quality of Unconfined Aquifers, Central Ground Water Board (CGWB), 2023\", a 200-page PDF; CGWB's website policy allows reproduction with the source acknowledged. Every row and column is as published, read from the PDF and checked: 16,776 rows, one for each serial number 1 to 16,776. Units are those in the column names: mg/L for the ions, \u00b5S/cm at 25 \u00b0C for EC, ppm for iron, ppb (micrograms per litre) for arsenic and uranium. A \"-\" in the table means not analysed and is empty here; several States report only some parameters (Odisha mostly only iron, arsenic and uranium). PO4 stays text because it also holds \"BDL\" and \"#REF!\". A long location or district wraps onto a second line that the PDF hides under the next row; that text is kept with its own row. pdf_page is the PDF page the row is on. The point is the published Longitude and Latitude: 9 rows have no point (blank, \"#VALUE!\" or degrees-minutes-seconds coordinates, kept as text), 38 points lie outside India (most with longitude and latitude swapped), and some wells share a coordinate, all as published. These are CGWB's own 2023 samples; the older Bhuvan layers gw_quality_premonsoon and gw_quality_postmonsoon hold state drinking-water source tests, mostly 2009 to 2016, at many more places.",
+      "notes": "From CGWB's well-wise table \"Ground Water Quality of Unconfined Aquifers, Central Ground Water Board (CGWB), 2023\", a 200-page PDF; CGWB's website policy allows reproduction with the source acknowledged. Every row and column is as published, read from the PDF and checked: 16,776 rows, one for each serial number 1 to 16,776. Units are those in the column names: mg/L for the ions, \u00b5S/cm at 25 \u00b0C for EC, ppm for iron, ppb (micrograms per litre) for arsenic and uranium. A \"-\" in the table means not analysed and is empty here; several States report only some parameters (Odisha mostly only iron, arsenic and uranium). PO4 stays text because it also holds \"BDL\" and \"#REF!\". A long location or district wraps onto a second line that the PDF hides under the next row; that text is kept with its own row. pdf_page is the PDF page the row is on. Some wells share a coordinate, as published. Each point has a location_check, tested against LGD state boundaries: ok 16,647, ok_coast 16, fixed_dms 1, fixed_swap 32, fixed_x10 4, outside_state 57, outside_india 11, no_point 8. A point is fixed only when the fix lands inside the state its row names (degrees-minutes text read as degrees, latitude and longitude swapped, a latitude missing its tens, or a latitude ten degrees off); the map and downloads use the fixed point, and the Latitude and Longitude columns keep the published values. 27 of the 37 fixed points also land in the stated district. ok_coast is in no state polygon but within 5 km of the stated state; outside_state points lie in another state and stay where published; outside_india points lie outside India and stay where published; no_point rows have no usable coordinates and no point. These are CGWB's own 2023 samples; the older Bhuvan layers gw_quality_premonsoon and gw_quality_postmonsoon hold state drinking-water source tests, mostly 2009 to 2016, at many more places.",
       "tags": [
         "groundwater quality",
         "groundwater quality 2023",
@@ -18154,11 +18154,11 @@
       "url": "https://nwdp.nwic.gov.in/dataset/surface-water-quality-manual-chemical-parameters-cpcb"
     },
     "Tamil Nadu groundwater quality (NWDP)": {
-      "name": "Tamil Nadu ground water department, via NWIC National Water Data Portal",
+      "name": "State Ground and Surface Water Resources Data Centre (SG&SWRDC), Water Resources Department, Tamil Nadu, via NWIC National Water Data Portal",
       "url": "https://nwdp.nwic.gov.in/dataset/graund-water-qualiy-manual-half-yearly-tamil-nadu"
     },
     "West Bengal groundwater quality (NWDP)": {
-      "name": "West Bengal ground water department, via NWIC National Water Data Portal",
+      "name": "State Water Investigation Directorate (SWID), Water Resources Investigation and Development Department, West Bengal, via NWIC National Water Data Portal",
       "url": "https://nwdp.nwic.gov.in/dataset/ground-water-quality-manual-west-bengal"
     }
   },

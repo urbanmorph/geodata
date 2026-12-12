@@ -1991,7 +1991,7 @@
   },
   {
    "id": "nwdp_graund-water-qualiy-manual-half-yearly-tamil-nadu",
-   "publisher": "Tamil Nadu ground water department, via NWIC National Water Data Portal (quality dataset)",
+   "publisher": "State Ground and Surface Water Resources Data Centre (SG&SWRDC), Water Resources Department, Tamil Nadu, via NWIC National Water Data Portal (quality dataset)",
    "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=graund-water-qualiy-manual-half-yearly-tamil-nadu",
    "kind": "json",
    "json_path": "result.license_title",
@@ -2007,7 +2007,7 @@
     "licence": "NWDP Other (Non-Commercial)",
     "non_commercial": true,
     "credit": {
-     "name": "Tamil Nadu ground water department, via NWIC National Water Data Portal",
+     "name": "State Ground and Surface Water Resources Data Centre (SG&SWRDC), Water Resources Department, Tamil Nadu, via NWIC National Water Data Portal",
      "url": "https://nwdp.nwic.gov.in/dataset/graund-water-qualiy-manual-half-yearly-tamil-nadu"
     }
    },
@@ -2015,7 +2015,7 @@
   },
   {
    "id": "nwdp_ground-water-quality-manual-west-bengal",
-   "publisher": "West Bengal ground water department, via NWIC National Water Data Portal (quality dataset)",
+   "publisher": "State Water Investigation Directorate (SWID), Water Resources Investigation and Development Department, West Bengal, via NWIC National Water Data Portal (quality dataset)",
    "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=ground-water-quality-manual-west-bengal",
    "kind": "json",
    "json_path": "result.license_title",
@@ -2031,7 +2031,7 @@
     "licence": "NWDP Other (Non-Commercial)",
     "non_commercial": true,
     "credit": {
-     "name": "West Bengal ground water department, via NWIC National Water Data Portal",
+     "name": "State Water Investigation Directorate (SWID), Water Resources Investigation and Development Department, West Bengal, via NWIC National Water Data Portal",
      "url": "https://nwdp.nwic.gov.in/dataset/ground-water-quality-manual-west-bengal"
     }
    },

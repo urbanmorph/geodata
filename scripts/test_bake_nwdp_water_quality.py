@@ -66,6 +66,42 @@ def test_the_pull_fetches_each_file_once_and_records_its_checksums(tmp_path):
     assert len(fetched) == 3 and again == first       # nothing fetched, nothing re-dated
 
 
+def test_a_new_portal_date_alone_does_not_re_date_the_pull(tmp_path):
+    state = {'mod': '2026-12-01'}
+
+    def get_json(url):
+        return {'result': {**package(url.rsplit('=', 1)[-1]), 'metadata_modified': state['mod']}}
+
+    def download(url, dest):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(b'x')
+    first = w.pull([CWC], tmp_path, get_json, download, now='2026-12-12T00:00:00+00:00')[CWC]
+    state['mod'] = '2026-12-13'
+    again = w.pull([CWC], tmp_path, get_json, download, now='2026-12-14T00:00:00+00:00')[CWC]
+    assert again['pulled_at'] == first['pulled_at']
+    assert again['parts']['chemical']['metadata_modified'] == '2026-12-13'
+
+
+def test_the_state_layers_credit_the_departments_by_name():
+    assert w.SPECS['tn_groundwater_quality'].attribution['name'] == (
+        'State Ground and Surface Water Resources Data Centre (SG&SWRDC), Water Resources Department, Tamil Nadu, '
+        'via NWIC National Water Data Portal')
+    assert w.SPECS['wb_groundwater_quality'].attribution['name'] == (
+        'State Water Investigation Directorate (SWID), Water Resources Investigation and Development Department, '
+        'West Bengal, via NWIC National Water Data Portal')
+
+
+def test_each_raw_file_has_a_mirror_key_under_its_layer_s_source_prefix(tmp_path):
+    rec = {'parts': {'chemical': {'package': 'pkg', 'resources': [
+        {'file': 'a_2021_2025.csv', 'bytes': 3, 'md5': '0123456789abcdef0123456789abcdef', 'url': 'u'}]}}}
+    (tmp_path / CWC).mkdir()
+    (tmp_path / CWC / 'pull.json').write_text(json.dumps(rec))
+    got = w.mirror_list([CWC], tmp_path)
+    assert got == [{'layer': CWC, 'path': str(tmp_path / 'pkg' / 'a_2021_2025.csv'), 'bytes': 3,
+                    'md5': '0123456789abcdef0123456789abcdef', 'url': 'u', 'part': 'chemical',
+                    'key': 'water/cwc-river-water-quality/source/chemical/a_2021_2025.01234567.csv'}]
+
+
 def test_a_file_changed_upstream_is_fetched_again(tmp_path):
     state = {'lm': '2026-11-01'}
 
@@ -134,19 +170,21 @@ def sample(t, part='chemical', **kw):
 
 def test_a_station_is_one_point_even_when_its_coordinates_are_written_differently():
     rows = [sample('02-01-2021 08:00', F='0.2'),
-            sample('01-02-2021 08:00', 'biological', Longitude='85.61500000', BOD='1.1')]
+            sample('02-01-2021 08:00', 'biological', Longitude='85.61500000', BOD='1.1')]
     got = w.stations(rows, ST, 'Data Acquisition Time', ['F', 'BOD'])
     assert len(got) == 1
-    assert got[0]['samples'] == 2 and got[0]['F'] == '0.2' and got[0]['BOD'] == '1.1'
+    assert got[0]['samples'] == 1 and got[0]['F'] == '0.2' and got[0]['BOD'] == '1.1'
 
 
-def test_each_parameter_takes_its_latest_published_value():
+def test_the_values_are_those_of_the_last_sample_only():
+    """Every dataset part's row at the station's last sample time; a blank there stays blank (owner, 12 Dec)."""
     rows = [sample('01-03-2022 08:00', F='0.9', pH='7.1'),
-            sample('01-01-2023 08:00', F='', pH='7.5'),       # fluoride not measured that time
+            sample('01-01-2023 08:00', F='', pH='7.5'),                        # fluoride not measured last time
+            sample('01-01-2023 08:00', 'biological', BOD='2.3'),
             sample('01-06-2021 08:00', F='0.4', pH='8.0')]
-    s = w.stations(rows, ST, 'Data Acquisition Time', ['F', 'pH'])[0]
-    assert (s['F'], s['pH']) == ('0.9', '7.5')
-    assert (s['first_sample'], s['last_sample']) == ('2021-06-01T08:00:00', '2023-01-01T08:00:00')
+    s = w.stations(rows, ST, 'Data Acquisition Time', ['F', 'pH', 'BOD'])[0]
+    assert (s['F'], s['pH'], s['BOD']) == (None, '7.5', '2.3')
+    assert (s['first_sample'], s['last_sample'], s['samples']) == ('2021-06-01T08:00:00', '2023-01-01T08:00:00', 3)
 
 
 def test_a_station_s_text_comes_from_its_latest_sample_and_repeated_samples_count_once():
@@ -169,17 +207,20 @@ def test_a_station_without_numeric_coordinates_keeps_its_text_key():
 
 # ── tables ───────────────────────────────────────────────────────────────────
 
-def test_the_station_table_has_a_point_from_published_lon_lat_and_numbers_as_numbers(tmp_path):
-    recs = [{'Station': 'A', 'Latitude': '14.71722222', 'Longitude': '78.66861111', 'F': '0.2', 'As': 'BDL'},
-            {'Station': 'B', 'Latitude': '-', 'Longitude': '-', 'F': '', 'As': '3'},
-            {'Station': 'C', 'Latitude': '24011335', 'Longitude': '87.5', 'F': '1', 'As': ''}]
+def test_the_table_takes_its_point_from_the_checked_location_and_keeps_numbers_as_numbers(tmp_path):
+    recs = [{'Station': 'A', 'Latitude': '14.71722222', 'Longitude': '78.66861111', 'F': '0.2', 'As': 'BDL',
+             '__x': 78.66861111, '__y': 14.71722222},
+            {'Station': 'B', 'Latitude': '-', 'Longitude': '-', 'F': '', 'As': '3', '__x': None, '__y': None},
+            {'Station': 'C', 'Latitude': '87.5', 'Longitude': '22.9', 'F': '1', 'As': '', '__x': 87.5, '__y': 22.9}]
     out = tmp_path / 's.parquet'
     con = pipeline.make_con()
     assert w.write_table(con, recs, ['Station', 'Latitude', 'Longitude', 'F', 'As'], out, point=True) == 3
     cols = {r[0]: r[1] for r in con.execute(f"DESCRIBE SELECT * FROM '{out}'").fetchall()}
     assert cols['F'] == 'DOUBLE' and cols['As'] == 'VARCHAR' and cols['Station'] == 'VARCHAR'
-    rows = con.execute(f"SELECT Station, ST_X(geometry), ST_Y(geometry) FROM '{out}' ORDER BY 1").fetchall()
-    assert rows == [('A', 78.66861111, 14.71722222), ('B', None, None), ('C', None, None)]  # lat > 90: no point
+    assert '__x' not in cols
+    rows = con.execute(f"SELECT Station, Latitude, ST_X(geometry), ST_Y(geometry) FROM '{out}' ORDER BY 1").fetchall()
+    assert rows == [('A', '14.71722222', 78.66861111, 14.71722222), ('B', '-', None, None),
+                    ('C', '87.5', 87.5, 22.9)]                     # published latitude kept, point swapped
 
 
 def test_the_layers_are_built_from_published_csvs(tmp_path):
@@ -202,13 +243,18 @@ def test_the_layers_are_built_from_published_csvs(tmp_path):
         (d / f'{part}.csv').write_text(body)
         parts[part] = {'package': f'pkg-{part}', 'resources': [{'file': f'{part}.csv'}]}
     out = tmp_path / 'out'
-    got = w.build_tables(CWC, {'parts': parts}, raw, out / 'stations.parquet', out / 'samples.parquet')
+    from shapely.geometry import box
+    import location_fix
+    places = location_fix.Places([('ANDHRA PRADESH', box(77, 13, 84, 16))])
+    got = w.build_tables(CWC, {'parts': parts}, raw, out / 'stations.parquet', out / 'samples.parquet', places)
     assert got['stations'] == 1 and got['samples'] == 3
+    assert got['location']['counts']['ok'] == 1
     assert got['empty_columns'] == ['Chemical Oxygen Demand (mg/L)']      # published, but never filled
     con = pipeline.make_con()
     s = con.execute(f"""SELECT "Fluoride (mg/L)", "Potential of Hydrogen (pH)", "Biochemical Oxygen Demand (mg/L)",
-                               samples, last_sample, xmin, ymin FROM '{out / 'stations.parquet'}'""").fetchall()
-    assert s == [(0.17, 8.4, 0.59, 2, '2022-02-01T08:00:00', 78.66861111, 14.71722222)]
+                               samples, last_sample, location_check, xmin, ymin
+                        FROM '{out / 'stations.parquet'}'""").fetchall()
+    assert s == [(None, 8.4, None, 2, '2022-02-01T08:00:00', 'ok', 78.66861111, 14.71722222)]
     cols = [r[0] for r in con.execute(f"DESCRIBE SELECT * FROM '{out / 'samples.parquet'}'").fetchall()]
     assert cols[:3] == ['dataset', 'source_file', 'SlNo'] and 'sampled_at' in cols
     assert 'Biochemical Oxygen Demand (mg/L)' in cols
@@ -224,8 +270,11 @@ def summary(lid):
         names['samples'], sizes['samples'] = f'{w.samples_basename(lid)}.89abcdef.parquet', 50
     parts = {p: {'package': n, 'licence': {'license_id': w.LAYERS[lid]['licence_id']}, 'resources': []}
              for p, n in w.LAYERS[lid]['packages'].items()}
+    import location_fix
+    loc = {'counts': {**{v: 0 for v in location_fix.VALUES}, 'ok': 840, 'fixed_typo': 1, 'outside_india': 1},
+           'fixed': 1, 'fixed_in_stated_district': 1, 'outside_state_pairs': {}}
     return {'rows': 842, 'counts': {'stations': 842, 'samples': 275176, 'first_year': 2021, 'last_year': 2025,
-                                    'without_point': 0, 'outside_india': 1, 'states': 29},
+                                    'states': 29, 'location': loc},
             'names': names, 'sizes': sizes, 'pull': {'parts': parts, 'pulled_at': '2026-12-12T00:00:00+00:00'}}
 
 
@@ -235,6 +284,8 @@ def test_each_entry_is_honest_about_its_licence_years_and_credit(lid):
     assert e['id'] == lid and e['category'] == 'water' and e['provenance'] == 'curated'
     assert e['fetched_at'] == '2026-12-12T00:00:00+00:00' and e['tags']
     assert e['attribution']['primary']['name'].endswith('via NWIC National Water Data Portal')
+    assert 'location_check' in w.TILE_FIELDS[lid] and 'fixed_typo 1' in e['notes']
+    assert 'keep the published values' in e['notes']
     nc = w.LAYERS[lid]['licence_id'] == 'other-nc'
     assert e['licence'] == ('NWDP Other (Non-Commercial)' if nc else 'CC-BY-4.0')
     assert bool(e.get('non_commercial')) is nc

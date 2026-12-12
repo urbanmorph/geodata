@@ -16,15 +16,17 @@ its cell wraps onto a line of its own 5.2 pt below the row; that line joins the 
 else (a missing or doubled cell, a stray line) is reported, never guessed, and the bake refuses a parse with
 problems or with serials that are not exactly 1..N.
 
-The layer: every row and column as printed, plus pdf_page (where the row is in the PDF). A column whose
+The layer: every row and column as printed, plus pdf_page (where the row is in the PDF) and location_check. A column whose
 every value is a number or "-" (not analysed) becomes a number, "-" empty; any other column keeps its text
-as printed. The point is the published Longitude, Latitude.
+as printed. The Longitude and Latitude columns stay as printed; the point is location_fix's checked point
+(the printed one, or a certain fix that lands in the stated state), and location_check says which.
 
 Usage:
     python3 -P -u scripts/bake_cgwb_gw_quality_2023.py pull       # the PDF, once, md5-pinned
     python3 -P -u scripts/bake_cgwb_gw_quality_2023.py parse      # rows.json + the checks (cached by md5)
     python3 -P -u scripts/bake_cgwb_gw_quality_2023.py bake
     python3 -P -u scripts/bake_cgwb_gw_quality_2023.py upload     # md5-skip uploads to R2 (owner's go-ahead)
+    python3 -P -u scripts/bake_cgwb_gw_quality_2023.py upload_sources   # mirror the PDF under source/ (md5-skip)
     python3 -P -u scripts/bake_cgwb_gw_quality_2023.py register   # patch catalog + manifest
 """
 from __future__ import annotations
@@ -40,6 +42,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import location_fix  # noqa: E402
 import pipeline  # noqa: E402
 from pipeline import log, make_con  # noqa: E402
 
@@ -94,7 +97,6 @@ WORD_GAP = 3.0           # words of one cell are closer than this; cells are fur
 WRAP_DY = (4.5, 5.6)      # a wrapped location line sits this far below its row (5.2 pt in the PDF)
 LINE_TOLERANCE = 0.3      # words whose tops differ by less than this share a line
 NA = '-'                  # the table's "not analysed"
-INDIA_BBOX = (68.0, 6.0, 97.5, 37.5)   # lon/lat bounds for the notes' count of points outside India
 
 WORD = re.compile(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="[\d.]+">(.*?)</word>')
 
@@ -235,7 +237,13 @@ def pull(raw: Path, download: Callable[[str, Path], None], now: str | None = Non
     if pipeline.read_head(path, 5) != b'%PDF-':
         raise ValueError(f'{path} is not a PDF: the link may have moved; check {SOURCE_PAGE}')
     got = {'url': PDF_URL, 'md5': pipeline.file_md5(path), 'bytes': path.stat().st_size, 'path': str(path)}
-    return pipeline.save_pull_record(raw / 'pull.json', got, now)
+    return pipeline.save_pull_record(raw / 'pull.json', got, now, stable=lambda r: r['md5'])
+
+
+def upload_sources(pdf: Path | None = None, s3=None, put: Callable | None = None) -> list[str]:
+    """Mirror the PDF to R2 under <prefix>/source/ (md5-versioned name; a re-run skips it)."""
+    pdf = pdf or RAW / 'source' / PDF_NAME
+    return pipeline.mirror_sources([(pdf, '')], R2_PREFIX, s3, put)
 
 
 # ── parse (cached by the PDF's md5) ──────────────────────────────────────────
@@ -286,33 +294,36 @@ def column_types(rows: list[dict]) -> dict[str, str]:
     return types
 
 
-def build_table(con, rows: list[dict], out: Path) -> int:
-    """Every row, the columns in printed order plus pdf_page, typed by column_types (a blank cell is empty),
-    and the point from Longitude/Latitude. A row whose coordinates are blank or not decimal degrees (two
-    Udupi wells print degrees minutes seconds, "74 41 25") keeps its text and gets no point: no conversion
-    of our own. Returns the row count."""
+def build_table(con, rows: list[dict], out: Path, places: location_fix.Places | None = None) -> dict:
+    """Every row, the columns in printed order plus pdf_page and location_check, typed by column_types (a blank
+    cell is empty). The Longitude and Latitude columns stay as printed; the point is location_fix's checked
+    point: the printed one, or a certain fix (a swap, a lost tens digit, degrees-minutes-seconds text such as
+    two Udupi wells' "74 41 25") that lands in the stated state. Returns the location summary."""
     types = column_types(rows)
+    rows = [dict(r) for r in rows]
+    located = location_fix.locate_records(rows, places or location_fix.load_places(CATALOG), 'Latitude',
+                                          'Longitude', 'State', 'District')
     ndjson = out.with_suffix('.ndjson')
     ndjson.write_text(''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows))
     con.execute('INSTALL spatial; LOAD spatial;')
-    schema = '{' + ', '.join(f"'{c}': 'VARCHAR'" for c in COLUMNS) + ", 'pdf_page': 'INTEGER'}"
+    schema = ('{' + ', '.join(f"'{c}': 'VARCHAR'" for c in COLUMNS) + ", 'pdf_page': 'INTEGER', "
+              "'location_check': 'VARCHAR', '__x': 'DOUBLE', '__y': 'DOUBLE'}")
 
     def sel(c: str) -> str:
         q = f'"{c}"'
         if c in types:
             return f"(CASE WHEN {q} IN ('{NA}', '') THEN NULL ELSE {q} END)::{types[c]} AS {q}"
         return f"NULLIF({q}, '') AS {q}"
-    lon, lat = 'TRY_CAST("Longitude" AS DOUBLE)', 'TRY_CAST("Latitude" AS DOUBLE)'
-    point = f'CASE WHEN {lon} IS NULL OR {lat} IS NULL THEN NULL ELSE ST_Point({lon}, {lat}) END AS geometry'
-    con.execute(f"""COPY (SELECT {', '.join(sel(c) for c in COLUMNS)}, pdf_page, {point}
+    point = 'CASE WHEN __x IS NULL OR __y IS NULL THEN NULL ELSE ST_Point(__x, __y) END AS geometry'
+    con.execute(f"""COPY (SELECT {', '.join(sel(c) for c in COLUMNS)}, pdf_page, location_check, {point}
                           FROM read_json('{ndjson}', format = 'newline_delimited', columns = {schema}))
                     TO '{out}' (FORMAT PARQUET)""")
     ndjson.unlink()
-    return con.execute(f"SELECT count(*) FROM '{out}'").fetchone()[0]
+    return located
 
 
 TILE_FIELDS = ('S. No.', 'State', 'District', 'Location', 'pH', 'EC (µS/cm at 25 °C)', 'F (mg/L)', 'NO3 (mg/L)',
-               'Fe (ppm)', 'As (ppb)', 'U (ppb)')
+               'Fe (ppm)', 'As (ppb)', 'U (ppb)', 'location_check')
 
 
 def bake(out_dir: Path | None = None) -> dict:
@@ -330,19 +341,14 @@ def bake(out_dir: Path | None = None) -> dict:
     with tempfile.TemporaryDirectory(prefix='cgwb_gwq_') as tmp:
         table = Path(tmp) / 'wells.parquet'
         log(f'building the table from {len(rows)} rows')
-        build_table(make_con(), rows, table)
+        located = build_table(make_con(), rows, table)
         n, prop_cols = pipeline.rebake_flatten_bbox(table, path['parquet'])
     con = make_con()
     states = dict(con.execute(f"""SELECT State, count(*) FROM '{path['parquet']}' GROUP BY 1
                                   ORDER BY 2 DESC, 1""").fetchall())
-    points = dict(zip(('none', 'outside_india'), con.execute(f"""
-        SELECT count(*) FILTER (WHERE geometry IS NULL),
-               count(*) FILTER (WHERE NOT (xmin BETWEEN {INDIA_BBOX[0]} AND {INDIA_BBOX[2]}
-                                           AND ymin BETWEEN {INDIA_BBOX[1]} AND {INDIA_BBOX[3]}))
-        FROM '{path['parquet']}'""").fetchone()))
-    log(f'{n} rows in {len(states)} states; points: {points}')
+    log(f'{n} rows in {len(states)} states; location_check: {located["counts"]}')
     files = bake_formats.write_all_formats(con, path, LAYER_ID, prop_cols, TILE_FIELDS)
-    summary = {'rows': n, 'states': states, 'points': points, 'pull': got, **files}
+    summary = {'rows': n, 'states': states, 'location': located, 'pull': got, **files}
     pipeline.write_json(SUMMARY, summary)
     log(json.dumps(summary, indent=2, ensure_ascii=False))
     return summary
@@ -358,7 +364,6 @@ def description() -> str:
 
 
 def notes(summ: dict) -> str:
-    pts = summ['points']
     return ('From CGWB\'s well-wise table "Ground Water Quality of Unconfined Aquifers, Central Ground Water '
             'Board (CGWB), 2023", a 200-page PDF; CGWB\'s website policy allows reproduction with the source '
             f'acknowledged. Every row and column is as published, read from the PDF and checked: {summ["rows"]:,} '
@@ -367,10 +372,8 @@ def notes(summ: dict) -> str:
             '"-" in the table means not analysed and is empty here; several States report only some parameters '
             '(Odisha mostly only iron, arsenic and uranium). PO4 stays text because it also holds "BDL" and '
             '"#REF!". A long location or district wraps onto a second line that the PDF hides under the next row; '
-            'that text is kept with its own row. pdf_page is the PDF page the row is on. The point is the '
-            f'published Longitude and Latitude: {pts["none"]} rows have no point (blank, "#VALUE!" or '
-            f'degrees-minutes-seconds coordinates, kept as text), {pts["outside_india"]} points lie outside India '
-            '(most with longitude and latitude swapped), and some wells share a coordinate, all as published. '
+            'that text is kept with its own row. pdf_page is the PDF page the row is on. Some wells share a '
+            'coordinate, as published. ' + location_fix.note(summ['location'], 'Latitude', 'Longitude') + ' '
             'These are CGWB\'s own 2023 samples; the older Bhuvan layers gw_quality_premonsoon and '
             'gw_quality_postmonsoon hold state drinking-water source tests, mostly 2009 to 2016, at many more '
             'places.')
@@ -407,7 +410,8 @@ def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
 def main() -> None:
     pipeline.run_cli(SPEC, {
         'pull': lambda a: log(json.dumps(pull(RAW, lambda url, dest: pipeline.download(url, dest)), indent=2)),
-        'parse': lambda a: parse(RAW), 'bake': lambda a: bake(), 'register': lambda a: register()}, doc=__doc__)
+        'parse': lambda a: parse(RAW), 'bake': lambda a: bake(), 'upload_sources': lambda a: log(upload_sources()),
+        'register': lambda a: register()}, doc=__doc__)
 
 
 if __name__ == '__main__':
