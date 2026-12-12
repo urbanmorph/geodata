@@ -6,6 +6,7 @@ import { apiJson, loadErrorText, ApiError } from '../api';
 import type { BuilderField } from '../schema-builder';
 import { focusSheet, SHEET_TITLE } from '../sheet-focus';
 import { escapeHtml, plural } from '../util';
+import { requiredMark } from '../form-fields';
 import { toast } from '../toast';
 import { busy } from '../buttons';
 import { rememberMap } from '../maps-store';
@@ -25,8 +26,8 @@ export async function editSettings(): Promise<void> {
   const sel = (v: string, cur: string): string => (v === cur ? ' selected' : '');
   panel.innerHTML = sheetHtml(`
       <strong ${SHEET_TITLE}>Edit map settings</strong>
-      <label for="e-name">Name</label><input id="e-name" maxlength="120" value="${escapeHtml(S.meta.name)}" required />
-      <label for="e-purpose">What's it for?</label><textarea id="e-purpose" maxlength="2000">${escapeHtml(S.meta.purpose)}</textarea>
+      <label for="e-name">Name ${requiredMark()}</label><input id="e-name" maxlength="120" value="${escapeHtml(S.meta.name)}" required />
+      <label for="e-purpose">What's it for? ${requiredMark()}</label><textarea id="e-purpose" maxlength="2000" required>${escapeHtml(S.meta.purpose)}</textarea>
       <label for="e-desc">Description <span class="hint">(optional)</span></label><input id="e-desc" maxlength="2000" value="${escapeHtml(S.meta.description || '')}" />
       <label for="e-category">Theme</label><select id="e-category">${CATEGORIES.map(([id, l]) => `<option value="${id}"${sel(id, s.category || 'other')}>${l}</option>`).join('')}</select>
       <label for="e-mode">How people collect</label>

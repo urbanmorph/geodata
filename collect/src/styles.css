@@ -97,6 +97,10 @@ button.danger { border-color: var(--line-bright); color: var(--err); background:
 
 /* inputs share the button metrics */
 label { display: block; font-size: var(--fs-sm); font-weight: 500; color: var(--muted); margin: var(--sp-3-5) 0 5px; }
+/* A question that must be answered (form-fields.ts requiredMark): said in words, after the label. */
+.req-need { font-weight: 400; color: var(--muted); }
+.req-need::before { content: "("; }
+.req-need::after { content: ")"; }
 input, textarea, select {
   font-family: inherit;
   width: 100%; min-height: var(--ctl-h); padding: 11px 13px; font-size: var(--fs-md); color: var(--fg);
