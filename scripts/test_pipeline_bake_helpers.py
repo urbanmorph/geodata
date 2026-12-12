@@ -163,6 +163,35 @@ def test_pull_record_keeps_its_pulled_at_while_nothing_changed(tmp_path):
     assert pipeline.save_pull_record(rec, {'sha256': 'b'}, now='2026-03-03')['pulled_at'] == '2026-03-03'
 
 
+def test_pull_record_keeps_its_pulled_at_while_the_files_are_the_same(tmp_path):
+    """With `stable`, only what it picks (the files' checksums) re-dates the record; other news is still saved."""
+    rec = tmp_path / 'pull.json'
+
+    def stable(r):
+        return r['md5']
+    pipeline.save_pull_record(rec, {'md5': 'a', 'modified': 'mon'}, now='2026-01-01', stable=stable)
+    again = pipeline.save_pull_record(rec, {'md5': 'a', 'modified': 'tue'}, now='2026-01-02', stable=stable)
+    assert again == {'md5': 'a', 'modified': 'tue', 'pulled_at': '2026-01-01'}
+    assert json.loads(rec.read_text()) == again
+    assert pipeline.save_pull_record(rec, {'md5': 'b', 'modified': 'tue'}, now='2026-01-03',
+                                     stable=stable)['pulled_at'] == '2026-01-03'
+
+
+# ── source mirrors ───────────────────────────────────────────────────────────
+
+def test_source_files_mirror_under_source_with_their_md5_in_the_name(tmp_path):
+    f = tmp_path / 'swq_cwc_ap_2021_2025.csv'
+    f.write_bytes(b'a,b\n')
+    g = tmp_path / 'table.pdf'
+    g.write_bytes(b'%PDF-1')
+    put = []
+    keys = pipeline.mirror_sources([(f, 'chemical'), (g, '')], 'water/x', s3='s3',
+                                   put=lambda s3, path, key: put.append((path.name, key)))
+    md5f, md5g = pipeline.file_md5(f)[:8], pipeline.file_md5(g)[:8]
+    assert keys == [f'water/x/source/chemical/swq_cwc_ap_2021_2025.{md5f}.csv', f'water/x/source/table.{md5g}.pdf']
+    assert put == [('swq_cwc_ap_2021_2025.csv', keys[0]), ('table.pdf', keys[1])]
+
+
 def test_pull_record_does_not_change_what_it_was_given(tmp_path):
     got = {'v': 1}
     pipeline.save_pull_record(tmp_path / 'pull.json', got, now='t')

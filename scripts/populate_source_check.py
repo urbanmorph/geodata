@@ -112,6 +112,10 @@ OVERRIDES: dict[str, dict] = {
     'atal_bhujal_wells': manual('data.gov.in serves the file only after a login; the layer is CoRE Stack\'s copy, '
                                 'pinned by sha256 (scripts/bake_atal_bhujal_wells.py), and the 2015-2022 series is '
                                 'complete', 'https://www.data.gov.in/catalog/ground-water-level-data-under-atal-bhujal-yojana'),
+    # scripts/bake_cgwb_gw_quality_2023.py pins the PDF by md5; its ETag / Last-Modified move if CGWB replaces it
+    'gw_quality_cgwb_2023': {'method': 'http',
+                             'url': 'https://cgwb.gov.in/sites/default/files/inline-files/'
+                                    'final_nhs-wq_pre_2023_compressed.pdf'},
     # scripts/bake_gem_active_faults.py pins the newest commit of the file; a new commit is a new version
     'gem_active_faults': {'method': 'github_commit',
                           'url': 'https://github.com/GEMScienceTools/gem-global-active-faults/tree/master/'
@@ -124,6 +128,14 @@ OVERRIDES: dict[str, dict] = {
     'wris_groundwater_levels': manual('a live API with no version, change date or row count; the readings are '
                                       'pulled per district and year by scripts/bake_wris_groundwater.py',
                                       'https://indiawris.gov.in/v3/api-docs'),
+    # NWDP (CKAN): the record's metadata_modified, of each layer's first dataset (scripts/bake_nwdp_water_quality.py)
+    **{lid: {'method': 'ckan', 'url': f'https://nwdp.nwic.gov.in/api/3/action/package_show?id={pkg}'}
+       for lid, pkg in (
+        ('cwc_river_water_quality',
+         'surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc'),
+        ('cpcb_surface_water_quality', 'surface-water-quality-manual-chemical-parameters-cpcb'),
+        ('tn_groundwater_quality', 'graund-water-qualiy-manual-half-yearly-tamil-nadu'),
+        ('wb_groundwater_quality', 'ground-water-quality-manual-west-bengal'))},
     'property_tax_chennai_wards': manual('the Smart Cities portal puts each download behind a captcha',
                                          'https://smartcities.data.gov.in/catalog/property-tax-chennai'),
 }

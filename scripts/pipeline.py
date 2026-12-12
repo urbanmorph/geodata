@@ -925,13 +925,17 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def save_pull_record(record: Path, got: dict, now: str | None = None) -> dict:
+def save_pull_record(record: Path, got: dict, now: str | None = None,
+                     stable: Callable[[dict], Any] | None = None) -> dict:
     """What a pull got, saved as `record` with its pulled_at. While nothing else changed the saved record
-    (and its pulled_at) stays as it was, so a re-run writes nothing. Returns the record."""
+    (and its pulled_at) stays as it was, so a re-run writes nothing. With `stable` (e.g. the files'
+    checksums), only a change in what it picks re-dates the record: other news (a portal's modified date)
+    is saved under the old pulled_at. Returns the record."""
     prev = json.loads(record.read_text()) if record.exists() else {}
     if {k: v for k, v in prev.items() if k != 'pulled_at'} == got:
         return prev
-    rec = {**got, 'pulled_at': now or now_iso()}
+    same = bool(prev) and stable is not None and stable(prev) == stable(got)
+    rec = {**got, 'pulled_at': prev['pulled_at'] if same else now or now_iso()}
     record.parent.mkdir(parents=True, exist_ok=True)
     write_json(record, rec)
     return rec
@@ -1077,6 +1081,24 @@ def upload_layer(out_dir: Path, basename: str, exts: dict[str, str], prefix: str
     """Every format a bake wrote (layer_paths) to its content-versioned key under
     `prefix`: unchanged files keep theirs (md5-skipped)."""
     return upload_versioned(s3 or r2_client(), layer_paths(out_dir, basename, exts), prefix, put)
+
+
+def source_key(prefix: str, path: Path, sub: str = '', md5: str | None = None) -> str:
+    """<prefix>/source/[<sub>/]<stem>.<md5[:8]><ext>: where a raw source file is mirrored, content-versioned
+    like the layer's own files, so a changed upstream file gets a new key and an unchanged one keeps its own."""
+    md5 = md5 or file_md5(path)
+    return f"{prefix}/source/{sub + '/' if sub else ''}{path.stem}.{md5[:8]}{path.suffix}"
+
+
+def mirror_sources(files: Iterable[tuple[Path, str]], prefix: str, s3=None, put: Callable | None = None) -> list[str]:
+    """Upload each raw source file (path, sub-folder) to its source_key (md5-skipped by `put`, r2_upload by
+    default): a re-run uploads nothing. Returns the keys, in order."""
+    keys, s3 = [], s3 if s3 is not None else r2_client()
+    for path, sub in files:
+        key = source_key(prefix, path, sub)
+        (put or r2_upload)(s3, path, key)
+        keys.append(key)
+    return keys
 
 
 def summary_names(summary: dict) -> dict[str, str]:

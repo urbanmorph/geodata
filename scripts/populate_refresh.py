@@ -111,7 +111,14 @@ OVERRIDES: dict[str, dict] = {
                                                            'pinned at its figshare version'},
     'core_mws_water_balance': {'class': 'slow', 'reason': CORE_MWS_YEARLY},
     'core_mws_drought': {'class': 'slow', 'reason': CORE_MWS_YEARLY},
+    'gw_quality_cgwb_2023': {'class': 'frozen', 'reason': HISTORICAL + ' (CGWB samples of pre-monsoon 2023)'},
     'atal_bhujal_wells': {'class': 'frozen', 'reason': HISTORICAL + ' (well levels for 2015-2022)'},
+    # NWDP water quality (scripts/bake_nwdp_water_quality.py)
+    'cwc_river_water_quality': {'class': 'regular', 'reason': 'CWC adds river samples to NWDP through the year'},
+    'cpcb_surface_water_quality': {'class': 'regular', 'reason': 'NWDP\'s CPCB files for 2022 to 2025 are still '
+                                                                 'empty and may fill at any upload'},
+    'tn_groundwater_quality': {'class': 'regular', 'reason': 'Tamil Nadu samples its wells twice a year'},
+    'wb_groundwater_quality': {'class': 'slow', 'reason': 'one year\'s file (2024); a new year would replace it'},
     'glhymps_permeability': {'class': 'frozen', 'reason': 'a paper\'s published data (GLHYMPS 2.0, Huscroft et al. '
                                                           '2018), pinned at its Borealis version'},
     'high_courts': {'class': 'frozen', 'reason': JUDICIARY},
