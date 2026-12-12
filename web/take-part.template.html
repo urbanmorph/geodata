@@ -63,6 +63,11 @@
       .req-form input, .req-form textarea { width: 100%; font: inherit; font-size: var(--fs-md); font-weight: 400; min-height: 44px; padding: var(--sp-2) var(--sp-3); color: var(--fg); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); }
       .req-form textarea { min-height: 6rem; resize: vertical; }
       .req-hint { font-weight: 400; color: var(--muted); }
+      /* Fields the chosen card needs (request-layer.ts requiredFields): said in words, after the label. */
+      .req-need { font-weight: 400; color: var(--muted); }
+      .req-need::before { content: "("; }
+      .req-need::after { content: ")"; }
+      .req-need[hidden] { display: none; }
       .req-form .btn { justify-self: start; }
       .req-layers { display: grid; gap: var(--sp-2); }
       .req-picks { margin: 0; padding: var(--sp-1) var(--sp-3); max-height: 16rem; overflow-y: auto; border: var(--border-edge); border-radius: var(--radius-sm); background: var(--bg-elevated); }
@@ -162,17 +167,17 @@
             <div class="req-picks" id="rq-layers" role="group" aria-label="Layers to support"></div>
             <p class="req-total" id="rq-total" aria-live="polite">Choose the layers to support</p>
           </div>
-          <label for="rq-what" data-kind="new">What layer do you need?
+          <label for="rq-what" data-kind="new"><span>What layer do you need? <span class="req-need" id="rq-what-need" aria-hidden="true">required</span></span>
             <textarea id="rq-what" name="what" required maxlength="2000" placeholder="e.g. Anganwadi centres in Pune with their ward"></textarea></label>
           <label for="rq-place" data-kind="new">Where
             <input id="rq-place" name="place" maxlength="200" placeholder="State, district or city"></label>
           <label for="rq-source" data-kind="new">Source, if you know one <span class="req-hint">A link to the data or the notification</span>
             <input id="rq-source" name="source" maxlength="500" placeholder="https://"></label>
-          <label for="rq-fund" data-kind="grant" hidden>What would you like to fund? <span class="req-hint">The work, its rough size and timing</span>
+          <label for="rq-fund" data-kind="grant" hidden><span>What would you like to fund? <span class="req-need" id="rq-fund-need" aria-hidden="true">required</span></span> <span class="req-hint">The work, its rough size and timing</span>
             <textarea id="rq-fund" name="fund" maxlength="2000"></textarea></label>
-          <label for="rq-name"><span id="rq-name-label">Credit on the layer</span> <span class="req-hint" id="rq-name-hint">Your name, organisation or a handle, as it should appear once the layer is published. Type anonymous if you’d rather not be named.</span>
+          <label for="rq-name"><span><span id="rq-name-label">Credit on the layer</span> <span class="req-need" id="rq-name-need" aria-hidden="true">required</span></span> <span class="req-hint" id="rq-name-hint">Your name, organisation or a handle, as it should appear once the layer is published. Type anonymous if you’d rather not be named.</span>
             <input id="rq-name" name="name" maxlength="80" autocomplete="name" required></label>
-          <label for="rq-email">Email <span class="req-hint" id="rq-email-hint">For our reply. Never shown, and deleted 12 months after you send this.</span>
+          <label for="rq-email"><span>Email <span class="req-need" id="rq-email-need" aria-hidden="true">required</span></span> <span class="req-hint" id="rq-email-hint">For our reply. Never shown, and deleted 12 months after you send this.</span>
             <input id="rq-email" name="email" type="email" required maxlength="200" autocomplete="email"></label>
           <div id="rq-captcha" data-sitekey="<!-- TURNSTILE_SITEKEY -->"></div>
           <button class="btn btn--fill" type="submit" id="rq-send">Send request</button>

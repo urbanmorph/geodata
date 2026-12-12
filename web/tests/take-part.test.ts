@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { kindCopy, kindFromLocation, hashFor } from '../src/request-layer';
+import { kindCopy, kindFromLocation, hashFor, requiredFields } from '../src/request-layer';
 import { takePartUrl } from '../src/docs-redirect';
 import { FOOTER_GROUPS } from '../../shared/footer.mjs';
 import { requestLayerUrl, supportLinkHtml, REQUEST_URL, SUPPORT_URL } from '../../shared/requested-by.mjs';
@@ -68,6 +68,21 @@ describe('the form says what it is for', () => {
   });
   it('no em-dash in any of it', () => {
     for (const k of ['new', 'support', 'grant'] as const) expect(JSON.stringify(kindCopy(k))).not.toContain('—');
+  });
+});
+
+describe('the form shows which fields are required', () => {
+  it('as the server requires them: a credit and an email always, plus what or what to fund', () => {
+    expect(requiredFields('new')).toEqual(['what', 'name', 'email']);
+    expect(requiredFields('support')).toEqual(['name', 'email']);
+    expect(requiredFields('grant')).toEqual(['fund', 'name', 'email']);
+  });
+  it('each of those fields has a visible "required" mark in its label, hidden from screen readers (the field says it)', () => {
+    const t = readFileSync(resolve(__dirname, '../take-part.template.html'), 'utf8');
+    for (const id of ['what', 'fund', 'name', 'email']) {
+      expect(t).toMatch(new RegExp(`<label for="rq-${id}"[^>]*>[\\s\\S]*?<span class="req-need" id="rq-${id}-need" aria-hidden="true">required</span>`));
+    }
+    for (const id of ['place', 'source']) expect(t).not.toContain(`id="rq-${id}-need"`);
   });
 });
 
