@@ -31,6 +31,7 @@ PULL = {'sha': 'a' * 40, 'sha256': 'b' * 64, 'commit': 'c' * 40, 'version': '1',
 BAKES = {
     'bake_airports': {'pull': PULL},
     'bake_atal_bhujal_wells': {'pull': PULL},
+    'bake_cgwb_gw_quality_2023': {'pull': {**PULL, 'md5': 'd' * 32}, 'points': {'none': 9, 'outside_india': 38}},
     'bake_gem_active_faults': {'pull': PULL},
     'bake_glhymps_permeability': {'pull': PULL},
     'bake_subsidence_megacities': {'pull': PULL},

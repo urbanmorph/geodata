@@ -101,6 +101,10 @@
 },
 {
 "q": "arsenic",
+"layer": "gw_quality_cgwb_2023"
+},
+{
+"q": "arsenic",
 "layer": "wb_groundwater_quality"
 },
 {
@@ -979,6 +983,10 @@
 },
 {
 "q": "fluoride",
+"layer": "gw_quality_cgwb_2023"
+},
+{
+"q": "fluoride",
 "layer": "tn_groundwater_quality"
 },
 {
@@ -1124,6 +1132,10 @@
 {
 "q": "groundwater quality",
 "layer": "tn_groundwater_quality"
+},
+{
+"q": "groundwater quality 2023",
+"layer": "gw_quality_cgwb_2023"
 },
 {
 "q": "groundwater recharge",
@@ -2157,6 +2169,10 @@
 },
 {
 "q": "nitrate",
+"layer": "gw_quality_cgwb_2023"
+},
+{
+"q": "nitrate",
 "layer": "tn_groundwater_quality"
 },
 {
@@ -2806,6 +2822,10 @@
 {
 "q": "up",
 "layer": "wards_lucknow"
+},
+{
+"q": "uranium",
+"layer": "gw_quality_cgwb_2023"
 },
 {
 "q": "ut boundaries",

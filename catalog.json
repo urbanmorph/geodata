@@ -1454,6 +1454,11 @@
       "label": "Groundwater quality, West Bengal (2024)",
       "unit": "samples",
       "description": "About 4,300 groundwater samples from some 3,100 sites in West Bengal, taken in April and November 2024: pH, conductivity, TDS, nitrate, fluoride, iron, arsenic and major ions. Non-commercial use only."
+    },
+    "gw_quality_cgwb_2023": {
+      "label": "Groundwater quality, CGWB wells (pre-monsoon 2023)",
+      "unit": "samples",
+      "description": "Groundwater quality in Central Ground Water Board monitoring wells, pre-monsoon 2023, unconfined aquifers: pH, conductivity, major ions, fluoride, nitrate, iron, arsenic and uranium, one point per sample. Newer than the Bhuvan groundwater quality layers beside it, which hold state drinking-water source tests from mostly 2009 to 2016."
     }
   },
   "level_order": [
@@ -1654,7 +1659,8 @@
     "cwc_river_water_quality",
     "cpcb_surface_water_quality",
     "tn_groundwater_quality",
-    "wb_groundwater_quality"
+    "wb_groundwater_quality",
+    "gw_quality_cgwb_2023"
   ],
   "layers": [
     {
@@ -15489,6 +15495,80 @@
         "rebuild": "on_change",
         "release": "on_rebuild",
         "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
+        "audited_at": null,
+        "next_due": null
+      }
+    },
+    {
+      "id": "gw_quality_cgwb_2023",
+      "level": "gw_quality_cgwb_2023",
+      "source": "CGWB",
+      "rows": 16776,
+      "parquet": {
+        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.b833dba4.parquet",
+        "bytes": 952143
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.b60e64c9.pmtiles",
+        "bytes": 952566
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.144f9626.geojson",
+        "bytes": 11177474
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.f52972a9.kml",
+        "bytes": 23612200
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.ada10824.shp.zip",
+        "bytes": 1423861
+      },
+      "licence": "CC-BY-4.0",
+      "attribution": {
+        "primary": {
+          "name": "Central Ground Water Board (CGWB)",
+          "url": "https://cgwb.gov.in/en/ground-water-quality"
+        },
+        "publisher": null
+      },
+      "category": "water",
+      "provenance": "curated",
+      "notes": "From CGWB's well-wise table \"Ground Water Quality of Unconfined Aquifers, Central Ground Water Board (CGWB), 2023\", a 200-page PDF; CGWB's website policy allows reproduction with the source acknowledged. Every row and column is as published, read from the PDF and checked: 16,776 rows, one for each serial number 1 to 16,776. Units are those in the column names: mg/L for the ions, \u00b5S/cm at 25 \u00b0C for EC, ppm for iron, ppb (micrograms per litre) for arsenic and uranium. A \"-\" in the table means not analysed and is empty here; several States report only some parameters (Odisha mostly only iron, arsenic and uranium). PO4 stays text because it also holds \"BDL\" and \"#REF!\". A long location or district wraps onto a second line that the PDF hides under the next row; that text is kept with its own row. pdf_page is the PDF page the row is on. The point is the published Longitude and Latitude: 9 rows have no point (blank, \"#VALUE!\" or degrees-minutes-seconds coordinates, kept as text), 38 points lie outside India (most with longitude and latitude swapped), and some wells share a coordinate, all as published. These are CGWB's own 2023 samples; the older Bhuvan layers gw_quality_premonsoon and gw_quality_postmonsoon hold state drinking-water source tests, mostly 2009 to 2016, at many more places.",
+      "tags": [
+        "groundwater quality",
+        "groundwater quality 2023",
+        "water quality",
+        "fluoride",
+        "arsenic",
+        "uranium",
+        "nitrate",
+        "iron",
+        "chloride",
+        "salinity",
+        "hardness",
+        "pH",
+        "electrical conductivity",
+        "CGWB",
+        "monitoring wells",
+        "pre-monsoon",
+        "drinking water quality",
+        "water contamination"
+      ],
+      "fetched_at": "2026-12-12T10:14:52+00:00",
+      "source_check": {
+        "method": "http",
+        "url": "https://cgwb.gov.in/sites/default/files/inline-files/final_nhs-wq_pre_2023_compressed.pdf",
+        "fingerprint": "md5=b79e3dad9c62ef19bdc15858571077b9",
+        "checked_at": "2026-12-12T10:14:52+00:00",
+        "changed_at": null
+      },
+      "refresh": {
+        "class": "frozen",
+        "check": "never",
+        "rebuild": "never",
+        "release": "once",
+        "audit": "none while frozen: re-check by hand if the source publishes a correction",
         "audited_at": null,
         "next_due": null
       }
