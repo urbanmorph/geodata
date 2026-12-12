@@ -1850,6 +1850,192 @@
     "gujarat_dp_seats_2026"
    ],
    "decided": "2026-12-06 (owner): data taken straight from a government source is CC-BY-4.0 with credit; 2026-12-08 (owner): derived layers allowed"
+  },
+  {
+   "id": "nwdp_surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc",
+   "publisher": "Central Water Commission (CWC), via NWIC National Water Data Portal (chemical dataset)",
+   "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc",
+   "kind": "json",
+   "json_path": "result.license_title",
+   "stated": "Other (Open) (CKAN license_id other-open, no licence URL)",
+   "quote": "\"license_id\": \"other-open\", \"license_title\": \"Other (Open)\"",
+   "verdict": "ok",
+   "seen_at": "2026-12-12",
+   "layers": [
+    "cwc_river_water_quality"
+   ],
+   "sha256": "abbb68af117d44cf7d93adda476272ee132c5dc4c5f724b2bf5a4427b0ef6483",
+   "labels": {
+    "licence": "CC-BY-4.0",
+    "credit": {
+     "name": "Central Water Commission (CWC), via NWIC National Water Data Portal",
+     "url": "https://nwdp.nwic.gov.in/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc"
+    }
+   },
+   "decided": "2026-12-12 (owner): \"Other (Open)\" published as CC-BY-4.0 with credit to the data producer, on the National Water Data Policy 2026 s.4.4.1-4.4.2 (water quality is unclassified, free to download, acknowledge the producer)"
+  },
+  {
+   "id": "nwdp_surface-water-quality-manual-physical-parameters-central-water-commission-cwc",
+   "publisher": "Central Water Commission (CWC), via NWIC National Water Data Portal (physical dataset)",
+   "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=surface-water-quality-manual-physical-parameters-central-water-commission-cwc",
+   "kind": "json",
+   "json_path": "result.license_title",
+   "stated": "Other (Open) (CKAN license_id other-open, no licence URL)",
+   "quote": "\"license_id\": \"other-open\", \"license_title\": \"Other (Open)\"",
+   "verdict": "ok",
+   "seen_at": "2026-12-12",
+   "layers": [
+    "cwc_river_water_quality"
+   ],
+   "sha256": "abbb68af117d44cf7d93adda476272ee132c5dc4c5f724b2bf5a4427b0ef6483",
+   "labels": {
+    "licence": "CC-BY-4.0",
+    "credit": {
+     "name": "Central Water Commission (CWC), via NWIC National Water Data Portal",
+     "url": "https://nwdp.nwic.gov.in/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc"
+    }
+   },
+   "decided": "2026-12-12 (owner): \"Other (Open)\" published as CC-BY-4.0 with credit to the data producer, on the National Water Data Policy 2026 s.4.4.1-4.4.2 (water quality is unclassified, free to download, acknowledge the producer)"
+  },
+  {
+   "id": "nwdp_surface-water-quality-manual-biological-parameters-cwc",
+   "publisher": "Central Water Commission (CWC), via NWIC National Water Data Portal (biological dataset)",
+   "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=surface-water-quality-manual-biological-parameters-cwc",
+   "kind": "json",
+   "json_path": "result.license_title",
+   "stated": "Other (Open) (CKAN license_id other-open, no licence URL)",
+   "quote": "\"license_id\": \"other-open\", \"license_title\": \"Other (Open)\"",
+   "verdict": "ok",
+   "seen_at": "2026-12-12",
+   "layers": [
+    "cwc_river_water_quality"
+   ],
+   "sha256": "abbb68af117d44cf7d93adda476272ee132c5dc4c5f724b2bf5a4427b0ef6483",
+   "labels": {
+    "licence": "CC-BY-4.0",
+    "credit": {
+     "name": "Central Water Commission (CWC), via NWIC National Water Data Portal",
+     "url": "https://nwdp.nwic.gov.in/dataset/surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc"
+    }
+   },
+   "decided": "2026-12-12 (owner): \"Other (Open)\" published as CC-BY-4.0 with credit to the data producer, on the National Water Data Policy 2026 s.4.4.1-4.4.2 (water quality is unclassified, free to download, acknowledge the producer)"
+  },
+  {
+   "id": "nwdp_surface-water-quality-manual-chemical-parameters-cpcb",
+   "publisher": "Central Pollution Control Board (CPCB), via NWIC National Water Data Portal (chemical dataset)",
+   "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=surface-water-quality-manual-chemical-parameters-cpcb",
+   "kind": "json",
+   "json_path": "result.license_title",
+   "stated": "Other (Open) (CKAN license_id other-open, no licence URL)",
+   "quote": "\"license_id\": \"other-open\", \"license_title\": \"Other (Open)\"",
+   "verdict": "ok",
+   "seen_at": "2026-12-12",
+   "layers": [
+    "cpcb_surface_water_quality"
+   ],
+   "sha256": "abbb68af117d44cf7d93adda476272ee132c5dc4c5f724b2bf5a4427b0ef6483",
+   "labels": {
+    "licence": "CC-BY-4.0",
+    "credit": {
+     "name": "Central Pollution Control Board (CPCB), via NWIC National Water Data Portal",
+     "url": "https://nwdp.nwic.gov.in/dataset/surface-water-quality-manual-chemical-parameters-cpcb"
+    }
+   },
+   "decided": "2026-12-12 (owner): \"Other (Open)\" published as CC-BY-4.0 with credit to the data producer, on the National Water Data Policy 2026 s.4.4.1-4.4.2 (water quality is unclassified, free to download, acknowledge the producer)"
+  },
+  {
+   "id": "nwdp_surface-water-quality-manual-physical-parameters-cpcb",
+   "publisher": "Central Pollution Control Board (CPCB), via NWIC National Water Data Portal (physical dataset)",
+   "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=surface-water-quality-manual-physical-parameters-cpcb",
+   "kind": "json",
+   "json_path": "result.license_title",
+   "stated": "Other (Open) (CKAN license_id other-open, no licence URL)",
+   "quote": "\"license_id\": \"other-open\", \"license_title\": \"Other (Open)\"",
+   "verdict": "ok",
+   "seen_at": "2026-12-12",
+   "layers": [
+    "cpcb_surface_water_quality"
+   ],
+   "sha256": "abbb68af117d44cf7d93adda476272ee132c5dc4c5f724b2bf5a4427b0ef6483",
+   "labels": {
+    "licence": "CC-BY-4.0",
+    "credit": {
+     "name": "Central Pollution Control Board (CPCB), via NWIC National Water Data Portal",
+     "url": "https://nwdp.nwic.gov.in/dataset/surface-water-quality-manual-chemical-parameters-cpcb"
+    }
+   },
+   "decided": "2026-12-12 (owner): \"Other (Open)\" published as CC-BY-4.0 with credit to the data producer, on the National Water Data Policy 2026 s.4.4.1-4.4.2 (water quality is unclassified, free to download, acknowledge the producer)"
+  },
+  {
+   "id": "nwdp_surface-water-quality-manual-biological-parameters-cpcb",
+   "publisher": "Central Pollution Control Board (CPCB), via NWIC National Water Data Portal (biological dataset)",
+   "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=surface-water-quality-manual-biological-parameters-cpcb",
+   "kind": "json",
+   "json_path": "result.license_title",
+   "stated": "Other (Open) (CKAN license_id other-open, no licence URL)",
+   "quote": "\"license_id\": \"other-open\", \"license_title\": \"Other (Open)\"",
+   "verdict": "ok",
+   "seen_at": "2026-12-12",
+   "layers": [
+    "cpcb_surface_water_quality"
+   ],
+   "sha256": "abbb68af117d44cf7d93adda476272ee132c5dc4c5f724b2bf5a4427b0ef6483",
+   "labels": {
+    "licence": "CC-BY-4.0",
+    "credit": {
+     "name": "Central Pollution Control Board (CPCB), via NWIC National Water Data Portal",
+     "url": "https://nwdp.nwic.gov.in/dataset/surface-water-quality-manual-chemical-parameters-cpcb"
+    }
+   },
+   "decided": "2026-12-12 (owner): \"Other (Open)\" published as CC-BY-4.0 with credit to the data producer, on the National Water Data Policy 2026 s.4.4.1-4.4.2 (water quality is unclassified, free to download, acknowledge the producer)"
+  },
+  {
+   "id": "nwdp_graund-water-qualiy-manual-half-yearly-tamil-nadu",
+   "publisher": "Tamil Nadu ground water department, via NWIC National Water Data Portal (quality dataset)",
+   "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=graund-water-qualiy-manual-half-yearly-tamil-nadu",
+   "kind": "json",
+   "json_path": "result.license_title",
+   "stated": "Other (Non-Commercial) (CKAN license_id other-nc, no licence URL)",
+   "quote": "\"license_id\": \"other-nc\", \"license_title\": \"Other (Non-Commercial)\"",
+   "verdict": "ok",
+   "seen_at": "2026-12-12",
+   "layers": [
+    "tn_groundwater_quality"
+   ],
+   "sha256": "dfae4e3ae5e3c3d544be6a288a2b4e491f2017c2009207eaf1fdc6a3d36e6d66",
+   "labels": {
+    "licence": "NWDP Other (Non-Commercial)",
+    "non_commercial": true,
+    "credit": {
+     "name": "Tamil Nadu ground water department, via NWIC National Water Data Portal",
+     "url": "https://nwdp.nwic.gov.in/dataset/graund-water-qualiy-manual-half-yearly-tamil-nadu"
+    }
+   },
+   "decided": "2026-12-12 (owner): \"Other (Non-Commercial)\" published with the non-commercial label (Policy B)"
+  },
+  {
+   "id": "nwdp_ground-water-quality-manual-west-bengal",
+   "publisher": "West Bengal ground water department, via NWIC National Water Data Portal (quality dataset)",
+   "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=ground-water-quality-manual-west-bengal",
+   "kind": "json",
+   "json_path": "result.license_title",
+   "stated": "Other (Non-Commercial) (CKAN license_id other-nc, no licence URL)",
+   "quote": "\"license_id\": \"other-nc\", \"license_title\": \"Other (Non-Commercial)\"",
+   "verdict": "ok",
+   "seen_at": "2026-12-12",
+   "layers": [
+    "wb_groundwater_quality"
+   ],
+   "sha256": "dfae4e3ae5e3c3d544be6a288a2b4e491f2017c2009207eaf1fdc6a3d36e6d66",
+   "labels": {
+    "licence": "NWDP Other (Non-Commercial)",
+    "non_commercial": true,
+    "credit": {
+     "name": "West Bengal ground water department, via NWIC National Water Data Portal",
+     "url": "https://nwdp.nwic.gov.in/dataset/ground-water-quality-manual-west-bengal"
+    }
+   },
+   "decided": "2026-12-12 (owner): \"Other (Non-Commercial)\" published with the non-commercial label (Policy B)"
   }
  ]
 }

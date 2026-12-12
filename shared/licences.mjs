@@ -22,6 +22,8 @@ export const LICENCE_URLS = Object.freeze({
   'NRSC terms': 'https://www.nrsc.gov.in/nrscnew/termsConditions.php',
   // No open licence: the 2013 policy lets anyone use downloaded India-WRIS data and asks for credit.
   'India-WRIS terms': 'https://cwc.gov.in/sites/default/files/hddp2013.pdf',
+  // NWDP's CKAN licence "Other (Non-Commercial)" has no terms page: the portal's list of datasets under it.
+  'NWDP Other (Non-Commercial)': 'https://nwdp.nwic.gov.in/dataset/?license_id=other-nc',
 });
 
 /** The open licences a community submission or collect map may carry (anything

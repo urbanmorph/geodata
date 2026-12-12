@@ -8,6 +8,14 @@
 "layer": "scheduled_areas_sixth"
 },
 {
+"q": "BOD",
+"layer": "cpcb_surface_water_quality"
+},
+{
+"q": "BOD",
+"layer": "cwc_river_water_quality"
+},
+{
 "q": "aai",
 "layer": "airports"
 },
@@ -86,6 +94,10 @@
 {
 "q": "archaeological sites",
 "layer": "asi_monuments"
+},
+{
+"q": "arsenic",
+"layer": "wb_groundwater_quality"
 },
 {
 "q": "aspirational district programme",
@@ -422,6 +434,10 @@
 "layer": "lgd_villages"
 },
 {
+"q": "central water commission",
+"layer": "cwc_river_water_quality"
+},
+{
 "q": "chamki bukhar",
 "layer": "je_districts"
 },
@@ -654,6 +670,10 @@
 "layer": "wb_amrut_wards"
 },
 {
+"q": "cpcb",
+"layer": "cpcb_surface_water_quality"
+},
+{
 "q": "critical blocks",
 "layer": "cgwb_gw_extraction"
 },
@@ -740,6 +760,10 @@
 {
 "q": "dispensary",
 "layer": "nin_health_facilities"
+},
+{
+"q": "dissolved oxygen",
+"layer": "cwc_river_water_quality"
 },
 {
 "q": "distillery",
@@ -942,6 +966,14 @@
 "layer": "india_flood_inventory"
 },
 {
+"q": "fluoride",
+"layer": "tn_groundwater_quality"
+},
+{
+"q": "fluoride",
+"layer": "wb_groundwater_quality"
+},
+{
 "q": "forest cover",
 "layer": "soi_forests"
 },
@@ -1076,6 +1108,10 @@
 {
 "q": "groundwater potential",
 "layer": "bhuvan_gw_prospects"
+},
+{
+"q": "groundwater quality",
+"layer": "tn_groundwater_quality"
 },
 {
 "q": "groundwater recharge",
@@ -2092,6 +2128,14 @@
 "layer": "gs_highways"
 },
 {
+"q": "nitrate",
+"layer": "cwc_river_water_quality"
+},
+{
+"q": "nitrate",
+"layer": "tn_groundwater_quality"
+},
+{
 "q": "noida",
 "layer": "ncr_districts"
 },
@@ -2422,6 +2466,14 @@
 {
 "q": "rice",
 "layer": "agro_climatic_zones"
+},
+{
+"q": "river water quality",
+"layer": "cpcb_surface_water_quality"
+},
+{
+"q": "river water quality",
+"layer": "cwc_river_water_quality"
 },
 {
 "q": "riverbed",
@@ -2939,6 +2991,10 @@
 {
 "q": "water contamination",
 "layer": "gw_quality_premonsoon"
+},
+{
+"q": "water pollution",
+"layer": "cpcb_surface_water_quality"
 },
 {
 "q": "water scarcity",

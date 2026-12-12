@@ -124,6 +124,14 @@ OVERRIDES: dict[str, dict] = {
     'wris_groundwater_levels': manual('a live API with no version, change date or row count; the readings are '
                                       'pulled per district and year by scripts/bake_wris_groundwater.py',
                                       'https://indiawris.gov.in/v3/api-docs'),
+    # NWDP (CKAN): the record's metadata_modified, of each layer's first dataset (scripts/bake_nwdp_water_quality.py)
+    **{lid: {'method': 'ckan', 'url': f'https://nwdp.nwic.gov.in/api/3/action/package_show?id={pkg}'}
+       for lid, pkg in (
+        ('cwc_river_water_quality',
+         'surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc'),
+        ('cpcb_surface_water_quality', 'surface-water-quality-manual-chemical-parameters-cpcb'),
+        ('tn_groundwater_quality', 'graund-water-qualiy-manual-half-yearly-tamil-nadu'),
+        ('wb_groundwater_quality', 'ground-water-quality-manual-west-bengal'))},
     'property_tax_chennai_wards': manual('the Smart Cities portal puts each download behind a captcha',
                                          'https://smartcities.data.gov.in/catalog/property-tax-chennai'),
 }
