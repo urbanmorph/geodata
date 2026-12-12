@@ -24,10 +24,11 @@ export const SEARCH_ALIASES = {
   'ESZ':         ['eco sensitive zone'],
   'CRZ':         ['coastal regulation zone'],
   'WRIS':        ['India-WRIS', 'water resources information system'],
-  'parliament':  ['lok sabha', 'loksabha', 'PC', 'constituency', 'election', 'vote', 'MP', 'member of parliament'],
-  'assembly':    ['vidhan sabha', 'vidhansabha', 'AC', 'MLA', 'election', 'vote'],
+  'parliament':  ['lok sabha', 'loksabha', 'PC', 'constituency', 'election', 'electoral', 'vote', 'MP', 'member of parliament'],
+  'assembly':    ['vidhan sabha', 'vidhansabha', 'AC', 'MLA', 'election', 'electoral', 'vote'],
   'ward':        ['municipality', 'corporation', 'municipal corporation', 'municipal', 'city', 'urban',
-                  'ward number', 'ward map', 'councillor', 'corporator', 'parshad', 'prabhag', 'nagar nigam'],
+                  'ward number', 'ward map', 'councillor', 'corporator', 'parshad', 'prabhag', 'nagar nigam',
+                  'electoral ward', 'वार्ड'],
   'pincode':     ['pin code', 'postal code', 'zip', 'post office'],
   'wildlife':    ['national park', 'sanctuary', 'reserve forest', 'protected area'],
   'eco':         ['protected area', 'environment', 'pollution'],
@@ -39,11 +40,12 @@ export const SEARCH_ALIASES = {
   'ODbL':        ['open database license'],
   // Local-government words. The court words these keys once carried found 16
   // wrong layers for "court"; the one court layer is high_court.
-  'district':    ['zilla', 'zila', 'jilla', 'zilla parishad', 'ZP'],
+  'district':    ['zilla', 'zila', 'jilla', 'zilla parishad', 'zilla panchayat', 'zila panchayat', 'district panchayat', 'ZP'],
   'subdistrict': ['tehsil', 'tahsil', 'taluk', 'taluka', 'taluq', 'mandal', 'sub-division', 'sub district'],
   'block':       ['CD block', 'community development block', 'panchayat samiti', 'janpad'],
   'panchayat':   ['gram panchayat', 'grampanchayat', 'panchayath', 'GP', 'sarpanch'],
   'state':       ['union territory', 'UT'],
+  'uttar pradesh': ['UP'],
   'high_court':  ['high court', 'high courts', 'HC', 'appellate court', 'court', 'courts'],
   'NGT':         ['national green tribunal', 'environment tribunal', 'green court'],
   'NCLT':        ['national company law tribunal', 'company court', 'insolvency', 'IBC'],
@@ -140,20 +142,38 @@ export function matchesAll(hay, tokens) {
   return tokens.every((t) => startsAWord(hay, t) || singulars(t).some((v) => startsAWord(hay, v, true)));
 }
 
-/** Which haystacks the query matches, as both searches decide it: the tokens
- *  against every primary haystack; when none matches, against every body; when
- *  still none, the same again without bare numbers ("ward 9 ahmedabad" finds
- *  the Ahmedabad wards). Returns one boolean per entry. */
+/** Which haystacks the query matches, as both searches decide it, trying in
+ *  turn until one matches:
+ *    1. the tokens against every primary haystack;
+ *    2. without ward numbers (one to three digits), so "ward 26" finds every
+ *       ward layer, not only one whose description holds a 26;
+ *    3. the tokens against every body (years, four digits, still count here);
+ *    4. without any bare number, primary then body ("ward 9 ahmedabad").
+ *  A six-digit number is a pin code: "110058" searches for "pincode".
+ *  Returns one boolean per entry. */
 export function searchMatches(entries, query) {
-  const tokens = queryTokens(query);
+  const tokens = queryTokens(query).map((t) => (/^\d{6}$/.test(t) ? 'pincode' : t));
   if (!tokens.length) return entries.map(() => true);
-  const tier = (toks) => {
-    const primary = entries.map((e) => matchesAll(e.primary, toks));
-    return primary.some(Boolean) ? primary : entries.map((e) => matchesAll(e.body, toks));
+  const primary = (toks) => entries.map((e) => matchesAll(e.primary, toks));
+  const body = (toks) => entries.map((e) => matchesAll(e.body, toks));
+  const without = (re) => {
+    const kept = tokens.filter((t) => !re.test(t));
+    return kept.length && kept.length < tokens.length ? kept : null;
   };
-  let m = tier(tokens);
-  const words = tokens.filter((t) => !/^\d+$/.test(t));
-  if (!m.some(Boolean) && words.length && words.length < tokens.length) m = tier(words);
+  const wardWords = without(/^\d{1,3}$/);
+  const words = without(/^\d+$/);
+  const tries = [
+    () => primary(tokens),
+    wardWords && (() => primary(wardWords)),
+    () => body(tokens),
+    words && (() => primary(words)),
+    words && (() => body(words)),
+  ].filter(Boolean);
+  let m = [];
+  for (const run of tries) {
+    m = run();
+    if (m.some(Boolean)) break;
+  }
   return m;
 }
 

@@ -3,7 +3,10 @@
 // on its control (unique ids), a named group for chips and photos, and chips
 // that say whether they are picked.
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { appSource } from './app-source';
+import { validateCollectionEdit } from '../src/schema/validate-collection';
 import { fieldsHtml, setPressed, wireChips, fillAnswers, readAnswers } from '../src/form-fields';
 import type { Field } from '../src/schema/validate-record';
 
@@ -31,7 +34,7 @@ describe('fieldsHtml', () => {
   it('labels every control by its question, with unique ids', () => {
     const controls = [...document.querySelectorAll('input, select, textarea')];
     expect(controls).toHaveLength(7);
-    for (const c of controls) expect(nameOf(c), c.outerHTML).toMatch(/^(Name \*|Notes|Girth|Seen|At|Link|Kind)$/);
+    for (const c of controls) expect(nameOf(c), c.outerHTML).toMatch(/^(Name required|Notes|Girth|Seen|At|Link|Kind)$/);
     const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -52,6 +55,55 @@ describe('fieldsHtml', () => {
       expect(nameOf(g)).toBe(k === 'tags' ? 'Tags' : 'Photo');
     }
     for (const c of document.querySelectorAll('.chip')) expect(c.getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+describe('a required question is marked', () => {
+  const REQ: Field[] = [
+    { key: 'name', label: 'Name', type: 'text', required: true },
+    { key: 'note', label: 'Note', type: 'text' },
+    { key: 'tags', label: 'Tags', type: 'multiselect', options: ['Old'], required: true },
+    { key: 'pic', label: 'Photo', type: 'photo', required: true },
+  ] as Field[];
+
+  it('in words after its label; the control says it to screen readers, so the word is hidden from them', () => {
+    document.body.innerHTML = `<form>${fieldsHtml(REQ)}</form>`;
+    const mark = document.querySelector('#fld-name-label .req-need')!;
+    expect(mark.textContent).toBe('required');
+    expect(mark.getAttribute('aria-hidden')).toBe('true');
+    expect((document.querySelector('#fld-name') as HTMLInputElement).required).toBe(true);
+    expect(document.querySelector('#fld-note-label .req-need')).toBeNull();
+    expect(document.querySelector('#fld-note-label')!.textContent).toBe('Note');
+  });
+
+  it('chips and photos have no required attribute, so their group name says it', () => {
+    for (const k of ['tags', 'pic']) {
+      const mark = document.querySelector(`#fld-${k}-label .req-need`)!;
+      expect(mark.textContent, k).toBe('required');
+      expect(mark.hasAttribute('aria-hidden'), k).toBe(false);
+    }
+  });
+
+  it('the same mark in the form builder list and the import column map, not an asterisk', () => {
+    const src = ['schema-builder.ts', 'import/flow.ts', 'form-fields.ts'].map((f) => readFileSync(resolve(__dirname, '../src', f), 'utf8')).join('');
+    expect(src).not.toContain("' *'");
+    expect(src.match(/requiredMark\(/g)!.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('the owner forms mark what the server needs', () => {
+  const app = appSource();
+  it('map settings: a name and what it is for (PATCH /collections refuses them empty)', () => {
+    expect(validateCollectionEdit({ purpose: '' }, { hasRecords: false, currentLicense: 'CC0-1.0' }).ok).toBe(false);
+    expect(validateCollectionEdit({ name: '' }, { hasRecords: false, currentLicense: 'CC0-1.0' }).ok).toBe(false);
+    for (const id of ['e-name', 'e-purpose']) {
+      expect(app, id).toMatch(new RegExp(`<label for="${id}">[^<]*\\$\\{requiredMark\\(\\)\\}</label><(input|textarea) id="${id}"[^>]*\\brequired\\b`));
+    }
+  });
+  it('importing a file: its source and the rights box (the import refuses without them)', () => {
+    expect(app).toMatch(/Where's this data from\? \$\{requiredMark\(\)\}/);
+    expect(app).toMatch(/<input id="imp-source"[^>]*\brequired\b/);
+    expect(app).toMatch(/<input type="checkbox" id="imp-rights"[^>]*\brequired\b[\s\S]*?\$\{requiredMark\(\)\}<\/span><\/label>/);
   });
 });
 

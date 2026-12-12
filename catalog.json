@@ -4351,7 +4351,8 @@
         "next_due": "2026-06-26"
       },
       "tags": [
-        "borough"
+        "borough",
+        "west bengal"
       ]
     },
     {
@@ -5916,7 +5917,9 @@
         "india border",
         "jammu and kashmir",
         "ladakh",
-        "official india map"
+        "official india map",
+        "international border",
+        "international boundary"
       ]
     },
     {
@@ -8621,7 +8624,38 @@
         "trivandrum",
         "ulb wards",
         "varanasi",
-        "vasai virar"
+        "vasai virar",
+        "andhra pradesh",
+        "assam",
+        "bharatpur",
+        "bihar",
+        "chandigarh",
+        "chhattisgarh",
+        "delhi",
+        "goa",
+        "gujarat",
+        "haryana",
+        "himachal pradesh",
+        "jagdalpur",
+        "jammu and kashmir",
+        "jharkhand",
+        "karnataka",
+        "kerala",
+        "krishna nagar",
+        "krishnanagar",
+        "madhya pradesh",
+        "maharashtra",
+        "nagaland",
+        "odisha",
+        "puducherry",
+        "punjab",
+        "rajasthan",
+        "sikkim",
+        "tamil nadu",
+        "telangana",
+        "uttar pradesh",
+        "uttarakhand",
+        "west bengal"
       ]
     },
     {

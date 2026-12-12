@@ -12,6 +12,7 @@
 // hidden rather than removed and types the saved points don't fit are disabled.
 import { deriveKey } from './schema/derive-key';
 import { escapeHtml, plural } from './util';
+import { requiredMark } from './form-fields';
 import { checkField, type FieldCheck } from './import/check';
 import { cellValue } from './import/build';
 import type { Field } from './schema/validate-record';
@@ -330,7 +331,7 @@ export function mountSchemaBuilder(
       const status = data && !f.deleted ? `<p class="sb-check hint">${checkLine(check(data, f), data.noun)}</p>` : '';
       return `
       <div class="link-box${editingIndex === i ? ' link-box--editing' : ''}${f.deleted ? ' sb-hidden' : ''}">
-        <button type="button" class="sb-name" data-edit="${i}" aria-expanded="${editingIndex === i}" aria-label="Edit question ${escapeHtml(f.label)}">${escapeHtml(f.label)}${f.required ? ' *' : ''}
+        <button type="button" class="sb-name" data-edit="${i}" aria-expanded="${editingIndex === i}" aria-label="Edit question ${escapeHtml(f.label)}${f.required ? ', required' : ''}"><span>${escapeHtml(f.label)}${f.required ? ` ${requiredMark()}` : ''}</span>
           <span class="hint">${f.deleted ? 'Hidden · ' : ''}${typeLabel(f.type)}${f.options ? ` · ${f.options.length} options` : ''}${f.type === 'photo' ? ` · up to ${f.max_photos ?? 3}` : ''}</span></button>
         <button data-mv="up" data-i="${i}" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
         <button data-mv="dn" data-i="${i}" aria-label="Move down" ${i === fields.length - 1 ? 'disabled' : ''}>↓</button>

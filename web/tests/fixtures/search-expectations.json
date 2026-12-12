@@ -1,5 +1,9 @@
 [
 {
+"q": "110058",
+"layer": "datagov_pincodes"
+},
+{
 "q": "5th schedule",
 "layer": "scheduled_areas_fifth"
 },
@@ -252,6 +256,10 @@
 {
 "q": "bharat map",
 "layer": "india_boundary"
+},
+{
+"q": "bharatpur",
+"layer": "sbm_wards"
 },
 {
 "q": "bhopal nagar nigam",
@@ -822,6 +830,10 @@
 "layer": "biogeographic_zones"
 },
 {
+"q": "electoral wards",
+"layer": "wards_delhi"
+},
+{
 "q": "electricity",
 "layer": "vedas_power_plants"
 },
@@ -1287,6 +1299,10 @@
 "layer": "ferry_stops"
 },
 {
+"q": "international border",
+"layer": "india_boundary"
+},
+{
 "q": "inundated areas",
 "layer": "ndem_floods_1998_2022"
 },
@@ -1309,6 +1325,10 @@
 {
 "q": "isbt",
 "layer": "intercity_bus_stands"
+},
+{
+"q": "jagdalpur",
+"layer": "sbm_wards"
 },
 {
 "q": "jaipur greater",
@@ -1405,6 +1425,10 @@
 {
 "q": "kovai wards",
 "layer": "wards_coimbatore"
+},
+{
+"q": "krishna nagar",
+"layer": "sbm_wards"
 },
 {
 "q": "lake",
@@ -2384,6 +2408,10 @@
 "layer": "zones_pune"
 },
 {
+"q": "punjab",
+"layer": "sbm_wards"
+},
+{
 "q": "rachakonda police",
 "layer": "police_stations_telangana"
 },
@@ -2776,6 +2804,10 @@
 "layer": "geoheritage_sites"
 },
 {
+"q": "up",
+"layer": "wards_lucknow"
+},
+{
 "q": "ut boundaries",
 "layer": "lgd_states"
 },
@@ -2811,6 +2843,14 @@
 {
 "q": "vizag ward map",
 "layer": "wards_vizag"
+},
+{
+"q": "ward 26",
+"layer": "wards_delhi"
+},
+{
+"q": "ward 26 map",
+"layer": "wards_patna"
 },
 {
 "q": "ward map",
@@ -3009,6 +3049,10 @@
 "layer": "ferry_stops"
 },
 {
+"q": "west bengal wards",
+"layer": "wards_kolkata"
+},
+{
 "q": "western ghats",
 "layer": "biogeographic_zones"
 },
@@ -3113,6 +3157,10 @@
 "layer": "gujarat_dp_seats_2026"
 },
 {
+"q": "zilla panchayat",
+"layer": "lgd_districts"
+},
+{
 "q": "zilla parishad",
 "layer": "lgd_districts"
 },
@@ -3135,6 +3183,18 @@
 {
 "q": "लोकसभा",
 "layer": "lgd_parliament"
+},
+{
+"q": "वार्ड 26",
+"layer": "wards_delhi"
+},
+{
+"q": "वार्ड 34",
+"layer": "wards_delhi"
+},
+{
+"q": "वार्ड map",
+"layer": "wards_patna"
 },
 {
 "q": "विधानसभा",

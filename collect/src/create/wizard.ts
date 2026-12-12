@@ -11,6 +11,7 @@ import { wordmarkHtml } from '../../../shared/brand.mjs';
 import { turnstileToken } from '../turnstile';
 import { mountSchemaBuilder, type BuilderField } from '../schema-builder';
 import { escapeHtml, downloadText } from '../util';
+import { requiredMark } from '../form-fields';
 import { type RefLayer } from '../geo/catalog';
 import { mountLayerPicker } from '../geo/layer-picker';
 import { detectFormat, parseImport, type Parsed } from '../import/parse';
@@ -211,15 +212,15 @@ export function startCreate(host: WizardHost): void {
   function stepName(): void {
     const t = s.template && s.template !== 'file' ? templateById(s.template) : undefined;
     frame(`
-      <label for="name">Name</label>
-      <input id="name" maxlength="120" placeholder="${escapeHtml(t?.name ?? 'Bengaluru footpath survey')}" value="${escapeHtml(s.name)}" />
-      <label for="purpose">What should people do? <span class="hint">(shown to everyone who opens the map)</span></label>
-      <textarea id="purpose" maxlength="2000" placeholder="${escapeHtml(t?.purpose ?? 'Mark every footpath in the ward')}">${escapeHtml(s.purpose)}</textarea>
+      <label for="name">Name ${requiredMark()}</label>
+      <input id="name" maxlength="120" required placeholder="${escapeHtml(t?.name ?? 'Bengaluru footpath survey')}" value="${escapeHtml(s.name)}" />
+      <label for="purpose">What should people do? ${requiredMark()} <span class="hint">(shown to everyone who opens the map)</span></label>
+      <textarea id="purpose" maxlength="2000" required placeholder="${escapeHtml(t?.purpose ?? 'Mark every footpath in the ward')}">${escapeHtml(s.purpose)}</textarea>
       <label class="toggle"><input type="checkbox" id="moderation"${s.moderation ? ' checked' : ''}> <span><strong>Check points before others see them</strong><span class="hint">You approve each point in Manage. Your own points show at once.${s.mode === 'photos_ai' ? ' Points filled in from photos always wait for your check.' : ''}</span></span></label>
       ${s.seed ? `
-        <label for="seed-source">Where's this data from? <span class="hint">(shown in the published credit)</span></label>
-        <input id="seed-source" maxlength="200" placeholder="e.g. SOI Forest Atlas 2021, or a link" value="${escapeHtml(s.source)}" />
-        <label class="toggle"><input type="checkbox" id="seed-rights"${s.rights ? ' checked' : ''}> <span>I have the right to publish this data under the map's licence, and to load it here.</span></label>
+        <label for="seed-source">Where's this data from? ${requiredMark()} <span class="hint">(shown in the published credit)</span></label>
+        <input id="seed-source" maxlength="200" required placeholder="e.g. SOI Forest Atlas 2021, or a link" value="${escapeHtml(s.source)}" />
+        <label class="toggle"><input type="checkbox" id="seed-rights" required${s.rights ? ' checked' : ''}> <span>I have the right to publish this data under the map's licence, and to load it here. ${requiredMark()}</span></label>
         <div id="seed-summary" aria-live="polite"></div>` : ''}
       <details class="more">
         <summary>More options</summary>
