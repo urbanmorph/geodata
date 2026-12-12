@@ -87,6 +87,38 @@ describe('filterCards: numbers fall back', () => {
     expect(filterCards(cards, 'districts 2024').matches).toEqual([false, true]);
     expect(filterCards(cards, 'districts 2011').matches).toEqual([false, true]);
   });
+
+  // "ward 26" found only the Mumbai wards, whose description holds a 26: a ward
+  // number (one to three digits) is dropped before descriptions are searched.
+  // A year (four digits) still searches the descriptions.
+  const described: CardLike[] = [
+    { primary: 'mumbai wards', body: 'mumbai wards 26 administrative wards' },
+    { primary: 'delhi wards', body: 'delhi wards' },
+    { primary: 'census towns', body: 'census towns 2011' },
+    { primary: 'districts', body: 'districts' },
+  ];
+  it('drops a ward number before searching descriptions', () => {
+    expect(filterCards(described, 'ward 26').matches).toEqual([true, true, false, false]);
+  });
+  it('keeps a year when searching descriptions', () => {
+    expect(filterCards(described, 'towns 2011').matches).toEqual([false, false, true, false]);
+  });
+});
+
+// "110058": six digits are a pin code, so the search is for the pin code layers.
+describe('filterCards: a pin code finds the pin code layers', () => {
+  const cards: CardLike[] = [
+    { primary: 'pincode boundaries', body: '' },
+    { primary: 'post offices pincode', body: '' },
+    { primary: 'districts', body: 'districts' },
+  ];
+  it('a six-digit number is a search for pincodes', () => {
+    expect(filterCards(cards, '110058').matches).toEqual([true, true, false]);
+  });
+  it('other lengths are not', () => {
+    expect(filterCards(cards, '11005').matches).toEqual([false, false, false]);
+    expect(filterCards(cards, '1100580').matches).toEqual([false, false, false]);
+  });
 });
 
 // One row can hold several layers (a level's primary source plus alternates).

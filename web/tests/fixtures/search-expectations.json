@@ -1,5 +1,9 @@
 [
 {
+"q": "110058",
+"layer": "datagov_pincodes"
+},
+{
 "q": "5th schedule",
 "layer": "scheduled_areas_fifth"
 },
@@ -2789,6 +2793,14 @@
 "layer": "wards_vizag"
 },
 {
+"q": "ward 26",
+"layer": "wards_delhi"
+},
+{
+"q": "ward 26 map",
+"layer": "wards_patna"
+},
+{
 "q": "ward map",
 "layer": "sbm_wards"
 },
@@ -3115,6 +3127,10 @@
 {
 "q": "लोकसभा",
 "layer": "lgd_parliament"
+},
+{
+"q": "वार्ड 26",
+"layer": "wards_delhi"
 },
 {
 "q": "वार्ड 34",
