@@ -52,6 +52,8 @@ export const MAX_SUBMIT_BYTES = 25 * 1024 * 1024;
 export const SUBMIT_EXTENSIONS: ReadonlySet<string> = new Set(['geojson', 'json', 'kml', 'kmz', 'gpx', 'tcx', 'parquet']);
 const MIN_NAME = 3;
 const MAX_NAME = 120;
+/** The form's maxlength on the description; a request that skips the form is held to it too. */
+const MAX_DESCRIPTION = 500;
 const MIN_ATTRIB = 3;
 const MAX_ATTRIB = 200;
 const MIN_VALID_RATIO = 0.95;
@@ -143,6 +145,10 @@ export async function validateSubmission(
     return reject(report, 'name', 'name invalid');
   }
   report.name = { ok: true };
+
+  if (input.description && input.description.length > MAX_DESCRIPTION) {
+    return reject(report, 'description', `description too long (max ${MAX_DESCRIPTION} chars)`);
+  }
 
   // A theme /layers knows (shared/themes.json). The input is never echoed: the
   // reason picks the status code by its words (submit.ts codeForReason).

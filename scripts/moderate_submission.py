@@ -126,7 +126,15 @@ def set_status(sub_id: str, status: str, reason: str | None = None) -> None:
     if status == 'accepted':
         # When it went live: the hourly CI gate rebuilds the site for accepts in the last 70 minutes.
         extra += ", accepted_at=datetime('now')"
-    d1(f"UPDATE submissions SET status='{status}'{extra} WHERE id='{esc(sub_id)}'")
+    # Only from the status just read: a maintainer moderating it meanwhile makes
+    # this change nothing (RETURNING gives no row) instead of silently undoing theirs.
+    changed = d1(f"UPDATE submissions SET status='{status}'{extra} "
+                 f"WHERE id='{esc(sub_id)}' AND status='{esc(cur['status'])}' RETURNING id")
+    if not changed:
+        now = d1(f"SELECT status FROM submissions WHERE id='{esc(sub_id)}'")
+        state = f"its status moved from {cur['status']} to {now[0]['status']}" if now else 'it no longer exists'
+        sys.exit(f"{sub_id} was not changed: {state} while this ran (someone else moderated it?). "
+                 f"Check with: python3 scripts/moderate_submission.py show {sub_id}")
     print(f"✓ {sub_id} ({cur.get('name') or '(no name)'}): {cur['status']} → {status}")
     if status == 'accepted':
         print('  It is now live in the catalog. Promote to curated parity with:')

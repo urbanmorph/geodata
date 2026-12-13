@@ -132,6 +132,20 @@ describe('validateSubmission — hard reject gates', () => {
     if (!r.accept) expect(r.reason).toMatch(/name/i);
   });
 
+  it('rejects a description over 500 characters (the form\'s maxlength)', async () => {
+    const r = await validateSubmission(input({ description: 'd'.repeat(501) }), deps());
+    expect(r.accept).toBe(false);
+    if (!r.accept) {
+      expect(r.reason).toBe('description too long (max 500 chars)');
+      expect(r.report.description).toMatchObject({ ok: false });
+    }
+  });
+
+  it('accepts a description of exactly 500 characters, and none at all', async () => {
+    expect((await validateSubmission(input({ description: 'd'.repeat(500) }), deps())).accept).toBe(true);
+    expect((await validateSubmission(input({ description: null }), deps())).accept).toBe(true);
+  });
+
   it('rejects a filename with control chars', async () => {
     const r = await validateSubmission(input({ filename: 'bad\x00name.geojson' }), deps());
     expect(r.accept).toBe(false);

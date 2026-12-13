@@ -16,13 +16,17 @@ import { validateSubmission, gateSubmission, MAX_SUBMIT_BYTES, SUBMIT_EXTENSIONS
 import { verifyTurnstile } from '../lib/turnstile';
 import { checkRateLimit } from '../lib/ratelimit';
 import { json as j } from '../lib/http';
-import { findDuplicateByHash } from '../lib/submissions';
+import { findByClientKey, findDuplicateByHash, tokenInsert, type KeyedSubmission, type TokenInput } from '../lib/submissions';
 import { persistSubmission } from '../lib/persist-submission';
 import { mimeFor } from '../../../shared/mime.mjs';
 import { generateToken, hashToken, tokenPrefix } from '../lib/tokens';
-import { nanoid, sha256Hex, sanitizeFilename, ipHashFor, submitterSalt, parseDataYear, parseContactEmail } from '../lib/submit-helpers';
+import {
+  nanoid, sha256Hex, sanitizeFilename, ipHashFor, submitterSalt, parseDataYear, parseContactEmail, parseClientKey,
+} from '../lib/submit-helpers';
 import { normaliseFC } from '../../src/validate';
-import { attemptRowFromResult, attemptRowReject, logAttempt, parseErrorSummary, type AttemptRow } from '../lib/submit-log';
+import {
+  attemptRowFromResult, attemptRowReject, attemptRowReplay, logAttempt, parseErrorSummary, type AttemptRow,
+} from '../lib/submit-log';
 import { sniffUpload } from '../lib/sniff-upload';
 
 const codeForReason = (reason: string): number => {
@@ -37,6 +41,51 @@ const codeForReason = (reason: string): number => {
 const PERSIST_FAILED =
   "We couldn't save your submission, and nothing was kept. Please try again in a moment. " +
   'If it fails again, send us the reference shown below so we can see what happened.';
+// A retried send whose new token could not be written: the submission is kept, and sending again answers with it.
+const REPLAY_FAILED =
+  "We couldn't finish sending your submission. Please try again in a moment: it will not be saved twice. " +
+  'If it fails again, send us the reference shown below.';
+
+/** A send of the same form fill more than this long after the first is refused:
+ *  a key that leaked later cannot mint admin tokens for ever. */
+export const REPLAY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** Why an earlier submission with this client_key cannot answer this send, or null if it can.
+ *  The browser starts a new key after a 409, so "send it again" then works. */
+function replayRefusal(prior: KeyedSubmission, contentHash: string, now: number): string | null {
+  if (prior.content_hash !== contentHash) {
+    return 'This form was already sent with a different file, so it was not saved again. Please send it again.';
+  }
+  const created = Date.parse(prior.created_at);
+  if (!(now - created <= REPLAY_WINDOW_MS)) return 'This form was first sent more than a day ago. Please send it again.';
+  return null;
+}
+
+const adminTokenRow = async (submissionId: string, token: string): Promise<TokenInput> => ({
+  submissionId, tokenPrefix: tokenPrefix(token), tokenHash: await hashToken(token), permission: 'admin',
+});
+
+/** What a contributor gets back for a saved submission, first send or replay. */
+function savedBody(origin: string, id: string, status: string, adminToken: string, report: unknown) {
+  return {
+    id,
+    status,
+    message: 'Submitted for review. A curator approves it before it appears on bharatlas; the link works once it is live.',
+    share_url: `${origin}/c/${id}`,
+    admin_url: `${origin}/c/${id}?key=${adminToken}`,
+    admin_token: adminToken,
+    expires_at: null,
+    report,
+  };
+}
+
+const parsedReport = (raw: string | null): unknown => {
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
 
 export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   const attemptId = `att_${nanoid(10)}`;
@@ -92,7 +141,8 @@ async function handleSubmit(
   const dataYear = parseDataYear(f('data_year'));
   const contactEmail = parseContactEmail(f('contact_email'));
   const isOriginal = f('is_original') === '1';
-  for (const bad of [dataYear, contactEmail]) {
+  const clientKey = parseClientKey(f('client_key'));
+  for (const bad of [dataYear, contactEmail, clientKey]) {
     if (bad instanceof Error) {
       log(attemptRowReject('fields', bad.message, { ipHash }));
       return reply(400, { error: bad.message });
@@ -132,6 +182,34 @@ async function handleSubmit(
     return reply(400, { error });
   }
   const contentHash = await sha256Hex(bytes);
+  const origin = new URL(ctx.request.url).origin;
+
+  // A send of a form fill that was already saved (its reply was lost): answer
+  // with that submission and a fresh admin token, and store nothing again.
+  const clientKeyHash = typeof clientKey === 'string' ? await sha256Hex(clientKey) : null;
+  const replay = async (prior: KeyedSubmission, step: 'replay' | 'replay_race', cleanup: string | null) => {
+    const refused = replayRefusal(prior, contentHash, Date.now());
+    if (refused) {
+      log({ ...attemptRowReject('client_key', refused, logMeta), submission_id: prior.id, step, cleanup });
+      return reply(409, { error: refused });
+    }
+    const adminToken = generateToken('admin');
+    try {
+      await tokenInsert(ctx.env.DB, await adminTokenRow(prior.id, adminToken)).run();
+    } catch (e) {
+      log({
+        ...attemptRowReject('persist', 'could not write the admin token for a replay', logMeta),
+        submission_id: prior.id, step: `${step}_token`, detail: (e as Error).message, cleanup,
+      });
+      return reply(500, { error: REPLAY_FAILED });
+    }
+    log(attemptRowReplay(logMeta, prior.id, step, cleanup));
+    return reply(200, { ...savedBody(origin, prior.id, prior.status, adminToken, parsedReport(prior.validation_report)), replayed: true });
+  };
+  if (clientKeyHash) {
+    const prior = await findByClientKey(ctx.env.DB, clientKeyHash);
+    if (prior) return replay(prior, 'replay', null);
+  }
 
   let rawJson: unknown;
   let fc: ReturnType<typeof normaliseFC>;
@@ -217,15 +295,17 @@ async function handleSubmit(
         ip_hash: ipHash,
         validation_report: JSON.stringify(result.report),
         r2_key: r2Key,
+        client_key_hash: clientKeyHash,
       },
-      adminToken: {
-        submissionId: id,
-        tokenPrefix: tokenPrefix(adminToken),
-        tokenHash: await hashToken(adminToken),
-        permission: 'admin',
-      },
+      adminToken: await adminTokenRow(id, adminToken),
     },
   );
+  // A parallel send of the same fill committed first: the unique index refused
+  // this row and persistSubmission deleted this send's file. Answer as a replay.
+  if (!outcome.ok && outcome.step === 'write_rows' && clientKeyHash) {
+    const prior = await findByClientKey(ctx.env.DB, clientKeyHash).catch(() => null);
+    if (prior) return replay(prior, 'replay_race', outcome.cleanup);
+  }
   if (!outcome.ok) {
     log({
       ...attemptRowReject('persist', 'could not save the submission', logMeta),
@@ -236,17 +316,7 @@ async function handleSubmit(
 
   log({ ...attemptRowFromResult(result, logMeta), submission_id: id, detail: outcome.warning ?? null });
 
-  const origin = new URL(ctx.request.url).origin;
-  return reply(200, {
-    id,
-    status: 'pending',
-    message: 'Submitted for review. A curator approves it before it appears on bharatlas; the link works once it is live.',
-    share_url: `${origin}/c/${id}`,
-    admin_url: `${origin}/c/${id}?key=${adminToken}`,
-    admin_token: adminToken,
-    expires_at: null,
-    report: result.report,
-  });
+  return reply(200, savedBody(origin, id, 'pending', adminToken, result.report));
 }
 
 export const onRequest: PagesFunction<Env> = async () =>

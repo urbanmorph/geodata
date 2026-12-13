@@ -66,6 +66,8 @@ let selectedFC: FC | null = null;
 let selectedFormat: Format | null = null;
 let turnstileToken: string | null = null;
 let turnstileWidgetId: string | number | null = null;
+// Retries of one form fill share a key, so a lost reply never makes a second submission.
+const submitKey = submitKeyHolder();
 
 // View-only mode: arrived via ?url= (i.e. clicking "view on map" on a
 // listed submission). Hide the publish CTA — re-submitting an already-
@@ -86,6 +88,7 @@ import { dropSyncFragment } from '../../shared/keyring';
 import { renderSubmissionSync, SYNC_LINK_NOTE } from './submission-sync-ui';
 import { passkeysAvailable } from '../../shared/passkey';
 import { submitErrorText, submitNetworkErrorText, urlFetchErrorText } from './submit-error';
+import { submitKeyHolder } from './submit-key';
 const darkScheme = matchMedia('(prefers-color-scheme: dark)');
 const mapScheme = (): 'light' | 'dark' => (darkScheme.matches ? 'dark' : 'light');
 
@@ -252,6 +255,7 @@ let fileSeq = 0;
 async function handleFile(file: File): Promise<void> {
   const seq = ++fileSeq;
   selectedFile = file;
+  submitKey.forget();
   selectedFC = null;
   selectedFormat = null;
   hideForm();
@@ -332,6 +336,7 @@ async function handleFile(file: File): Promise<void> {
 // ---------- Reset back to dropzone ---------------------------------------
 function resetState(): void {
   selectedFile = null;
+  submitKey.forget();
   selectedFC = null;
   selectedFormat = null;
   reportEl.innerHTML = '';
@@ -526,6 +531,7 @@ form.addEventListener('submit', async (e) => {
   const fd = new FormData(form);
   fd.set('file', selectedFile, selectedFile.name);
   fd.set('turnstile_token', turnstileToken);
+  fd.set('client_key', submitKey.current());
   if (selectedFC && selectedFormat && selectedFormat !== 'geojson' && selectedFormat !== 'json') {
     fd.set('fc_json', new Blob([JSON.stringify(selectedFC)], { type: 'application/json' }));
     fd.set('format', selectedFormat);
@@ -548,6 +554,8 @@ form.addEventListener('submit', async (e) => {
   }
 
   if (!resp.ok) {
+    // 409: this fill's key belongs to another file or has expired: the next send is a new fill.
+    if (resp.status === 409) submitKey.forget();
     submitFailed(submitErrorText(resp.status, body as { error?: string; attempt_id?: string }));
     return;
   }
@@ -571,6 +579,7 @@ function resetCaptcha(): void {
 }
 
 function renderSuccess(payload: SuccessPayload): void {
+  submitKey.forget(); // a second submission from this tab is a new fill
   hideForm();
   workspace.classList.remove('show');
   drop.style.display = 'none';
