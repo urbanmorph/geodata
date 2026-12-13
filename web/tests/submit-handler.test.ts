@@ -518,9 +518,9 @@ describe('/api/submit: a fixable mistake does not use up the hourly allowance', 
   it('six refused sends (bad theme) and then a good one: the good one is saved', async () => {
     const db = sqliteD1();
     for (let i = 0; i < 6; i++) expect((await call(form({ category: 'nope' }), { DB: db, R2: fakeR2() })).status).toBe(400);
-    expect(await rate(db)).toEqual({ hour_count: 0, day_count: 0 });
+    expect(await rate(db)).toEqual({ hour_count: 0, day_count: 6 });
     expect((await call(form(), { DB: db, R2: fakeR2() })).status).toBe(200);
-    expect(await rate(db)).toEqual({ hour_count: 1, day_count: 1 });
+    expect(await rate(db)).toEqual({ hour_count: 1, day_count: 7 });
   });
 
   it.each([
@@ -530,7 +530,7 @@ describe('/api/submit: a fixable mistake does not use up the hourly allowance', 
   ])('%s gives the allowance back', async (_n, make) => {
     const db = sqliteD1();
     expect((await call(make(), { DB: db, R2: fakeR2() })).status).toBe(400);
-    expect(await rate(db)).toEqual({ hour_count: 0, day_count: 0 });
+    expect(await rate(db)).toEqual({ hour_count: 0, day_count: 1 });
   });
 
   it('a duplicate of an accepted file (409) gives the allowance back', async () => {
@@ -538,13 +538,13 @@ describe('/api/submit: a fixable mistake does not use up the hourly allowance', 
     expect((await call(form(), { DB: db, R2: fakeR2() })).status).toBe(200);
     db.raw.exec("UPDATE submissions SET status = 'accepted', accepted_at = '2026-01-01T00:00:00.000Z'");
     expect((await call(form(), { DB: db, R2: fakeR2() })).status).toBe(409);
-    expect(await rate(db)).toEqual({ hour_count: 1, day_count: 1 });
+    expect(await rate(db)).toEqual({ hour_count: 1, day_count: 2 });
   });
 
   it('a save that fails on our side (500) gives the allowance back', async () => {
     const db = sqliteD1();
     expect((await call(form(), { DB: db, R2: fakeR2({ failPut: true }) })).status).toBe(500);
-    expect(await rate(db)).toEqual({ hour_count: 0, day_count: 0 });
+    expect(await rate(db)).toEqual({ hour_count: 0, day_count: 1 });
   });
 
   it('saved sends still count: the sixth in an hour is a 429', async () => {
@@ -562,10 +562,20 @@ describe('/api/submit: a fixable mistake does not use up the hourly allowance', 
     expect(await rate(db)).toBeNull();
   });
 
+  it('refused sends still count towards the day: the 21st send in a day is a 429', async () => {
+    // Only the hour is given back, so a script sending bad files still stops at 20 a day.
+    const db = sqliteD1();
+    for (let i = 0; i < 20; i++) expect((await call(form({ category: 'nope' }), { DB: db, R2: fakeR2() })).status).toBe(400);
+    expect((await call(form(), { DB: db, R2: fakeR2() })).status).toBe(429);
+  });
+
   it('a refund never takes a count below zero', async () => {
     const db = sqliteD1();
     db.raw.exec("INSERT INTO rate_limits (ip_hash, hour_window_start, hour_count, day_window_start, day_count) VALUES ('x', '2026-01-01T00:00:00.000Z', 0, '2026-01-01T00:00:00.000Z', 0)");
     await refundRateLimit(db, 'x');
     expect(await db.prepare("SELECT hour_count, day_count FROM rate_limits WHERE ip_hash = 'x'").first()).toEqual({ hour_count: 0, day_count: 0 });
+    db.raw.exec("UPDATE rate_limits SET hour_count = 3, day_count = 9 WHERE ip_hash = 'x'");
+    await refundRateLimit(db, 'x');
+    expect(await db.prepare("SELECT hour_count, day_count FROM rate_limits WHERE ip_hash = 'x'").first()).toEqual({ hour_count: 2, day_count: 9 });
   });
 });
