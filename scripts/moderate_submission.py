@@ -52,12 +52,12 @@ def _s3():
 
 def r2_size(key: str) -> int | None:
     """Size of the stored object, or None if it is not in R2."""
-    from pipeline import BUCKET
+    from pipeline import BUCKET, r2_missing
     s3 = _s3()
     try:
         return int(s3.head_object(Bucket=BUCKET, Key=key)['ContentLength'])
     except s3.exceptions.ClientError as e:
-        if e.response.get('Error', {}).get('Code') in ('404', 'NoSuchKey', 'NotFound'):
+        if r2_missing(e):
             return None
         raise
 

@@ -18,6 +18,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'scripts'))
+from pipeline import patch_json  # noqa: E402
+
 CATALOG = ROOT / 'catalog.json'
 TAGS = ROOT / 'scripts' / 'search_tags.json'
 
@@ -57,7 +60,11 @@ def main(argv):
         return 1 if lost else 0
     changed = apply_tags(catalog['layers'], tags)
     if changed:
-        CATALOG.write_text(json.dumps(catalog, indent=2) + '\n')
+        # atomic and locked, so a bake patching catalog.json at the same time keeps its change
+        def patch(cat: dict) -> dict:
+            apply_tags(cat['layers'], tags)
+            return cat
+        patch_json(CATALOG, patch)
     print(f'search tags: {changed} layer(s) updated', flush=True)
     return 0
 

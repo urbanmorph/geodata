@@ -85,7 +85,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -107,7 +109,7 @@ from pipeline import (  # noqa: E402
     r2_upload,
     row_group_size_for,
     run,
-    write_json,
+    patch_json,
 )
 from pipeline import geojson_to_parquet as pipeline_geojson_to_parquet  # noqa: E402
 from pipeline import work_dir  # noqa: E402
@@ -248,10 +250,101 @@ def _run(cmd: list[str]) -> None:
     run(cmd, timeout=TOOL_TIMEOUT_S)
 
 
+class RawFileRefused(ValueError):
+    """The contributor's raw file is not what its format says it is."""
+
+
+# GDAL picks a reader from a file's content, not its name: a GDAL VRT saved as
+# .kml reads any local file (or URL) into the bake, and so into a public layer
+# (audit 13 Dec 2026). So the raw file must look like its format, and ogr2ogr
+# is always told which reader to use (-if).
+_OGR_READER = {'kml': 'KML', 'gpx': 'GPX', 'geojson': 'GeoJSON', 'json': 'GeoJSON'}
+_XML_ROOT = {'kml': 'kml', 'gpx': 'gpx'}
+_SNIFF_BYTES = 64 * 1024
+_MAX_KML_IN_KMZ = 256 * 1024 * 1024  # a 25 MB upload that unpacks past this is a zip bomb
+_FORBIDDEN = (b'ogrvrtdatasource', b'<!doctype', b'<!entity', b'/vsi')
+
+
+def _xml_root(text: str) -> str | None:
+    """The root element's local name, after a BOM, the XML declaration,
+    comments and processing instructions; None for anything else."""
+    rest = text.lstrip('\ufeff')
+    while True:
+        rest = rest.lstrip()
+        for start, end in (('<?', '?>'), ('<!--', '-->')):
+            if rest.startswith(start):
+                cut = rest.find(end)
+                if cut < 0:
+                    return None
+                rest = rest[cut + len(end):]
+                break
+        else:
+            break
+    m = re.match(r'<(?:[A-Za-z_][\w.-]*:)?([A-Za-z_][\w.-]*)[\s/>]', rest)
+    return m.group(1).lower() if m else None
+
+
+def _decode_head(head: bytes) -> str:
+    if head.startswith((b'\xff\xfe', b'\xfe\xff')):
+        return head.decode('utf-16', errors='replace')
+    return head.decode('utf-8', errors='replace')
+
+
+def _check_text(head: bytes, fmt: str) -> None:
+    low = _decode_head(head).lower().encode('utf-8', errors='replace')
+    bad = next((t for t in _FORBIDDEN if t in low), None)
+    if bad:
+        raise RawFileRefused(f'{fmt} file contains {bad.decode()!r}')
+    if fmt in _XML_ROOT:
+        root = _xml_root(_decode_head(head))
+        if root != _XML_ROOT[fmt]:
+            raise RawFileRefused(f'{fmt} file has root element {root!r}, not {_XML_ROOT[fmt]!r}')
+    elif fmt in ('geojson', 'json'):
+        if not _decode_head(head).lstrip('\ufeff').lstrip().startswith(('{', '[')):
+            raise RawFileRefused(f'{fmt} file does not start with JSON')
+
+
+def _kmz_kml(raw: Path) -> tuple[str, bytes]:
+    """The .kml inside a KMZ (doc.kml first, else the first .kml)."""
+    try:
+        with zipfile.ZipFile(raw) as z:
+            names = [n for n in z.namelist() if n.lower().endswith('.kml')]
+            if not names:
+                raise RawFileRefused('kmz has no .kml inside')
+            name = 'doc.kml' if 'doc.kml' in names else names[0]
+            if z.getinfo(name).file_size > _MAX_KML_IN_KMZ:
+                raise RawFileRefused(f'kmz {name} unpacks to more than {_MAX_KML_IN_KMZ >> 20} MB')
+            return name, z.read(name)
+    except zipfile.BadZipFile as e:
+        raise RawFileRefused(f'kmz is not a zip: {e}') from None
+
+
+def check_raw(raw: Path, fmt: str) -> None:
+    """Refuse a raw file that does not look like `fmt` (RawFileRefused)."""
+    if fmt == 'parquet':
+        size = raw.stat().st_size
+        with raw.open('rb') as f:
+            start = f.read(4)
+            f.seek(max(size - 4, 0))
+            end = f.read(4)
+        if start != b'PAR1' or end != b'PAR1':
+            raise RawFileRefused('parquet file lacks the PAR1 markers')
+        return
+    if fmt == 'kmz':
+        _, body = _kmz_kml(raw)
+        _check_text(body[:_SNIFF_BYTES], 'kml')
+        return
+    if fmt not in _OGR_READER:
+        raise RawFileRefused(f'no bake reader for format {fmt!r}')
+    with raw.open('rb') as f:
+        _check_text(f.read(_SNIFF_BYTES), fmt)
+
+
 def normalize_to_geojson(raw: Path, fmt: str, out_geojson: Path) -> None:
-    """Raw upload -> EPSG:4326 GeoJSON. ogr2ogr handles geojson/json/kml/kmz;
-    parquet is read through DuckDB (ogr2ogr's Parquet driver isn't guaranteed
-    to be present)."""
+    """Raw upload -> EPSG:4326 GeoJSON, after check_raw. ogr2ogr reads
+    geojson/json/kml/gpx with the reader named by the format; a KMZ is baked
+    from its checked .kml; parquet goes through DuckDB."""
+    check_raw(raw, fmt)
     out_geojson.unlink(missing_ok=True)
     if fmt == 'parquet':
         con = make_con()
@@ -265,8 +358,13 @@ def normalize_to_geojson(raw: Path, fmt: str, out_geojson: Path) -> None:
             f"WITH (FORMAT GDAL, DRIVER 'GeoJSON', SRS 'EPSG:4326')"
         )
         return
-    _run(['ogr2ogr', '-f', 'GeoJSON', '-t_srs', 'EPSG:4326', '-skipfailures',
-          str(out_geojson), str(raw)])
+    src, reader = raw, _OGR_READER.get(fmt)
+    if fmt == 'kmz':
+        _, body = _kmz_kml(raw)
+        src, reader = raw.with_name(f'{raw.stem}.kmz.kml'), 'KML'
+        src.write_bytes(body)
+    _run(['ogr2ogr', '-if', reader, '-f', 'GeoJSON', '-t_srs', 'EPSG:4326', '-skipfailures',
+          str(out_geojson), str(src)])
 
 
 def geojson_to_parquet(gj: Path, out_parquet: Path) -> int:
@@ -296,6 +394,9 @@ def bake(sub_id: str, scope: str, s3, work: Path, *, dry_run: bool) -> dict:
     meta = fetch_submission(sub_id, scope)
     r2_key = meta.get('r2_key')
     src_fmt = (meta.get('format') or '').lower()
+    if meta.get('status') != 'accepted':
+        raise RuntimeError(f"{sub_id}: submission is not accepted (status {meta.get('status')!r}); "
+                           'accept it with moderate_submission.py first')
     if not r2_key:
         raise RuntimeError(f'{sub_id}: submission has no r2_key')
 
@@ -343,11 +444,10 @@ def bake(sub_id: str, scope: str, s3, work: Path, *, dry_run: bool) -> dict:
     for fmt, path in files.items():
         r2_upload(s3, path, keys[fmt])
 
-    catalog = json.loads(CATALOG.read_text())
-    merge_community_entry(catalog, entry)
-    # The house writer (indent=2, ASCII escapes, pipeline.write_json):
-    # the patch is a clean single-entry diff, not a whole-file re-encode.
-    write_json(CATALOG, catalog)
+    # The house writer (indent=2, ASCII escapes), atomic and locked
+    # (pipeline.patch_json): a clean single-entry diff, and a concurrent
+    # script's change to catalog.json is never lost.
+    patch_json(CATALOG, lambda catalog: merge_community_entry(catalog, entry))
     print(f'✓ {sub_id}: baked → /view/{entry["id"]} · catalog patched')
     return entry
 
