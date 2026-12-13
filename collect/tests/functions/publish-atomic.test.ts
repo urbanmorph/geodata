@@ -72,13 +72,17 @@ describe('publish', () => {
     expect(r.body.message).not.toMatch(/—|catalog/i);
   });
 
-  it('refuses a republish with nothing new, naming the version; a changed map publishes v2', async () => {
+  it('a republish with nothing new sends nothing again, naming the version; a changed map publishes v2', async () => {
     const m = await mapWithAPoint();
     expect((await publish(m)).status).toBe(200);
     const again = await publish(m);
-    expect(again.status).toBe(409);
-    expect(again.body.error).toBe('nothing new since v1');
-    expect((await publishAttempts()).map((a) => a.gate)).toContain('unchanged');
+    expect(again.status).toBe(200);
+    expect(again.body).toMatchObject({ version: 1, unchanged: true });
+    expect(await n('publications')).toBe(1);
+    expect(objects.size).toBe(2);
+    expect((await publishAttempts()).map((a) => a.detail)).toContain('unchanged since v1: same submission, new admin token');
+    env.DB.raw.exec(`DELETE FROM submissions`); // the submission was removed: nothing to return
+    expect((await publish(m)).body.error).toBe('nothing new since v1');
     env.DB.raw.exec(`UPDATE records SET properties = '{"name":"Peepal"}'`);
     expect((await publish(m)).status).toBe(200);
     expect(await n('publications')).toBe(2);

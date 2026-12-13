@@ -65,6 +65,7 @@ export async function editSettings(): Promise<void> {
     const year = readDataYear((document.getElementById('e-year') as HTMLInputElement).value);
     if (!year.ok) { toast(year.error, 'error'); document.getElementById('e-year')!.focus(); return; }
     const patch: Record<string, unknown> = {
+      base_rev: S.meta.settings_rev, // saved only over the settings this sheet shows
       name: (document.getElementById('e-name') as HTMLInputElement).value,
       purpose: (document.getElementById('e-purpose') as HTMLTextAreaElement).value,
       description: (document.getElementById('e-desc') as HTMLInputElement).value,
@@ -79,7 +80,13 @@ export async function editSettings(): Promise<void> {
     // basemap is a per-viewer runtime switch, not an author setting.
     const mapChanged = refChange !== undefined;
     await busy(btn, async () => {
-      await apiJson(`/collections/${S.ctx.id}`, S.ctx.token, { method: 'PATCH', body: JSON.stringify(patch) });
+      try {
+        await apiJson(`/collections/${S.ctx.id}`, S.ctx.token, { method: 'PATCH', body: JSON.stringify(patch) });
+      } catch (e) {
+        if (!(await reloadedAfterConflict(e))) throw e;
+        void editSettings(); // the sheet again, with what was saved meanwhile
+        return;
+      }
       toast('Settings saved ✓');
       if (mapChanged) { location.reload(); return; } // reload to apply the new basemap/overlay
       S.meta = await apiJson<Meta>(`/collections/${S.ctx.id}`, S.ctx.token);
@@ -91,6 +98,15 @@ export async function editSettings(): Promise<void> {
       void manageSheet();
     });
   };
+}
+
+/** A save refused because the settings changed since they were loaded (409):
+ *  load them again and say so. True when that is what happened. */
+async function reloadedAfterConflict(e: unknown): Promise<boolean> {
+  if (!(e instanceof ApiError && e.status === 409)) return false;
+  S.meta = await apiJson<Meta>(`/collections/${S.ctx.id}`, S.ctx.token);
+  toast(e.message, 'error');
+  return true;
 }
 
 // Admin "Edit form": change the form of a map that already has points. The
@@ -129,11 +145,13 @@ export async function editFormSheet(): Promise<void> {
     const out = document.getElementById('ef-result')!;
     btn.disabled = true;
     try {
-      await apiJson(`/collections/${S.ctx.id}/fields`, S.ctx.token, { method: 'PATCH', body: JSON.stringify({ fields: builder.getFields() }) });
+      await apiJson(`/collections/${S.ctx.id}/fields`, S.ctx.token, { method: 'PATCH', body: JSON.stringify({ fields: builder.getFields(), base_rev: S.meta.settings_rev }) });
       S.meta = await apiJson<Meta>(`/collections/${S.ctx.id}`, S.ctx.token);
       toast('Form saved ✓');
       void manageSheet();
     } catch (e) {
+      // Saved meanwhile from another tab or device: the builder again, on that form.
+      if (await reloadedAfterConflict(e).catch(() => false)) { void editFormSheet(); return; }
       const body = e instanceof ApiError ? e.body : {};
       const problems = (body.problems as { reason: string; count: number }[] | undefined) ?? [];
       out.innerHTML = `<div class="notice"><div><strong>Not saved: ${escapeHtml((e as Error).message)}.</strong>

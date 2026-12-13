@@ -4,7 +4,7 @@ import type { Env } from '../types';
 import { json } from './http';
 import { generateToken, tokenPrefix, hashToken } from './tokens';
 import { adminMap } from './auth';
-import { nanoid, sha256Hex, persistSubmission } from './reuse';
+import { nanoid, sha256Hex, persistSubmission, tokenInsert } from './reuse';
 import * as db from './db';
 import type { Field } from '../../src/schema/validate-record';
 import { withoutHidden } from '../../src/schema/hidden';
@@ -72,10 +72,28 @@ async function publishMap(env: Env, req: Request, id: string, { attemptId, log, 
   const bytes = new TextEncoder().encode(JSON.stringify(fc));
   const contentHash = await sha256Hex(bytes.buffer as ArrayBuffer);
 
-  // R6: refuse a republish with byte-identical content ("nothing new since v{N}").
+  // R6: nothing new since the last version (byte-identical content). Most often
+  // a publish sent again because its reply was lost: answer with the submission
+  // it made, and a new admin token for it (only its hash was kept), instead of
+  // a refusal that loses that token for good.
   const version = await db.nextVersion(env.DB, id);
-  if (version > 1) {
-    if ((await db.publicationHash(env.DB, id, version - 1)) === contentHash) return refuse(409, 'unchanged', `nothing new since v${version - 1}`);
+  const last = version > 1 ? await db.publicationOf(env.DB, id, version - 1) : null;
+  if (last && last.content_hash === contentHash) {
+    if (!last.status) return refuse(409, 'unchanged', `nothing new since v${version - 1}`); // its submission was removed
+    const token = generateToken('admin');
+    await tokenInsert(env.DB, { submissionId: last.submission_id, tokenPrefix: tokenPrefix(token), tokenHash: await hashToken(token), permission: 'admin' }).run();
+    log({ outcome: 'ok', submission_id: last.submission_id, detail: `unchanged since v${version - 1}: same submission, new admin token` });
+    return json(200, {
+      attempt_id: attemptId,
+      version: version - 1,
+      submission_id: last.submission_id,
+      feature_count: last.feature_count,
+      attribution: last.attribution_snapshot,
+      status: last.status,
+      unchanged: true,
+      message: `Nothing new since v${version - 1}, so nothing was sent again. This is the submission from then.`,
+      admin_token: token,
+    });
   }
 
   // Imported records are credited via their source, not the contributor tally;
@@ -158,6 +176,11 @@ async function publishMap(env: Env, req: Request, id: string, { attemptId, log, 
       ],
     },
   );
+  if (!outcome.ok && outcome.step === 'write_rows' && /UNIQUE/i.test(outcome.detail) && /publications/.test(outcome.detail)) {
+    // Another publish of this map took this version number first (its files were deleted).
+    log({ outcome: 'rejected', gate: 'concurrent', reason: 'another publish took this version', submission_id: submissionId, step: outcome.step, detail: outcome.detail, cleanup: outcome.cleanup });
+    return json(409, { error: 'Already publishing this map. Try again in a moment.', attempt_id: attemptId });
+  }
   if (!outcome.ok) {
     log({
       outcome: 'rejected', gate: 'persist', reason: 'could not save the publication',

@@ -135,13 +135,14 @@ function confirmPublish(): void {
 
 async function runPublish(btn: HTMLButtonElement): Promise<void> {
   await busy(btn, async () => {
-    const res = await apiJson<{ version: number; feature_count: number; message?: string }>(
+    const res = await apiJson<{ version: number; feature_count: number; message?: string; unchanged?: boolean }>(
       `/collections/${S.ctx.id}/publish`, S.ctx.token, { method: 'POST' },
     );
-    toast(`Submitted v${res.version} · ${res.feature_count} features`);
+    // unchanged: nothing new since that version (often a retry whose first reply was lost).
+    toast(res.unchanged ? `Nothing new since v${res.version}` : `Submitted v${res.version} · ${res.feature_count} features`);
     const panel = document.getElementById('panel')!;
     panel.innerHTML = sheetHtml(`
-      <strong>Submitted for review ✓</strong>
+      <strong>${res.unchanged ? 'Already submitted' : 'Submitted for review ✓'}</strong>
       <p class="hint">Version ${res.version} · ${res.feature_count} features. ${escapeHtml(res.message || 'A curator reviews it before it goes live on bharatlas.')}</p>`,
     { foot: '<button id="back">← Back to manage</button>' });
     (document.getElementById('back') as HTMLButtonElement).onclick = () => void manageSheet();

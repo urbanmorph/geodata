@@ -18,7 +18,7 @@ import { readExif, writeExif } from '../../src/photos/exif';
 import { PHOTO_ID, CLIENT_ID, type Field } from '../../src/schema/validate-record';
 import { hiddenKeys } from '../../src/schema/hidden';
 import { photoFields } from '../../src/schema/modes';
-import { background } from './handler-kit';
+import { background, type Defer } from './handler-kit';
 
 export const MAX_PHOTO_BYTES = 2_000_000; // the phone sends ~300 KB; this is a safety cap
 // A phone can be offline for days after uploading a point's photos (the point
@@ -107,19 +107,17 @@ export async function uploadPhoto(env: Env, req: Request, collectionId: string, 
   return json(200, { id, url: photoUrl(new URL(req.url).origin, id) });
 }
 
-/** Photos uploaded but never claimed by a point (the point was abandoned). */
+/** Photos uploaded but never claimed by a point (the point was abandoned). The
+ *  rows go first, and only while still unclaimed (a point may claim one between
+ *  the lookup and the delete); then their files. */
 export async function purgeOrphans(env: Env, collectionId: string): Promise<void> {
   const cutoff = new Date(Date.now() - ORPHAN_AGE_MS).toISOString();
   const { results } = await env.DB.prepare(
-    'SELECT id, r2_key FROM collect_photos WHERE collection_id = ? AND record_id IS NULL AND created_at < ? LIMIT 50',
-  ).bind(collectionId, cutoff).all<{ id: string; r2_key: string }>();
-  await removePhotos(env, results);
-}
-
-async function removePhotos(env: Env, rows: Array<{ id: string; r2_key: string }>): Promise<void> {
-  if (!rows.length) return;
-  await env.R2.delete(rows.map((r) => r.r2_key));
-  for (const r of rows) await env.DB.prepare('DELETE FROM collect_photos WHERE id = ?').bind(r.id).run();
+    `DELETE FROM collect_photos WHERE id IN (
+       SELECT id FROM collect_photos WHERE collection_id = ? AND record_id IS NULL AND created_at < ? LIMIT 50)
+     AND record_id IS NULL RETURNING r2_key`,
+  ).bind(collectionId, cutoff).run<PhotoFile>();
+  if (results?.length) await env.R2.delete(results.map((r) => r.r2_key));
 }
 
 // ---- GET /photos/:id ------------------------------------------------------------
@@ -180,24 +178,50 @@ export async function checkPhotos(env: Env, collectionId: string, ids: string[],
   return null;
 }
 
-/** Give a point exactly these photos: claim new ones, then delete ones it no
- *  longer uses. False (and nothing changed) when another point claimed one first. */
-export async function setPhotos(env: Env, recordId: string, ids: string[]): Promise<boolean> {
+/** Claim these photos for a point (new ones, and ones it already has). False
+ *  (and the claims undone) when another point claimed one first. */
+export async function claimPhotos(env: Env, recordId: string, ids: string[]): Promise<boolean> {
   const claimed: string[] = [];
   for (const id of ids) {
     const r = await env.DB.prepare('UPDATE collect_photos SET record_id = ? WHERE id = ? AND (record_id IS NULL OR record_id = ?)').bind(recordId, id, recordId).run();
     if (!r.meta?.changes) {
-      for (const c of claimed) await env.DB.prepare('UPDATE collect_photos SET record_id = NULL WHERE id = ? AND record_id = ?').bind(c, recordId).run();
+      await releasePhotos(env, recordId, claimed);
       return false;
     }
     claimed.push(id);
   }
-  const { results } = await env.DB.prepare('SELECT id, r2_key FROM collect_photos WHERE record_id = ?').bind(recordId).all<{ id: string; r2_key: string }>();
-  await removePhotos(env, results.filter((r) => !ids.includes(r.id)));
   return true;
 }
 
-export const deletePhotosOf = async (env: Env, recordId: string): Promise<void> => { await setPhotos(env, recordId, []); };
+/** Hand these photos back (unclaimed, cleared as orphans later) if this point holds them. */
+export async function releasePhotos(env: Env, recordId: string, ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  await env.DB.prepare('UPDATE collect_photos SET record_id = NULL WHERE record_id = ? AND id IN (SELECT value FROM json_each(?))')
+    .bind(recordId, JSON.stringify(ids)).run();
+}
+
+/** A deleted photo row's file, from a DELETE ... RETURNING. */
+export type PhotoFile = { r2_key: string };
+
+/** The DELETE of a point's photo rows other than `keep` (all of them when
+ *  empty), unrun, to go in one D1 batch with the point's own write; RETURNING
+ *  their files for deletePhotoFiles. `onlyIf` makes it a no-op unless the
+ *  point's write in the same batch took effect (the point now has this rev and
+ *  these answers), so a refused edit never loses photos. */
+export function photoRowsDelete(
+  db: Pick<D1Database, 'prepare'>, recordId: string, keep: string[], onlyIf?: { rev: number; properties: string },
+): D1PreparedStatement {
+  const guard = onlyIf ? ' AND EXISTS (SELECT 1 FROM records WHERE id = ? AND rev = ? AND properties = ?)' : '';
+  return db.prepare(`DELETE FROM collect_photos WHERE record_id = ? AND id NOT IN (SELECT value FROM json_each(?))${guard} RETURNING r2_key`)
+    .bind(recordId, JSON.stringify(keep), ...(onlyIf ? [recordId, onlyIf.rev, onlyIf.properties] : []));
+}
+
+/** The files of photo rows already deleted, removed after the D1 change has
+ *  committed: a failure only leaves files nothing points at (logged as
+ *  "collect bg delete photo files failed"). */
+export async function deletePhotoFiles(env: Env, defer: Defer | undefined, rows: PhotoFile[] | undefined): Promise<void> {
+  if (rows?.length) await background(defer, 'delete photo files', env.R2.delete(rows.map((r) => r.r2_key)));
+}
 
 /** Said when a point names a photo the server doesn't have (the phone re-uploads it). */
 export const PHOTO_MISSING = 'a photo was not uploaded to this map; take it again';

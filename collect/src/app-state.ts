@@ -14,6 +14,8 @@ export interface Counts { pending: number; published: number; total: number; rej
 export interface Meta {
   id: string; name: string; purpose: string; description: string | null; data_year: number | null; status: string; moderation: number; license: string;
   schema: { geometry: string[]; fields: Field[]; category?: string; basemap?: string; reference_layer?: { id: string; pmtiles_url: string } | null; mode?: string; data_saver?: boolean }; counts: Counts;
+  /** Version of the settings as loaded: sent back as base_rev so a save never overwrites a newer one. */
+  settings_rev?: string;
 }
 export interface Feature { id: string; geometry: { type: string; coordinates: number[] }; properties: Record<string, unknown>; }
 

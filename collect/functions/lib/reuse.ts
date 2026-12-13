@@ -8,6 +8,7 @@ import { ipHashFor, ipSalt } from '../../../web/functions/lib/submit-helpers';
 export { nanoid, sha256Hex } from '../../../web/functions/lib/submit-helpers';
 export { verifyTurnstile } from '../../../web/functions/lib/turnstile';
 export { persistSubmission } from '../../../web/functions/lib/persist-submission';
+export { tokenInsert } from '../../../web/functions/lib/submissions';
 
 /** The caller's IP, hashed with the IP_SALT secret. Unset, web's ipSalt() falls
  *  back to collect's own public value (distinct from web's, so collect's
