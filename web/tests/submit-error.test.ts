@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { submitErrorText, submitNetworkErrorText, urlFetchErrorText } from '../src/submit-error';
+import { submitErrorText, submitNetworkErrorText, submitTimeoutMs, urlFetchErrorText } from '../src/submit-error';
 
 // A contributor who hits an error must see what happened and a reference they
 // can send us, never a bare status code.
@@ -40,5 +40,20 @@ describe('a failed submit resets the captcha', () => {
     expect(fails.length).toBe(3); // network error, non-JSON reply, error status
     expect(handler).not.toMatch(/submitBtn\.disabled = false/);
     expect(src).toMatch(/function submitFailed\([^)]*\)[^{]*\{[^}]*resetCaptcha\(\)/);
+  });
+});
+
+describe('a submit that takes too long', () => {
+  it('says so plainly, and that sending again saves it once', () => {
+    const timeout = Object.assign(new Error('x'), { name: 'TimeoutError' });
+    expect(submitNetworkErrorText(timeout))
+      .toBe('This is taking too long. Check your connection and try again. Sending it again will not save it twice.');
+  });
+
+  it('allows two minutes, plus time for the upload at a slow 50 KB a second', () => {
+    expect(submitTimeoutMs(0)).toBe(120_000);
+    expect(submitTimeoutMs(1024 * 1024)).toBe(120_000 + Math.ceil((1024 * 1024) / 50));
+    expect(submitTimeoutMs(25 * 1024 * 1024)).toBeGreaterThan(10 * 60_000);
+    expect(submitTimeoutMs(Number.NaN)).toBe(120_000);
   });
 });

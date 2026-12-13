@@ -147,3 +147,48 @@ describe('/api/request-layer, a grant or partnership', () => {
     expect((await call({ ...grant, kind: 'loan' }, db)).body.field).toBe('kind');
   });
 });
+
+// One JSON log line per outcome, so refusals show in the Worker logs; never the email or the free text.
+describe('/api/request-layer logs each outcome', () => {
+  // Outcomes go to console.log, a 500 to console.error (mocked in beforeEach).
+  const lines = (spy: ReturnType<typeof vi.spyOn>) =>
+    [...spy.mock.calls, ...vi.mocked(console.error).mock.calls]
+      .flatMap((c) => { try { return [JSON.parse(String(c[0]))]; } catch { return []; } })
+      .filter((l) => l.event === 'request_layer');
+
+  it.each([
+    ['saved', () => good, true, { outcome: 'saved', status: 201, kind: 'new' }],
+    ['a failed check', () => good, false, { outcome: 'rejected', status: 403, reason: 'turnstile' }],
+    ['a bad field', () => ({ ...good, email: 'not-an-email' }), true, { outcome: 'rejected', status: 400, reason: 'invalid', field: 'email' }],
+  ])('%s', async (_n, body, ok, expected) => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await call(body(), sqliteD1(), ok as boolean);
+    const got = lines(log);
+    expect(got).toEqual([{ event: 'request_layer', ...expected }]);
+    const raw = JSON.stringify(log.mock.calls);
+    expect(raw).not.toContain('asha@example.org');
+    expect(raw).not.toContain('Anganwadi');
+  });
+
+  it('not JSON, and over the rate limit', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const db = sqliteD1();
+    const request = new Request('https://bharatlas.com/api/request-layer', { method: 'POST', body: '{nope' });
+    await onRequestPost({ request, env: { DB: db, TURNSTILE_SECRET: 's' }, waitUntil: () => {} } as never);
+    for (let i = 0; i < 6; i++) await call(good, db);
+    const got = lines(log);
+    expect(got[0]).toEqual({ event: 'request_layer', outcome: 'rejected', status: 400, reason: 'not_json' });
+    expect(got.at(-1)).toEqual({ event: 'request_layer', outcome: 'rejected', status: 429, reason: 'rate_limit' });
+  });
+
+  it('a failed save is logged with the database error, gives the rate allowance back, and keeps no personal data', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const db = sqliteD1();
+    db.raw.exec('DROP TABLE layer_requests');
+    const r = await call(good, db);
+    expect(r.status).toBe(500);
+    expect(lines(log)).toEqual([{ event: 'request_layer', outcome: 'failed', status: 500, reason: 'insert', detail: expect.stringMatching(/layer_requests/) }]);
+    expect(await db.prepare('SELECT hour_count FROM rate_limits').first()).toEqual({ hour_count: 0 });
+    expect(JSON.stringify(log.mock.calls)).not.toContain('asha@example.org');
+  });
+});

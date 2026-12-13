@@ -199,3 +199,52 @@ describe('validateProblem', () => {
     expect(validateProblem({ what: 'x', email: ' a@example.org ' })).toMatchObject({ ok: true, value: { email: 'a@example.org' } });
   });
 });
+
+describe('POST /api/layer-feedback logs each problem report outcome', () => {
+  // Outcomes go to console.log, a 500 to console.error (mocked in beforeEach).
+  const lines = (spy: ReturnType<typeof vi.spyOn>) =>
+    [...spy.mock.calls, ...vi.mocked(console.error).mock.calls]
+      .flatMap((c) => { try { return [JSON.parse(String(c[0]))]; } catch { return []; } })
+      .filter((l) => l.event === 'layer_feedback');
+  const report = { kind: 'problem', what: 'Ward 59 is drawn wrong', email: 'me@example.org', turnstile_token: 't' };
+
+  it('saved, refused by the check, a bad field, an unknown layer: one line each, no email or text', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const db = sqliteD1();
+    await post(db, 'lgd_villages', report);
+    await post(db, 'lgd_villages', report, { turnstileOk: false });
+    await post(db, 'lgd_villages', { ...report, what: '' });
+    await post(db, 'no_such_layer', report);
+    expect(lines(log)).toEqual([
+      { event: 'layer_feedback', kind: 'problem', channel: 'web', outcome: 'saved', status: 201 },
+      { event: 'layer_feedback', kind: 'problem', channel: 'web', outcome: 'rejected', status: 403, reason: 'turnstile' },
+      { event: 'layer_feedback', kind: 'problem', channel: 'web', outcome: 'rejected', status: 400, reason: 'invalid', field: 'what' },
+      { event: 'layer_feedback', kind: 'problem', channel: 'web', outcome: 'rejected', status: 404, reason: 'no_layer' },
+    ]);
+    const raw = JSON.stringify(log.mock.calls);
+    expect(raw).not.toContain('me@example.org');
+    expect(raw).not.toContain('Ward 59');
+  });
+
+  it('over the rate limit is a logged 429', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const db = sqliteD1();
+    for (let i = 0; i < 6; i++) await post(db, 'lgd_villages', report);
+    expect(lines(log).at(-1)).toEqual({ event: 'layer_feedback', kind: 'problem', channel: 'web', outcome: 'rejected', status: 429, reason: 'rate_limit' });
+  });
+
+  it('a failed save is logged, and gives the rate allowance back', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const db = sqliteD1();
+    db.raw.exec('DROP TABLE layer_requests');
+    expect((await post(db, 'lgd_villages', report)).status).toBe(500);
+    expect(lines(log)).toEqual([{ event: 'layer_feedback', kind: 'problem', channel: 'web', outcome: 'failed', status: 500, reason: 'insert', detail: expect.any(String) }]);
+    expect(await db.prepare('SELECT hour_count FROM rate_limits').first()).toEqual({ hour_count: 0 });
+  });
+
+  it('a request that is not JSON or has no kind is a logged 400', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    await post(sqliteD1(), 'lgd_villages', { kind: 'other' });
+    expect(lines(log)).toEqual([{ event: 'layer_feedback', channel: 'web', outcome: 'rejected', status: 400, reason: 'kind' }]);
+  });
+});

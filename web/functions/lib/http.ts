@@ -27,3 +27,9 @@ export const logFailure = <T = undefined>(tag: string, fallback?: T) => (e: unkn
   console.error(`${tag} failed:`, e instanceof Error ? e.stack || e.message : e);
   return fallback as T;
 };
+
+/** One JSON line in the Worker log for a request's outcome: { event, outcome, status, ... }. A 500 goes to the
+ *  error log. Callers pass codes and field names only, never what a person typed (emails, free text). */
+export function logOutcome(event: string, fields: { outcome: string; status: number } & Record<string, string | number>): void {
+  (fields.status >= 500 ? console.error : console.log)(JSON.stringify({ event, ...fields }));
+}

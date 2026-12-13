@@ -12,9 +12,11 @@
 // so the server parses it natively and `fc_json` is ignored.
 
 import type { Env } from './_middleware';
-import { validateSubmission, gateSubmission, MAX_SUBMIT_BYTES, SUBMIT_EXTENSIONS, extOf } from '../lib/validate-server';
+import {
+  validateSubmission, gateSubmission, MAX_SUBMIT_BYTES, MAX_SUBMIT_BODY_BYTES, MAX_FC_JSON_BYTES, SUBMIT_EXTENSIONS, extOf,
+} from '../lib/validate-server';
 import { verifyTurnstile } from '../lib/turnstile';
-import { checkRateLimit } from '../lib/ratelimit';
+import { checkRateLimit, refundRateLimit } from '../lib/ratelimit';
 import { json as j } from '../lib/http';
 import { findByClientKey, findDuplicateByHash, tokenInsert, type KeyedSubmission, type TokenInput } from '../lib/submissions';
 import { persistSubmission } from '../lib/persist-submission';
@@ -92,9 +94,20 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   const started = Date.now();
   const log = (row: AttemptRow) =>
     ctx.waitUntil(logAttempt(ctx.env.DB, { ...row, attempt_id: attemptId, duration_ms: Date.now() - started }));
-  const reply = (status: number, body: Record<string, unknown>) => j(status, { ...body, attempt_id: attemptId });
+  // Set once the rate limit has counted this send: any refusal or failure after
+  // that gives the count back, so a contributor fixing a mistake is not locked out.
+  const charged: Charged = { ipHash: null };
+  const reply = (status: number, body: Record<string, unknown>) => {
+    if (status >= 400 && charged.ipHash) {
+      const ipHash = charged.ipHash;
+      charged.ipHash = null;
+      ctx.waitUntil(refundRateLimit(ctx.env.DB, ipHash).catch((e: Error) =>
+        console.error(JSON.stringify({ event: 'submit_rate_refund', outcome: 'failed', attempt_id: attemptId, detail: e.message }))));
+    }
+    return j(status, { ...body, attempt_id: attemptId });
+  };
   try {
-    return await handleSubmit(ctx, log, reply);
+    return await handleSubmit(ctx, log, reply, charged);
   } catch (e) {
     const err = e as Error;
     log({ ...attemptRowReject('internal', 'unexpected server error', {}), step: 'internal', detail: err.stack || err.message });
@@ -102,16 +115,29 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   }
 };
 
+/** The hashed IP whose rate-limit count this send took, or null when none was taken (or it was given back). */
+type Charged = { ipHash: string | null };
+
 async function handleSubmit(
   ctx: Parameters<PagesFunction<Env>>[0],
   log: (row: AttemptRow) => void,
   reply: (status: number, body: Record<string, unknown>) => Response,
+  charged: Charged,
 ): Promise<Response> {
   const ipHash = await ipHashFor(ctx.request, submitterSalt(ctx.env));
-  // Refuse an oversized body by its declared length before reading any of it
-  // (the multipart envelope adds a little; 1 MB of slack covers the form fields).
-  const declared = Number(ctx.request.headers.get('content-length') || 0);
-  if (declared > MAX_SUBMIT_BYTES + 1024 * 1024) {
+  // The body is checked by its declared length before any of it is read, so a
+  // huge or open-ended (chunked) upload is never buffered by formData().
+  const length = ctx.request.headers.get('content-length');
+  if (length === null) {
+    log(attemptRowReject('size', 'content-length required', { ipHash }));
+    return reply(411, { error: 'content-length required' });
+  }
+  if (!/^\d{1,12}$/.test(length.trim())) {
+    log(attemptRowReject('size', 'invalid content-length', { ipHash }));
+    return reply(400, { error: 'invalid content-length' });
+  }
+  const declared = Number(length);
+  if (declared > MAX_SUBMIT_BODY_BYTES) {
     log(attemptRowReject('size', 'size too large', { ipHash, bytes: declared }));
     return reply(413, { error: 'size too large', limit_bytes: MAX_SUBMIT_BYTES });
   }
@@ -172,6 +198,7 @@ async function handleSubmit(
     log(attemptRowFromResult(gate.rejected, logMeta));
     return reply(codeForReason(gate.rejected.reason), { error: gate.rejected.reason, report: gate.rejected.report });
   }
+  charged.ipHash = ipHash;
 
   const bytes = await file.arrayBuffer();
   // The raw file is stored as sent and baked later by GDAL, which reads by content.
@@ -220,6 +247,12 @@ async function handleSubmit(
     } else {
       // Browser parsed it; trust the FC the client sent.
       const fcField = form.get('fc_json') as unknown;
+      // Held to the parse budget before it is decoded or parsed (a string's length is at most its UTF-8 bytes).
+      const fcBytes = fcField instanceof File ? fcField.size : typeof fcField === 'string' ? fcField.length : 0;
+      if (fcBytes > MAX_FC_JSON_BYTES) {
+        log(attemptRowReject('size', 'fc_json too large', { ...logMeta, bytes: fcBytes }));
+        return reply(413, { error: 'fc_json too large', limit_bytes: MAX_FC_JSON_BYTES });
+      }
       text = fcField instanceof File ? await fcField.text() : typeof fcField === 'string' ? fcField : '';
       if (!text) {
         log(attemptRowReject('parse', 'missing fc_json for non-GeoJSON upload', logMeta));

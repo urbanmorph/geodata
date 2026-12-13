@@ -40,3 +40,39 @@ export function flashLabel(
   el.textContent = text;
   setTimeout(() => { if (original) el.textContent = original; }, ms);
 }
+
+/** Shown when an API call took longer than its limit. */
+export const TIMEOUT_MESSAGE = 'This is taking too long. Check your connection and try again.';
+
+/** True for the error fetchWithTimeout gives when its limit ran out. */
+export function isTimeout(e: unknown): boolean {
+  return typeof e === 'object' && e !== null && (e as { name?: unknown }).name === 'TimeoutError';
+}
+
+/**
+ * fetch for API calls and small JSON: gives up after `ms` (the headers and the
+ * body both count), so a stalled connection ends in TIMEOUT_MESSAGE instead of
+ * a spinner that never stops. A caller's own signal still aborts it (as an
+ * AbortError, not a timeout). Not for large downloads, which may rightly take
+ * longer. Like AbortSignal.timeout combined with AbortSignal.any, written out
+ * so older Safari (no AbortSignal.any) gets it too.
+ */
+export async function fetchWithTimeout(input: string, init: RequestInit = {}, ms = 15000): Promise<Response> {
+  const ctrl = new AbortController();
+  const outer = init.signal;
+  const timeout = new DOMException(TIMEOUT_MESSAGE, 'TimeoutError');
+  const timer = setTimeout(() => ctrl.abort(timeout), ms);
+  const passOn = () => ctrl.abort(outer?.reason);
+  if (outer?.aborted) passOn();
+  else outer?.addEventListener('abort', passOn, { once: true });
+  // On success the timer stays armed until `ms`, so a body that stalls after
+  // the headers is cut off too; aborting a finished response does nothing.
+  try {
+    return await fetch(input, { ...init, signal: ctrl.signal });
+  } catch (e) {
+    clearTimeout(timer);
+    outer?.removeEventListener('abort', passOn);
+    // An older browser rejects with a bare AbortError, not the reason given.
+    throw ctrl.signal.reason === timeout ? timeout : e;
+  }
+}

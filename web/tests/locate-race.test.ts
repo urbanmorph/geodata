@@ -62,3 +62,22 @@ describe('locate after close', () => {
     expect(onZoom).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('locate on a stalled connection', () => {
+  it('gives up after 15 s with the timeout message instead of a spinner', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal('fetch', vi.fn((url: string, init: RequestInit = {}) => {
+        if (String(url).includes('/ward-index/')) return Promise.resolve(new Response('', { status: 404 }));
+        return new Promise((_ok, fail) => init.signal?.addEventListener('abort', () => fail(init.signal!.reason), { once: true }));
+      }));
+      document.body.innerHTML = '<div id="s"></div><button id="b"></button>';
+      const sheet = document.getElementById('s')!;
+      openLocate({ layerId: 'wards_a', config: { label: 'My ward', mode: 'contains' }, sheet, btn: document.getElementById('b')!, coords: { lat: 12.9, lng: 77.5 }, onClose: () => {} });
+      await vi.advanceTimersByTimeAsync(15000);
+      expect(sheet.textContent).toContain('This is taking too long. Check your connection and try again.');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

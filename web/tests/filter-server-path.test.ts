@@ -230,3 +230,69 @@ describe('a layer under LARGE_FILTER_BYTES', () => {
     expect(fetchMock.mock.calls.some((c) => String(c[0]).includes('/api/v1/layers'))).toBe(false);
   });
 });
+
+describe('a large layer when the server is slow or broken', () => {
+  const html502 = () => new Response('<html><body>502 Bad Gateway</body></html>', { status: 502, headers: { 'content-type': 'text/html' } });
+  const exportPlanCalls = () => fetchMock.mock.calls.filter((c) => String(c[0]).includes('estimate=1')).length;
+
+  it('an HTML 502 is a plain message, never "Unexpected token <"', async () => {
+    fetchMock.mockImplementation(async () => html502());
+    mount(2300 * MB);
+    chip('sname', 'KA').click();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(document.querySelector('#filter-summary')!.textContent).toMatch(/count unavailable/);
+    document.querySelector<HTMLButtonElement>('[data-fmt="csv"]')!.click();
+    await vi.advanceTimersByTimeAsync(10);
+    const msg = document.querySelector('#filter-status')!.textContent!;
+    expect(msg).toBe("Export failed: The server couldn't answer. Try again.");
+    expect(msg).not.toMatch(/Unexpected token/);
+    expect(clicked).toHaveLength(0);
+  });
+
+  it("the server's own error words are shown when it sends them", async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ error: 'unknown column x' }), { status: 400 }));
+    mount(2300 * MB);
+    chip('sname', 'KA').click();
+    await vi.advanceTimersByTimeAsync(400);
+    document.querySelector<HTMLButtonElement>('[data-fmt="csv"]')!.click();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(document.querySelector('#filter-status')!.textContent).toBe('Export failed: unknown column x');
+  });
+
+  it('a stalled count gives up after 15 s with the timeout message on export', async () => {
+    fetchMock.mockImplementation((_u: string, init: RequestInit = {}) => new Promise((_ok, fail) => {
+      init.signal?.addEventListener('abort', () => fail(init.signal!.reason), { once: true });
+    }));
+    mount(2300 * MB);
+    chip('sname', 'KA').click();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(document.querySelector('#filter-summary')!.textContent).not.toMatch(/count unavailable/);
+    await vi.advanceTimersByTimeAsync(15000);
+    expect(document.querySelector('#filter-summary')!.textContent).toMatch(/count unavailable/);
+    document.querySelector<HTMLButtonElement>('[data-fmt="csv"]')!.click();
+    await vi.advanceTimersByTimeAsync(15010);
+    expect(document.querySelector('#filter-status')!.textContent)
+      .toBe('Export failed: This is taking too long. Check your connection and try again.');
+  });
+
+  it('the export buttons are off while an export is being prepared, so a double tap starts one', async () => {
+    fetchMock.mockImplementation(async () => html502());
+    mount(2300 * MB);
+    chip('sname', 'KA').click();
+    await vi.advanceTimersByTimeAsync(400); // the count failed: no plan kept
+    let release!: (r: Response) => void;
+    fetchMock.mockImplementation(() => new Promise<Response>((r) => { release = r; }));
+    const before = exportPlanCalls();
+    const csv = document.querySelector<HTMLButtonElement>('[data-fmt="csv"]')!;
+    csv.click();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(csv.disabled).toBe(true);
+    csv.click();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(exportPlanCalls() - before).toBe(1);
+    release(plan(5, MB));
+    await vi.advanceTimersByTimeAsync(10);
+    expect(clicked).toHaveLength(1);
+    expect(csv.disabled).toBe(false);
+  });
+});

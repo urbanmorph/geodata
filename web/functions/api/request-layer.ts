@@ -8,8 +8,8 @@
 // cleared 12 months after the message (CI housekeeping).
 import type { Env } from './_middleware';
 import { verifyTurnstile } from '../lib/turnstile';
-import { checkRateLimit } from '../lib/ratelimit';
-import { json } from '../lib/http';
+import { checkRateLimit, refundRateLimit } from '../lib/ratelimit';
+import { json, logFailure, logOutcome } from '../lib/http';
 import { EMAIL, ipHashFor, nanoid, submitterSalt } from '../lib/submit-helpers';
 import { SUPPORT_COST } from '../../../shared/requested-by.mjs';
 
@@ -74,20 +74,27 @@ export function nextStep(r: LayerRequest): string {
 }
 
 export const onRequestPost: PagesFunction<Env> = async (ctx) => {
-  let body: Record<string, unknown>;
-  try {
-    body = (await ctx.request.json()) as Record<string, unknown>;
-  } catch {
+  const note = (fields: Parameters<typeof logOutcome>[1]) => logOutcome('request_layer', fields);
+  const body = (await ctx.request.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body || typeof body !== 'object') {   // not JSON, or JSON null / a number
+    note({ outcome: 'rejected', status: 400, reason: 'not_json' });
     return json(400, { error: 'send the request as JSON' });
   }
   if (!(await verifyTurnstile(body.turnstile_token as string, ctx.env.TURNSTILE_SECRET || ''))) {
+    note({ outcome: 'rejected', status: 403, reason: 'turnstile' });
     return json(403, { error: 'the verification check failed; reload the page and try again' });
   }
   const v = validateRequest(body);
-  if (!v.ok) return json(400, { error: v.error, field: v.field });
+  if (!v.ok) {
+    note({ outcome: 'rejected', status: 400, reason: 'invalid', field: v.field });
+    return json(400, { error: v.error, field: v.field });
+  }
   const ipHash = await ipHashFor(ctx.request, submitterSalt(ctx.env));
   const rate = await checkRateLimit(ctx.env.DB, ipHash);
-  if (!rate.ok) return json(429, { error: 'too many requests from here; try again later' }, { 'retry-after': String(rate.retryAfter) });
+  if (!rate.ok) {
+    note({ outcome: 'rejected', status: 429, reason: 'rate_limit' });
+    return json(429, { error: 'too many requests from here; try again later' }, { 'retry-after': String(rate.retryAfter) });
+  }
   const reference = `req_${nanoid(10)}`;
   const r = v.value;
   try {
@@ -97,8 +104,11 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
     ).bind(reference, new Date().toISOString(), r.kind, r.what, r.place, r.source, r.credit_name, r.email, r.query, ipHash,
       r.layers.join(' ')).run();
   } catch (e) {
-    console.error('request-layer insert failed', (e as Error).message);
+    note({ outcome: 'failed', status: 500, reason: 'insert', detail: (e as Error).message });
+    // Nothing was kept, so the send does not count against the hour.
+    await refundRateLimit(ctx.env.DB, ipHash).catch(logFailure('request-layer rate refund'));
     return json(500, { error: "we couldn't save your request, and nothing was kept; please try again" });
   }
+  note({ outcome: 'saved', status: 201, kind: r.kind });
   return json(201, { reference, message: nextStep(r) });
 };

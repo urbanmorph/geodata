@@ -9,9 +9,11 @@ import { layerIsNonCommercial } from '../../shared/licences.mjs';
 import { LEVEL_META } from '../../shared/level-meta.mjs';
 import { lazyTurnstile, notReady } from './turnstile-lazy';
 import { KIND_HASH, kindOfHash, type Kind } from './take-part-hash';
+import { getCatalog } from './catalog';
+import { fetchWithTimeout, isTimeout, TIMEOUT_MESSAGE } from './util';
 
 type Fields = { what: string; place: string; source: string; name: string; email: string };
-type CatalogLike = { layers: { id: string; level?: string; source?: string; licence?: string; non_commercial?: boolean;
+type CatalogLike = { layers?: { id: string; level?: string | null; source?: string; licence?: string; non_commercial?: boolean;
   provenance?: string }[]; level_meta?: Record<string, { label?: string }> };
 
 const MAX_Q = 200;
@@ -65,13 +67,14 @@ export const requiredFields = (k: Kind): readonly string[] => REQUIRED[k];
  *  (States from LGD, Survey of India and Bhuvan). */
 export function supportableLayers(catalog: CatalogLike): { id: string; label: string }[] {
   const meta = LEVEL_META as Record<string, { label?: string }>;
-  const title = (l: CatalogLike['layers'][number]) => {
+  const layers = catalog.layers ?? [];
+  const title = (l: (typeof layers)[number]) => {
     const lvl = l.level || l.id;
     return catalog.level_meta?.[lvl]?.label || meta[lvl]?.label || l.id;
   };
   const shared = new Map<string, number>();
-  for (const l of catalog.layers) shared.set(title(l), (shared.get(title(l)) || 0) + 1);
-  return catalog.layers
+  for (const l of layers) shared.set(title(l), (shared.get(title(l)) || 0) + 1);
+  return layers
     .filter((l) => l.provenance !== 'community' && !layerIsNonCommercial(l))
     .map((l) => ({ id: l.id, label: (shared.get(title(l)) || 0) > 1 && l.source ? `${title(l)}, ${l.source}` : title(l) }))
     .sort((a, b) => a.label.localeCompare(b.label));
@@ -102,6 +105,30 @@ export function answerText(status: number, body: { reference?: string; message?:
 
 export { notReady };
 
+/** Fills the Support card's layer list (the ?support= layer first, ticked); false, with a message in the list,
+ *  when the layers could not be loaded. */
+export async function fillLayerPicks(picks: HTMLElement, pick: string, load: () => Promise<CatalogLike>): Promise<boolean> {
+  let all: { id: string; label: string }[];
+  try {
+    all = supportableLayers(await load());
+  } catch {
+    picks.replaceChildren(Object.assign(document.createElement('p'), {
+      className: 'rq-picks-error', textContent: "Couldn't load the layer list. Try again.",
+    }));
+    picks.lastElementChild!.setAttribute('role', 'alert');
+    return false;
+  }
+  picks.replaceChildren();
+  const first = all.filter((l) => l.id === pick);
+  for (const l of [...first, ...all.filter((x) => x.id !== pick)]) {
+    const label = document.createElement('label');
+    label.appendChild(Object.assign(document.createElement('input'), { type: 'checkbox', value: l.id, checked: l.id === pick }));
+    label.appendChild(document.createTextNode(` ${l.label}`));
+    picks.appendChild(label);
+  }
+  return true;
+}
+
 /** Wires the cards and the form on /take-part (take-part.ts calls it). */
 export function wireRequestForm(): void {
   const panel = document.querySelector<HTMLElement>('#tp-panel');
@@ -126,21 +153,8 @@ export function wireRequestForm(): void {
   const fillPicks = async (pick = '') => {
     if (listed) return;
     listed = true;
-    try {
-      const cat = (await (await fetch('/catalog.json')).json()) as CatalogLike;
-      const all = supportableLayers(cat);
-      const first = all.filter((l) => l.id === pick);
-      for (const l of [...first, ...all.filter((x) => x.id !== pick)]) {
-        const label = document.createElement('label');
-        const box = Object.assign(document.createElement('input'), { type: 'checkbox', value: l.id, checked: l.id === pick });
-        label.appendChild(box);
-        label.appendChild(document.createTextNode(` ${l.label}`));
-        picks.appendChild(label);
-      }
-      recount();
-    } catch {
-      listed = false;
-    }
+    listed = await fillLayerPicks(picks, pick, getCatalog);   // false: the next choice of Support tries again
+    recount();
   };
   picks.addEventListener('change', recount);
   field('find').addEventListener('input', () => {
@@ -206,11 +220,11 @@ export function wireRequestForm(): void {
     status.textContent = 'Sending…';
     let shown: { ok: boolean; text: string };
     try {
-      const res = await fetch('/api/request-layer', { method: 'POST', headers: { 'content-type': 'application/json' },
+      const res = await fetchWithTimeout('/api/request-layer', { method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify(requestBody(k, f, ticked(), q, token)) });
       shown = answerText(res.status, (await res.json().catch(() => ({}))) as Parameters<typeof answerText>[1]);
-    } catch {
-      shown = answerText(0, {});
+    } catch (e) {
+      shown = isTimeout(e) ? { ok: false, text: TIMEOUT_MESSAGE } : answerText(0, {});
     }
     status.dataset.state = shown.ok ? 'ok' : 'error';
     status.textContent = shown.text;

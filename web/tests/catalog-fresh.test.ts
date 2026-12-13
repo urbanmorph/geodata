@@ -39,3 +39,24 @@ describe('catalogHolding', () => {
     expect(calls).toHaveLength(2);
   });
 });
+
+describe('a stalled catalog load', () => {
+  it('gives up after 30 s with the timeout message, and the next call tries again', async () => {
+    vi.useFakeTimers();
+    try {
+      let stall = true;
+      vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit = {}) => {
+        if (!stall) return Promise.resolve(new Response(JSON.stringify(OLD)));
+        return new Promise((_ok, fail) => init.signal?.addEventListener('abort', () => fail(init.signal!.reason), { once: true }));
+      }));
+      const { getCatalog } = await import('../src/catalog');
+      const first = getCatalog().catch((e: Error) => e);
+      await vi.advanceTimersByTimeAsync(30000);
+      expect(((await first) as Error).message).toBe('This is taking too long. Check your connection and try again.');
+      stall = false;
+      expect((await getCatalog()).layers?.map((l) => l.id)).toEqual(['old']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
