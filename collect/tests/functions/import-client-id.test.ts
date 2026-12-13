@@ -112,16 +112,16 @@ describe('import with client_id', () => {
     expect(r.body.errors).toEqual([{ index: 2, error: 'client_id "dup" repeats row 1' }]);
   });
 
-  it('reports added / updated / unchanged for each batch of 100', async () => {
+  it('reports added / updated / unchanged for each batch of 250', async () => {
     const m = await newMap();
-    const recs = Array.from({ length: 150 }, (_, i) => pt(`P${i}`, `p-${i}`));
-    await importRows(m, recs.slice(0, 120));
+    const recs = Array.from({ length: 300 }, (_, i) => pt(`P${i}`, `p-${i}`));
+    await importRows(m, recs.slice(0, 270));
     recs[5] = pt('P5 fixed', 'p-5');
     const r = await importRows(m, recs);
-    expect(r.body).toMatchObject({ added: 30, updated: 1, unchanged: 119 });
+    expect(r.body).toMatchObject({ added: 30, updated: 1, unchanged: 269 });
     expect(r.body.batches).toEqual([
-      { rows: '1-100', added: 0, updated: 1, unchanged: 99 },
-      { rows: '101-150', added: 30, updated: 0, unchanged: 20 },
+      { rows: '1-250', added: 0, updated: 1, unchanged: 249 },
+      { rows: '251-300', added: 30, updated: 0, unchanged: 20 },
     ]);
   });
 
@@ -158,5 +158,18 @@ describe('import with client_id', () => {
     await Promise.all(pending);
     const [log] = (await env.DB.prepare(`SELECT detail FROM collect_attempts WHERE event = 'import' ORDER BY rowid DESC`).all()).results as Array<{ detail: string }>;
     expect(log.detail).toContain('0 of 3 rows in the file added, 1 updated, 2 unchanged');
+  });
+});
+
+describe('a big import', () => {
+  it('5000 rows take at most 20 database round trips for the rows (D1 batches of 250)', async () => {
+    const m = await newMap();
+    const batch = vi.spyOn(env.DB, 'batch');
+    const r = await importRows(m, Array.from({ length: 5000 }, (_, i) => pt(`P${i}`, `row-${i}`)));
+    expect(r.body).toMatchObject({ added: 5000, total: 5000 });
+    expect(batch.mock.calls.length).toBeLessThanOrEqual(20);
+    // A re-run is still idempotent across batches.
+    const again = await importRows(m, Array.from({ length: 5000 }, (_, i) => pt(`P${i}`, `row-${i}`)));
+    expect(again.body).toMatchObject({ added: 0, unchanged: 5000 });
   });
 });

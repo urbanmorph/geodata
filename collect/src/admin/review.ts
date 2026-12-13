@@ -130,7 +130,8 @@ function showRecordPopup(idx: number, coord: [number, number]): void {
     .setLngLat(coord).setHTML(html).addTo(S.map);
   recordPopup.getElement()?.querySelectorAll<HTMLButtonElement>('.pop-actions .pop-btn').forEach((b) => {
     const act = b.dataset.act!;
-    b.addEventListener('click', () => (act === 'open' ? openReview(idx) : void moderateFromMap(String(f.id), act)));
+    // Disabled while its request runs, so a second tap doesn't send it again.
+    b.addEventListener('click', () => (act === 'open' ? openReview(idx) : void busy(b, () => moderateFromMap(String(f.id), act), true)));
   });
   recordPopup.on('close', () => { if (selectedIdx === idx) clearSelection(); });
 }
@@ -494,12 +495,17 @@ function openReview(idx: number): void {
   const moderate = async (s: string) => {
     if (await moderateShown(String(f.id), s, () => reopen(String(f.id), back))) back();
   };
-  document.getElementById('rv-approve')?.addEventListener('click', () => void moderate('published'));
-  document.getElementById('rv-reject')?.addEventListener('click', () => void moderate('rejected'));
-  confirmTwice(document.getElementById('rv-delete') as HTMLButtonElement, 'Tap to confirm', async () => {
-    try { await apiJson(`/records/${f.id}`, S.ctx.token, { method: 'DELETE' }); patchReview(withoutRecord(allFeats, String(f.id))); back(); }
-    catch (e) { toast((e as Error).message, 'error'); }
-  });
+  // Each button is disabled while its request runs, so a double tap sends once.
+  for (const [id, status] of [['rv-approve', 'published'], ['rv-reject', 'rejected']] as const) {
+    const b = document.getElementById(id) as HTMLButtonElement | null;
+    if (b) b.onclick = () => void busy(b, () => moderate(status), true);
+  }
+  const del = document.getElementById('rv-delete') as HTMLButtonElement;
+  confirmTwice(del, 'Tap to confirm', (rearm) => busy(del, async () => {
+    try { await apiJson(`/records/${f.id}`, S.ctx.token, { method: 'DELETE' }); } catch (e) { rearm(); throw e; } // busy says why
+    patchReview(withoutRecord(allFeats, String(f.id)));
+    back();
+  }));
 }
 
 // The point's photos in review: the first one large, the rest as thumbnails;

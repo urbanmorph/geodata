@@ -8,10 +8,15 @@ import { rememberRecord } from './maps-store';
 import { flush, idbOutbox, newClientId, sendBody, uploadPhotos, forgetUploads, photosMissing, type QueuedPoint, type QueuedPhoto, type SendResult, type FlushResult, type UploadResult } from './outbox';
 
 export const OUTBOX_CHANGED = 'collect:outbox-changed';
-/** What changed: points the server now has (with their edit links), or ones discarded. */
-export interface OutboxChange { sent: { client_id: string; link: string }[]; discarded: string[] }
+/** What changed: points the server now has (with their edit links), ones it
+ *  refused for good (kept on the phone with the reason), or ones discarded. */
+export interface OutboxChange {
+  sent: { client_id: string; link: string }[];
+  refused: { client_id: string; error: string }[];
+  discarded: string[];
+}
 const changed = (detail: Partial<OutboxChange> = {}): void =>
-  void window.dispatchEvent(new CustomEvent<OutboxChange>(OUTBOX_CHANGED, { detail: { sent: [], discarded: [], ...detail } }));
+  void window.dispatchEvent(new CustomEvent<OutboxChange>(OUTBOX_CHANGED, { detail: { sent: [], refused: [], discarded: [], ...detail } }));
 
 /** One photo to the map (raw JPEG; where and when it was taken in a header). */
 export async function uploadPhoto(collectionId: string, token: string, photo: Pick<QueuedPhoto, 'client_id' | 'bytes' | 'meta'>): Promise<UploadResult> {
@@ -62,38 +67,50 @@ async function sendOnce(p: QueuedPoint): Promise<SendResult> {
 export const editLink = (collectionId: string, recordId: string, editToken: string): string =>
   recordUrl(location.origin, collectionId, recordId, editToken);
 
-/** Sends what's waiting; each sent point's edit link joins "Your additions". */
-export async function sendQueued(): Promise<FlushResult> {
+/** One run of the queue: each sent point's edit link joins "Your additions". */
+async function sendOnceAll(): Promise<FlushResult> {
   const r = await flush(idbOutbox, send);
   const sent = r.sent.map(({ point, result }) => {
     const link = editLink(point.collection_id, result.id, result.edit_token);
     rememberRecord(point.collection_id, point.map_name, { id: result.id, label: point.label, link });
     return { client_id: point.client_id, link };
   });
-  changed({ sent });
+  changed({ sent, refused: r.refused.map(({ point, error }) => ({ client_id: point.client_id, error })) });
   return r;
 }
 
-export type Saved =
-  | { state: 'sent'; link: string }
-  | { state: 'waiting'; client_id: string }
-  | { state: 'refused'; error: string };
+// A run in progress, and the one run asked for while it goes: every save, the
+// app opening and the signal returning during a run share that next run (it
+// reads the queue afresh, so it has their points), instead of each queueing
+// its own pass over a slow queue.
+let running: Promise<FlushResult> | null = null;
+let next: Promise<FlushResult> | null = null;
 
-/** Keeps a new point on the phone, then tries to send it straight away. */
+/** Sends what's waiting (oldest first). */
+export function sendQueued(): Promise<FlushResult> {
+  if (!running) {
+    running = sendOnceAll().finally(() => { running = null; });
+    return running;
+  }
+  next ??= running.catch(() => {}).then(() => { next = null; return sendQueued(); });
+  return next;
+}
+
+/** A failed run of the queue (the store itself failing) is logged, never left
+ *  unhandled: the points stay on the phone for the next try. */
+export const sendInBackground = (): void =>
+  void sendQueued().catch((e: Error | null) => console.error('collect outbox send failed', e?.message));
+
+export type Saved = { state: 'waiting'; client_id: string } | { state: 'refused'; error: string };
+
+/** Keeps a new point on the phone and answers at once; the queue (this point
+ *  with any older ones, oldest first) is sent behind it, and what happens
+ *  (sent, refused) comes as an OUTBOX_CHANGED event. Throws only when the
+ *  phone will not keep the point. */
 export async function savePoint(p: Omit<QueuedPoint, 'client_id' | 'created_at'>): Promise<Saved> {
   const point: QueuedPoint = { ...p, client_id: newClientId(), created_at: new Date().toISOString() };
   await idbOutbox.put(point);
-  const r = await sendQueued();
-  const sent = r.sent.find((s) => s.point.client_id === point.client_id);
-  if (sent) return { state: 'sent', link: editLink(point.collection_id, sent.result.id, sent.result.edit_token) };
-  const kept = (await idbOutbox.all()).find((q) => q.client_id === point.client_id);
-  if (kept?.error) {
-    // Refused on the spot (e.g. the link was turned off): the form is still open,
-    // so say why there instead of keeping a copy that can never be sent.
-    await idbOutbox.delete(point.client_id);
-    changed({ discarded: [point.client_id] });
-    return { state: 'refused', error: kept.error };
-  }
+  sendInBackground();
   return { state: 'waiting', client_id: point.client_id };
 }
 
@@ -110,8 +127,8 @@ export async function discardQueued(clientId: string): Promise<void> {
 let watching = false;
 /** Sends now and again whenever the signal comes back. */
 export function sendWhenOnline(): void {
-  void sendQueued();
+  sendInBackground();
   if (watching) return;
   watching = true;
-  window.addEventListener('online', () => void sendQueued());
+  window.addEventListener('online', sendInBackground);
 }

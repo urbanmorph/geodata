@@ -53,6 +53,7 @@ beforeEach(() => {
       const b = objects.get(key);
       return b ? { body: b, arrayBuffer: async () => b.slice().buffer, httpMetadata: { contentType: 'image/jpeg' } } : null;
     },
+    async head(key: string) { return objects.has(key) ? { key } : null; },
     async delete(keys: string | string[]) { for (const k of [keys].flat()) objects.delete(k); },
   };
   env = {

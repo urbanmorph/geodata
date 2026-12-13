@@ -18,7 +18,7 @@ import { readExif, writeExif } from '../../src/photos/exif';
 import { PHOTO_ID, CLIENT_ID, type Field } from '../../src/schema/validate-record';
 import { hiddenKeys } from '../../src/schema/hidden';
 import { photoFields } from '../../src/schema/modes';
-import { background, type Defer } from './handler-kit';
+import { background, loggedWrite, type AttemptNote, type Defer } from './handler-kit';
 
 export const MAX_PHOTO_BYTES = 2_000_000; // the phone sends ~300 KB; this is a safety cap
 // A phone can be offline for days after uploading a point's photos (the point
@@ -50,8 +50,22 @@ function cleanMeta(raw: string | null): { lat: number | null; lng: number | null
 }
 
 // ---- POST /collections/:id/photos (body: the JPEG) ----------------------------
+// The row goes in before the file, so a Worker stopped between the two leaves a
+// row with no file (unclaimed: the phone's retry fills it in, or the orphan
+// purge clears it), never a file in R2 that nothing points at.
 
-export async function uploadPhoto(env: Env, req: Request, collectionId: string, defer?: (p: Promise<unknown>) => void): Promise<Response> {
+export function uploadPhoto(env: Env, req: Request, collectionId: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'upload_photo', collectionId,
+    "Something went wrong on our side and the photo wasn't kept. Please try again.",
+    (note) => storePhoto(env, req, collectionId, defer, note));
+}
+
+type PhotoRow = { id: string; r2_key: string };
+const photoByClient = (env: Env, collectionId: string, clientKey: string): Promise<PhotoRow | null> =>
+  env.DB.prepare('SELECT id, r2_key FROM collect_photos WHERE collection_id = ? AND client_key_hash = ?')
+    .bind(collectionId, clientKey).first() as Promise<PhotoRow | null>;
+
+async function storePhoto(env: Env, req: Request, collectionId: string, defer: Defer | undefined, note: AttemptNote): Promise<Response> {
   const via = await linkFor(env.DB, collectionId, bearer(req));
   if (!atLeast(via?.permission ?? null, 'edit')) return bad(401, 'unauthorised: needs the edit or admin link');
   const c = (await env.DB.prepare('SELECT status FROM collections WHERE id = ?').bind(collectionId).first()) as { status: string } | null;
@@ -61,15 +75,20 @@ export async function uploadPhoto(env: Env, req: Request, collectionId: string, 
   const clientId = req.headers.get('x-client-id') ?? '';
   if (!CLIENT_ID.test(clientId)) return bad(400, 'x-client-id must be 16 to 64 letters, digits, - or _');
   const clientKey = await hashToken(clientId);
-  const seen = (await env.DB.prepare('SELECT id FROM collect_photos WHERE collection_id = ? AND client_key_hash = ?')
-    .bind(collectionId, clientKey).first()) as { id: string } | null;
-  if (seen) return json(200, { id: seen.id, url: photoUrl(new URL(req.url).origin, seen.id) });
+  const origin = new URL(req.url).origin;
+  const answer = (id: string): Response => { note({ detail: `photo ${id}` }); return json(200, { id, url: photoUrl(origin, id) }); };
+  // A repeat (the phone's retry): the same photo, unless its file never arrived
+  // (the first try stopped after its row), when this one's bytes fill it in.
+  const seen = await photoByClient(env, collectionId, clientKey);
+  if (seen && (await env.R2.head(seen.r2_key))) return answer(seen.id);
 
-  const since = new Date(Date.now() - 86_400_000).toISOString();
-  const unclaimed = (await env.DB.prepare('SELECT COUNT(*) AS n FROM collect_photos WHERE collection_id = ? AND record_id IS NULL AND created_at > ?')
-    .bind(collectionId, since).first()) as { n: number } | null;
-  if ((unclaimed?.n ?? 0) >= MAX_UNCLAIMED_PHOTOS_PER_DAY) {
-    return bad(429, 'too many photos on this map are waiting for their points today; try again later');
+  if (!seen) {
+    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const unclaimed = (await env.DB.prepare('SELECT COUNT(*) AS n FROM collect_photos WHERE collection_id = ? AND record_id IS NULL AND created_at > ?')
+      .bind(collectionId, since).first()) as { n: number } | null;
+    if ((unclaimed?.n ?? 0) >= MAX_UNCLAIMED_PHOTOS_PER_DAY) {
+      return bad(429, 'too many photos on this map are waiting for their points today; try again later');
+    }
   }
 
   const declared = Number(req.headers.get('content-length') || 0);
@@ -83,28 +102,39 @@ export async function uploadPhoto(env: Env, req: Request, collectionId: string, 
   // was put where the photo was taken.
   const meta = cleanMeta(req.headers.get('x-photo-meta'));
   const bytes = writeExif(sent, { takenAt: readExif(sent).takenAt, ...(meta.placed ? { lat: meta.lat!, lng: meta.lng! } : {}) });
+  if (bytes.byteLength > MAX_PHOTO_BYTES) return bad(413, 'photo too large'); // what is stored, not just what was sent
+  const put = (key: string) => env.R2.put(key, bytes, { httpMetadata: { contentType: 'image/jpeg' } });
+
+  if (seen) {
+    await put(seen.r2_key); // a failure throws: the row stays for the next retry
+    return answer(seen.id);
+  }
 
   const ipHash = await collectIpHash(req, env);
   if (!(await checkPhotoRate(env.DB, ipHash))) return bad(429, 'rate limit: too many photos this hour');
 
   const id = `ph_${nanoid(16)}`;
   const key = r2Key(collectionId, id);
-  await env.R2.put(key, bytes, { httpMetadata: { contentType: 'image/jpeg' } });
   try {
     await env.DB.prepare(
       `INSERT INTO collect_photos (id, collection_id, record_id, r2_key, bytes, lat, lng, taken_at, source, client_key_hash, ip_hash, created_at)
        VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(id, collectionId, key, bytes.byteLength, meta.lat, meta.lng, meta.taken_at, meta.source, clientKey, ipHash, new Date().toISOString()).run();
   } catch (e) {
-    await env.R2.delete(key);
     // Two repeats raced: the unique index kept the first. Return it.
-    const raced = (await env.DB.prepare('SELECT id FROM collect_photos WHERE collection_id = ? AND client_key_hash = ?')
-      .bind(collectionId, clientKey).first()) as { id: string } | null;
-    if (raced) return json(200, { id: raced.id, url: photoUrl(new URL(req.url).origin, raced.id) });
+    const raced = await photoByClient(env, collectionId, clientKey);
+    if (raced) return answer(raced.id);
+    throw e;
+  }
+  try {
+    await put(key);
+  } catch (e) {
+    // No file: the row goes too (only while unclaimed, which it is: nobody has its id yet).
+    await env.DB.prepare('DELETE FROM collect_photos WHERE id = ? AND record_id IS NULL').bind(id).run();
     throw e;
   }
   await background(defer, 'purgeOrphans', purgeOrphans(env, collectionId));
-  return json(200, { id, url: photoUrl(new URL(req.url).origin, id) });
+  return answer(id);
 }
 
 /** Photos uploaded but never claimed by a point (the point was abandoned). The

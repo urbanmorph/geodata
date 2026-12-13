@@ -81,16 +81,20 @@ describe('importFailure', () => {
 });
 
 describe('importInChunks', () => {
-  it('sends at most 5000 rows per request and merges the replies, with row indices across the whole file', async () => {
-    const { importInChunks } = await import('../src/import/report');
+  it('sends at most IMPORT_CHUNK rows per request and merges the replies, with row indices across the whole file', async () => {
+    const { importInChunks, IMPORT_CHUNK } = await import('../src/import/report');
+    // Small enough that one request stays well inside the edge's time limit
+    // even when each database write takes seconds (2 writes of 250 rows).
+    expect(IMPORT_CHUNK).toBeLessThanOrEqual(500);
     const sizes: number[] = [];
-    const reply = await importInChunks(Array.from({ length: 12000 }, (_, i) => i), async (chunk) => {
+    const total = IMPORT_CHUNK * 2 + 200;
+    const reply = await importInChunks(Array.from({ length: total }, (_, i) => i), async (chunk) => {
       sizes.push(chunk.length);
       return { imported: chunk.length - 1, total: chunk.length, errors: [{ index: 0, error: 'bad' }], attempt_id: `att_${sizes.length}` };
     });
-    expect(sizes).toEqual([5000, 5000, 2000]);
-    expect(reply).toMatchObject({ imported: 11997, total: 12000 });
-    expect((reply.errors ?? []).map((e) => e.index)).toEqual([0, 5000, 10000]);
+    expect(sizes).toEqual([IMPORT_CHUNK, IMPORT_CHUNK, 200]);
+    expect(reply).toMatchObject({ imported: total - 3, total });
+    expect((reply.errors ?? []).map((e) => e.index)).toEqual([0, IMPORT_CHUNK, IMPORT_CHUNK * 2]);
   });
 
   it('also keeps each request under the server\'s byte cap (big shapes go in smaller requests)', async () => {
@@ -109,19 +113,19 @@ describe('importInChunks', () => {
   });
 
   it('stops at a failed chunk: rows of later chunks are reported as not saved', async () => {
-    const { importInChunks } = await import('../src/import/report');
+    const { importInChunks, IMPORT_CHUNK: C } = await import('../src/import/report');
     const { ApiError } = await import('../src/api');
     let n = 0;
-    const reply = await importInChunks(Array.from({ length: 12000 }, (_, i) => i), async (chunk) => {
+    const reply = await importInChunks(Array.from({ length: C * 2 + 200 }, (_, i) => i), async (chunk) => {
       if (++n === 2) throw new ApiError('db down', 500, { imported: 100, errors: [{ index: 3, error: 'bad' }], not_saved: [200, 201], attempt_id: 'att_2' });
       return { imported: chunk.length, total: chunk.length, errors: [], attempt_id: 'att_1' };
     });
-    expect(reply).toMatchObject({ failed: 'db down', imported: 5100, attemptId: 'att_2' });
+    expect(reply).toMatchObject({ failed: 'db down', imported: C + 100, attemptId: 'att_2' });
     if (!('failed' in reply)) throw new Error('expected failure');
-    expect(reply.errors!).toEqual([{ index: 5003, error: 'bad' }]);
-    expect(reply.notSaved!.slice(0, 2)).toEqual([5200, 5201]);
-    expect(reply.notSaved).toContain(10000); // the third chunk was never sent
-    expect(reply.notSaved).toHaveLength(2 + 2000);
+    expect(reply.errors!).toEqual([{ index: C + 3, error: 'bad' }]);
+    expect(reply.notSaved!.slice(0, 2)).toEqual([C + 200, C + 201]);
+    expect(reply.notSaved).toContain(C * 2); // the third chunk was never sent
+    expect(reply.notSaved).toHaveLength(2 + 200);
   });
 });
 

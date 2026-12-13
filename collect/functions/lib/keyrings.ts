@@ -7,6 +7,7 @@ import { bearer } from './auth';
 import { checkKeyringRate } from './ratelimit';
 import { collectIpHash } from './reuse';
 import * as db from './db';
+import { loggedWrite, WRITE_FAILED, type Defer } from './handler-kit';
 
 // ---- /keyrings/:id — opt-in encrypted sync of a device's links --------------
 // The blob is encrypted in the browser; the server stores ciphertext only, keyed
@@ -33,7 +34,15 @@ export async function getKeyring(env: Env, _req: Request, id: string): Promise<R
   return json(200, { blob: row.blob, updated_at: row.updated_at });
 }
 
-export async function putKeyring(env: Env, req: Request, id: string): Promise<Response> {
+// Writes are logged with no map and only the first characters of the id (it is
+// derived from the person's sync secret): enough to follow one keyring's writes.
+const shortId = (id: string): string => (KEYRING_ID.test(id) ? `keyring ${id.slice(0, 8)}` : 'bad keyring id');
+
+export function putKeyring(env: Env, req: Request, id: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'keyring_put', null, WRITE_FAILED, (note) => { note({ detail: shortId(id) }); return put(env, req, id); });
+}
+
+async function put(env: Env, req: Request, id: string): Promise<Response> {
   if (!KEYRING_ID.test(id)) return bad(400, 'bad keyring id');
   const key = keyringKey(req);
   if (!key) return bad(401, 'unauthorised');
@@ -67,11 +76,14 @@ export async function putKeyring(env: Env, req: Request, id: string): Promise<Re
   return json(200, { updated_at: updated });
 }
 
-export async function deleteKeyring(env: Env, req: Request, id: string): Promise<Response> {
-  if (!KEYRING_ID.test(id)) return bad(400, 'bad keyring id');
-  const key = keyringKey(req);
-  const row = key ? await db.getKeyring(env.DB, id) : null;
-  if (!key || (row && !(await verifyToken(key, row.write_hash)))) return bad(401, 'unauthorised');
-  if (row) await db.deleteKeyring(env.DB, id);
-  return json(200, { deleted: true });
+export function deleteKeyring(env: Env, req: Request, id: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'keyring_delete', null, WRITE_FAILED, async (note) => {
+    note({ detail: shortId(id) });
+    if (!KEYRING_ID.test(id)) return bad(400, 'bad keyring id');
+    const key = keyringKey(req);
+    const row = key ? await db.getKeyring(env.DB, id) : null;
+    if (!key || (row && !(await verifyToken(key, row.write_hash)))) return bad(401, 'unauthorised');
+    if (row) await db.deleteKeyring(env.DB, id);
+    return json(200, { deleted: true });
+  });
 }

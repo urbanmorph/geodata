@@ -7,6 +7,7 @@ import { generateToken, tokenPrefix, hashToken, firstVerified } from './tokens';
 import { bearer, linkFor, isAdmin, adminMap } from './auth';
 import * as db from './db';
 import { mapUrl } from '../../src/map-path';
+import { loggedWrite, WRITE_FAILED, type AttemptNote, type Defer } from './handler-kit';
 
 // ---- POST /collections/:id/tokens ------------------------------------------
 // Mint a fresh edit or view link (admin only). The originals are hash-only and
@@ -15,7 +16,11 @@ import { mapUrl } from '../../src/map-path';
 // If it is an active unnamed link of the wanted kind on this map, it comes back
 // as is, so opening the Share tab doesn't add a new link every visit.
 
-export async function mintToken(env: Env, req: Request, id: string): Promise<Response> {
+export function mintToken(env: Env, req: Request, id: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'mint_link', id, WRITE_FAILED, (note) => mint(env, req, id, note));
+}
+
+async function mint(env: Env, req: Request, id: string, note: AttemptNote): Promise<Response> {
   const c = await adminMap(env, req, id);
   if (c instanceof Response) return c;
 
@@ -37,7 +42,10 @@ export async function mintToken(env: Env, req: Request, id: string): Promise<Res
   if (!label && typeof body?.reuse === 'string') {
     const held = await linkFor(env.DB, id, body.reuse);
     const row = held?.permission === want ? await db.getLink(env.DB, id, held.id) : null;
-    if (row && !row.label) return json(200, { permission: want, token: body.reuse, link: linkUrl(body.reuse), id: row.id, label: null });
+    if (row && !row.label) {
+      note({ detail: `${want} link ${row.id} (reused)` });
+      return json(200, { permission: want, token: body.reuse, link: linkUrl(body.reuse), id: row.id, label: null });
+    }
   }
 
   const token = generateToken(want);
@@ -48,6 +56,7 @@ export async function mintToken(env: Env, req: Request, id: string): Promise<Res
     permission: want,
     label,
   });
+  note({ detail: `${want} link ${linkId}${label ? ' (named)' : ''}` });
   return json(200, { permission: want, token, link: linkUrl(token), id: linkId, label });
 }
 
@@ -57,11 +66,13 @@ const LINK_LABEL_MAX = 60;
 // Admin: replace the admin link (it leaked, or a device holding it is gone). A
 // new admin link is minted and every older one for this map stops working.
 
-export async function replaceAdminLink(env: Env, req: Request, id: string): Promise<Response> {
-  if (!(await isAdmin(env, req, id))) return bad(401, 'unauthorised');
-  const token = generateToken('admin');
-  await db.swapAdminToken(env.DB, id, tokenPrefix(token), await hashToken(token));
-  return json(200, { permission: 'admin', token, link: mapUrl(new URL(req.url).origin, id, 'admin', token) });
+export function replaceAdminLink(env: Env, req: Request, id: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'replace_admin_link', id, WRITE_FAILED, async () => {
+    if (!(await isAdmin(env, req, id))) return bad(401, 'unauthorised');
+    const token = generateToken('admin');
+    await db.swapAdminToken(env.DB, id, tokenPrefix(token), await hashToken(token));
+    return json(200, { permission: 'admin', token, link: mapUrl(new URL(req.url).origin, id, 'admin', token) });
+  });
 }
 
 // A refused call made with a link that was turned off (or an admin link that
@@ -92,11 +103,14 @@ export async function listTokens(env: Env, req: Request, id: string): Promise<Re
 // Admin: turn one collect/view link off. Its records stay. Admin links can't be
 // revoked here (the caller would lock themselves out).
 
-export async function revokeToken(env: Env, req: Request, id: string, tokenId: string): Promise<Response> {
-  if (!(await isAdmin(env, req, id))) return bad(401, 'unauthorised');
-  const link = await db.getLink(env.DB, id, tokenId);
-  if (!link) return bad(404, 'not found');
-  if (link.permission === 'admin') return bad(400, 'admin links cannot be revoked');
-  await db.deactivateLink(env.DB, id, tokenId);
-  return json(200, { id: tokenId, active: false });
+export function revokeToken(env: Env, req: Request, id: string, tokenId: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'revoke_link', id, WRITE_FAILED, async (note) => {
+    if (!(await isAdmin(env, req, id))) return bad(401, 'unauthorised');
+    const link = await db.getLink(env.DB, id, tokenId);
+    if (!link) return bad(404, 'not found');
+    note({ detail: `${link.permission} link ${link.id}` });
+    if (link.permission === 'admin') return bad(400, 'admin links cannot be revoked');
+    await db.deactivateLink(env.DB, id, tokenId);
+    return json(200, { id: tokenId, active: false });
+  });
 }

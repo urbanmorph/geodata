@@ -15,6 +15,7 @@ import { modeOf, usesAi, aiFillable } from '../../src/schema/modes';
 import { validateRecordProperties, type Field } from '../../src/schema/validate-record';
 import { keepHidden } from '../../src/schema/hidden';
 import { changedSinceOpened, revOf } from './records';
+import { loggedWrite, WRITE_FAILED, type AttemptNote, type Defer } from './handler-kit';
 
 export const AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const DEFAULT_DAILY_PHOTOS = 600; // ~5 neurons a photo (measured Oct 2026): well inside the free 10,000 a day
@@ -226,9 +227,15 @@ export function publicNotes(raw: string | null): { description: string; tags: st
 
 // ---- POST /records/:id/ai — a person accepts or discards the notes ----------------------
 
-export async function reviewAi(env: Env, req: Request, recordId: string): Promise<Response> {
+export function reviewAi(env: Env, req: Request, recordId: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'review_ai', null, WRITE_FAILED, (note) => reviewNotes(env, req, recordId, note));
+}
+
+async function reviewNotes(env: Env, req: Request, recordId: string, note: AttemptNote): Promise<Response> {
+  note({ detail: `record ${recordId}` });
   const r = await db.getRecord(env.DB, recordId);
   if (!r) return bad(404, 'not found');
+  note({ collection_id: r.collection_id });
   const c = await adminMap(env, req, r.collection_id);
   if (c instanceof Response) return c;
   const body = await readJson(req);

@@ -8,7 +8,11 @@ import type { D1Database } from '@cloudflare/workers-types';
 // which need Cloudflare's ambient types that collect's browser tests lack.
 import { insertAttempt, type AttemptDetail } from '../../../web/functions/lib/attempt-log';
 
-export type CollectEvent = 'create' | 'contribute' | 'publish' | 'import' | 'edit_form';
+export type CollectEvent =
+  | 'create' | 'contribute' | 'publish' | 'import' | 'edit_form'
+  // owner and contributor writes (handler-kit loggedWrite)
+  | 'moderate' | 'moderate_all' | 'edit_record' | 'delete_record' | 'deidentify' | 'review_ai'
+  | 'upload_photo' | 'mint_link' | 'revoke_link' | 'replace_admin_link' | 'keyring_put' | 'keyring_delete';
 
 export interface CollectAttempt extends AttemptDetail {
   event: CollectEvent;

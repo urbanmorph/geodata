@@ -18,7 +18,7 @@ import { distillAdminCtx, representativeCoord } from '../../src/geo/admin-ctx';
 import { modeOf, usesAi } from '../../src/schema/modes';
 import { photoIdsIn, checkPhotos, claimPhotos, releasePhotos, photoRowsDelete, deletePhotoFiles, photoLinks, type PhotoFile } from './photos';
 import { runAi, drainAi, publicNotes } from './ai';
-import { background, captchaRefusal, contributorOf, CONTRIBUTOR_TOO_LONG, rejecter, type Defer } from './handler-kit';
+import { background, captchaRefusal, contributorOf, CONTRIBUTOR_TOO_LONG, rejecter, loggedWrite, WRITE_FAILED, type AttemptNote, type Defer } from './handler-kit';
 
 const BHARATLAS_ORIGIN = 'https://bharatlas.com';
 
@@ -259,9 +259,15 @@ async function resendRecord(env: Env, c: db.CollectionRow, rec: { id: string; st
 
 // ---- POST /records/:id/moderate --------------------------------------------
 
-export async function moderateRecord(env: Env, req: Request, recordId: string): Promise<Response> {
+export function moderateRecord(env: Env, req: Request, recordId: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'moderate', null, WRITE_FAILED, (note) => moderateOne(env, req, recordId, note));
+}
+
+async function moderateOne(env: Env, req: Request, recordId: string, note: AttemptNote): Promise<Response> {
+  note({ detail: `record ${recordId}` });
   const rec = await db.getRecord(env.DB, recordId);
   if (!rec) return bad(404, 'not found');
+  note({ collection_id: rec.collection_id });
   if (!(await isAdmin(env, req, rec.collection_id))) return bad(401, 'unauthorised');
 
   const body = await readJson(req);
@@ -299,7 +305,11 @@ export async function moderateRecord(env: Env, req: Request, recordId: string): 
 export const SEEN_MAX = 500;
 const RECORD_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
-export async function moderateAll(env: Env, req: Request, id: string): Promise<Response> {
+export function moderateAll(env: Env, req: Request, id: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'moderate_all', id, WRITE_FAILED, (note) => moderateMany(env, req, id, note));
+}
+
+async function moderateMany(env: Env, req: Request, id: string, note: AttemptNote): Promise<Response> {
   const c = await adminMap(env, req, id);
   if (c instanceof Response) return c;
   const body = await readJson(req);
@@ -308,9 +318,11 @@ export async function moderateAll(env: Env, req: Request, id: string): Promise<R
   const to = body?.to === 'rejected' ? 'rejected' : 'published';
   const seen = seenList(body?.seen);
   if (seen === null) return bad(400, `seen must be a list of at most ${SEEN_MAX} {id, rev} the points were shown with`);
-  if (!seen && to === 'rejected') {
-    return json(200, { from, to, changed: await db.setAllRecordStatus(env.DB, id, from, to), skipped: 0, stale: 0 }); // rejecting needs no answers
-  }
+  const moved = (changed: number, skipped: number, stale: number): Response => {
+    note({ detail: `${from} to ${to}: changed ${changed}, skipped ${skipped}, stale ${stale}` });
+    return json(200, { from, to, changed, skipped, stale });
+  };
+  if (!seen && to === 'rejected') return moved(await db.setAllRecordStatus(env.DB, id, from, to), 0, 0); // rejecting needs no answers
   const shown = seen && new Map(seen.map((s) => [s.id, s.rev]));
   const rows = shown ? await db.recordAnswersOf(env.DB, id, from, [...shown.keys()]) : await db.recordAnswers(env.DB, id, from);
   // Points edited since the owner saw them are left for another look.
@@ -324,7 +336,7 @@ export async function moderateAll(env: Env, req: Request, id: string): Promise<R
   // rev read here, so an edit landing meanwhile keeps its point back too.
   const results = ready.length ? await env.DB.batch(db.setStatusOfIds(env.DB, id, ready, from, to)) : [];
   const changed = results.reduce((n, r) => n + ((r.meta?.changes as number) ?? 0), 0);
-  return json(200, { from, to, changed, skipped: current.length - ready.length, stale: rows.length - current.length + (ready.length - changed) });
+  return moved(changed, current.length - ready.length, rows.length - current.length + (ready.length - changed));
 }
 
 /** The `seen` list: undefined when not sent, null when malformed or too long. */
@@ -380,9 +392,15 @@ export async function getRecordForEdit(env: Env, req: Request, recordId: string)
   });
 }
 
-export async function editRecord(env: Env, req: Request, recordId: string, defer?: Defer): Promise<Response> {
+export function editRecord(env: Env, req: Request, recordId: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'edit_record', null, WRITE_FAILED, (note) => editOne(env, req, recordId, defer, note));
+}
+
+async function editOne(env: Env, req: Request, recordId: string, defer: Defer | undefined, note: AttemptNote): Promise<Response> {
+  note({ detail: `record ${recordId}` });
   const auth = await recordAuth(env, req, recordId);
   if (!auth) return bad(401, 'unauthorised');
+  note({ collection_id: auth.record.collection_id, detail: `record ${recordId}, by ${auth.isAdmin ? 'admin' : 'contributor'}` });
   const c = await db.getCollection(env.DB, auth.record.collection_id);
   if (!c) return bad(404, 'not found');
   const body = await readJson(req);
@@ -446,18 +464,30 @@ export async function editRecord(env: Env, req: Request, recordId: string, defer
 // A point and its photo rows go in one transaction, then its photo files (a
 // failure there only leaves files nothing points at). A point already deleted
 // (a repeat of a delete whose reply was lost) says so instead of "unauthorised".
-export async function deleteRecordHandler(env: Env, req: Request, recordId: string, defer?: Defer): Promise<Response> {
-  const auth = await recordAuth(env, req, recordId);
-  if (!auth) return (await db.getRecord(env.DB, recordId)) ? bad(401, 'unauthorised') : bad(404, 'already deleted');
+export function deleteRecordHandler(env: Env, req: Request, recordId: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'delete_record', null, WRITE_FAILED, async (note) => {
+    note({ detail: `record ${recordId}` });
+    const auth = await recordAuth(env, req, recordId);
+    if (!auth) return (await db.getRecord(env.DB, recordId)) ? bad(401, 'unauthorised') : bad(404, 'already deleted');
+    note({ collection_id: auth.record.collection_id, detail: `record ${recordId}, by ${auth.isAdmin ? 'admin' : 'contributor'}` });
+    return deleteOne(env, recordId, defer);
+  });
+}
+
+async function deleteOne(env: Env, recordId: string, defer: Defer | undefined): Promise<Response> {
   const [photos, gone] = await env.DB.batch([photoRowsDelete(env.DB, recordId, []), db.recordDelete(env.DB, recordId)]);
   if (!gone.meta?.changes) return bad(404, 'already deleted');
   await deletePhotoFiles(env, defer, photos.results as PhotoFile[] | undefined);
   return json(200, { id: recordId, deleted: true });
 }
 
-export async function deidentifyRecordHandler(env: Env, req: Request, recordId: string): Promise<Response> {
-  const auth = await recordAuth(env, req, recordId);
-  if (!auth) return bad(401, 'unauthorised');
-  await db.deidentifyRecord(env.DB, recordId);
-  return json(200, { id: recordId, contributor: null });
+export function deidentifyRecordHandler(env: Env, req: Request, recordId: string, defer?: Defer): Promise<Response> {
+  return loggedWrite(defer, env, 'deidentify', null, WRITE_FAILED, async (note) => {
+    note({ detail: `record ${recordId}` });
+    const auth = await recordAuth(env, req, recordId);
+    if (!auth) return bad(401, 'unauthorised');
+    note({ collection_id: auth.record.collection_id });
+    await db.deidentifyRecord(env.DB, recordId);
+    return json(200, { id: recordId, contributor: null });
+  });
 }

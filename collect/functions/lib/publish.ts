@@ -32,44 +32,92 @@ const derivedColumns = (r: { ai: string | null; geometry: string }): Record<stri
 
 // ---- POST /collections/:id/publish -----------------------------------------
 
-/** The most approved points one publish takes (it builds the whole file in memory). */
+/** The most approved points one publish takes. */
 export const PUBLISH_MAX_POINTS = 100_000;
+/** The biggest file one publish builds. It is built in memory (as pieces, then
+ *  joined for its hash and upload), so this keeps a publish well inside a
+ *  Worker's 128 MB. */
+export const PUBLISH_MAX_BYTES = 32_000_000;
+/** Points read per query while building the file. */
+const PUBLISH_PAGE = 2000;
+export type PublishLimits = { maxBytes?: number; pageSize?: number };
 
 /** Publish a map to the catalog. Every exit is logged with a reference
  *  (attempt_id) that is also returned (see withAttempt). */
-export async function publish(env: Env, req: Request, id: string, defer?: Defer): Promise<Response> {
+export async function publish(env: Env, req: Request, id: string, defer?: Defer, limits: PublishLimits = {}): Promise<Response> {
   return withAttempt(defer, env, 'publish', id, { started: Date.now() },
     'Something went wrong on our side and the map was not published. Please try again.',
-    (a) => publishMap(env, req, id, a));
+    (a) => publishMap(env, req, id, a, limits));
 }
 
-async function publishMap(env: Env, req: Request, id: string, { attemptId, log, refuse }: Attempt): Promise<Response> {
+type Built = { bytes: Uint8Array; featureCount: number; contributors: (string | null)[]; sources: (string | null)[]; geomTypes: string };
+
+/** The map's approved points as one GeoJSON file, read a page at a time and
+ *  written as it goes; null once it would pass `maxBytes`. Byte for byte what
+ *  JSON.stringify of the whole FeatureCollection gives, so a republish with
+ *  nothing new has the same hash. */
+async function buildFile(env: Env, id: string, fields: Field[], origin: string, maxBytes: number, pageSize: number): Promise<Built | null> {
+  const enc = new TextEncoder();
+  const parts = [enc.encode('{"type":"FeatureCollection","features":[')];
+  const tail = enc.encode(']}');
+  let size = parts[0].byteLength + tail.byteLength;
+  const contributors: (string | null)[] = [];
+  const sources: (string | null)[] = [];
+  const geomTypes = new Set<string>();
+  let count = 0;
+  for (let after: db.RecordCursor | undefined; ;) {
+    const page = await db.publishedPage(env.DB, id, pageSize, after);
+    for (const r of page) {
+      const geometry = JSON.parse(r.geometry) as { type: string };
+      // Flatten locate enrichment into the published properties (state, district…),
+      // so the catalogue layer is filterable by admin area. Author fields win on any
+      // key collision; enrichment only fills keys the author did not define.
+      // added_at: when the point was captured; an author field of that name wins.
+      // Hidden fields stay in the map's data but are not published.
+      const feature = {
+        type: 'Feature' as const,
+        geometry,
+        properties: { added_at: addedAt(r.captured_at, r.created_at), ...derivedColumns(r), ...mergeAdminCtx(publishedAnswers(fields, withoutHidden(JSON.parse(r.properties), fields), origin), r.admin_ctx) },
+      };
+      const piece = enc.encode((count ? ',' : '') + JSON.stringify(feature));
+      size += piece.byteLength;
+      if (size > maxBytes) return null;
+      parts.push(piece);
+      count++;
+      // Imported records are credited via their source, not the contributor tally;
+      // field records (no source) feed the contributor credit.
+      if (!r.source) contributors.push(r.contributor);
+      sources.push(r.source);
+      geomTypes.add(geometry.type);
+    }
+    if (page.length < pageSize) break;
+    const last = page[page.length - 1];
+    after = { created_at: last.created_at, id: last.id };
+  }
+  parts.push(tail);
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) { bytes.set(p, at); at += p.byteLength; }
+  return { bytes, featureCount: count, contributors, sources, geomTypes: [...geomTypes].join(',') };
+}
+
+async function publishMap(env: Env, req: Request, id: string, { attemptId, log, refuse }: Attempt, limits: PublishLimits): Promise<Response> {
   const c = await adminMap(env, req, id, refuse);
   if (c instanceof Response) return c;
 
-  // Every approved point goes into one file built in memory, so a map over the
-  // limit is refused rather than published with points cut off.
+  // Every approved point goes into one file, so a map over a limit is refused
+  // rather than published with points cut off.
   const { published } = await db.statusCounts(env.DB, id);
   if (published === 0) return refuse(409, 'empty', 'nothing approved to publish yet');
   if (published > PUBLISH_MAX_POINTS) {
     return refuse(413, 'too_large', `too many approved points to publish at once (${published}; the limit is ${PUBLISH_MAX_POINTS}). Ask us to publish it for you.`);
   }
-  const rows = await db.listRecords(env.DB, id, { status: 'published', limit: PUBLISH_MAX_POINTS });
-  const fields = db.schemaOf(c).fields;
-  const origin = new URL(req.url).origin;
-
-  // Flatten locate enrichment into the published properties (state, district…),
-  // so the catalogue layer is filterable by admin area. Author fields win on any
-  // key collision; enrichment only fills keys the author did not define.
-  const features = rows.map((r) => ({
-    type: 'Feature' as const,
-    geometry: JSON.parse(r.geometry),
-    // added_at: when the point was captured; an author field of that name wins.
-    // Hidden fields stay in the map's data but are not published.
-    properties: { added_at: addedAt(r.captured_at, r.created_at), ...derivedColumns(r), ...mergeAdminCtx(publishedAnswers(fields, withoutHidden(JSON.parse(r.properties), fields), origin), r.admin_ctx) },
-  }));
-  const fc = { type: 'FeatureCollection', features };
-  const bytes = new TextEncoder().encode(JSON.stringify(fc));
+  const maxBytes = limits.maxBytes ?? PUBLISH_MAX_BYTES;
+  const built = await buildFile(env, id, db.schemaOf(c).fields, new URL(req.url).origin, maxBytes, limits.pageSize ?? PUBLISH_PAGE);
+  if (!built) {
+    return refuse(413, 'too_large', `This map is too large to publish in one go (its file would be over ${Math.floor(maxBytes / 1_000_000)} MB). Ask us to publish it for you.`);
+  }
+  const { bytes, featureCount } = built;
   const contentHash = await sha256Hex(bytes.buffer as ArrayBuffer);
 
   // R6: nothing new since the last version (byte-identical content). Most often
@@ -96,14 +144,7 @@ async function publishMap(env: Env, req: Request, id: string, { attemptId, log, 
     });
   }
 
-  // Imported records are credited via their source, not the contributor tally;
-  // field records (no source) feed the contributor credit.
-  const attribution = composeAttribution(
-    c.name, c.license,
-    rows.filter((r) => !r.source).map((r) => r.contributor),
-    rows.map((r) => r.source),
-  );
-  const geomTypes = [...new Set(features.map((f) => (f.geometry as { type: string }).type))].join(',');
+  const attribution = composeAttribution(c.name, c.license, built.contributors, built.sources);
 
   const submissionId = nanoid(10);
   const r2Key = `community/${submissionId}/${submissionId}.geojson`;
@@ -148,8 +189,8 @@ async function publishMap(env: Env, req: Request, id: string, { attemptId, log, 
         is_original: 1,
         format: 'geojson',
         bytes: bytes.byteLength,
-        feature_count: features.length,
-        geometry_types: geomTypes,
+        feature_count: featureCount,
+        geometry_types: built.geomTypes,
         content_hash: contentHash,
         ip_hash: c.ip_hash,
         validation_report: null,
@@ -168,7 +209,7 @@ async function publishMap(env: Env, req: Request, id: string, { attemptId, log, 
           collectionId: id,
           version,
           submissionId,
-          featureCount: features.length,
+          featureCount,
           contentHash,
           attributionSnapshot: attribution.line,
           r2Key,
@@ -198,7 +239,7 @@ async function publishMap(env: Env, req: Request, id: string, { attemptId, log, 
     attempt_id: attemptId,
     version,
     submission_id: submissionId,
-    feature_count: features.length,
+    feature_count: featureCount,
     attribution: attribution.line,
     status: 'pending',
     message: 'Submitted to bharatlas. A curator reviews it before it goes live, so it is not public yet.',

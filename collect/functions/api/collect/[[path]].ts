@@ -77,26 +77,26 @@ async function route(ctx: Parameters<PagesFunction<Env>>[0]): Promise<Response> 
       return method === 'POST' ? h.importRecords(env, request, id, defer) : bad(405, 'method not allowed');
     }
     if (p.length === 3 && p[2] === 'moderate-all') {
-      return method === 'POST' ? h.moderateAll(env, request, id) : bad(405, 'method not allowed');
+      return method === 'POST' ? h.moderateAll(env, request, id, defer) : bad(405, 'method not allowed');
     }
     if (p.length === 3 && p[2] === 'tokens') {
-      if (method === 'POST') return h.mintToken(env, request, id);
+      if (method === 'POST') return h.mintToken(env, request, id, defer);
       if (method === 'GET') return h.listTokens(env, request, id);
       return bad(405, 'method not allowed');
     }
     if (p.length === 4 && p[2] === 'tokens') {
-      return method === 'DELETE' ? h.revokeToken(env, request, id, p[3]) : bad(405, 'method not allowed');
+      return method === 'DELETE' ? h.revokeToken(env, request, id, p[3], defer) : bad(405, 'method not allowed');
     }
     if (p.length === 3 && p[2] === 'admin-link') {
-      return method === 'POST' ? h.replaceAdminLink(env, request, id) : bad(405, 'method not allowed');
+      return method === 'POST' ? h.replaceAdminLink(env, request, id, defer) : bad(405, 'method not allowed');
     }
   }
 
   // /v1/keyrings/:id — opt-in encrypted sync (ciphertext only)
   if (p[0] === 'keyrings' && p.length === 2) {
     if (method === 'GET') return h.getKeyring(env, request, p[1]);
-    if (method === 'PUT') return h.putKeyring(env, request, p[1]);
-    if (method === 'DELETE') return h.deleteKeyring(env, request, p[1]);
+    if (method === 'PUT') return h.putKeyring(env, request, p[1], defer);
+    if (method === 'DELETE') return h.deleteKeyring(env, request, p[1], defer);
     return bad(405, 'method not allowed');
   }
 
@@ -115,13 +115,13 @@ async function route(ctx: Parameters<PagesFunction<Env>>[0]): Promise<Response> 
       return bad(405, 'method not allowed');
     }
     if (p.length === 3 && p[2] === 'moderate') {
-      return method === 'POST' ? h.moderateRecord(env, request, rid) : bad(405, 'method not allowed');
+      return method === 'POST' ? h.moderateRecord(env, request, rid, defer) : bad(405, 'method not allowed');
     }
     if (p.length === 3 && p[2] === 'ai') {
-      return method === 'POST' ? reviewAi(env, request, rid) : bad(405, 'method not allowed');
+      return method === 'POST' ? reviewAi(env, request, rid, defer) : bad(405, 'method not allowed');
     }
     if (p.length === 3 && p[2] === 'deidentify') {
-      return method === 'POST' ? h.deidentifyRecordHandler(env, request, rid) : bad(405, 'method not allowed');
+      return method === 'POST' ? h.deidentifyRecordHandler(env, request, rid, defer) : bad(405, 'method not allowed');
     }
   }
 
