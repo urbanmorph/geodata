@@ -23,6 +23,7 @@ import { generateToken, hashToken, tokenPrefix } from '../lib/tokens';
 import { nanoid, sha256Hex, sanitizeFilename, ipHashFor, submitterSalt, parseDataYear, parseContactEmail } from '../lib/submit-helpers';
 import { normaliseFC } from '../../src/validate';
 import { attemptRowFromResult, attemptRowReject, logAttempt, parseErrorSummary, type AttemptRow } from '../lib/submit-log';
+import { sniffUpload } from '../lib/sniff-upload';
 
 const codeForReason = (reason: string): number => {
   if (/rate/i.test(reason)) return 429;
@@ -123,6 +124,13 @@ async function handleSubmit(
   }
 
   const bytes = await file.arrayBuffer();
+  // The raw file is stored as sent and baked later by GDAL, which reads by content.
+  const notLike = sniffUpload(ext, new Uint8Array(bytes));
+  if (notLike) {
+    const error = `the file does not look like a .${ext} file: it ${notLike}`;
+    log(attemptRowReject('format', error, logMeta));
+    return reply(400, { error });
+  }
   const contentHash = await sha256Hex(bytes);
 
   let rawJson: unknown;

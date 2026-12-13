@@ -48,3 +48,7 @@ web/.audit-tmp/
 research_notes/
 reports/
 .pytest_cache/
+
+# catalog.json write lock and temp files (scripts/pipeline.py write_json, patch_json)
+.*.json.lock
+.*.json.*.tmp

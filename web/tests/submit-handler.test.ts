@@ -85,6 +85,20 @@ describe('/api/submit: reading the FeatureCollection', () => {
     expect(status).toBe(200);
   });
 
+  it('a .kml whose content is not KML (a GDAL VRT) is a 400, keeps nothing, and is logged', async () => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    const vrt = '<OGRVRTDataSource><OGRVRTLayer name="s"><SrcDataSource>/etc/hosts</SrcDataSource></OGRVRTLayer></OGRVRTDataSource>';
+    const fd = form({}, new File([vrt], 'stands.kml'));
+    fd.set('fc_json', GEOJSON);
+    const { status, body } = await call(fd, { DB: db, R2: r2 });
+    expect(status).toBe(400);
+    expect(String(body.error)).toMatch(/does not look like a \.kml file/);
+    expect(await count(db, 'submissions')).toBe(0);
+    expect(r2.objects.size).toBe(0);
+    expect((await attempts(db))[0]).toMatchObject({ outcome: 'rejected', gate: 'format' });
+  });
+
   it('a non-GeoJSON upload without fc_json is a 400, logged as a parse failure', async () => {
     const db = sqliteD1();
     const { status, body } = await call(form({}, kml()), { DB: db, R2: fakeR2() });

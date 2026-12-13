@@ -182,6 +182,7 @@ def test_a_rebake_that_no_longer_makes_tiles_keeps_the_earlier_tiles_on_r2(tmp_p
             Path(p).write_text('x')
 
     meta = {'id': 'nL7zNStsW3', 'name': 'n', 'r2_key': 'submissions/nL7zNStsW3/raw.geojson', 'format': 'geojson',
+            'status': 'accepted',
             'licence': 'CC-BY-4.0', 'category': 'environment', 'source_url': 'https://example.org/'}
     monkeypatch.setattr(bc, 'fetch_submission', lambda sub_id, scope: dict(meta))
     monkeypatch.setattr(bc, 'normalize_to_geojson', lambda raw, fmt, gj: touch(gj))
@@ -207,7 +208,8 @@ def _fake_bake(tmp_path, monkeypatch, content: str):
         for p in paths:
             Path(p).write_text(content)
 
-    meta = {'id': 'nL7zNStsW3', 'name': 'n', 'r2_key': 'submissions/nL7zNStsW3/raw.geojson', 'format': 'geojson'}
+    meta = {'id': 'nL7zNStsW3', 'name': 'n', 'r2_key': 'submissions/nL7zNStsW3/raw.geojson', 'format': 'geojson',
+            'status': 'accepted'}
     uploads: list[str] = []
     monkeypatch.setattr(bc, 'fetch_submission', lambda sub_id, scope: dict(meta))
     monkeypatch.setattr(bc, 'normalize_to_geojson', lambda raw, fmt, gj: write(gj))

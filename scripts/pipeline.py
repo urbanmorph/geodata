@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import fcntl
 import gzip
 import hashlib
 import http.client
@@ -17,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterable, Iterator, Sequence
@@ -362,8 +364,37 @@ def write_stable_zip(files: Iterable[Path], out: Path, zip64: bool = False) -> N
 
 def write_json(path: Path, data: Any) -> None:
     """The house JSON style for catalog.json and the manifest: 2-space
-    indent, ASCII escapes, trailing newline (no diff churn)."""
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=True) + '\n')
+    indent, ASCII escapes, trailing newline (no diff churn). Written whole or
+    not at all: serialised first, then a unique temp file replaces the real
+    one, so a kill or an error never leaves a cut-off catalog."""
+    text = json.dumps(data, indent=2, ensure_ascii=True) + '\n'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f'.{path.name}.', suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'w') as f:
+            f.write(text)
+        os.replace(tmp, path)
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            os.unlink(tmp)
+
+
+_PATCH_LOCK = threading.Lock()
+
+
+def patch_json(path: Path, fn: Callable[[Any], Any]) -> Any:
+    """Read `path`, apply `fn`, write the result (write_json), holding a lock
+    so two scripts (or threads) patching catalog.json never lose each other's
+    change. The lock is a flock on `<path>.lock`, beside the file."""
+    lock_path = path.with_name(f'.{path.name}.lock')
+    with _PATCH_LOCK, lock_path.open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            data = fn(json.loads(path.read_text()))
+            write_json(path, data)
+            return data
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
 
 
 def write_if_changed(path: Path, data: str | bytes) -> bool:
@@ -466,9 +497,24 @@ def _remote_md5(s3, key: str) -> str | None:
     one has a "-N" suffix, never matches, and so never counts as the same)."""
     try:
         head = s3.head_object(Bucket=BUCKET, Key=key)
-    except s3.exceptions.ClientError:
-        return None
+    except s3.exceptions.ClientError as e:
+        if r2_missing(e):
+            return None
+        raise  # 403, 5xx, throttling: never "no object", or an upload could overwrite a published key
     return _head_md5(head)
+
+
+_MISSING_CODES = frozenset({'404', 'NoSuchKey', 'NotFound'})
+
+
+def r2_missing(e: Exception) -> bool:
+    """True when an R2 ClientError means the object is not there. botocore's
+    errors carry response['Error']['Code']; an error without a response
+    (the tests' stand-ins) counts as missing."""
+    response = getattr(e, 'response', None)
+    if not isinstance(response, dict):
+        return True
+    return str(response.get('Error', {}).get('Code')) in _MISSING_CODES
 
 
 def _head_md5(head: dict) -> str | None:
@@ -1135,10 +1181,11 @@ def register_layer(catalog_path: Path, manifest_path: Path, entry: dict | Callab
     """upsert_layer (upsert_as_built when as_built) into catalog.json and
     upsert_by_id into the manifest, on disk. `entry` may be a function of the
     layer's previous entry ({} when new), for an entry that carries some of it."""
-    catalog = json.loads(catalog_path.read_text())
-    if callable(entry):
-        entry = entry(prev_layer(catalog, manifest_row['id']))
-    write_json(catalog_path, (upsert_as_built if as_built else upsert_layer)(catalog, entry, level_meta, **kw))
+    def patch(catalog: dict) -> dict:
+        built = entry(prev_layer(catalog, manifest_row['id'])) if callable(entry) else entry
+        return (upsert_as_built if as_built else upsert_layer)(catalog, built, level_meta, **kw)
+
+    patch_json(catalog_path, patch)
     write_json(manifest_path, upsert_by_id(json.loads(manifest_path.read_text()), manifest_row))
 
 
