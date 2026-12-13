@@ -41,3 +41,10 @@ supporting-docs/
 
 # Claude Code: agent worktrees and local settings (tens of GB; never published)
 .claude/
+
+# Local tool output (browser test snapshots, audits, research notes)
+.playwright-mcp/
+web/.audit-tmp/
+research_notes/
+reports/
+.pytest_cache/

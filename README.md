@@ -309,15 +309,7 @@ Pull requests build and test but do not deploy. MCP releases are published to np
 
 **Data:** drop a file on [bharatlas.com/preview](https://bharatlas.com/preview) and submit it under an open licence, or gather it with [collect](https://collect.bharatlas.com). Submissions wait in a queue and appear once the owner approves them. Keep the token you get: it proves you made the submission, and to change or remove it you contact us with it.
 
-**Code:**
-
-1. Branch off `main`: `git checkout -b feat/short-name`.
-2. Write a test first when you add logic. Pure functions are tested with vitest in `web/tests/` and `collect/tests/`; pipeline scripts with pytest in `scripts/`.
-3. Make sure `npm test` and `npm run build` pass in `web/` (and in `collect/` if you touched it).
-4. Open a pull request against `main`. CI runs the tests and build.
-5. The maintainer reviews and merges. A merge to `main` deploys.
-
-Commit messages: a short subject; the body explains why, not what. See `git log` for examples.
+**Code:** fork the repository, branch off `main`, write a test first, and open a pull request against `main`. See [CONTRIBUTING.md](./CONTRIBUTING.md) for the checks to run, plugins for AI tools, and what a pull request should include.
 
 ## Security
 
