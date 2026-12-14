@@ -64,6 +64,7 @@ from pipeline import (  # noqa: E402
     OutOfTime,
     cached,
     download,
+    patch_json,
     patient_r2_client,
     r2_upload_retrying,
     read_head,
@@ -71,7 +72,6 @@ from pipeline import (  # noqa: E402
     run,
     upload_lock,
     versioned_names,
-    write_json,
 )
 from bake_formats import pmtiles_args  # noqa: E402
 
@@ -530,16 +530,19 @@ def patch_root_catalog(d: ir.Dataset, built: dict, catalog: Path | None = None) 
     catalog = catalog or CATALOG
     paths, names = built['paths'], built['names']
     size = {fmt: p.stat().st_size for fmt, p in paths.items()}
-    c = json.loads(catalog.read_text())
     info = {fmt: {'name': names[fmt], 'bytes': size[fmt]} for fmt in BAKE_FORMATS if fmt in paths}
-    ir.merge_layer_into_catalog(c, d, size['parquet'], size['pmtiles'], built['features'], info)
-    # The parquet (flat bbox, Hilbert order) and the tiles (popup fields) are
-    # baked here, not the compiler's files, and go out under versioned names.
-    layer = next(lyr for lyr in c['layers'] if lyr['id'] == d.id)
-    layer['parquet'] = {**layer['parquet'], 'url': f"{R2_PUBLIC}/{d.r2_prefix}/{names['parquet']}",
-                        'bytes': size['parquet']}
-    layer['pmtiles'] = {'url': f"{R2_PUBLIC}/{d.r2_prefix}/{names['pmtiles']}", 'bytes': size['pmtiles']}
-    write_json(catalog, c)
+
+    def patch(c: dict) -> dict:
+        ir.merge_layer_into_catalog(c, d, size['parquet'], size['pmtiles'], built['features'], info)
+        # The parquet (flat bbox, Hilbert order) and the tiles (popup fields) are
+        # baked here, not the compiler's files, and go out under versioned names.
+        layer = next(lyr for lyr in c['layers'] if lyr['id'] == d.id)
+        layer['parquet'] = {**layer['parquet'], 'url': f"{R2_PUBLIC}/{d.r2_prefix}/{names['parquet']}",
+                            'bytes': size['parquet']}
+        layer['pmtiles'] = {'url': f"{R2_PUBLIC}/{d.r2_prefix}/{names['pmtiles']}", 'bytes': size['pmtiles']}
+        return c
+
+    patch_json(catalog, patch)
 
 
 def publish(d: ir.Dataset, built: dict) -> None:

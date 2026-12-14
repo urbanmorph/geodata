@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pipeline import write_json  # noqa: E402
+from pipeline import patch_json  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / 'catalog.json'
@@ -104,9 +104,13 @@ def main(ids: list[str]) -> None:
             continue
         breaks[lid] = compute_breaks(url, cfg['column'])
         print(f'  {lid}.{cfg["column"]}: breaks {breaks[lid]}', flush=True)
-    changed = patch_catalog(catalog, breaks)
-    if changed:
-        write_json(CATALOG, catalog)
+    changed = []
+
+    def patch(c: dict) -> dict:
+        changed[:] = patch_catalog(c, breaks)
+        return c
+
+    patch_json(CATALOG, patch)  # writes nothing when no block changed
     print(f'catalog.json: {"updated " + ", ".join(changed) if changed else "unchanged"}', flush=True)
 
 

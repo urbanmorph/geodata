@@ -249,9 +249,8 @@ def upload() -> None:
 def register() -> None:
     staged = json.loads((OUT / 'catalog_entry.json').read_text())
     rows = json.loads((OUT / 'summary.json').read_text())['village_rows']
-    catalog = json.loads(CATALOG.read_text())
-    pipeline.upsert_layer(catalog, with_tables(staged, rows), staged['level_meta'])
-    pipeline.write_json(CATALOG, catalog)
+    pipeline.patch_json(CATALOG, lambda catalog: pipeline.upsert_layer(catalog, with_tables(staged, rows),
+                                                                       staged['level_meta']))
     pipeline.log(f'{layer.LAYER}: catalog entry written')
 
 

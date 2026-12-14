@@ -805,9 +805,8 @@ def patch_catalog(d: Dataset, parquet_bytes: int, pmtiles_bytes: int | None, fea
         fmt: {'name': names.get(fmt, p.name), 'bytes': p.stat().st_size}
         for fmt, p in (bakes or {}).items()
     }
-    f = ROOT / 'catalog.json'
-    c = json.loads(f.read_text())
-    pipeline.write_json(f, merge_layer_into_catalog(c, d, parquet_bytes, pmtiles_bytes, features, bakes_info, names))
+    pipeline.patch_json(ROOT / 'catalog.json', lambda c: merge_layer_into_catalog(
+        c, d, parquet_bytes, pmtiles_bytes, features, bakes_info, names))
 
 
 def append_manifest(d: Dataset, parquet_bytes: int, pmtiles_bytes: int | None, features: int,

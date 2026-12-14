@@ -613,14 +613,17 @@ def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST, summa
         fetched_at = min(s['fetched_at'] for s in summary['sources'].values())
     names = pipeline.summary_names(summary)
     entry = catalog_entry(summary['rows'], summary['sizes'], fetched_at, r2_public or pipeline.R2_PUBLIC, names=names)
-    catalog = json.loads(catalog_path.read_text())
-    catalog['layers'] = [e for e in catalog['layers'] if e.get('id') not in RETIRED_IDS]
-    for rid in RETIRED_IDS:
-        catalog['level_meta'].pop(rid, None)
-    catalog['level_order'] = [lvl for lvl in catalog['level_order'] if lvl not in RETIRED_IDS]
-    pipeline.upsert_layer(catalog, entry, SPEC.level_meta(), attribution=(SOURCE, ATTRIBUTION))
-    next(e for e in catalog['layers'] if e['id'] == LAYER_ID)['fetched_at'] = fetched_at
-    pipeline.write_json(catalog_path, catalog)
+
+    def patch(catalog: dict) -> dict:
+        catalog['layers'] = [e for e in catalog['layers'] if e.get('id') not in RETIRED_IDS]
+        for rid in RETIRED_IDS:
+            catalog['level_meta'].pop(rid, None)
+        catalog['level_order'] = [lvl for lvl in catalog['level_order'] if lvl not in RETIRED_IDS]
+        pipeline.upsert_layer(catalog, entry, SPEC.level_meta(), attribution=(SOURCE, ATTRIBUTION))
+        next(e for e in catalog['layers'] if e['id'] == LAYER_ID)['fetched_at'] = fetched_at
+        return catalog
+
+    pipeline.patch_json(catalog_path, patch)
     manifest = [e for e in json.loads(manifest_path.read_text()) if e.get('id') not in RETIRED_IDS]
     pipeline.write_json(manifest_path, pipeline.upsert_by_id(manifest, SPEC.manifest_row(summary, notes())))
 

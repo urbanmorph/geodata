@@ -359,9 +359,7 @@ def catalog_entry(s: dict) -> dict:
 
 def register() -> None:
     s = json.loads((OUT / 'summary.json').read_text())
-    catalog = json.loads(CATALOG.read_text())
-    pipeline.upsert_layer(catalog, catalog_entry(s), level_meta())
-    pipeline.write_json(CATALOG, catalog)
+    pipeline.patch_json(CATALOG, lambda catalog: pipeline.upsert_layer(catalog, catalog_entry(s), level_meta()))
     pipeline.log(f'{LAYER}: catalog entry written')
 
 

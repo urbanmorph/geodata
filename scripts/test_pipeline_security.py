@@ -12,6 +12,7 @@ Run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest scripts/test_pipeline_se
 
 import io
 import json
+import os
 import sys
 import threading
 import zipfile
@@ -178,6 +179,26 @@ def test_patch_json_keeps_the_house_style(tmp_path) -> None:
     pipeline.write_json(p, {'a': 'ñ'})
     pipeline.patch_json(p, lambda c: {**c, 'b': 1})
     assert p.read_text() == '{\n  "a": "\\u00f1",\n  "b": 1\n}\n'
+
+
+def test_patch_json_leaves_the_file_alone_when_nothing_changed(tmp_path) -> None:
+    p = tmp_path / 'catalog.json'
+    pipeline.write_json(p, {'a': 1})
+    os.utime(p, (0, 0))
+    assert pipeline.patch_json(p, lambda c: c) == {'a': 1}
+    assert p.stat().st_mtime == 0   # not rewritten: no churn for a re-run that changes nothing
+
+
+def test_patch_json_writes_nothing_when_the_patch_fails(tmp_path) -> None:
+    p = tmp_path / 'catalog.json'
+    pipeline.write_json(p, {'a': 1})
+
+    def boom(c: dict) -> dict:
+        c['a'] = 2
+        raise RuntimeError('half way')
+    with pytest.raises(RuntimeError):
+        pipeline.patch_json(p, boom)
+    assert json.loads(p.read_text()) == {'a': 1}
 
 
 def test_a_kmz_that_unpacks_too_large_is_refused(tmp_path, monkeypatch) -> None:

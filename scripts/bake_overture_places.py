@@ -35,7 +35,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bake_formats  # noqa: E402
-from pipeline import USER_AGENT, Deadline, OutOfTime, atomic_output, log, make_con, with_retries, write_json  # noqa: E402
+from pipeline import (  # noqa: E402
+    USER_AGENT, Deadline, OutOfTime, atomic_output, log, make_con, patch_json, with_retries, write_json,
+)
 CATALOG = ROOT / 'catalog.json'
 MANIFEST = ROOT / 'scripts' / 'external-ingested.json'
 
@@ -434,12 +436,15 @@ def upload(release: str, out: Path) -> None:
         r2_upload(s3, out / f'{LAYER_ID}.{FORMATS[fmt]}', key, new_only=True)  # never overwrite a live key
 
     now = datetime.now(timezone.utc).isoformat()
-    catalog = json.loads(CATALOG.read_text())
-    catalog['layers'] = [
-        patched_layer(lyr, release, summary['sizes'], summary['rows'], fetched_at_for(lyr, release, now), R2_PUBLIC)
-        if lyr['id'] == LAYER_ID else lyr for lyr in catalog['layers']]
-    catalog['level_meta'][LAYER_ID] = patched_level_meta(catalog['level_meta'][LAYER_ID], release)
-    write_json(CATALOG, catalog)
+
+    def patch(catalog: dict) -> dict:
+        catalog['layers'] = [
+            patched_layer(lyr, release, summary['sizes'], summary['rows'], fetched_at_for(lyr, release, now), R2_PUBLIC)
+            if lyr['id'] == LAYER_ID else lyr for lyr in catalog['layers']]
+        catalog['level_meta'][LAYER_ID] = patched_level_meta(catalog['level_meta'][LAYER_ID], release)
+        return catalog
+
+    patch_json(CATALOG, patch)
 
     manifest = json.loads(MANIFEST.read_text())
     manifest = [patched_manifest_entry(e, release, summary['sizes'], summary['rows'])

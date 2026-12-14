@@ -64,7 +64,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import licence_watch  # noqa: E402
 from catalog_record import github_asset  # noqa: E402
-from pipeline import is_client_error, log, with_retries, write_atomic, write_json  # noqa: E402
+from pipeline import is_client_error, log, patch_json, with_retries, write_atomic  # noqa: E402
 from populate_refresh import RELEASES, last_build, last_refresh, load_releases, next_due, weak_check  # noqa: E402
 
 ROOT = HERE.parent
@@ -594,9 +594,14 @@ def main(argv=None) -> int:
     catalog = json.loads(catalog_path.read_text())
     if args.accept or args.accept_all_unchanged:
         status = load_status(status_path)
-        ids = accept(catalog, status, args.accept) if args.accept else accept_all_unchanged(catalog, status)
+        ids = []
+
+        def patch(c: dict) -> dict:
+            ids[:] = accept(c, status, args.accept) if args.accept else accept_all_unchanged(c, status)
+            return c
+
+        patch_json(catalog_path, patch)  # writes nothing when nothing was accepted
         if ids:
-            write_json(catalog_path, catalog)
             save_status(status_path, status)
         log(f'accepted {len(ids)}: {", ".join(ids)}' if ids else 'nothing to accept')
         return 0

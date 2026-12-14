@@ -241,10 +241,12 @@ def catalog_entry(prev: dict, s: dict, fetched_at: str) -> dict:
 
 def register() -> None:
     s = json.loads((OUT / 'summary.json').read_text())
-    catalog = json.loads(CATALOG.read_text())
-    prev = next(x for x in catalog['layers'] if x['id'] == LAYER)
-    pipeline.upsert_as_built(catalog, catalog_entry(prev, s, s['fetched_at']), None)  # the level's meta stays
-    pipeline.write_json(CATALOG, catalog)
+
+    def patch(catalog: dict) -> dict:
+        prev = next(x for x in catalog['layers'] if x['id'] == LAYER)
+        return pipeline.upsert_as_built(catalog, catalog_entry(prev, s, s['fetched_at']), None)  # the level's meta stays
+
+    pipeline.patch_json(CATALOG, patch)
     pipeline.log(f'{LAYER}: catalog entry patched')
 
 

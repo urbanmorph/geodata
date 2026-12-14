@@ -40,7 +40,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from pipeline import log  # noqa: E402
 import build_filter_stats as fs  # noqa: E402
-from pipeline import atomic_output, write_json  # noqa: E402
+from pipeline import atomic_output, patch_json  # noqa: E402
 
 ROOT = HERE.parent
 CATALOG = ROOT / 'catalog.json'
@@ -144,8 +144,11 @@ def bake(catalog_path: Path = CATALOG, stats_dir: Path = STATS_DIR, threshold: i
     in_catalog = catalog.get('filter_stats') or {}
     moved = [layer['id'] for layer in large_layers(catalog, threshold) if layer['id'] in in_catalog]
     if moved:
-        catalog['filter_stats'] = {k: v for k, v in in_catalog.items() if k not in set(moved)}
-        write_json(catalog_path, catalog)
+        def drop_moved(c: dict) -> dict:
+            c['filter_stats'] = {k: v for k, v in (c.get('filter_stats') or {}).items() if k not in set(moved)}
+            return c
+
+        catalog = patch_json(catalog_path, drop_moved)
         log(f'dropped {len(moved)} large layer(s) from the catalog\'s filter_stats: {", ".join(moved)}')
 
     end = time.monotonic() + minutes * 60
