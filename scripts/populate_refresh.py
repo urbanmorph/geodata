@@ -45,7 +45,7 @@ from urllib.parse import urlparse
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from pipeline import log, write_json  # noqa: E402
+from pipeline import log, patch_json  # noqa: E402
 
 ROOT = HERE.parent
 CATALOG = ROOT / 'catalog.json'
@@ -306,7 +306,8 @@ def main(argv=None) -> int:
 
     path = Path(args.catalog)
     text = path.read_text()
-    catalog = populate(json.loads(text), load_releases(Path(args.releases)))
+    inputs = (load_releases(Path(args.releases)),)
+    catalog = populate(json.loads(text), *inputs)
     classes, reasons = counts(catalog)
     log('classes: ' + ', '.join(f'{k} {classes.get(k, 0)}' for k in CLASSES))
     for (klass, reason), ids in sorted(reasons.items(), key=lambda kv: (list(CLASSES).index(kv[0][0]), -len(kv[1]))):
@@ -316,7 +317,7 @@ def main(argv=None) -> int:
     if json.dumps(catalog, indent=2) + '\n' == text:
         log('catalog.json unchanged')
         return 0
-    write_json(path, catalog)
+    patch_json(path, lambda c: populate(c, *inputs))  # again under the lock, on the catalog as it is now
     log(f'wrote {path}')
     return 0
 

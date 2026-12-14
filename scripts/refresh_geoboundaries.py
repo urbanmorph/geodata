@@ -47,7 +47,7 @@ sys.path.insert(0, str(HERE))
 import bake_formats  # noqa: E402
 import check_updates  # noqa: E402
 from pipeline import (  # noqa: E402
-    USER_AGENT, cached, download, file_md5, geojson_to_parquet, log, make_con, with_retries, work_dir, write_json,
+    USER_AGENT, cached, download, file_md5, geojson_to_parquet, log, make_con, patch_json, with_retries, work_dir,
 )
 from tile_keys import versioned_key  # noqa: E402
 
@@ -155,10 +155,14 @@ def main(argv: list[str]) -> None:
         for fmt, (key, _) in files.items():
             r2_upload(s3, path[fmt], key, new_only=True)
         now = datetime.now(timezone.utc).isoformat()
-        catalog['layers'] = [patched_layer(x, meta, files, rows, source_check(adm, meta, check_updates.utc_now()), now,
-                                           R2_PUBLIC)
-                             if x['id'] == lid else x for x in catalog['layers']]
-        write_json(CATALOG, catalog)
+        check = source_check(adm, meta, check_updates.utc_now())
+
+        def patch(c: dict) -> dict:
+            c['layers'] = [patched_layer(x, meta, files, rows, check, now, R2_PUBLIC) if x['id'] == lid else x
+                           for x in c['layers']]
+            return c
+
+        patch_json(CATALOG, patch)
         log(f'{lid}: uploaded and patched')
 
 

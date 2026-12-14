@@ -1372,22 +1372,29 @@ def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST, summa
     summary = json.loads((summary_path or out_dir() / 'summary.json').read_text())
     uploaded = json.loads((uploaded_path or out_dir() / 'uploaded.json').read_text())
     fetched_at = summary['sources']['osm']['as_of']
-    catalog = json.loads(catalog_path.read_text())
+    rows = []  # the manifest rows, made from the entries as patched under the lock
+
+    def patch(catalog: dict) -> dict:
+        rows.clear()
+        for lid in layers or LAYERS:
+            meta, built = LAYERS[lid], summary['layers'][lid]
+            prev = next((x for x in catalog['layers'] if x.get('id') == lid), None) or {}
+            entry = catalog_entry(lid, built, uploaded[lid], fetched_at)
+            keep_rebaked(entry, prev, 'pmtiles')
+            for key in ('source_check', 'refresh'):
+                if key in prev:
+                    entry[key] = dict(prev[key])
+            entry['refresh'] = {**entry.get('refresh', {}), 'audited_at': summary['built'], 'audit_result': built['audit']}
+            level_meta = {'label': meta['label'], 'unit': meta['unit'], 'description': meta['description']}
+            pipeline.upsert_layer(catalog, entry, level_meta)
+            next(x for x in catalog['layers'] if x['id'] == lid)['fetched_at'] = fetched_at
+            rows.append(manifest_entry(lid, built, uploaded[lid], entry.get('pmtiles')))
+        return catalog
+
+    pipeline.patch_json(catalog_path, patch)
     manifest = json.loads(manifest_path.read_text())
-    for lid in layers or LAYERS:
-        meta, built = LAYERS[lid], summary['layers'][lid]
-        prev = next((x for x in catalog['layers'] if x.get('id') == lid), None) or {}
-        entry = catalog_entry(lid, built, uploaded[lid], fetched_at)
-        keep_rebaked(entry, prev, 'pmtiles')
-        for key in ('source_check', 'refresh'):
-            if key in prev:
-                entry[key] = dict(prev[key])
-        entry['refresh'] = {**entry.get('refresh', {}), 'audited_at': summary['built'], 'audit_result': built['audit']}
-        level_meta = {'label': meta['label'], 'unit': meta['unit'], 'description': meta['description']}
-        pipeline.upsert_layer(catalog, entry, level_meta)
-        next(x for x in catalog['layers'] if x['id'] == lid)['fetched_at'] = fetched_at
-        manifest = pipeline.upsert_by_id(manifest, manifest_entry(lid, built, uploaded[lid], entry.get('pmtiles')))
-    pipeline.write_json(catalog_path, catalog)
+    for row in rows:
+        manifest = pipeline.upsert_by_id(manifest, row)
     pipeline.write_json(manifest_path, manifest)
 
 

@@ -73,6 +73,7 @@ from pipeline import (  # noqa: E402
     download,
     file_md5,
     make_con,
+    patch_json,
     patient_r2_client,
     r2_upload_retrying,
     read_head,
@@ -469,10 +470,12 @@ def patched_layer(layer: dict, key: str, nbytes: int, narrowed: bool) -> dict:
 
 def patch_catalog(lid: str, key: str, nbytes: int, narrowed: bool, catalog: Path = CATALOG,
                   manifest: Path = MANIFEST) -> None:
-    c = json.loads(catalog.read_text())
-    c['layers'] = [patched_layer(layer, key, nbytes, narrowed) if layer['id'] == lid else layer
-                   for layer in c['layers']]
-    write_json(catalog, c)
+    def patch(c: dict) -> dict:
+        c['layers'] = [patched_layer(layer, key, nbytes, narrowed) if layer['id'] == lid else layer
+                       for layer in c['layers']]
+        return c
+
+    patch_json(catalog, patch)
     # The ingest manifest names each layer's files: keep it in step.
     rows = json.loads(manifest.read_text())
     for r in rows:

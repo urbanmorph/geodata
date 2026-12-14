@@ -239,12 +239,15 @@ def catalog_entry(prev: dict, cfg: dict, s: dict) -> dict:
 def register(layer: str) -> None:
     cfg = LAYERS[layer]
     s = json.loads((work(layer) / 'out' / 'summary.json').read_text())
-    catalog = json.loads(CATALOG.read_text())
-    prev = next(x for x in catalog['layers'] if x['id'] == layer)
-    level = prev.get('level') or layer
-    pipeline.upsert_as_built(catalog, catalog_entry(prev, cfg, s),
-                             {**catalog['level_meta'].get(level, {}), 'description': cfg['description']}, level=level)
-    pipeline.write_json(CATALOG, catalog)
+
+    def patch(catalog: dict) -> dict:
+        prev = next(x for x in catalog['layers'] if x['id'] == layer)
+        level = prev.get('level') or layer
+        return pipeline.upsert_as_built(
+            catalog, catalog_entry(prev, cfg, s),
+            {**catalog['level_meta'].get(level, {}), 'description': cfg['description']}, level=level)
+
+    pipeline.patch_json(CATALOG, patch)
     # The ingest manifest names each layer's files: keep it in step.
     rows = json.loads(MANIFEST.read_text())
     for r in rows:

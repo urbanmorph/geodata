@@ -362,12 +362,16 @@ def write_stable_zip(files: Iterable[Path], out: Path, zip64: bool = False) -> N
                 shutil.copyfileobj(src, dst, CHUNK)
 
 
+def _house_json(data: Any) -> str:
+    return json.dumps(data, indent=2, ensure_ascii=True) + '\n'
+
+
 def write_json(path: Path, data: Any) -> None:
     """The house JSON style for catalog.json and the manifest: 2-space
     indent, ASCII escapes, trailing newline (no diff churn). Written whole or
     not at all: serialised first, then a unique temp file replaces the real
     one, so a kill or an error never leaves a cut-off catalog."""
-    text = json.dumps(data, indent=2, ensure_ascii=True) + '\n'
+    text = _house_json(data)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f'.{path.name}.', suffix='.tmp')
     try:
@@ -385,13 +389,17 @@ _PATCH_LOCK = threading.Lock()
 def patch_json(path: Path, fn: Callable[[Any], Any]) -> Any:
     """Read `path`, apply `fn`, write the result (write_json), holding a lock
     so two scripts (or threads) patching catalog.json never lose each other's
-    change. The lock is a flock on `<path>.lock`, beside the file."""
+    change. The lock is a flock on `<path>.lock`, beside the file. A patch
+    that changes nothing leaves the file untouched; one that raises writes
+    nothing."""
     lock_path = path.with_name(f'.{path.name}.lock')
     with _PATCH_LOCK, lock_path.open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         try:
-            data = fn(json.loads(path.read_text()))
-            write_json(path, data)
+            text = path.read_text()
+            data = fn(json.loads(text))
+            if _house_json(data) != text:
+                write_json(path, data)
             return data
         finally:
             fcntl.flock(lock, fcntl.LOCK_UN)

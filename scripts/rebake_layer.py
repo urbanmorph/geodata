@@ -50,7 +50,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from pipeline import (  # noqa: E402
     R2_PUBLIC, public_r2_key, Deadline, OutOfTime, _remote_has, cached, download, file_md5, log, make_con, patient_r2_client,
-    r2_upload_retrying, rebake_flatten_bbox, upload_lock, write_json,
+    patch_json, r2_upload_retrying, rebake_flatten_bbox, upload_lock, write_json,
     work_dir,
 )
 from bake_point_index import refresh_note  # noqa: E402
@@ -146,10 +146,12 @@ def verify(src: Path, dst: Path) -> dict:
 def patch_catalog(lid: str, key: str, nbytes: int, catalog: Path = CATALOG, manifest: Path = MANIFEST) -> None:
     """Point the layer's parquet block at `key` (url + bytes; the rest stays),
     and the ingest manifest row too (populate_source_check.py reads it)."""
-    c = json.loads(catalog.read_text())
-    layer = find_layer(c, lid)
-    layer['parquet'] = {**layer['parquet'], 'url': f'{R2_PUBLIC}/{key}', 'bytes': nbytes}
-    write_json(catalog, c)
+    def patch(c: dict) -> dict:
+        layer = find_layer(c, lid)
+        layer['parquet'] = {**layer['parquet'], 'url': f'{R2_PUBLIC}/{key}', 'bytes': nbytes}
+        return c
+
+    patch_json(catalog, patch)
     rows = json.loads(manifest.read_text())
     for r in rows:
         if r.get('id') == lid and key.startswith(f"{r.get('r2_prefix')}/"):

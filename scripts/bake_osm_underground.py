@@ -385,14 +385,18 @@ def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST, summa
              r2_public: str | None = None) -> None:
     """Patch catalog.json and the manifest in place (never rebuild). Idempotent."""
     summ = json.loads((summary_path or out_dir(WORK) / 'summary.json').read_text())
-    catalog = json.loads(catalog_path.read_text())
+
+    def patch(catalog: dict) -> dict:
+        for lid, meta in LAYERS.items():
+            entry = catalog_entry(lid, summ, pipeline.prev_layer(catalog, lid), r2_public or pipeline.R2_PUBLIC)
+            level_meta = {'label': meta['label'], 'unit': meta['unit'], 'description': meta['description']}
+            pipeline.upsert_as_built(catalog, entry, level_meta, attribution=('OpenStreetMap', OSM_ATTRIBUTION))
+        return catalog
+
+    pipeline.patch_json(catalog_path, patch)
     manifest = json.loads(manifest_path.read_text())
-    for lid, meta in LAYERS.items():
-        entry = catalog_entry(lid, summ, pipeline.prev_layer(catalog, lid), r2_public or pipeline.R2_PUBLIC)
-        level_meta = {'label': meta['label'], 'unit': meta['unit'], 'description': meta['description']}
-        pipeline.upsert_as_built(catalog, entry, level_meta, attribution=('OpenStreetMap', OSM_ATTRIBUTION))
+    for lid in LAYERS:
         manifest = pipeline.upsert_by_id(manifest, manifest_entry(lid, summ))
-    pipeline.write_json(catalog_path, catalog)
     pipeline.write_json(manifest_path, manifest)
 
 

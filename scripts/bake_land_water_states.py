@@ -60,7 +60,7 @@ import rebake_tiles as rt  # noqa: E402
 from bake_formats import shapefile_key, short_field_names  # noqa: E402
 from pipeline import (  # noqa: E402
     OGR_ENV, R2_PUBLIC, Deadline, OutOfTime, _remote_has, cached, download, file_md5,
-    make_con, patient_r2_client, r2_upload_retrying, rebake_flatten_bbox, slug, upload_lock, upsert_by_id, write_json,
+    make_con, patch_json, patient_r2_client, r2_upload_retrying, rebake_flatten_bbox, slug, upload_lock, upsert_by_id, write_json,
     write_stable_zip,
 )
 from tile_keys import versioned_key  # noqa: E402
@@ -268,13 +268,16 @@ def register(layer: StateSplit, published: dict[str, tuple[str, int]], features:
     (pq_name, pq_bytes), (pm_name, pm_bytes) = published['parquet'], published['pmtiles']
     d = dataclasses.replace(layer.d, parquet_url=f'{base}/{pq_name}', pmtiles_url=f'{base}/{pm_name}',
                             notes=notes_for(layer, states))
-    c = json.loads(catalog.read_text())
     bakes = {fmt: {'name': published[fmt][0], 'bytes': published[fmt][1]} for fmt in ('geojson', 'kml', 'shapefile')}
-    ir.merge_layer_into_catalog(c, d, pq_bytes, pm_bytes, features, bakes)
-    entry = next(x for x in c['layers'] if x['id'] == d.id)
-    entry['parquet']['upstream_url'] = layer.release_url
-    entry['pmtiles'] = {'url': f'{base}/{pm_name}', 'bytes': pm_bytes}  # this run's tiles, ours (no upstream)
-    write_json(catalog, c)
+
+    def patch(c: dict) -> dict:
+        ir.merge_layer_into_catalog(c, d, pq_bytes, pm_bytes, features, bakes)
+        entry = next(x for x in c['layers'] if x['id'] == d.id)
+        entry['parquet']['upstream_url'] = layer.release_url
+        entry['pmtiles'] = {'url': f'{base}/{pm_name}', 'bytes': pm_bytes}  # this run's tiles, ours (no upstream)
+        return c
+
+    patch_json(catalog, patch)
     rows = upsert_by_id(json.loads(manifest.read_text()), {
         'id': d.id, 'name': d.name, 'level': d.level, 'category': d.category, 'source': d.source,
         'description': d.description, 'unit': d.unit, 'features': features, 'license': d.license,

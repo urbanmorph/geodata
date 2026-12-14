@@ -20,7 +20,6 @@ A renewal is the same command again: the supporter's date moves, nobody else's.
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -105,13 +104,16 @@ def main(argv: list[str]) -> None:
     ap.add_argument('--until', default='')
     ap.add_argument('--remove', action='store_true')
     a = ap.parse_args(argv)
-    catalog = json.loads(CATALOG.read_text())
-    if a.remove:
-        remove_supporter(catalog, a.layer_ids, a.name)
-    else:
-        until = a.until or a_year_from(datetime.now(IST).date().isoformat())
-        add_supporter(catalog, a.layer_ids, a.name, until, a.url)
-    pipeline.write_json(CATALOG, catalog)
+    until = a.until or a_year_from(datetime.now(IST).date().isoformat())
+
+    def patch(catalog: dict) -> dict:
+        if a.remove:
+            remove_supporter(catalog, a.layer_ids, a.name)
+        else:
+            add_supporter(catalog, a.layer_ids, a.name, until, a.url)
+        return catalog
+
+    catalog = pipeline.patch_json(CATALOG, patch)
     for lid in a.layer_ids:
         pipeline.log(f"{lid}: {_layer(catalog, lid).get('supported_by') or 'no supporters'}")
 

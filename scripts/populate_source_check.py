@@ -36,7 +36,7 @@ sys.path.insert(0, str(HERE))
 from build_catalog import YASHVEER_HOSTED  # noqa: E402
 from catalog_record import github_asset, upstream_url  # noqa: E402
 from check_updates import GH_FOLDER  # noqa: E402
-from pipeline import log, write_json  # noqa: E402
+from pipeline import log, patch_json  # noqa: E402
 
 CATALOG = HERE.parent / 'catalog.json'
 MANIFEST = HERE / 'external-ingested.json'
@@ -226,7 +226,8 @@ def main(argv=None) -> int:
 
     path = Path(args.catalog)
     text = path.read_text()
-    catalog = populate(json.loads(text), json.loads(MANIFEST.read_text()))
+    inputs = (json.loads(MANIFEST.read_text()),)
+    catalog = populate(json.loads(text), *inputs)
     methods, reasons = counts(catalog)
     log('methods: ' + ', '.join(f'{m} {n}' for m, n in sorted(methods.items(), key=lambda kv: -kv[1])))
     for reason, ids in sorted(reasons.items(), key=lambda kv: -len(kv[1])):
@@ -236,7 +237,7 @@ def main(argv=None) -> int:
     if json.dumps(catalog, indent=2) + '\n' == text:
         log('catalog.json unchanged')
         return 0
-    write_json(path, catalog)
+    patch_json(path, lambda c: populate(c, *inputs))  # again under the lock, on the catalog as it is now
     log(f'wrote {path}')
     return 0
 
