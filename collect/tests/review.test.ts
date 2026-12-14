@@ -164,3 +164,34 @@ describe('reviewSignature', () => {
     expect(reviewSignature(many).length).toBeLessThan(32);
   });
 });
+
+import { withRecord, seenBatches } from '../src/review';
+
+// A point edited since the owner opened it: the server refuses the approve (409)
+// and sends the point as it is now, which replaces the cached one; approve-all
+// sends what the owner was shown ({id, rev}) in batches the server accepts.
+describe('what the owner saw', () => {
+  const P = (id: string, status: string, rev: number) => ({ id, properties: { _status: status, _rev: rev } });
+  it('replaces one cached record with the server\'s current one', () => {
+    const feats = [P('a', 'pending', 0), P('b', 'pending', 0)];
+    const out = withRecord(feats, P('b', 'pending', 3));
+    expect(out.map((f) => f.properties._rev)).toEqual([0, 3]);
+    expect(feats[1].properties._rev).toBe(0);
+    expect(withRecord(feats, P('zz', 'pending', 1))).toEqual(feats);
+  });
+  it('lists the pending points with their revs, in batches', () => {
+    const feats = [P('a', 'pending', 2), P('b', 'published', 0), P('c', 'pending', 0), P('d', 'pending', 1)];
+    expect(seenBatches(feats, 'pending', 2)).toEqual([[{ id: 'a', rev: 2 }, { id: 'c', rev: 0 }], [{ id: 'd', rev: 1 }]]);
+    expect(seenBatches(feats, 'rejected', 2)).toEqual([]);
+  });
+  it('counts a record without a rev (an older reply) as rev 0', () => {
+    expect(seenBatches([{ id: 'a', properties: { _status: 'pending' } }], 'pending', 500)).toEqual([[{ id: 'a', rev: 0 }]]);
+  });
+  it('the background refresh notices an edit (rev changed), not only a status change', () => {
+    expect(reviewSignature([P('a', 'pending', 0)])).not.toBe(reviewSignature([P('a', 'pending', 1)]));
+  });
+  it('a notes review takes the new rev from the reply', () => {
+    const out = withAiReview([P('a', 'pending', 0)], 'a', { review: 'accepted', rev: 1 });
+    expect(out[0].properties._rev).toBe(1);
+  });
+});

@@ -16,7 +16,7 @@ import { hiddenFields, keepHidden, withoutHidden } from '../../src/schema/hidden
 import { checkGeometry, geometryAllowed } from '../../src/geo/bounds';
 import { distillAdminCtx, representativeCoord } from '../../src/geo/admin-ctx';
 import { modeOf, usesAi } from '../../src/schema/modes';
-import { photoIdsIn, checkPhotos, setPhotos, deletePhotosOf, photoLinks } from './photos';
+import { photoIdsIn, checkPhotos, claimPhotos, releasePhotos, photoRowsDelete, deletePhotoFiles, photoLinks, type PhotoFile } from './photos';
 import { runAi, drainAi, publicNotes } from './ai';
 import { background, captchaRefusal, contributorOf, CONTRIBUTOR_TOO_LONG, rejecter, type Defer } from './handler-kit';
 
@@ -79,26 +79,34 @@ export async function listRecords(env: Env, req: Request, id: string, defer?: De
   const labels = isAdmin ? await db.linkLabels(env.DB, id) : null;
   const c = await db.getCollection(env.DB, id);
   const schema: { fields: Field[]; mode?: string } = c ? db.schemaOf(c) : { fields: [] };
-  // Hidden fields stay in the data for the owner, not for shared links.
-  const visible = (p: Record<string, unknown>) => (isAdmin ? p : withoutHidden(p, schema.fields));
-  const origin = url.origin;
   // The owner looking at the map is a good moment to catch up on notes still to
   // come: once per look (the first page), not once per page.
   const firstPage = !after && offset === 0;
   if (firstPage && isAdmin && usesAi(modeOf(schema)) && defer) await background(defer, 'drainAi', drainAi(env, id));
 
-  const features = rows.map((r) => {
-    const props = JSON.parse(r.properties) as Record<string, unknown>;
-    return {
+  const features = rows.map((r) => featureOf(r, schema.fields, { labels, origin: url.origin }));
+  // `next`: pass it back as `after` for the following page (null = that was the last).
+  return json(200, { type: 'FeatureCollection', features, next: next() });
+}
+
+/** One record as the list shows it. `labels` (the map's link labels) is given
+ *  only to the owner, who also sees hidden fields and the model's notes as they
+ *  are; shared links see neither. `_rev` is the content version an approve sends back. */
+function featureOf(r: db.RecordRow, fields: Field[], { labels, origin }: { labels: Map<string, string | null> | null; origin: string }) {
+  const isAdmin = !!labels;
+  const all = JSON.parse(r.properties) as Record<string, unknown>;
+  // Hidden fields stay in the data for the owner, not for shared links.
+  const props = isAdmin ? all : withoutHidden(all, fields);
+  return {
     type: 'Feature' as const,
     id: r.id,
     geometry: JSON.parse(r.geometry),
     properties: {
-      ...visible(props),
-      _photos: photoLinks(schema.fields, visible(props), origin),
-      // The owner sees the model's notes as they are; others only accepted ones.
+      ...props,
+      _photos: photoLinks(fields, props, origin),
       _ai: isAdmin ? (r.ai ? JSON.parse(r.ai) : null) : publicNotes(r.ai),
       _status: r.status,
+      _rev: r.rev,
       _contributor: r.contributor,
       _created_at: r.created_at,
       _captured_at: r.captured_at ?? null,
@@ -107,9 +115,26 @@ export async function listRecords(env: Env, req: Request, id: string, defer?: De
       ...(labels ? { _link_id: r.token_id ?? null, _link_label: (r.token_id && labels.get(r.token_id)) || null } : {}),
     },
   };
-  });
-  // `next`: pass it back as `after` for the following page (null = that was the last).
-  return json(200, { type: 'FeatureCollection', features, next: next() });
+}
+
+export const CHANGED_SINCE_OPENED = 'This point changed since you opened it. Reload to see the new version.';
+
+/** The 409 for an owner's write on a point that changed since they saw it,
+ *  carrying the point as it is now (in the list's shape) so the review screen
+ *  can show it without fetching the whole map again; 404 when it is gone. */
+export async function changedSinceOpened(env: Env, req: Request, recordId: string): Promise<Response> {
+  const now = await db.getRecord(env.DB, recordId);
+  if (!now) return bad(404, 'not found');
+  const c = await db.getCollection(env.DB, now.collection_id);
+  const record = featureOf(now, c ? db.schemaOf(c).fields : [], { labels: await db.linkLabels(env.DB, now.collection_id), origin: new URL(req.url).origin });
+  return json(409, { error: CHANGED_SINCE_OPENED, record });
+}
+
+/** The `rev` a write was based on: undefined when not sent (older callers such
+ *  as the bharatlas MCP), null when it is not a whole number 0 or more. */
+export function revOf(v: unknown): number | undefined | null {
+  if (v === undefined) return undefined;
+  return Number.isInteger(v) && (v as number) >= 0 ? (v as number) : null;
 }
 
 /** A page cursor (`created_at~id`), or null when it isn't one. */
@@ -192,7 +217,7 @@ export async function addRecord(env: Env, req: Request, id: string, defer?: Defe
     throw e;
   }
   // Claimed after the insert: if another point took a photo first, this one goes.
-  if (!(await setPhotos(env, recId, photoIds))) {
+  if (!(await claimPhotos(env, recId, photoIds))) {
     await db.deleteRecord(env.DB, recId);
     return bad(400, 'a photo already belongs to another point');
   }
@@ -204,7 +229,7 @@ export async function addRecord(env: Env, req: Request, id: string, defer?: Defe
   ]);
 
   deferLog(defer, env.DB, { event: 'contribute', outcome: 'ok', collection_id: id, ip_hash: ipHash });
-  return json(200, { id: recId, status, edit_token: recToken });
+  return json(200, { id: recId, status, rev: 0, edit_token: recToken });
 }
 
 // The phone's capture time, kept when plausible: an ISO time, not more than a
@@ -225,11 +250,11 @@ export function plausibleCaptureTime(v: unknown, nowMs = Date.now()): string | n
 // The first save may have stopped between the insert and claiming its photos, so
 // they are claimed again (a no-op when they already are), or they'd be cleared
 // as abandoned two weeks later.
-async function resendRecord(env: Env, c: db.CollectionRow, rec: { id: string; status: string; properties: string }): Promise<Response> {
-  await setPhotos(env, rec.id, photoIdsIn(db.schemaOf(c).fields, JSON.parse(rec.properties)));
+async function resendRecord(env: Env, c: db.CollectionRow, rec: { id: string; status: string; properties: string; rev: number }): Promise<Response> {
+  await claimPhotos(env, rec.id, photoIdsIn(db.schemaOf(c).fields, JSON.parse(rec.properties)));
   const token = generateRecordToken();
   await db.setRecordTokenHash(env.DB, rec.id, await hashToken(token));
-  return json(200, { id: rec.id, status: rec.status, edit_token: token });
+  return json(200, { id: rec.id, status: rec.status, rev: rec.rev, edit_token: token });
 }
 
 // ---- POST /records/:id/moderate --------------------------------------------
@@ -247,6 +272,10 @@ export async function moderateRecord(env: Env, req: Request, recordId: string): 
   }
   const reason = typeof body?.reason === 'string' ? body.reason : null;
   if (reason && reason.length > REASON_MAX) return bad(400, `reason must be at most ${REASON_MAX} characters`);
+  // The version the owner looked at: a point edited since is not moderated unseen.
+  const rev = revOf(body?.rev);
+  if (rev === null) return bad(400, 'rev must be a whole number (the _rev the point was shown with)');
+  if (rev !== undefined && rev !== rec.rev) return changedSinceOpened(env, req, recordId);
   if (status === 'published') {
     // "Just photos" points are saved without their other answers: those must be
     // filled (from the model's notes, or by hand) before the point is approved,
@@ -255,13 +284,21 @@ export async function moderateRecord(env: Env, req: Request, recordId: string): 
     const v = validateRecordProperties(c ? db.schemaOf(c).fields : [], JSON.parse(rec.properties));
     if (!v.ok) return bad(400, `${v.error} before approving`);
   }
-  await db.setRecordStatus(env.DB, recordId, status, reason);
-  return json(200, { id: recordId, status });
+  // Written only while the point is as checked above (an edit may land meanwhile).
+  if (!(await db.setRecordStatus(env.DB, recordId, rec.rev, status, reason))) return changedSinceOpened(env, req, recordId);
+  return json(200, { id: recordId, status, rev: rec.rev });
 }
 
 // ---- POST /collections/:id/moderate-all ------------------------------------
 // Bulk moderation: move every record in one status to another in a single call
 // (the "Approve all N" action). Defaults to pending → published. Admin only.
+// `seen` (optional, at most SEEN_MAX): the [{id, rev}] the owner was shown; then
+// only those points move, and only while unchanged since. The app sends its
+// list in batches of SEEN_MAX. Without it (bharatlas MCP) every point in `from`
+// moves, as before.
+export const SEEN_MAX = 500;
+const RECORD_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
 export async function moderateAll(env: Env, req: Request, id: string): Promise<Response> {
   const c = await adminMap(env, req, id);
   if (c instanceof Response) return c;
@@ -269,20 +306,38 @@ export async function moderateAll(env: Env, req: Request, id: string): Promise<R
   if (body instanceof TooLarge) return bad(413, body.error);
   const from = body?.from === 'rejected' ? 'rejected' : 'pending';
   const to = body?.to === 'rejected' ? 'rejected' : 'published';
-  const schema = db.schemaOf(c);
-  if (to === 'published') {
-    // Approve only points whose answers are all filled in ("just photos" points
-    // wait for theirs; the map may have been switched out of that mode since).
-    const rows = await db.recordAnswers(env.DB, id, from);
-    const ready = rows.filter((r) => validateRecordProperties(schema.fields, r.properties).ok).map((r) => r.id);
-    // One transaction: every ready point is approved, or none is (one UPDATE per
-    // point used to run past D1's query limit and stop part-way).
-    const results = ready.length ? await env.DB.batch(db.setStatusOfIds(env.DB, id, ready, from, 'published')) : [];
-    const changed = results.reduce((n, r) => n + ((r.meta?.changes as number) ?? 0), 0);
-    return json(200, { from, to, changed, skipped: rows.length - ready.length });
+  const seen = seenList(body?.seen);
+  if (seen === null) return bad(400, `seen must be a list of at most ${SEEN_MAX} {id, rev} the points were shown with`);
+  if (!seen && to === 'rejected') {
+    return json(200, { from, to, changed: await db.setAllRecordStatus(env.DB, id, from, to), skipped: 0, stale: 0 }); // rejecting needs no answers
   }
-  const changed = await db.setAllRecordStatus(env.DB, id, from, to);
-  return json(200, { from, to, changed, skipped: 0 }); // rejecting needs no answers
+  const shown = seen && new Map(seen.map((s) => [s.id, s.rev]));
+  const rows = shown ? await db.recordAnswersOf(env.DB, id, from, [...shown.keys()]) : await db.recordAnswers(env.DB, id, from);
+  // Points edited since the owner saw them are left for another look.
+  const current = rows.filter((r) => !shown || shown.get(r.id) === r.rev);
+  // Approve only points whose answers are all filled in ("just photos" points
+  // wait for theirs; the map may have been switched out of that mode since).
+  const schema = db.schemaOf(c);
+  const ready = to === 'published' ? current.filter((r) => validateRecordProperties(schema.fields, r.properties).ok) : current;
+  // One transaction: every ready point moves, or none does (one UPDATE per point
+  // used to run past D1's query limit and stop part-way). Each moves only at the
+  // rev read here, so an edit landing meanwhile keeps its point back too.
+  const results = ready.length ? await env.DB.batch(db.setStatusOfIds(env.DB, id, ready, from, to)) : [];
+  const changed = results.reduce((n, r) => n + ((r.meta?.changes as number) ?? 0), 0);
+  return json(200, { from, to, changed, skipped: current.length - ready.length, stale: rows.length - current.length + (ready.length - changed) });
+}
+
+/** The `seen` list: undefined when not sent, null when malformed or too long. */
+function seenList(v: unknown): db.SeenRev[] | undefined | null {
+  if (v === undefined) return undefined;
+  if (!Array.isArray(v) || v.length > SEEN_MAX) return null;
+  const out: db.SeenRev[] = [];
+  for (const s of v) {
+    const rev = revOf((s as db.SeenRev | null)?.rev);
+    if (!s || typeof s.id !== 'string' || !RECORD_ID.test(s.id) || typeof rev !== 'number') return null;
+    out.push({ id: s.id, rev });
+  }
+  return out;
 }
 
 // ---- record-owner ops (rec_ token or admin): get / edit / delete / de-identify
@@ -315,6 +370,7 @@ export async function getRecordForEdit(env: Env, req: Request, recordId: string)
   return json(200, {
     id: r.id,
     status: r.status,
+    rev: r.rev,
     contributor: r.contributor,
     geometry: JSON.parse(r.geometry),
     properties: props,
@@ -358,24 +414,44 @@ export async function editRecord(env: Env, req: Request, recordId: string, defer
   }
   // R3: a contributor edit goes back to pending for re-review (when moderated).
   if (!auth.isAdmin && (c.moderation || modeOf(schema) === 'photos_ai')) patch.status = 'pending';
+  const base = auth.record.rev;
+  const update = db.recordUpdate(env.DB, recordId, patch, base);
+  if (!update) return json(200, { id: recordId, status: auth.record.status, rev: base });
+  const rev = patch.geometry !== undefined || patch.properties !== undefined ? base + 1 : base;
+
   // Photos in hidden fields stay with the point, like the rest of their data.
-  if (photoIds && !(await setPhotos(env, recordId, [...photoIds, ...photoIdsIn(hiddenFields(schema.fields), JSON.parse(patch.properties!))]))) {
-    return bad(400, 'a photo already belongs to another point');
+  const keep = photoIds && [...photoIds, ...photoIdsIn(hiddenFields(schema.fields), JSON.parse(patch.properties!))];
+  if (keep && !(await claimPhotos(env, recordId, keep))) return bad(400, 'a photo already belongs to another point');
+  // The point and its dropped photo rows in one transaction, written only over
+  // the version read above (merged into); the dropped files go after it commits.
+  const [written, dropped] = await env.DB.batch([
+    update,
+    ...(keep ? [photoRowsDelete(env.DB, recordId, keep, { rev, properties: patch.properties! })] : []),
+  ]);
+  if (!written.meta?.changes) {
+    // Edited (or deleted) meanwhile: photos claimed for this edit go back, unless the point now uses them.
+    const now = await db.getRecord(env.DB, recordId);
+    if (keep) await releasePhotos(env, recordId, keep.filter((p) => !(now && photoIdsIn(schema.fields, JSON.parse(now.properties)).includes(p))));
+    return now ? bad(409, CHANGED_SINCE_OPENED) : bad(404, 'not found');
   }
-  await db.updateRecord(env.DB, recordId, patch);
+  await deletePhotoFiles(env, defer, dropped?.results as PhotoFile[] | undefined);
 
   // Re-enrich a moved shape out of band — only overwrites admin_ctx on success.
   if (movedGeometry !== undefined) {
     await background(defer, 'enrich', enrichRecord(env, recordId, movedGeometry));
   }
-  return json(200, { id: recordId, status: patch.status ?? auth.record.status });
+  return json(200, { id: recordId, status: patch.status ?? auth.record.status, rev });
 }
 
-export async function deleteRecordHandler(env: Env, req: Request, recordId: string): Promise<Response> {
+// A point and its photo rows go in one transaction, then its photo files (a
+// failure there only leaves files nothing points at). A point already deleted
+// (a repeat of a delete whose reply was lost) says so instead of "unauthorised".
+export async function deleteRecordHandler(env: Env, req: Request, recordId: string, defer?: Defer): Promise<Response> {
   const auth = await recordAuth(env, req, recordId);
-  if (!auth) return bad(401, 'unauthorised');
-  await deletePhotosOf(env, recordId);
-  await db.deleteRecord(env.DB, recordId);
+  if (!auth) return (await db.getRecord(env.DB, recordId)) ? bad(401, 'unauthorised') : bad(404, 'already deleted');
+  const [photos, gone] = await env.DB.batch([photoRowsDelete(env.DB, recordId, []), db.recordDelete(env.DB, recordId)]);
+  if (!gone.meta?.changes) return bad(404, 'already deleted');
+  await deletePhotoFiles(env, defer, photos.results as PhotoFile[] | undefined);
   return json(200, { id: recordId, deleted: true });
 }
 

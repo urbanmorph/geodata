@@ -2,11 +2,11 @@
 // status-coloured map layer linked to the list, the on-map tooltip, and one
 // point's detail with approve / reject / edit / delete and its photo notes.
 import maplibregl from 'maplibre-gl';
-import { apiJson } from '../api';
+import { apiJson, ApiError } from '../api';
 import { recordUrl } from '../map-path';
 import { type Field } from '../schema/validate-record';
 import { representativeCoord } from '../geo/admin-ctx';
-import { statusOf, filterByStatus, countsOf, popupActions, recordWho, recordVia, recordWhen, recordPlace, withStatus, withoutRecord, withAiReview, rowsToShow, reviewSignature } from '../review';
+import { statusOf, filterByStatus, countsOf, popupActions, recordWho, recordVia, recordWhen, recordPlace, withStatus, withoutRecord, withAiReview, withRecord, seenBatches, revOf, rowsToShow, reviewSignature } from '../review';
 import { focusSheet, SHEET_TITLE } from '../sheet-focus';
 import { escapeHtml, plural } from '../util';
 import { toast } from '../toast';
@@ -135,15 +135,39 @@ function showRecordPopup(idx: number, coord: [number, number]): void {
   recordPopup.on('close', () => { if (selectedIdx === idx) clearSelection(); });
 }
 
-// Moderate a record straight from its map tooltip, then repaint in place and stay
-// on the map (the fast field-review path). Errors surface as a toast.
-async function moderateFromMap(id: string, status: string): Promise<void> {
+// Moderate one record, sending the version (rev) the owner was shown: a point
+// edited since is refused (409) with its current version, which replaces the
+// cached one (onNewer then shows it). Errors surface as a toast.
+async function moderateShown(id: string, status: string, onNewer: () => void): Promise<boolean> {
+  const rev = revOf(allFeats.find((x) => String(x.id) === id) ?? { properties: {} });
   try {
-    await apiJson(`/records/${id}/moderate`, S.ctx.token, { method: 'POST', body: JSON.stringify({ status }) });
-    toast(status === 'published' ? 'Approved ✓' : 'Rejected');
+    await apiJson(`/records/${id}/moderate`, S.ctx.token, { method: 'POST', body: JSON.stringify({ status, rev }) });
     patchReview(withStatus(allFeats, id, status));
+    return true;
+  } catch (e) {
+    if (tookNewerVersion(e)) onNewer();
+    else toast((e as Error).message, 'error');
+    return false;
+  }
+}
+
+/** A refusal because the point changed since it was shown (409 with the point
+ *  as it is now): the cache takes the new version and the owner is told. */
+function tookNewerVersion(e: unknown): boolean {
+  const rec = e instanceof ApiError && e.status === 409 ? (e.body.record as Feature | undefined) : undefined;
+  if (!rec) return false;
+  patchReview(withRecord(allFeats, rec));
+  toast((e as Error).message, 'error');
+  return true;
+}
+
+// Moderate a record straight from its map tooltip, then repaint in place and stay
+// on the map (the fast field-review path).
+async function moderateFromMap(id: string, status: string): Promise<void> {
+  if (await moderateShown(id, status, refreshReviewSurfaces)) {
+    toast(status === 'published' ? 'Approved ✓' : 'Rejected');
     refreshReviewSurfaces();
-  } catch (e) { toast((e as Error).message, 'error'); }
+  }
 }
 
 // One record changed here (approved, rejected, deleted, notes reviewed): the
@@ -201,13 +225,7 @@ export function renderReviewTab(body: HTMLElement, revealRow?: string): void {
     </div>
     <div id="points"><p class="hint">Loading points…</p></div>`;
   const approveAll = document.getElementById('approve-all') as HTMLButtonElement | null;
-  if (approveAll) approveAll.onclick = () => busy(approveAll, async () => {
-    const res = await apiJson<{ changed: number; skipped?: number }>(`/collections/${S.ctx.id}/moderate-all`, S.ctx.token, { method: 'POST', body: JSON.stringify({ to: 'published' }) });
-    invalidateReview();
-    await ensureReviewData(true);
-    toast(res.skipped ? `Approved ${res.changed} ✓ ${res.skipped} still need their answers checked` : `Approved ${res.changed} ✓`);
-    renderManageTab(); // rebuild: notice clears, points show approved, counts refresh
-  });
+  if (approveAll) approveAll.onclick = () => busy(approveAll, () => approveAllShown());
   document.querySelectorAll<HTMLButtonElement>('#pfilter .chip').forEach((b) => {
     b.onclick = () => {
       document.querySelectorAll('#pfilter .chip').forEach((x) => setPressed(x, x === b));
@@ -227,6 +245,31 @@ export function renderReviewTab(body: HTMLElement, revealRow?: string): void {
     });
   }
 }
+
+// Approve all: only the pending points the owner was shown, each as shown (the
+// server leaves any edited since, and counts them), sent in batches it takes.
+async function approveAllShown(): Promise<void> {
+  await ensureReviewData();
+  if (!reviewLoaded) throw new Error('Could not load the points. Try again.');
+  const total = { changed: 0, skipped: 0, stale: 0 };
+  try {
+    for (const seen of seenBatches(allFeats, 'pending', SEEN_BATCH)) {
+      const r = await apiJson<{ changed: number; skipped?: number; stale?: number }>(`/collections/${S.ctx.id}/moderate-all`, S.ctx.token, { method: 'POST', body: JSON.stringify({ to: 'published', seen }) });
+      total.changed += r.changed; total.skipped += r.skipped ?? 0; total.stale += r.stale ?? 0;
+    }
+  } finally {
+    // Some batches may have gone through before a failure: show what is there now.
+    invalidateReview();
+    await ensureReviewData(true);
+    renderManageTab(); // rebuild: notice clears, points show approved, counts refresh
+  }
+  const notes = [
+    total.skipped ? `${total.skipped} still need their answers checked` : '',
+    total.stale ? `${plural(total.stale, 'point')} changed since you opened the list, so ${total.stale === 1 ? 'it was' : 'they were'} not approved: check ${total.stale === 1 ? 'it' : 'them'} again` : '',
+  ].filter(Boolean);
+  toast(`Approved ${total.changed} ✓${notes.length ? ` ${notes.join('. ')}.` : ''}`);
+}
+const SEEN_BATCH = 500; // the most one moderate-all call takes (SEEN_MAX on the server)
 
 // Stale-while-revalidate: the list is shown from cache instantly, then this quietly
 // refetches (throttled) so points added or moderated elsewhere appear without a
@@ -449,8 +492,7 @@ function openReview(idx: number): void {
   wireAiReview(String(f.id), back);
   (document.getElementById('rv-edit') as HTMLButtonElement).onclick = () => { location.href = recordUrl('', S.ctx.id, String(f.id), S.ctx.token); };
   const moderate = async (s: string) => {
-    try { await apiJson(`/records/${f.id}/moderate`, S.ctx.token, { method: 'POST', body: JSON.stringify({ status: s }) }); patchReview(withStatus(allFeats, String(f.id), s)); back(); }
-    catch (e) { toast((e as Error).message, 'error'); }
+    if (await moderateShown(String(f.id), s, () => reopen(String(f.id), back))) back();
   };
   document.getElementById('rv-approve')?.addEventListener('click', () => void moderate('published'));
   document.getElementById('rv-reject')?.addEventListener('click', () => void moderate('rejected'));
@@ -478,11 +520,17 @@ function wireAiReview(id: string, back: () => void): void {
   const send = async (body: Record<string, unknown>): Promise<boolean> => {
     const desc = document.getElementById('ai-desc') as HTMLTextAreaElement | null;
     if (desc && body.action === 'accept') body.description = desc.value;
+    // Accepting fills the point's blanks: only over the version shown.
+    if (body.action === 'accept') body.rev = revOf(allFeats.find((x) => String(x.id) === id) ?? { properties: {} });
     try {
-      const reply = await apiJson<{ review: string; status?: string; properties?: Record<string, unknown> }>(`/records/${id}/ai`, S.ctx.token, { method: 'POST', body: JSON.stringify(body) });
+      const reply = await apiJson<{ review: string; status?: string; rev?: number; properties?: Record<string, unknown> }>(`/records/${id}/ai`, S.ctx.token, { method: 'POST', body: JSON.stringify(body) });
       patchReview(withAiReview(allFeats, id, reply, body.description as string | undefined));
       return true;
-    } catch (e) { toast((e as Error).message, 'error'); return false; }
+    } catch (e) {
+      if (tookNewerVersion(e)) reopen(id, back);
+      else toast((e as Error).message, 'error');
+      return false;
+    }
   };
   document.getElementById('ai-discard')?.addEventListener('click', async () => { if (await send({ action: 'discard' })) { toast('Notes discarded'); reopen(id, back); } });
   document.getElementById('ai-accept')?.addEventListener('click', async () => { if (await send({ action: 'accept' })) { toast('Notes accepted ✓'); reopen(id, back); } });
