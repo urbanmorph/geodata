@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { classifyDownload } from '../functions/lib/r2-keys';
 import { shapeDownloadCounts } from '../functions/lib/counters';
+import { sqliteD1 } from './helpers/sqlite-d1';
 
 const catalog = JSON.parse(readFileSync(resolve(__dirname, '../../catalog.json'), 'utf8'));
 const FORMATS = ['parquet', 'geojson', 'kml', 'shapefile'] as const;
@@ -92,26 +93,58 @@ describe('the download route does not count crawlers', () => {
     expect(await run('Mozilla/5.0 (Macintosh) Firefox/130')).toBe(1);
   });
 
-  it('one address is counted at most DL_COUNT_PER_MINUTE times a minute; it is still redirected', async () => {
+  // Each request on a fresh isolate (the in-memory bucket reset) or the same one: the cap holds either way,
+  // because the minute window is a row in D1 (rate_limits, key dl:<ip hash>), shared by every isolate and colo.
+  const loop = async (n: number, opts: { freshIsolate: boolean; ip?: string; db?: ReturnType<typeof sqliteD1> }) => {
     const { onRequestGet } = await import('../functions/api/dl/[[path]]');
-    const { DL_COUNT_PER_MINUTE } = await import('../functions/lib/counters');
     const { __resetApiLimiterForTest } = await import('../functions/lib/api-ratelimit');
     __resetApiLimiterForTest();
     (await import('../functions/lib/catalog-loader')).__resetCatalogForTest();
     const cat = { layers: [{ id: 'lgd_states', parquet: { url: 'https://pub-x.r2.dev/admin/states/LGD_States.parquet' } }] };
-    let bumps = 0;
-    const db = { prepare: () => ({ bind: () => ({ run: async () => { bumps++; } }) }) };
-    for (let i = 0; i < DL_COUNT_PER_MINUTE + 5; i++) {
+    const db = opts.db ?? sqliteD1();
+    for (let i = 0; i < n; i++) {
+      if (opts.freshIsolate) __resetApiLimiterForTest();
       const waits: Promise<unknown>[] = [];
       const r = await onRequestGet({
-        request: new Request('https://bharatlas.com/api/dl/admin/states/LGD_States.parquet', { headers: { 'user-agent': 'Firefox/130', 'cf-connecting-ip': '203.0.113.50' } }),
+        request: new Request('https://bharatlas.com/api/dl/admin/states/LGD_States.parquet', { headers: { 'user-agent': 'Firefox/130', 'cf-connecting-ip': opts.ip ?? '203.0.113.50' } }),
         params: { path: ['admin', 'states', 'LGD_States.parquet'] },
         env: { DB: db, ASSETS: { fetch: async () => new Response(JSON.stringify(cat)) } },
         waitUntil: (p: Promise<unknown>) => waits.push(p),
       } as never);
+      expect(r.status).toBe(302); // over the cap still downloads
+      expect(r.headers.get('location')).toBe('https://data.bharatlas.com/admin/states/LGD_States.parquet');
       await Promise.all(waits);
-      expect(r.status).toBe(302);
     }
-    expect(bumps).toBe(DL_COUNT_PER_MINUTE);
+    const row = db.raw.prepare("SELECT COALESCE(SUM(count), 0) AS n FROM download_counts WHERE layer_id = 'lgd_states'").get() as { n: number };
+    return { counted: Number(row.n), db };
+  };
+
+  it('one address is counted at most DL_COUNT_PER_MINUTE times a minute on one isolate; it is still redirected', async () => {
+    const { DL_COUNT_PER_MINUTE } = await import('../functions/lib/counters');
+    expect((await loop(DL_COUNT_PER_MINUTE + 5, { freshIsolate: false })).counted).toBe(DL_COUNT_PER_MINUTE);
+  });
+
+  it('a loop spread over many isolates is capped too (the window is in D1, not the isolate)', async () => {
+    const { DL_COUNT_PER_MINUTE } = await import('../functions/lib/counters');
+    const { counted, db } = await loop(DL_COUNT_PER_MINUTE + 10, { freshIsolate: true });
+    expect(counted).toBe(DL_COUNT_PER_MINUTE);
+    // Another address has its own allowance.
+    expect((await loop(3, { freshIsolate: true, ip: '198.51.100.7', db })).counted).toBe(DL_COUNT_PER_MINUTE + 3);
+  });
+
+  it('a D1 failure on the window check is logged and the download still redirects', async () => {
+    const { onRequestGet } = await import('../functions/api/dl/[[path]]');
+    (await import('../functions/lib/catalog-loader')).__resetCatalogForTest();
+    const cat = { layers: [{ id: 'lgd_states', parquet: { url: 'https://pub-x.r2.dev/admin/states/LGD_States.parquet' } }] };
+    const waits: Promise<unknown>[] = [];
+    const db = { prepare: () => { throw new Error('D1 down'); } };
+    const r = await onRequestGet({
+      request: new Request('https://bharatlas.com/api/dl/admin/states/LGD_States.parquet', { headers: { 'user-agent': 'Firefox/130', 'cf-connecting-ip': '192.0.2.9' } }),
+      params: { path: ['admin', 'states', 'LGD_States.parquet'] },
+      env: { DB: db, ASSETS: { fetch: async () => new Response(JSON.stringify(cat)) } },
+      waitUntil: (p: Promise<unknown>) => waits.push(p),
+    } as never);
+    expect(r.status).toBe(302);
+    await expect(Promise.all(waits)).resolves.toBeDefined();
   });
 });
