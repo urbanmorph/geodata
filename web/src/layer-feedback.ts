@@ -3,7 +3,7 @@
 // map, where a tap places an optional pin; after a download we ask once per layer whether it was useful.
 // Server side: functions/api/layer-feedback/[id].ts.
 import type { Map as MlMap, MapMouseEvent } from 'maplibre-gl';
-import { escapeHtml as esc } from './util';
+import { escapeHtml as esc, fetchWithTimeout, isTimeout, TIMEOUT_MESSAGE } from './util';
 import { lazyTurnstile, notReady, type Captcha } from './turnstile-lazy';
 
 export type FeedbackLayer = { id: string; title: string };
@@ -35,7 +35,7 @@ export function feedbackHtml(): string {
 const VOTED = 'layer-feedback:voted';
 
 async function send(id: string, body: Record<string, unknown>): Promise<Response> {
-  return fetch(url(id), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  return fetchWithTimeout(url(id), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 }
 
 /** Fills the About panel's block from the server and wires its buttons. */
@@ -67,7 +67,7 @@ export async function wireFeedback(panel: HTMLElement, layer: FeedbackLayer, map
   });
   panel.querySelector<HTMLButtonElement>('[data-report]')?.addEventListener('click', () => openReportForm(layer, mapOf));
   try {
-    const r = await fetch(url(layer.id));
+    const r = await fetchWithTimeout(url(layer.id));
     if (r.ok) show(await r.json());
   } catch { /* the count stays blank */ }
 }
@@ -183,9 +183,9 @@ export function openReportForm(layer: FeedbackLayer, mapOf: MapOf, captcha?: Cap
         status.dataset.state = 'error';
         status.textContent = b.error ? b.error.charAt(0).toUpperCase() + b.error.slice(1) + '.' : "We couldn't send your report. Please try again.";
       }
-    } catch {
+    } catch (e) {
       status.dataset.state = 'error';
-      status.textContent = "We couldn't send your report. Please try again.";
+      status.textContent = isTimeout(e) ? TIMEOUT_MESSAGE : "We couldn't send your report. Please try again.";
     }
     turnstile.reset();
     submit.disabled = false;

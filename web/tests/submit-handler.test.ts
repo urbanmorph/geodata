@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { sqliteD1 } from './helpers/sqlite-d1';
 import { onRequestPost } from '../functions/api/submit';
 import { THEME_IDS } from '../../shared/themes.mjs';
+import { MAX_FC_JSON_BYTES } from '../functions/lib/validate-server';
+import { refundRateLimit } from '../functions/lib/ratelimit';
 
 // End to end through the real /api/submit handler, against the real schema.
 // A contributor's submission is saved completely or not at all, every attempt
@@ -41,11 +43,19 @@ function form(extra: Record<string, string> = {}, fileOverride?: File | null) {
   return fd;
 }
 
-async function call(body: BodyInit, env: { DB: D1Database; R2: unknown }) {
+/** A POST as a browser sends it: the body serialised, with its content-length
+ *  (Node's Request leaves a FormData body's length out). `length` overrides
+ *  the header; null leaves it out. */
+async function call(body: BodyInit, env: { DB: D1Database; R2: unknown }, length?: string | null) {
   const pending: Promise<unknown>[] = [];
-  const request = new Request('https://bharatlas.com/api/submit', {
-    method: 'POST', body, headers: { 'cf-connecting-ip': '203.0.113.7' },
-  });
+  const draft = new Request('https://bharatlas.com/api/submit', { method: 'POST', body });
+  const bytes = await draft.arrayBuffer();
+  const headers: Record<string, string> = { 'cf-connecting-ip': '203.0.113.7' };
+  const type = draft.headers.get('content-type');
+  if (type) headers['content-type'] = type;
+  const declared = length === undefined ? String(bytes.byteLength) : length;
+  if (declared !== null) headers['content-length'] = declared;
+  const request = new Request('https://bharatlas.com/api/submit', { method: 'POST', body: bytes, headers });
   const ctx = { request, env: { ...env, TURNSTILE_SECRET: 's' }, waitUntil: (p: Promise<unknown>) => pending.push(p) };
   const res = await onRequestPost(ctx as never);
   await Promise.all(pending); // let the attempt log land
@@ -445,5 +455,127 @@ describe('/api/submit: a retried submission (client_key)', () => {
     expect(body.admin_token).toBeUndefined();
     expect(await count(db, 'submissions')).toBe(1);
     expect(await count(db, 'submission_tokens')).toBe(1);
+  });
+});
+
+describe('/api/submit: the body is checked by its declared length before it is read', () => {
+  it('no content-length is a 411, logged, and nothing is kept', async () => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    const { status, body } = await call(form(), { DB: db, R2: r2 }, null);
+    expect(status).toBe(411);
+    expect(body.error).toBe('content-length required');
+    expect(body.attempt_id).toMatch(/^att_/);
+    expect(await count(db, 'submissions')).toBe(0);
+    expect(r2.objects.size).toBe(0);
+    expect((await attempts(db))[0]).toMatchObject({ outcome: 'rejected', gate: 'size', reason: 'content-length required' });
+  });
+
+  it.each(['abc', '-5', '1e9', ''])('a content-length that is not a whole number (%j) is a 400', async (len) => {
+    const db = sqliteD1();
+    const { status } = await call(form(), { DB: db, R2: fakeR2() }, len);
+    expect(status).toBe(400);
+    expect(await count(db, 'submissions')).toBe(0);
+  });
+
+  it('a declared length over the limit is a 413 before the body is read, and uses no rate allowance', async () => {
+    const db = sqliteD1();
+    const { status, body } = await call(form(), { DB: db, R2: fakeR2() }, String(27 * 1024 * 1024));
+    expect(status).toBe(413);
+    expect(body.limit_bytes).toBe(25 * 1024 * 1024);
+    expect(await db.prepare('SELECT COUNT(*) n FROM rate_limits').first()).toEqual({ n: 0 });
+  });
+});
+
+describe('/api/submit: fc_json is capped before it is parsed', () => {
+  it('an fc_json over the cap is a 413, logged, and is never parsed', async () => {
+    const db = sqliteD1();
+    const fd = form({}, new File(['<kml/>'], 'stands.kml'));
+    const parse = vi.spyOn(JSON, 'parse');
+    fd.set('fc_json', new File(['{'.padEnd(MAX_FC_JSON_BYTES + 1, ' ')], 'fc.json'));
+    const { status, body } = await call(fd, { DB: db, R2: fakeR2() });
+    expect(status).toBe(413);
+    expect(body.error).toBe('fc_json too large');
+    expect(parse).not.toHaveBeenCalledWith(expect.stringMatching(/^\{ /));
+    expect((await attempts(db))[0]).toMatchObject({ outcome: 'rejected', gate: 'size', reason: 'fc_json too large' });
+    expect(await count(db, 'submissions')).toBe(0);
+  });
+
+  it('an fc_json sent as text is held to the same cap', async () => {
+    const db = sqliteD1();
+    const fd = form({}, new File(['<kml/>'], 'stands.kml'));
+    fd.set('fc_json', '{'.padEnd(MAX_FC_JSON_BYTES + 1, ' '));
+    const { status } = await call(fd, { DB: db, R2: fakeR2() });
+    expect(status).toBe(413);
+  });
+});
+
+describe('/api/submit: a fixable mistake does not use up the hourly allowance', () => {
+  // 5 an hour is shared with layer requests and problem reports. A contributor
+  // who gets a field wrong and fixes it must still be able to send.
+  const rate = (db: D1Database) => db.prepare('SELECT hour_count, day_count FROM rate_limits').first();
+
+  it('six refused sends (bad theme) and then a good one: the good one is saved', async () => {
+    const db = sqliteD1();
+    for (let i = 0; i < 6; i++) expect((await call(form({ category: 'nope' }), { DB: db, R2: fakeR2() })).status).toBe(400);
+    expect(await rate(db)).toEqual({ hour_count: 0, day_count: 6 });
+    expect((await call(form(), { DB: db, R2: fakeR2() })).status).toBe(200);
+    expect(await rate(db)).toEqual({ hour_count: 1, day_count: 7 });
+  });
+
+  it.each([
+    ['a parse failure', () => form({}, new File(['{not json'], 'x.geojson'))],
+    ['a file that is not what its name says', () => { const fd = form({}, new File(['<OGRVRTDataSource/>'], 's.kml')); fd.set('fc_json', GEOJSON); return fd; }],
+    ['a bad source URL', () => form({ source_url: 'not a url' })],
+  ])('%s gives the allowance back', async (_n, make) => {
+    const db = sqliteD1();
+    expect((await call(make(), { DB: db, R2: fakeR2() })).status).toBe(400);
+    expect(await rate(db)).toEqual({ hour_count: 0, day_count: 1 });
+  });
+
+  it('a duplicate of an accepted file (409) gives the allowance back', async () => {
+    const db = sqliteD1();
+    expect((await call(form(), { DB: db, R2: fakeR2() })).status).toBe(200);
+    db.raw.exec("UPDATE submissions SET status = 'accepted', accepted_at = '2026-01-01T00:00:00.000Z'");
+    expect((await call(form(), { DB: db, R2: fakeR2() })).status).toBe(409);
+    expect(await rate(db)).toEqual({ hour_count: 1, day_count: 2 });
+  });
+
+  it('a save that fails on our side (500) gives the allowance back', async () => {
+    const db = sqliteD1();
+    expect((await call(form(), { DB: db, R2: fakeR2({ failPut: true }) })).status).toBe(500);
+    expect(await rate(db)).toEqual({ hour_count: 0, day_count: 1 });
+  });
+
+  it('saved sends still count: the sixth in an hour is a 429', async () => {
+    const db = sqliteD1();
+    for (let i = 0; i < 5; i++) expect((await call(form(), { DB: db, R2: fakeR2() })).status).toBe(200);
+    const sixth = await call(form(), { DB: db, R2: fakeR2() });
+    expect(sixth.status).toBe(429);
+    expect(await rate(db)).toEqual({ hour_count: 5, day_count: 5 });
+  });
+
+  it('a failed captcha uses no allowance and is checked first', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ success: false }))));
+    const db = sqliteD1();
+    expect((await call(form(), { DB: db, R2: fakeR2() })).status).toBe(400);
+    expect(await rate(db)).toBeNull();
+  });
+
+  it('refused sends still count towards the day: the 21st send in a day is a 429', async () => {
+    // Only the hour is given back, so a script sending bad files still stops at 20 a day.
+    const db = sqliteD1();
+    for (let i = 0; i < 20; i++) expect((await call(form({ category: 'nope' }), { DB: db, R2: fakeR2() })).status).toBe(400);
+    expect((await call(form(), { DB: db, R2: fakeR2() })).status).toBe(429);
+  });
+
+  it('a refund never takes a count below zero', async () => {
+    const db = sqliteD1();
+    db.raw.exec("INSERT INTO rate_limits (ip_hash, hour_window_start, hour_count, day_window_start, day_count) VALUES ('x', '2026-01-01T00:00:00.000Z', 0, '2026-01-01T00:00:00.000Z', 0)");
+    await refundRateLimit(db, 'x');
+    expect(await db.prepare("SELECT hour_count, day_count FROM rate_limits WHERE ip_hash = 'x'").first()).toEqual({ hour_count: 0, day_count: 0 });
+    db.raw.exec("UPDATE rate_limits SET hour_count = 3, day_count = 9 WHERE ip_hash = 'x'");
+    await refundRateLimit(db, 'x');
+    expect(await db.prepare("SELECT hour_count, day_count FROM rate_limits WHERE ip_hash = 'x'").first()).toEqual({ hour_count: 2, day_count: 9 });
   });
 });

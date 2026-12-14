@@ -7,7 +7,7 @@
 import { inlineLoader, VERBS_ENGINE, VERBS_EXPORT, VERBS_GEOJSON, VERBS_KML, VERBS_COUNT } from './loading';
 import { getCatalog, type Layer } from './catalog';
 import { confirmKml } from './kml-check';
-import { escapeHtml, downloadHref, triggerDownload } from './util';
+import { escapeHtml, downloadHref, triggerDownload, fetchWithTimeout, isTimeout } from './util';
 import {
   usesServerFilter, exportCapMessage, FILTER_EXPORT_MAX_ROWS, SERVER_SHAPE_EXPORT,
 } from '../../shared/large-load.mjs';
@@ -260,7 +260,12 @@ export function mountFilterPanel(
       }
 
       if (server) {
-        await serverExport(fmt as ExportFmt, active);
+        setExportEnabled(false); // a double tap must not start two exports
+        try {
+          await serverExport(fmt as ExportFmt, active);
+        } finally {
+          setExportEnabled(true);
+        }
         return;
       }
 
@@ -325,10 +330,14 @@ type ExportPlan = { total: number; estimated_bytes: Record<ExportFmt, number>; s
 /** The match count and each format's estimated export size, from
  *  /api/v1/layers/{id}/export?estimate=1 (reads only the filter columns). */
 async function apiPlan(layerId: string, active: ActiveFilter[]): Promise<ExportPlan> {
-  const r = await fetch(`/api/v1/layers/${encodeURIComponent(layerId)}/export?estimate=1&filter=${filterParam(active)}`);
-  const body = (await r.json()) as { data?: ExportPlan; error?: string };
-  if (!r.ok || typeof body.data?.total !== 'number') throw new Error(body.error || `HTTP ${r.status}`);
-  return body.data;
+  const r = await fetchWithTimeout(`/api/v1/layers/${encodeURIComponent(layerId)}/export?estimate=1&filter=${filterParam(active)}`);
+  // A gateway's HTML error page is not JSON: read it as no answer, not "Unexpected token <".
+  const body = (await r.json().catch((e: unknown) => {
+    if (isTimeout(e)) throw e;
+    return {};
+  })) as { data?: ExportPlan; error?: unknown };
+  if (r.ok && typeof body.data?.total === 'number') return body.data;
+  throw new Error(typeof body.error === 'string' && body.error ? body.error : "The server couldn't answer. Try again.");
 }
 
 /** Above an export cap: what to say instead of exporting, the API's 400 word

@@ -7,6 +7,7 @@ import { openDialog, closeDialog } from '../../shared/modal';
 import { refreshLiveCounts } from './live-counts';
 import { showLayerError } from './layer-errors';
 import { wireFindMyWard } from './find-my-ward';
+import { fetchWithTimeout } from './util';
 import { fitQuickSearch, wireOpenFile, rotateFullExamples } from './home-hero';
 import { handOffFile, wireDropAnywhere } from './file-handoff';
 import { fetchWardIndex } from './ward-index';
@@ -173,7 +174,7 @@ const findWardStatus = document.getElementById('find-ward-status');
 if (findWardBtn && findWardStatus) {
   wireFindMyWard(findWardBtn, findWardStatus, {
     geolocation: 'geolocation' in navigator ? navigator.geolocation : undefined,
-    fetch: (url) => fetch(url),
+    fetch: (url) => fetchWithTimeout(url),
     go: (url) => location.assign(url),
   });
 }
@@ -204,17 +205,21 @@ async function showWardAnswer(raw: string): Promise<void> {
   if (!wardBox) return;
   const seq = ++wardSeq;
   let html = '';
-  if (/ward/i.test(raw) && /\d/.test(raw)) {
-    const m = await import('./ward-answer');
-    const q = m.parseWardQuery(raw, m.wardCities());
-    if (q) {
-      const idx = await fetchWardIndex(q.layerId);
-      const a = idx && m.wardAnswer(idx, q.number);
-      if (a) html = m.wardAnswerHtml(q, a);
+  try {
+    if (/ward/i.test(raw) && /\d/.test(raw)) {
+      const m = await import('./ward-answer');
+      const q = m.parseWardQuery(raw, m.wardCities());
+      if (q) {
+        const idx = await fetchWardIndex(q.layerId);
+        const a = idx && m.wardAnswer(idx, q.number);
+        if (a) html = m.wardAnswerHtml(q, a);
+      }
+    } else if ((raw.match(/[a-z]/gi) || []).length >= 4) {
+      const [m, names] = await Promise.all([import('./ward-names'), fetchWardNames()]);
+      if (names) html = m.wardNamesHtml(m.findWards(names, raw));
     }
-  } else if ((raw.match(/[a-z]/gi) || []).length >= 4) {
-    const [m, names] = await Promise.all([import('./ward-names'), fetchWardNames()]);
-    if (names) html = m.wardNamesHtml(m.findWards(names, raw));
+  } catch {
+    html = ''; // a chunk or index that failed to load: no answer, and no stale one left showing
   }
   if (seq !== wardSeq) return; // a newer keystroke owns the box
   wardBox.innerHTML = html;

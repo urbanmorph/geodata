@@ -48,6 +48,15 @@ export type ValidationDeps = {
 
 /** What a Worker (128 MB) can read and JSON-parse; the largest submission so far was 14 MB. */
 export const MAX_SUBMIT_BYTES = 25 * 1024 * 1024;
+/** The most a whole submit request may declare: the file plus the browser's
+ *  fc_json and the form fields. Bodies are refused above this before they are read. */
+export const MAX_SUBMIT_BODY_BYTES = MAX_SUBMIT_BYTES + 1024 * 1024;
+/** The largest fc_json (the FeatureCollection the browser parsed from a
+ *  KML/KMZ/GPX/TCX/Parquet file) that is JSON-parsed. Not 4x the file limit:
+ *  it rides in the same body as the file, which is refused over
+ *  MAX_SUBMIT_BODY_BYTES, so a larger cap could never be reached. The same
+ *  budget as a GeoJSON file, so either way the Worker parses at most 25 MB. */
+export const MAX_FC_JSON_BYTES = MAX_SUBMIT_BYTES;
 /** The file types a submission may be (the 415 lists them in this order). */
 export const SUBMIT_EXTENSIONS: ReadonlySet<string> = new Set(['geojson', 'json', 'kml', 'kmz', 'gpx', 'tcx', 'parquet']);
 const MIN_NAME = 3;
@@ -79,7 +88,7 @@ function reject(report: ValidationReport, gate: string, reason: string): Rejecti
   return { accept: false, report, reason };
 }
 
-/** The cheap gates (captcha, rate limit, size), run before the upload is read
+/** The cheap gates (captcha, size, rate limit), run before the upload is read
  *  or parsed. Returns the rejection, or the passing report to hand to
  *  validateSubmission (the Turnstile token is single-use: never verify twice). */
 export async function gateSubmission(
@@ -91,18 +100,20 @@ export async function gateSubmission(
   report.captcha = { ok: captchaOk };
   if (!captchaOk) return { rejected: reject(report, 'captcha', 'captcha failed') };
 
+  // Size before the rate limit, so an oversized file takes nothing from the allowance.
+  if (input.bytes > MAX_SUBMIT_BYTES) {
+    report.size = { ok: false, info: { bytes: input.bytes } };
+    return { rejected: reject(report, 'size', 'size too large') };
+  }
+  report.size = { ok: true, info: { bytes: input.bytes } };
+
+  // Taken last: the caller gives it back (refundRateLimit) when a later check refuses the submission.
   const rate = await deps.checkRate(input.ipHash);
   report.rateLimit = {
     ok: rate.ok,
     info: rate.retryAfter ? { retryAfter: rate.retryAfter } : undefined,
   };
   if (!rate.ok) return { rejected: reject(report, 'rateLimit', 'rate limit exceeded') };
-
-  if (input.bytes > MAX_SUBMIT_BYTES) {
-    report.size = { ok: false, info: { bytes: input.bytes } };
-    return { rejected: reject(report, 'size', 'size too large') };
-  }
-  report.size = { ok: true, info: { bytes: input.bytes } };
   return { passed: report };
 }
 

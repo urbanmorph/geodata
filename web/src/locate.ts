@@ -6,7 +6,7 @@
 
 import { pickFeatureName, wardTitle, type WardSidecar } from './locate-format';
 import type { LocateConfig } from './locate-config';
-import { escapeHtml } from './util';
+import { escapeHtml, fetchWithTimeout, isTimeout, TIMEOUT_MESSAGE } from './util';
 import { shareUrl, skyUrl, skyLinkHtml } from './locate-actions';
 import { blurFocusWithin } from './focus-utils';
 import { fetchWardIndex } from './ward-index';
@@ -90,7 +90,7 @@ export function openLocate(opts: {
     // other layers, and a missing one just leaves the generic title.
     const sidecar = fetchWardIndex(layerId);
     try {
-      const r = await fetch(
+      const r = await fetchWithTimeout(
         `/api/v1/layers/${encodeURIComponent(layerId)}/locate?lat=${lat}&lng=${lng}&mode=${config.mode}`,
         { signal },
       );
@@ -105,8 +105,8 @@ export function openLocate(opts: {
       const idx = await sidecar;
       if (signal.aborted) return;
       renderResult(data, lat, lng, autoZoom, idx);
-    } catch {
-      render(msg("Couldn't look that up. Try again."));
+    } catch (e) {
+      render(msg(isTimeout(e) ? TIMEOUT_MESSAGE : "Couldn't look that up. Try again."));
     }
   }
 

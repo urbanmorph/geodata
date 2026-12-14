@@ -3,6 +3,7 @@
 // The location is requested synchronously in the tap: iOS WebKit and mobile
 // Chrome silently drop a request made after an await or dynamic import.
 import { shareUrl } from './locate-actions';
+import { isTimeout, TIMEOUT_MESSAGE } from './util';
 
 type LocateResponse = { results?: Record<string, { layer_id?: string }[] | undefined> } | null;
 
@@ -25,22 +26,35 @@ type Deps = {
   fetch: (url: string) => Promise<{ ok: boolean; json(): Promise<unknown> }>;
   go: (url: string) => void;
   say: (message: string) => void;
+  /** Called once when the lookup ends, whatever the outcome. */
+  done?: () => void;
 };
+
+/** A browser that never answers the location request (a prompt left open) must not keep the button off for good. */
+const BUSY_MAX_MS = 30000;
 
 /**
  * Wire the home button. The click handler calls findMyWard, and so
  * getCurrentPosition, synchronously: keep any await or import() out of it.
  */
-export function wireFindMyWard(btn: HTMLElement, status: HTMLElement, deps: Omit<Deps, 'say' | 'geolocation'> & { geolocation?: Geo }): void {
+export function wireFindMyWard(
+  btn: HTMLElement & { disabled?: boolean },
+  status: HTMLElement,
+  deps: Omit<Deps, 'say' | 'geolocation' | 'done'> & { geolocation?: Geo },
+): void {
   const say = (message: string) => { status.hidden = false; status.textContent = message; };
   btn.addEventListener('click', () => {
     const { geolocation } = deps;
     if (!geolocation) return say("Your browser can't share your location. Search your area instead.");
-    findMyWard({ ...deps, geolocation, say });
+    if (btn.disabled) return; // a double tap: one lookup at a time
+    btn.disabled = true;
+    const safety = setTimeout(() => { btn.disabled = false; }, BUSY_MAX_MS);
+    const done = () => { clearTimeout(safety); btn.disabled = false; };
+    findMyWard({ ...deps, geolocation, say, done });
   });
 }
 
-export function findMyWard({ geolocation, fetch, go, say }: Deps): void {
+export function findMyWard({ geolocation, fetch, go, say, done = () => {} }: Deps): void {
   say('Finding your ward…');
   geolocation.getCurrentPosition(
     async ({ coords }) => {
@@ -51,14 +65,18 @@ export function findMyWard({ geolocation, fetch, go, say }: Deps): void {
         const layer = r.ok ? wardLayerAt((await r.json()) as LocateResponse) : null;
         if (layer) go(shareUrl('', layer, lat, lng));
         else say('No ward map covers your location yet. Search your city or area instead.');
-      } catch {
-        say("Couldn't look up your ward. Try again.");
+      } catch (e) {
+        say(isTimeout(e) ? TIMEOUT_MESSAGE : "Couldn't look up your ward. Try again.");
+      } finally {
+        done();
       }
     },
-    (err) =>
+    (err) => {
       say(err.code === err.PERMISSION_DENIED
         ? 'Location permission denied. Allow it in your browser, or search your area instead.'
-        : "Couldn't get your location. Try again, or search your area instead."),
+        : "Couldn't get your location. Try again, or search your area instead.");
+      done();
+    },
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
   );
 }

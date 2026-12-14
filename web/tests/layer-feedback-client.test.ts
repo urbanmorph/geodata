@@ -283,3 +283,19 @@ describe('the question after a download', () => {
     vi.restoreAllMocks();
   });
 });
+
+describe('a problem report on a stalled connection', () => {
+  it('gives up after 15 s with the timeout message, and the send button comes back', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn((_u: string, init: RequestInit = {}) =>
+      new Promise((_ok, fail) => init.signal?.addEventListener('abort', () => fail(init.signal!.reason), { once: true }))));
+    openReportForm(layer, () => null, { token: () => 'tok', reset: () => {} });
+    const form = document.querySelector<HTMLFormElement>('.report-form')!;
+    form.querySelector<HTMLTextAreaElement>('textarea')!.value = 'Ward 59 boundary is wrong';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.advanceTimersByTimeAsync(15000);
+    expect(document.querySelector('[data-report-status]')!.textContent)
+      .toBe('This is taking too long. Check your connection and try again.');
+    expect(form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+  });
+});

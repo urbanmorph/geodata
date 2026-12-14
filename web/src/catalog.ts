@@ -1,4 +1,5 @@
 import { memoRetry } from './memo-retry';
+import { fetchWithTimeout } from './util';
 import type { CatalogLayer, LevelMeta as EdgeLevelMeta } from '../functions/lib/view-dataset';
 import type { ChoroplethSpec } from '../../shared/choropleth.mjs';
 
@@ -60,8 +61,10 @@ export type Catalog = {
  * that only the map uses. main.ts starts this fetch early (hover on a map link,
  * or a /view load) so it runs alongside the map chunk download.
  */
+const CATALOG_TIMEOUT_MS = 30000;
 const loadCatalog = (init?: RequestInit): Promise<Catalog> =>
-  fetch('/catalog.json', init).then((r) => {
+  // A few hundred KB: twice the API limit, for a slow phone connection.
+  fetchWithTimeout('/catalog.json', init, CATALOG_TIMEOUT_MS).then((r) => {
     // Shown to the reader ("failed to load layer: ..."), so plain words, no file name or status.
     if (!r.ok) throw new Error("couldn't load the layer list");
     return r.json() as Promise<Catalog>;

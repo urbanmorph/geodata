@@ -21,8 +21,7 @@ import { fileToFC, type Format } from './parse-geo';
 import { popHandoff } from './handoff';
 import { fmtBytes } from './format-hints';
 import { overlayLoader, VERBS_VERIFY_RENDER, VERBS_VERIFY_FETCH, VERBS_ENGINE, inlineLoader } from './loading';
-import { escapeHtml } from './util';
-import { triggerDownload, scrollBehavior } from './util';
+import { escapeHtml, triggerDownload, scrollBehavior, fetchWithTimeout, isTimeout } from './util';
 import {
   tokenBackup,
   saveSubmission,
@@ -87,7 +86,7 @@ import { submissionSync } from './submission-sync';
 import { dropSyncFragment } from '../../shared/keyring';
 import { renderSubmissionSync, SYNC_LINK_NOTE } from './submission-sync-ui';
 import { passkeysAvailable } from '../../shared/passkey';
-import { submitErrorText, submitNetworkErrorText, urlFetchErrorText } from './submit-error';
+import { submitErrorText, submitNetworkErrorText, submitTimeoutMs, urlFetchErrorText } from './submit-error';
 import { submitKeyHolder } from './submit-key';
 const darkScheme = matchMedia('(prefers-color-scheme: dark)');
 const mapScheme = (): 'light' | 'dark' => (darkScheme.matches ? 'dark' : 'light');
@@ -532,14 +531,17 @@ form.addEventListener('submit', async (e) => {
   fd.set('file', selectedFile, selectedFile.name);
   fd.set('turnstile_token', turnstileToken);
   fd.set('client_key', submitKey.current());
+  let sendBytes = selectedFile.size;
   if (selectedFC && selectedFormat && selectedFormat !== 'geojson' && selectedFormat !== 'json') {
-    fd.set('fc_json', new Blob([JSON.stringify(selectedFC)], { type: 'application/json' }));
+    const fcJson = new Blob([JSON.stringify(selectedFC)], { type: 'application/json' });
+    sendBytes += fcJson.size;
+    fd.set('fc_json', fcJson);
     fd.set('format', selectedFormat);
   }
 
   let resp: Response;
   try {
-    resp = await fetch('/api/submit', { method: 'POST', body: fd });
+    resp = await fetchWithTimeout('/api/submit', { method: 'POST', body: fd }, submitTimeoutMs(sendBytes));
   } catch (err) {
     submitFailed(submitNetworkErrorText(err));
     return;
@@ -548,8 +550,8 @@ form.addEventListener('submit', async (e) => {
   let body: unknown;
   try {
     body = await resp.json();
-  } catch {
-    submitFailed(submitErrorText(resp.status, {}));
+  } catch (err) {
+    submitFailed(isTimeout(err) ? submitNetworkErrorText(err) : submitErrorText(resp.status, {}));
     return;
   }
 
@@ -690,7 +692,7 @@ function wirePasteBack(): void {
     status.textContent = 'verifying…';
     let resp: Response;
     try {
-      resp = await fetch(`/api/c/${encodeURIComponent(parsed.id)}/summary`);
+      resp = await fetchWithTimeout(`/api/c/${encodeURIComponent(parsed.id)}/summary`);
     } catch {
       return fail('network error, try again');
     }
@@ -726,7 +728,7 @@ async function refreshSummaries(): Promise<void> {
   if (rows.length === 0) return;
   const results = await Promise.all(rows.map(async (r) => {
     try {
-      const resp = await fetch(`/api/c/${encodeURIComponent(r.id)}/summary`);
+      const resp = await fetchWithTimeout(`/api/c/${encodeURIComponent(r.id)}/summary`);
       if (!resp.ok) return false;
       const body = await resp.json() as { name?: string };
       if (body.name && body.name !== r.name) {
