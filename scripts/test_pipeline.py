@@ -293,6 +293,20 @@ def test_whole_layer_geojson_keeps_every_feature_whole_where_7_decimals_would_br
     assert out.read_bytes() == first                                      # a re-run writes the same bytes
 
 
+def test_whole_layer_geojson_of_a_layer_with_an_ogc_fid_column(tmp_path):
+    """NDEM_Landslides (Dec 2026) publishes a column ogc_fid, which DuckDB's ST_Read also adds for the
+    feature id: reading the GeoJSON back failed on the duplicate name. The check reads the shapes alone."""
+    from bake_whole_layer import write_geojson_whole
+    con = pipeline.make_con()
+    pq = tmp_path / 'fid.parquet'
+    con.execute(f"""COPY (SELECT 7 AS ogc_fid, 'a' AS id,
+                     ST_GeomFromText('POLYGON((77 12, 77.1 12, 77.1 12.1, 77 12))') AS geometry) TO '{pq}'""")
+    out = tmp_path / 'fid.geojson'
+    write_geojson_whole(con, pq, out)
+    f = json.loads(out.read_text())['features'][0]
+    assert f['properties']['ogc_fid'] == 7 and f['geometry']['coordinates'][0][1] == [77.1, 12]
+
+
 def test_whole_layer_geojson_needs_the_gdal_driver(tmp_path, monkeypatch):
     import bake_whole_layer as bwl
     monkeypatch.setattr(bwl, 'gdal_geojson_available', lambda con: False)

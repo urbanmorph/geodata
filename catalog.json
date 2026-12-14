@@ -1459,6 +1459,16 @@
       "label": "Groundwater quality, CGWB wells (pre-monsoon 2023)",
       "unit": "samples",
       "description": "Groundwater quality in Central Ground Water Board monitoring wells, pre-monsoon 2023, unconfined aquifers: pH, conductivity, major ions, fluoride, nitrate, iron, arsenic and uranium, one point per sample. Newer than the Bhuvan groundwater quality layers beside it, which hold state drinking-water source tests from mostly 2009 to 2016."
+    },
+    "ndem_landslides": {
+      "label": "Landslide polygons (NDEM)",
+      "unit": "landslides",
+      "description": "Landslides NRSC (ISRO) mapped from satellite images, mostly as polygons, with the mapping year or batch date, satellite, activity, trigger, landform, rock type and land use where the batch records them."
+    },
+    "gsi_landslide_polygons": {
+      "label": "Landslide polygons (GSI)",
+      "unit": "landslides",
+      "description": "Landslides mapped as polygons by the Geological Survey of India, with landslide type, material, landform, land use, state, district and toposheet."
     }
   },
   "level_order": [
@@ -1660,7 +1670,9 @@
     "cpcb_surface_water_quality",
     "tn_groundwater_quality",
     "wb_groundwater_quality",
-    "gw_quality_cgwb_2023"
+    "gw_quality_cgwb_2023",
+    "ndem_landslides",
+    "gsi_landslide_polygons"
   ],
   "layers": [
     {
@@ -15572,6 +15584,147 @@
         "audited_at": null,
         "next_due": null
       }
+    },
+    {
+      "id": "ndem_landslides",
+      "level": "ndem_landslides",
+      "source": "NDEM",
+      "rows": 66846,
+      "parquet": {
+        "url": "https://data.bharatlas.com/environment/ndem-landslides/NDEM_Landslides.0e17b6f7.parquet",
+        "upstream_url": "https://github.com/ramSeraph/india_natural_disasters/releases/download/landslides/NDEM_Landslides.parquet",
+        "bytes": 15065490
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/environment/ndem-landslides/NDEM_Landslides.c0bd0e66.pmtiles",
+        "bytes": 10889594
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/environment/ndem-landslides/NDEM_Landslides.9f757c66.geojson",
+        "bytes": 124271837
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/environment/ndem-landslides/NDEM_Landslides.ec3c8d62.kml",
+        "bytes": 107364701
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/environment/ndem-landslides/NDEM_Landslides.ece4e79c.shp.zip",
+        "bytes": 16039785
+      },
+      "licence": "NRSC terms",
+      "attribution": {
+        "primary": {
+          "name": "NRSC, ISRO/DOS",
+          "url": "https://www.nrsc.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "environment",
+      "provenance": "curated",
+      "notes": "Landslides NRSC (ISRO) mapped from satellite images and published on NDEM (National Database for Emergency Management), compiled by ramSeraph/indianopenmaps (DataMeet community). 66,846 landslides: 66,093 drawn as polygons and 753 as points, as published. NDEM joins mapping batches that each have their own columns, so most columns are blank in most rows; every column is kept as published, and states and districts are spelt as each batch spells them. What the date fields hold, as far as the data shows: year, a year for 43,128 rows: 2017 (23,895), 2014 (17,995), 2019 (756), 2012 (473), 2020 (9), the year the slide number (slideno) of each of the 41,890 rows that have one ends in; event_date, one date per batch for 10,510 rows: 2022-05-13 (5,178), 2021-07-21 (4,976), 2021-10-16 (356), beside the satellite column, which names the images (some with their own dates); occurrence, 14092012 (473), and date_failu, 06 Aug 2020 (9), on a few rows. 13,208 rows carry no date or year. The source does not say whether a year or date is when a batch was mapped, when its images were taken or when the landslides happened: read them as the mapping batch, not as the date a landslide happened. The other landslide layers: Landslide hazard zones (NDEM) are zones of how prone the ground is, not landslides; Landslide inventory (GSI) has GSI's landslides as points, with descriptions; Landslide polygons (GSI) outlines the landslides GSI mapped; Districts ranked by landslide exposure ranks districts from the Landslide Atlas of India. A shapefile holds one geometry type, so the shapefile download has two: one of polygons and one of points. Used under the publisher's terms (NRSC terms, non-commercial only), credited as the publisher asks. NRSC allows non-commercial use with the credit \"Source: NRSC, ISRO/DOS\" and a link to www.nrsc.gov.in; the compiler's CC0 does not lift that. Map tiles rebaked by bharatlas with the popup fields only; every column is in the parquet and the downloads.",
+      "tags": [
+        "isro",
+        "landslide",
+        "landslide inventory",
+        "landslide map",
+        "landslides",
+        "landslip",
+        "mapped landslides",
+        "nrsc",
+        "satellite mapping",
+        "slope failure",
+        "\u092d\u0942\u0938\u094d\u0916\u0932\u0928"
+      ],
+      "fetched_at": "2026-12-14T02:54:15+00:00",
+      "source_check": {
+        "method": "github_release",
+        "url": "https://github.com/ramSeraph/india_natural_disasters/releases/download/landslides/NDEM_Landslides.parquet",
+        "fingerprint": "updated_at=2026-03-09T01:52:29Z size=15649404",
+        "checked_at": "2026-12-14T02:54:15+00:00",
+        "changed_at": "2026-03-09T01:52:29Z"
+      },
+      "requested_by": {
+        "name": "Dhruv Pandey"
+      },
+      "refresh": {
+        "class": "slow",
+        "check": "weekly",
+        "rebuild": "on_change",
+        "release": "on_rebuild",
+        "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
+        "audited_at": null,
+        "next_due": null
+      },
+      "non_commercial": true
+    },
+    {
+      "id": "gsi_landslide_polygons",
+      "level": "gsi_landslide_polygons",
+      "source": "NGDR",
+      "rows": 61049,
+      "parquet": {
+        "url": "https://data.bharatlas.com/environment/gsi-landslide-polygons/NGDR_Landslide_Polygons.f2ac7ada.parquet",
+        "upstream_url": "https://github.com/ramSeraph/india_natural_disasters/releases/download/landslides/NGDR_Landslide_Polygons.parquet",
+        "bytes": 81066030
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/environment/gsi-landslide-polygons/NGDR_Landslide_Polygons.13f7987b.pmtiles",
+        "bytes": 37573432
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/environment/gsi-landslide-polygons/NGDR_Landslide_Polygons.69e43f3b.geojson",
+        "bytes": 237936157
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/environment/gsi-landslide-polygons/NGDR_Landslide_Polygons.4fb0efe5.kml",
+        "bytes": 255722442
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/environment/gsi-landslide-polygons/NGDR_Landslide_Polygons.9b60842c.shp.zip",
+        "bytes": 43756417
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Geological Survey of India (NGDR / Bhukosh)",
+          "url": "https://bhukosh.gsi.gov.in/"
+        },
+        "publisher": null
+      },
+      "category": "environment",
+      "provenance": "curated",
+      "notes": "Landslides mapped by the Geological Survey of India, from the National Geoscience Data Repository (NGDR, Bhukosh), compiled by ramSeraph/indianopenmaps (DataMeet community). 61,049 landslides drawn as polygons, with landslide type (landslide_), material (material_t), landform (geom_), land use (lulc), state, district and toposheet. data_type says 8,297 were mapped as points and drawn as circles by the source; the rest were mapped as polygons. The source has no date column: nothing here says when a landslide happened or was mapped. wkt repeats each shape as text; every column is kept as published. The other landslide layers: Landslide inventory (GSI) has GSI's landslides as points, with descriptions; Landslide polygons (NDEM) has the landslides NRSC mapped from satellite images; Landslide hazard zones (NDEM) are zones of how prone the ground is, not landslides; Districts ranked by landslide exposure ranks districts from the Landslide Atlas of India. In the shapefile, wkt is cut to 254 characters, the most a .dbf field holds; the other downloads keep it whole. The publisher states no open licence; republished with credit under bharatlas.com/about#sources-and-licensing (CC0 1.0 from the compiler). Map tiles rebaked by bharatlas with the popup fields only; every column is in the parquet and the downloads.",
+      "tags": [
+        "bhukosh",
+        "debris flow",
+        "debris slide",
+        "landslide",
+        "landslide inventory",
+        "landslide map",
+        "landslides",
+        "landslip",
+        "ngdr",
+        "rockfall",
+        "slope failure",
+        "\u092d\u0942\u0938\u094d\u0916\u0932\u0928"
+      ],
+      "fetched_at": "2026-12-14T02:54:15+00:00",
+      "source_check": {
+        "method": "github_release",
+        "url": "https://github.com/ramSeraph/india_natural_disasters/releases/download/landslides/NGDR_Landslide_Polygons.parquet",
+        "fingerprint": "updated_at=2026-03-09T01:54:05Z size=85903355",
+        "checked_at": "2026-12-14T02:54:15+00:00",
+        "changed_at": "2026-03-09T01:54:05Z"
+      },
+      "refresh": {
+        "class": "slow",
+        "check": "weekly",
+        "rebuild": "on_change",
+        "release": "on_rebuild",
+        "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
+        "audited_at": null,
+        "next_due": null
+      }
     }
   ],
   "state_extracts": [],
@@ -18160,6 +18313,14 @@
     "West Bengal groundwater quality (NWDP)": {
       "name": "State Water Investigation Directorate (SWID), Water Resources Investigation and Development Department, West Bengal, via NWIC National Water Data Portal",
       "url": "https://nwdp.nwic.gov.in/dataset/ground-water-quality-manual-west-bengal"
+    },
+    "NDEM": {
+      "name": "NRSC, ISRO/DOS",
+      "url": "https://www.nrsc.gov.in/"
+    },
+    "NGDR": {
+      "name": "Geological Survey of India (NGDR / Bhukosh)",
+      "url": "https://bhukosh.gsi.gov.in/"
     }
   },
   "licence_summary": {

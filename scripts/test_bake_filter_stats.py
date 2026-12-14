@@ -194,3 +194,20 @@ def test_a_layers_tables_are_baked_as_layer_dot_table(served, tmp_path):
     table = json.loads((out / 'seats.villages.json').read_text())
     assert table['parquet'] == {'url': served, 'bytes': 3} and table['row_count'] == 20
     assert b.bake(cat, out, threshold=100 * MB) == []
+
+
+def test_a_layer_not_yet_on_r2_is_read_from_its_local_copy(tmp_path):
+    # A new layer's bake writes its stats file before the upload: the file
+    # records the catalog's URL (fresh once uploaded), read from the same bytes on disk.
+    con = duckdb.connect()
+    pq = tmp_path / 'new.parquet'
+    con.execute(f"COPY (SELECT i AS n, 'UK' AS state FROM range(7) t(i)) TO '{pq}' (FORMAT PARQUET)")
+    layer = {'id': 'new', 'parquet': {'url': 'https://r2.invalid/new.0123abcd.parquet', 'bytes': pq.stat().st_size}}
+    out = tmp_path / 'filter-stats'
+    assert b.bake_layer(layer, out, read=pq) is True
+    saved = json.loads((out / 'new.json').read_text())
+    assert saved['row_count'] == 7 and saved['parquet'] == layer['parquet']
+    assert b.is_fresh(out / 'new.json', layer)
+    # Other bytes than the catalog names would record stats of another file: refused.
+    with pytest.raises(ValueError, match='bytes'):
+        b.bake_layer({**layer, 'parquet': {**layer['parquet'], 'bytes': 1}}, out, read=pq)

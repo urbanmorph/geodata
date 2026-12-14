@@ -217,3 +217,28 @@ def test_shapefile_with_more_fields_than_dbf_holds_is_refused(tmp_path):
     gj, cols = _points_geojson(tmp_path, n_cols=f.DBF_MAX_FIELDS + 1)
     with pytest.raises(f.ShapefileTooBig, match='256 fields'):
         f.shapefile_zip_from_geojson(gj, tmp_path / 'P.shp.zip', f.short_field_names(cols))
+
+
+def test_a_layer_of_points_and_polygons_gets_one_shapefile_of_each(tmp_path):
+    # A shapefile holds one geometry type: NDEM_Landslides (Dec 2026) has 753 points among its polygons,
+    # and the single-file write stopped at the first point.
+    import json
+    import zipfile
+    import pipeline
+    sq = [[[77, 12], [77.1, 12], [77.1, 12.1], [77, 12]]]
+    feats = [{'type': 'Feature', 'properties': {'c0': k}, 'geometry': g} for k, g in (
+        ('a', {'type': 'Polygon', 'coordinates': sq}), ('b', {'type': 'Point', 'coordinates': [77.5, 12.5]}),
+        ('c', {'type': 'MultiPolygon', 'coordinates': [sq]}))]
+    gj, out = tmp_path / 'P.geojson', tmp_path / 'P.shp.zip'
+    gj.write_text(json.dumps({'type': 'FeatureCollection', 'features': feats}))
+    part = tmp_path / 'P.shp.part.zip'          # written under pipeline.atomic_output's name, then moved
+    f.shapefile_zip_from_geojson(gj, part, f.short_field_names(['c0']))
+    part.rename(out)
+    names = zipfile.ZipFile(out).namelist()
+    assert {'P_points.shp', 'P_polygons.shp', 'P_points.dbf', 'P_polygons.dbf'} <= set(names)
+    assert 'P.shp' not in names and 'one shapefile per geometry type' in zipfile.ZipFile(out).read('columns.txt').decode()
+
+    def values(shp):
+        text = pipeline.run(['ogrinfo', '-ro', '-al', '-q', f'/vsizip/{out}/{shp}'], timeout=60, text=True).stdout
+        return sorted(line.split('= ')[1] for line in text.splitlines() if 'c0 (String)' in line)
+    assert values('P_polygons.shp') == ['a', 'c'] and values('P_points.shp') == ['b']

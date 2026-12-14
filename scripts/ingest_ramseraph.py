@@ -125,6 +125,19 @@ RS = 'https://github.com/ramSeraph'
 _REGISTRY = licence_watch.load_registry()
 
 
+def reviewed_terms(id: str) -> tuple[str, str]:
+    """(licence, the notes' sentence on it) for a layer a ramSeraph release
+    republishes: the publisher's reviewed terms (licence-terms.json) when they
+    set a licence, else the compiler's CC0 under bharatlas's sources policy (B)."""
+    labels = licence_watch.labels_of(id, _REGISTRY)
+    licence = labels.get('licence')
+    if licence:
+        nc = ', non-commercial only' if labels.get('non_commercial') else ''
+        return licence, f" Used under the publisher's terms ({licence}{nc}), credited as the publisher asks."
+    return 'CC0-1.0', (' The publisher states no open licence; republished with credit under'
+                       ' bharatlas.com/about#sources-and-licensing (CC0 1.0 from the compiler).')
+
+
 def republished(id: str, name: str, category: str, source: str, release: str, file: str,
                 description: str, unit: str, source_url: str, source_org: str,
                 kml_name_field: str, r2_prefix: str, **kw) -> Dataset:
@@ -132,14 +145,7 @@ def republished(id: str, name: str, category: str, source: str, release: str, fi
     the publisher states no open licence, so the compiler's CC0 applies and
     the publisher is credited. `release` is '<repo>/<tag>' under ramSeraph."""
     base = f'{RS}/{release.split("/")[0]}/releases/download/{release.split("/")[1]}/{file}'
-    licence = licence_watch.labels_of(id, _REGISTRY).get('licence')
-    if licence:   # the publisher's reviewed terms (licence-terms.json) set the licence
-        nc = ', non-commercial only' if licence_watch.labels_of(id, _REGISTRY).get('non_commercial') else ''
-        terms = f" Used under the publisher's terms ({licence}{nc}), credited as the publisher asks."
-    else:
-        licence = 'CC0-1.0'
-        terms = (' The publisher states no open licence; republished with credit under'
-                 ' bharatlas.com/about#sources-and-licensing (CC0 1.0 from the compiler).')
+    licence, terms = reviewed_terms(id)
     return Dataset(
         id=id, name=name, level=id, category=category, source=source, description=description,
         unit=unit, license=licence, r2_prefix=r2_prefix,

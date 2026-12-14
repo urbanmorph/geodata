@@ -159,23 +159,35 @@ def bake(catalog_path: Path = CATALOG, stats_dir: Path = STATS_DIR, threshold: i
         if time.monotonic() >= end:
             log(f'STOPPED: time limit; {len(todo) - i + 1} layer(s) left, re-run to continue')
             break
-        lid, url = layer['id'], layer['parquet']['url']
-        log(f'[{i}/{len(todo)}] {lid} ({(layer["parquet"].get("bytes") or 0) / 1e6:,.1f} MB)')
-        t0 = time.monotonic()
-        stats = fs.build_all([(lid, url)]).get(lid)
-        if stats is None:
-            log(f'  {lid}: no stats (parquet unreadable); skipped')
-            continue
-        stats['schema'] = fs.parquet_columns(fs.connect(url), url)
-        stats['parquet'] = source_of(layer)
-        missing = incomplete(stats)
-        if missing:
-            log(f'  {lid}: NOT saved, incomplete ({"; ".join(missing)}); re-run to retry')
-            continue
-        write_stats(stats_dir / f'{lid}.json', stats)
-        done.append(lid)
-        log(f'  {lid}: saved in {time.monotonic() - t0:,.0f} s')
+        log(f'[{i}/{len(todo)}] {layer["id"]} ({(layer["parquet"].get("bytes") or 0) / 1e6:,.1f} MB)')
+        if bake_layer(layer, stats_dir):
+            done.append(layer['id'])
     return done
+
+
+def bake_layer(layer: dict, stats_dir: Path = STATS_DIR, read: Path | None = None) -> bool:
+    """One layer's stats file, from its parquet's URL or `read`, a local copy of
+    the same bytes (a new layer's bake, before the upload). The file records the
+    catalog's parquet either way. False when the parquet is unreadable or the
+    stats are incomplete (nothing saved)."""
+    lid, src = layer['id'], str(read or layer['parquet']['url'])
+    if read is not None and read.stat().st_size != layer['parquet'].get('bytes'):
+        raise ValueError(f"{lid}: {read} has {read.stat().st_size:,} bytes, the catalog's parquet "
+                         f"{layer['parquet'].get('bytes')}: not the same file")
+    t0 = time.monotonic()
+    stats = fs.build_all([(lid, src)]).get(lid)
+    if stats is None:
+        log(f'  {lid}: no stats (parquet unreadable); skipped')
+        return False
+    stats['schema'] = fs.parquet_columns(fs.connect(src), src)
+    stats['parquet'] = source_of(layer)
+    missing = incomplete(stats)
+    if missing:
+        log(f'  {lid}: NOT saved, incomplete ({"; ".join(missing)}); re-run to retry')
+        return False
+    write_stats(stats_dir / f'{lid}.json', stats)
+    log(f'  {lid}: saved in {time.monotonic() - t0:,.0f} s')
+    return True
 
 
 def main(argv: list[str]) -> int:

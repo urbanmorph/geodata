@@ -96,13 +96,16 @@ MAX_TILE_BYTES = 300_000
 # Coordinates per tile edge below the max zoom: 2^10 = 1,024 is still finer
 # than the 512 px a tile is drawn at; the max zoom keeps tippecanoe's 4,096.
 LOW_DETAIL = 10
-# (low detail, tile budget, file suffix) tried in turn until the tiles pass the
+# Tile settings tried in turn until the tiles pass the
 # checks: the smaller tiles first; then tippecanoe's default detail (fine
 # parcels in a small area turn to dust at country zoom with the lower one);
-# then its default budget too (dense lines keep more length). Never worse
+# then its default budget too (dense lines keep more length); last, shapes
+# left unsimplified (tiny circles lose area when simplified: GSI's 5 m
+# landslide buffers). (low detail, budget, suffix, extra flags). Never worse
 # coverage than the tiles being replaced.
-TILE_TRIES = ((LOW_DETAIL, MAX_TILE_BYTES, ''), (None, MAX_TILE_BYTES, '.full-detail'),
-              (None, None, '.default-budget'))
+TILE_TRIES = ((LOW_DETAIL, MAX_TILE_BYTES, '', ()), (None, MAX_TILE_BYTES, '.full-detail', ()),
+              (None, None, '.default-budget', ()),
+              (None, MAX_TILE_BYTES, '.unsimplified', ('--no-line-simplification',)))
 # Never bake fewer zooms than the tiles being replaced had (locate tests a
 # point at the max zoom), nor fewer than this for a layer that had none.
 MIN_MAX_ZOOM = 10
@@ -122,6 +125,14 @@ POPUP_FIELDS: dict[str, list[str]] = {
     'fsi_ranges': ['Range', 'Division', 'Circle_Nam', 'ST_Name', 'DT_Name'],
     'fsi_divisions': ['Division', 'Circle_Nam', 'ST_Name'],
     'fsi_circles': ['Circle_Nam', 'ST_Name'],
+    # Landslide polygons (bake_landslide_polygons.py): NDEM's batches carry about 60 columns, most blank, and GSI's
+    # a wkt copy of each shape.
+    'ndem_landslides': ['slideno', 'state', 'district', 'taluk', 'name', 'year', 'event_date', 'occurrence',
+                        'date_failu', 'satellite', 'source', 'source_dat', 'activity', 'lanslide_1', 'triggering',
+                        'trigger', 'trigg_fact', 'geomorph', 'lithology', 'lulc', 'basin', 'sub_basin', 'toposheet',
+                        'length_m', 'width_m', 'height_m', 'area_sqm'],
+    'gsi_landslide_polygons': ['landslide_', 'material_t', 'data_type', 'geom_', 'lulc', 'state', 'district',
+                               'toposheet', 'id'],
     'slusi_soil_health': ['VILLAGE', 'DISTRICT', 'STATE', 'cycle', 'N', 'P', 'K', 'pH', 'EC', 'OC'],
     # LGD layers with bake_lgd_status.py's columns: the fields their tiles carried, plus each unit's LGD standing.
     'lgd_blocks': ['block_name', 'block_lgd', 'block_ver', 'b_pan_code', 'blkcode11', 'code2011', 'district',
@@ -172,7 +183,7 @@ def filter_stats(layer: dict, catalog: dict, src: Path, con, cache: Path) -> dic
 
 def tippecanoe_args(src: Path, out: Path, layer: str, fields: list[str], kind: str,
                     min_max_zoom: int, low_detail: int | None = LOW_DETAIL,
-                    max_tile_bytes: int | None = MAX_TILE_BYTES) -> list[str]:
+                    max_tile_bytes: int | None = MAX_TILE_BYTES, extra: tuple[str, ...] = ()) -> list[str]:
     """bake_formats.pmtiles_args (popup fields, -zg, extend zooms while
     still dropping) with a smaller tile budget and lower detail below the
     max zoom; polygons coalesce instead of dropping, so low zooms keep
@@ -181,21 +192,22 @@ def tippecanoe_args(src: Path, out: Path, layer: str, fields: list[str], kind: s
     args = pmtiles_args(src, out, layer, fields, parallel=True)
     if kind == 'polygon':
         args[args.index('--drop-densest-as-needed')] = '--coalesce-densest-as-needed'
-    if kind == 'point':
+    if kind in ('point', 'polygon'):
         # No fixed thinning rate: each low-zoom tile keeps as many points as
-        # the budget holds (the densest go first), not a sparse sample.
+        # the budget holds (the densest go first), not a sparse sample. -r
+        # drops points only: a polygon layer's few points (NDEM_Landslides) stay.
         args.insert(args.index('--force'), '-r1')
     if not fields:
         args.insert(args.index('--force'), '-X')  # no attributes at all (-y with none keeps every one)
-    extra = [f'--smallest-maximum-zoom-guess={min_max_zoom}']
+    more = [f'--smallest-maximum-zoom-guess={min_max_zoom}', *extra]
     if max_tile_bytes is not None:
-        extra.insert(0, f'--maximum-tile-bytes={max_tile_bytes}')
+        more.insert(0, f'--maximum-tile-bytes={max_tile_bytes}')
     if low_detail is not None:
-        extra.append(f'--low-detail={low_detail}')
+        more.append(f'--low-detail={low_detail}')
     if kind == 'polygon':
-        extra.append('--detect-shared-borders')  # neighbours simplify alike: no slivers or gaps
+        more.append('--detect-shared-borders')  # neighbours simplify alike: no slivers or gaps
     i = args.index('--force')
-    return args[:i] + extra + args[i:]
+    return args[:i] + more + args[i:]
 
 
 def geometry_kind(con, parquet: Path) -> str:
@@ -334,13 +346,19 @@ def flat_parquet(con, src: Path, fmt: str, part: Path) -> None:
                     FROM {read} WHERE {geom} IS NOT NULL) TO '{part}' (FORMAT PARQUET)""")
 
 
-def build(layer: dict, deadline: Deadline, catalog: dict | None = None) -> tuple[Path, dict]:
-    """The checked PMTiles file for one layer and its check record."""
+def build(layer: dict, deadline: Deadline, catalog: dict | None = None,
+          src: Path | None = None) -> tuple[Path, dict]:
+    """The checked PMTiles file for one layer and its check record. `src`: a
+    local copy of the layer's parquet (a new layer's bake, before the upload);
+    by default the catalog's file is fetched."""
     lid = layer['id']
     work = WORK / lid
-    url, fmt = source_of(layer)
-    src = work / f'source.{fmt}'
-    download(url, src)
+    if src is None:
+        url, fmt = source_of(layer)
+        src = work / f'source.{fmt}'
+        download(url, src)
+    else:
+        fmt = 'parquet'
     con = make_con()
     con.execute(f"SET temp_directory = '{work / 'duckdb_tmp'}'")
     con.execute('SET preserve_insertion_order = false')
@@ -366,7 +384,7 @@ def build(layer: dict, deadline: Deadline, catalog: dict | None = None) -> tuple
     before = live_report(layer, work, flat, con, kind, points)
     seq = work / 'tiles.geojsonl'
     try:
-        for i, (detail, budget, suffix) in enumerate(TILE_TRIES):
+        for i, (detail, budget, suffix, flags) in enumerate(TILE_TRIES):
             pm = work / f'tiles{suffix}.pmtiles'
             if not pm.exists():
                 deadline.check(f'{lid}: GeoJSONSeq')
@@ -380,7 +398,7 @@ def build(layer: dict, deadline: Deadline, catalog: dict | None = None) -> tuple
                     f'({seq.stat().st_size / 1e6:,.0f} MB in)')
                 t0 = time.monotonic()
                 cached(pm, lambda p: subprocess.run(
-                    tippecanoe_args(seq, p, lid, fields, kind, min_max_zoom, detail, budget),
+                    tippecanoe_args(seq, p, lid, fields, kind, min_max_zoom, detail, budget, flags),
                     check=True, capture_output=True,
                     timeout=min(STEP_TIMEOUT_S, max(60, deadline.end - deadline.clock()))))
                 log(f'  {lid}: {pm.stat().st_size / 1e6:,.1f} MB of tiles in {time.monotonic() - t0:,.0f} s')
