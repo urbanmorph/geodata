@@ -95,11 +95,11 @@ describe('import report', () => {
       if (++calls === 2) throw new Error('D1_ERROR: database overloaded');
       return real(stmts);
     });
-    const r = await importRows(m, Array.from({ length: 250 }, (_, i) => rec(`S${i}`, 'Good')));
+    const r = await importRows(m, Array.from({ length: 600 }, (_, i) => rec(`S${i}`, 'Good'))); // batches of 250
     expect(r.status).toBe(500);
-    expect(r.body).toMatchObject({ imported: 100, total: 250, attempt_id: expect.stringMatching(/^att_/) });
-    expect(String(r.body.error)).toMatch(/100 of 250.*were added.*try again/i);
-    expect(await count(m.id)).toBe(100);
+    expect(r.body).toMatchObject({ imported: 250, total: 600, attempt_id: expect.stringMatching(/^att_/) });
+    expect(String(r.body.error)).toMatch(/250 of 600.*were added.*try again/i);
+    expect(await count(m.id)).toBe(250);
     const [log] = await importLogs();
     expect(log).toMatchObject({ outcome: 'rejected', gate: 'persist', step: 'write_rows' });
     expect(String(log.detail)).toMatch(/database overloaded/);

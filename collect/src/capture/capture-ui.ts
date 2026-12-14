@@ -3,7 +3,7 @@
 // "just photos" maps add a point per photo. Points kept on this phone (the
 // outbox) show as grey pins until they are sent.
 import maplibregl from 'maplibre-gl';
-import { savePoint, queuedFor, discardQueued, sendQueued, type Saved, type OutboxChange } from '../send-queue';
+import { savePoint, queuedFor, discardQueued, sendInBackground, type Saved, type OutboxChange } from '../send-queue';
 import { validateRecordProperties } from '../schema/validate-record';
 import { orderedModes, drawGeometry, type GeomMode, type Coord } from '../geo/draw';
 import { focusSheet, SHEET_TITLE } from '../sheet-focus';
@@ -87,16 +87,26 @@ export async function showQueued(): Promise<void> {
   for (const p of await queuedFor(S.ctx.id)) pin(p.geometry, p.client_id);
 }
 
-// Sent: its grey pin turns into a normal one. Discarded: the pin goes.
-export function settlePins({ sent, discarded }: OutboxChange): void {
+// Sent: its grey pin turns into a normal one. Discarded: the pin goes. A point
+// saved on this screen also says how its send went (Save answers before it).
+export function settlePins({ sent, refused, discarded }: OutboxChange): void {
+  for (const { client_id, error } of refused) {
+    if (!sending.delete(client_id)) continue;
+    toast(`Couldn't send: ${error}. It's kept under the map, where you can discard it.`, 'error');
+    if (lastQueued === client_id) lastAdded = `<span class="warn">Couldn't send: ${escapeHtml(error)}.</span>`;
+  }
   for (const { client_id, link } of sent) {
+    const said = sending.get(client_id);
+    if (said !== undefined) { sending.delete(client_id); toast(said); }
     if (lastQueued === client_id) lastAdded = `✓ Sent. <a href="${escapeHtml(link)}">edit it</a>`;
     const grey = pendingPins.get(client_id);
     if (!grey) continue;
     pendingPins.delete(client_id);
     const { lng, lat } = grey.getLngLat();
     grey.remove();
-    addRecordShape({ type: 'Point', coordinates: [lng, lat] });
+    // In admin the status-coloured review layer owns the on-map display (it reloads
+    // once points are sent); a plain pin here would double it. Contributors get the pin.
+    if (S.ctx.mode !== 'admin') addRecordShape({ type: 'Point', coordinates: [lng, lat] });
   }
   for (const id of discarded) {
     pendingPins.get(id)?.remove();
@@ -118,7 +128,7 @@ export async function renderOutbox(): Promise<void> {
   box.innerHTML = `${waiting ? `<p class="hint">⏳ ${waiting} waiting to send. ${escapeHtml(why)} <button type="button" class="ghost" id="sendnow">Send now</button></p>` : ''}
     ${refused.map((p) => `<p class="warn">Couldn't send "${escapeHtml(p.label)}": ${escapeHtml(p.error!)}. <button type="button" class="ghost" data-discard="${p.client_id}">Discard</button></p>`).join('')}`;
   const now = box.querySelector<HTMLButtonElement>('#sendnow');
-  if (now) now.onclick = () => { now.disabled = true; void sendQueued(); };
+  if (now) now.onclick = () => { now.disabled = true; sendInBackground(); };
   box.querySelectorAll<HTMLButtonElement>('[data-discard]').forEach((b) => { b.onclick = () => void discardQueued(b.dataset.discard!); });
 }
 
@@ -130,7 +140,18 @@ const CAP_HELP: Record<GeomMode, string> = {
 
 
 let lastAdded = '';
-let lastQueued = ''; // client_id of the last point saved offline, to say when it's sent
+let lastQueued = ''; // client_id of the last point saved, to say when it's sent
+// Points saved on this screen whose send is still to be told: client_id → what to say once sent.
+const sending = new Map<string, string>();
+
+/** Save has answered (the point is on the phone): show it as a grey pin, say
+ *  it is being sent, and remember what to say once it is. */
+function kept(geometry: GeoJSON.Geometry, clientId: string, onSent: string): void {
+  pin(geometry, clientId);
+  lastQueued = clientId;
+  sending.set(clientId, onSent);
+  toast("Saved on this phone ✓ Sending… (it waits here if there's no signal)");
+}
 
 // A route or an area is marked one of three ways: panning the crosshair to each
 // corner ("On the map"), walking it with the GPS on, or standing at each corner
@@ -429,11 +450,9 @@ function renderPhotoBar(): void {
             retry.onclick = () => { retry.disabled = true; last.textContent = 'Trying again…'; void attempt(); };
             return;
           }
-          pin(geometry, saved.state === 'waiting' ? saved.client_id : undefined);
-          lastAdded = saved.state === 'sent' ? `✓ Added ${placed}. <a href="${escapeHtml(saved.link)}">edit it</a>` : `✓ Saved on this phone ${placed}, waiting to send.`;
-          if (saved.state === 'waiting') lastQueued = saved.client_id;
+          kept(geometry, saved.client_id, 'Photo added ✓');
+          lastAdded = `✓ Saved on this phone ${placed}, sending…`;
           last.innerHTML = lastAdded;
-          toast(saved.state === 'sent' ? 'Photo added ✓' : "Saved on this phone ✓ It'll be sent when you're back online.");
         };
         await attempt();
       } catch (e) {
@@ -521,17 +540,8 @@ function detailsSheet(geometry: GeoJSON.Geometry, modes: GeomMode[]): void {
       btn.disabled = false;
       return;
     }
-    // In admin the status-coloured review layer owns the on-map display; a plain
-    // pin here would double it once they return to Review. Contributors get the pin.
-    if (S.ctx.mode !== 'admin' || saved.state === 'waiting') pin(place, saved.state === 'waiting' ? saved.client_id : undefined);
-    if (saved.state === 'sent') {
-      toast(S.meta.moderation ? 'Added, pending review ✓' : 'Added ✓');
-      lastAdded = `✓ Added. <a href="${escapeHtml(saved.link)}">edit this ${noun}</a>`;
-    } else {
-      toast("Saved on this phone ✓ It'll be sent when you're back online.");
-      lastAdded = `✓ Saved on this phone, waiting to send.`;
-      lastQueued = saved.client_id;
-    }
+    kept(place, saved.client_id, S.meta.moderation ? 'Added, pending review ✓' : 'Added ✓');
+    lastAdded = `✓ Saved on this phone, sending…`;
     verts = []; redrawDraw();
     photos.forEach((p) => p.dispose()); // the bytes are kept with the point; the thumbnails go
     renderPlaceBar(modes); // back to the map, ready for the next one

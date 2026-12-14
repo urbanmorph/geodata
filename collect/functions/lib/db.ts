@@ -334,6 +334,21 @@ export async function listRecords(
   return (res.results ?? []) as unknown as RecordRow[];
 }
 
+/** What a published file needs of a point (no tokens, hashes or ids of links). */
+export type PublishRow = Pick<RecordRow, 'id' | 'created_at' | 'geometry' | 'properties' | 'admin_ctx' | 'contributor' | 'source' | 'captured_at' | 'ai'>;
+
+/** One page of a map's approved points for publishing, in listRecords' order
+ *  (newest first, ties by id), continuing after `after`. */
+export async function publishedPage(db: DB, collectionId: string, limit: number, after?: RecordCursor): Promise<PublishRow[]> {
+  const { results } = await db
+    .prepare(`SELECT id, created_at, geometry, properties, admin_ctx, contributor, source, captured_at, ai FROM records
+      WHERE collection_id = ? AND status = 'published'${after ? ' AND (created_at < ? OR (created_at = ? AND id < ?))' : ''}
+      ORDER BY created_at DESC, id DESC LIMIT ?`)
+    .bind(collectionId, ...(after ? [after.created_at, after.created_at, after.id] : []), limit)
+    .all<PublishRow>();
+  return results ?? [];
+}
+
 export async function statusCounts(
   db: DB,
   collectionId: string,

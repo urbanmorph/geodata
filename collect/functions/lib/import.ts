@@ -29,7 +29,10 @@ export async function importRecords(env: Env, req: Request, id: string, defer?: 
     (a) => importInto(env, req, id, ipHash, a));
 }
 
-const IMPORT_BATCH = 100; // rows per D1 batch (one transaction each)
+// Rows per D1 batch (one transaction and one round trip each): 5000 rows are 20
+// round trips, and the app's 500-row requests 2, so a request stays well inside
+// the edge's time limit even when each write takes seconds.
+const IMPORT_BATCH = 250;
 const IMPORT_CLIENT_ID_MAX = 128;
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
 

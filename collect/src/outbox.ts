@@ -102,6 +102,8 @@ export function fate(r: { status: number; error: string }): 'later' | 'refused' 
 
 export interface FlushResult {
   sent: { point: QueuedPoint; result: Extract<SendResult, { ok: true }> }[];
+  /** Points refused for good in this run (kept with their reason). */
+  refused: { point: QueuedPoint; error: string }[];
 }
 
 const isCaptcha = (r: { status: number; error: string }): boolean => r.status === 403 && /captcha/i.test(r.error);
@@ -133,6 +135,7 @@ const locks = (): LockManager | undefined => (globalThis as { navigator?: { lock
 export function flush(store: OutboxStore, send: (p: QueuedPoint) => Promise<SendResult>): Promise<FlushResult> {
   const body = async (): Promise<FlushResult> => {
     const sent: FlushResult['sent'] = [];
+    const refused: FlushResult['refused'] = [];
     const busyMaps = new Set<string>();
     const queue = (await store.all()).filter((p) => !p.error).sort((a, b) => a.created_at.localeCompare(b.created_at));
     for (const point of queue) {
@@ -143,6 +146,7 @@ export function flush(store: OutboxStore, send: (p: QueuedPoint) => Promise<Send
         sent.push({ point, result });
       } else if (fate(result) === 'refused') {
         await store.put({ ...point, error: result.error });
+        refused.push({ point, error: result.error });
       } else if (result.status === 429) {
         busyMaps.add(point.collection_id);
       } else if (isCaptcha(result)) {
@@ -153,7 +157,7 @@ export function flush(store: OutboxStore, send: (p: QueuedPoint) => Promise<Send
         break; // no connection: nothing else would get through either
       } // else a server error on this point: it waits, the next one goes
     }
-    return { sent };
+    return { sent, refused };
   };
   const lm = locks();
   const run = last.catch(() => {}).then(() => (lm ? lm.request(OUTBOX_LOCK, body) : withLease(sharedStorage(), OUTBOX_LOCK, body)));

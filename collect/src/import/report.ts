@@ -36,12 +36,15 @@ export function importFailure(e: unknown): ImportReply {
   return { failed: e.message, imported, attemptId: typeof e.body.attempt_id === 'string' ? e.body.attempt_id : undefined, errors, notSaved };
 }
 
-const IMPORT_CHUNK = 5000; // the server's per-request row limit
+/** Rows per request: the server takes up to 5000, but a request of 500 is two
+ *  database writes, so it answers in seconds even on a slow day and a lost
+ *  request loses little. */
+export const IMPORT_CHUNK = 500;
 /** Most JSON bytes of records per request, under the server's 10 MB cap
  *  (MAX_IMPORT_BYTES) with room for the rest of the body. */
 export const IMPORT_CHUNK_BYTES = 8_000_000;
 
-/** Where each request's rows start: at most 5000 rows and IMPORT_CHUNK_BYTES of
+/** Where each request's rows start: at most IMPORT_CHUNK rows and IMPORT_CHUNK_BYTES of
  *  JSON each (a row bigger than that goes alone). Always at least one chunk. */
 function chunkStarts<T>(records: T[]): number[] {
   const utf8 = new TextEncoder();
@@ -57,7 +60,7 @@ function chunkStarts<T>(records: T[]): number[] {
   return starts;
 }
 
-/** Send records in requests of at most 5000 rows (and 8 MB) and merge the
+/** Send records in requests of at most IMPORT_CHUNK rows (and 8 MB) and merge the
  *  replies, with row indices across the whole list. A failed request stops the
  *  rest: its own lists are kept and every row of the chunks not sent is
  *  reported not saved. */

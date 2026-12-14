@@ -133,10 +133,14 @@ function confirmPublish(): void {
   (document.getElementById('pub-go') as HTMLButtonElement).onclick = (e) => void runPublish(e.currentTarget as HTMLButtonElement);
 }
 
+// A big map is read and written in pages on the server: give it time. A retry
+// after a lost reply returns the same submission (nothing new since).
+const PUBLISH_WAIT_MS = 120_000;
+
 async function runPublish(btn: HTMLButtonElement): Promise<void> {
   await busy(btn, async () => {
     const res = await apiJson<{ version: number; feature_count: number; message?: string; unchanged?: boolean }>(
-      `/collections/${S.ctx.id}/publish`, S.ctx.token, { method: 'POST' },
+      `/collections/${S.ctx.id}/publish`, S.ctx.token, { method: 'POST' }, PUBLISH_WAIT_MS,
     );
     // unchanged: nothing new since that version (often a retry whose first reply was lost).
     toast(res.unchanged ? `Nothing new since v${res.version}` : `Submitted v${res.version} · ${res.feature_count} features`);

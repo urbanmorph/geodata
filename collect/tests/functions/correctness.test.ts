@@ -72,7 +72,10 @@ describe('Approve all', () => {
     const m = await newMap();
     seed(m, 10);
     env.DB.batch = (async () => { throw new Error('D1 down'); }) as typeof env.DB.batch;
-    await expect(h.moderateAll(env, req('POST', `/collections/${m.id}/moderate-all`, m.admin, {}), m.id)).rejects.toThrow();
+    // Logged and answered with a reference (it used to throw to the router).
+    const r = await j(await h.moderateAll(env, req('POST', `/collections/${m.id}/moderate-all`, m.admin, {}), m.id));
+    expect(r.status).toBe(500);
+    expect(r.body.attempt_id).toMatch(/^att_/);
     expect(statuses(m)).toEqual([{ status: 'pending', n: 10 }]);
   });
 

@@ -26,11 +26,48 @@ export function parseCtx(): Ctx | null {
   return { id: p.id, mode, token };
 }
 
-export async function api(path: string, token: string, init?: RequestInit): Promise<Response> {
+/** How long a request with a small body waits for the server before giving up. */
+export const REQUEST_TIMEOUT_MS = 20_000;
+/** Upload speed assumed for a body (a weak 3G signal), so a big one gets longer. */
+const SLOW_UPLOAD_BYTES_PER_S = 25_000;
+/** Said when a request gives up waiting: the caller treats it as no connection. */
+export const NO_REPLY = 'No reply from the server in time. Check your signal and try again.';
+
+/** How long a request carrying `bytes` of body may take. */
+export const requestTimeoutMs = (bytes: number): number =>
+  REQUEST_TIMEOUT_MS + Math.ceil((Math.max(0, bytes) / SLOW_UPLOAD_BYTES_PER_S) * 1000);
+
+function bodyBytes(body: BodyInit | null | undefined): number {
+  if (typeof body === 'string') return body.length * 3; // at most 3 UTF-8 bytes per UTF-16 unit
+  if (body instanceof ArrayBuffer || ArrayBuffer.isView(body)) return body.byteLength;
+  if (typeof Blob !== 'undefined' && body instanceof Blob) return body.size;
+  return 0;
+}
+
+/** A signal that aborts after `ms`, or when the caller's own signal does. Built
+ *  by hand: AbortSignal.any/timeout are missing on older phones (Safari < 16/17). */
+function deadline(ms: number, outer?: AbortSignal | null): { signal: AbortSignal; timedOut: () => boolean } {
+  const ctl = new AbortController();
+  let late = false;
+  const timer = setTimeout(() => { late = true; ctl.abort(new DOMException(NO_REPLY, 'TimeoutError')); }, ms);
+  const stop = (): void => { clearTimeout(timer); ctl.abort(outer?.reason); };
+  if (outer?.aborted) stop();
+  else outer?.addEventListener('abort', stop, { once: true });
+  return { signal: ctl.signal, timedOut: () => late };
+}
+
+/** One call to collect's API. Gives up after `timeoutMs` (by default longer for
+ *  a bigger body), throwing NO_REPLY, so a stalled connection never hangs a send. */
+export async function api(path: string, token: string, init?: RequestInit, timeoutMs = requestTimeoutMs(bodyBytes(init?.body))): Promise<Response> {
   const headers = new Headers(init?.headers);
   if (token) headers.set('authorization', `Bearer ${token}`);
   if (init?.body && !headers.has('content-type')) headers.set('content-type', 'application/json');
-  return fetch(`/api/collect/v1${path}`, { ...init, headers });
+  const d = deadline(timeoutMs, init?.signal);
+  try {
+    return await fetch(`/api/collect/v1${path}`, { ...init, headers, signal: d.signal });
+  } catch (e) {
+    throw d.timedOut() ? new Error(NO_REPLY) : e;
+  }
 }
 
 /** A server's refusal, with its HTTP status so the page can explain it. */
@@ -63,8 +100,8 @@ export function loadErrorText(e: unknown): string {
   return (e as Error)?.message || 'Something went wrong.';
 }
 
-export async function apiJson<T = unknown>(path: string, token: string, init?: RequestInit): Promise<T> {
-  return readJson<T>(await api(path, token, init));
+export async function apiJson<T = unknown>(path: string, token: string, init?: RequestInit, timeoutMs?: number): Promise<T> {
+  return readJson<T>(await api(path, token, init, timeoutMs));
 }
 
 /** How long a load waits for the network before using the copy on the phone. */

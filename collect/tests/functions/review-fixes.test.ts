@@ -111,16 +111,16 @@ describe('edit form checks every point, however many', () => {
 describe('a failed import says exactly which rows were not saved', () => {
   it('returns the refused rows and the indices of valid rows that were not saved', async () => {
     const m = await newMap();
-    const recs = Array.from({ length: 250 }, (_, i) => ({ geometry: point, properties: i === 5 ? {} : { name: `S${i}` } }));
+    const recs = Array.from({ length: 600 }, (_, i) => ({ geometry: point, properties: i === 5 ? {} : { name: `S${i}` } }));
     const real = env.DB.batch.bind(env.DB);
     let calls = 0;
     vi.spyOn(env.DB, 'batch').mockImplementation(async (s) => { if (++calls === 2) throw new Error('D1_ERROR: overloaded'); return real(s); });
     const r = await j(await h.importRecords(env, req('POST', `/collections/${m.id}/import`, m.admin, { records: recs, source: 's', rights_confirmed: true }), m.id));
     expect(r.status).toBe(500);
     expect(r.body.errors).toEqual([{ index: 5, error: 'Name is required' }]);
-    // valid rows: 0-4, 6-249 (249 of them); the first batch saved 100 (rows 0-4, 6-100)
-    expect(r.body.not_saved[0]).toBe(101);
-    expect(r.body.not_saved).toHaveLength(149);
+    // valid rows: 0-4, 6-599 (599 of them); the first batch saved 250 (rows 0-4, 6-250)
+    expect(r.body.not_saved[0]).toBe(251);
+    expect(r.body.not_saved).toHaveLength(349);
   });
 });
 

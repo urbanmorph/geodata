@@ -49,7 +49,7 @@ describe('keyring store', () => {
     const v2 = (await j(await put('djI', v1))).body.updated_at;
     const stale = await j(await put('djM', v1)); // another device still on v1
     expect(stale.status).toBe(409);
-    expect(stale.body).toEqual({ blob: 'djI', updated_at: v2 });
+    expect(stale.body).toMatchObject({ blob: 'djI', updated_at: v2 }); // and its log reference (attempt_id)
   });
 
   it('a create racing an existing keyring is a conflict, not an overwrite', async () => {

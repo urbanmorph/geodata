@@ -33,28 +33,47 @@ function load(): Promise<void> {
   return loading;
 }
 
+/** The longest a send waits for a token (script load and widget together). */
+const TOKEN_WAIT_MS = 9000;
+
 export async function turnstileToken(): Promise<string> {
   if (!turnstileActive()) return ''; // dev / http — server skips verification too
+  // One clock from the start: a script that never loads (a blocker, a stalled
+  // connection) gives up as surely as a widget that never answers.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let over = false;
+  const late = new Promise<''>((r) => { timer = setTimeout(() => { over = true; r(''); }, TOKEN_WAIT_MS); });
   try {
-    await load();
-    const ts = window.turnstile!;
-    return await new Promise<string>((resolve) => {
-      // Off-screen (not display:none — Turnstile rejects that). Invisible-mode
-      // widget solves in the background via execute().
-      const el = document.createElement('div');
-      el.style.position = 'fixed';
-      el.style.left = '-9999px';
-      el.style.bottom = '0';
-      document.body.appendChild(el);
-      let settled = false;
-      let id = '';
-      const done = (t: string) => {
-        if (settled) return;
-        settled = true;
-        try { ts.remove(id); } catch { /* noop */ }
-        el.remove();
-        resolve(t);
-      };
+    // A script that arrives after time ran out renders no widget for this send.
+    return await Promise.race([late, load().then(() => (over ? '' : solve(late)))]);
+  } catch {
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// The invisible widget, off-screen (not display:none: Turnstile rejects that),
+// solved in the background via execute(); removed when it answers or time runs out.
+function solve(late: Promise<''>): Promise<string> {
+  const ts = window.turnstile!;
+  return new Promise<string>((resolve) => {
+    const el = document.createElement('div');
+    el.style.position = 'fixed';
+    el.style.left = '-9999px';
+    el.style.bottom = '0';
+    document.body.appendChild(el);
+    let settled = false;
+    let id = '';
+    const done = (t: string) => {
+      if (settled) return;
+      settled = true;
+      try { ts.remove(id); } catch { /* noop */ }
+      el.remove();
+      resolve(t);
+    };
+    void late.then(done);
+    try {
       id = ts.render(el, {
         sitekey: TURNSTILE_SITEKEY,
         callback: (t: string) => done(t),
@@ -62,9 +81,8 @@ export async function turnstileToken(): Promise<string> {
         'timeout-callback': () => done(''),
       });
       ts.execute(el);
-      setTimeout(() => done(''), 9000); // never hang a submit
-    });
-  } catch {
-    return '';
-  }
+    } catch {
+      done('');
+    }
+  });
 }
