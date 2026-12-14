@@ -60,7 +60,17 @@ def main():
         ("submissions gained collection_id", "collection_id" in s),
         ("submissions gained collection_version", "collection_version" in s),
         ("submissions gained contact_email (0022)", "contact_email" in s),
+        ("submissions gained client_key_hash (0027)", "client_key_hash" in s),
     ]
+    key_idx = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='index' "
+        "AND tbl_name='submissions' AND sql LIKE '%client_key_hash%'").fetchone()
+    checks.append(("submissions: one submission per client key (0027)",
+                   key_idx is not None and "UNIQUE" in (key_idx[0] or "")
+                   and "WHERE" in (key_idx[0] or "")))
+    checks.append(("deploy_marks keyed by name (0027)",
+                   "deploy_marks" in tables(conn)
+                   and [r[1] for r in conn.execute("PRAGMA table_info(deploy_marks)") if r[5]] == ["name"]))
     lr = cols(conn, "layer_requests")
     checks.append(("layer_requests gained kind (0023)", "kind" in lr))
     checks += [(f"layer_requests gained {c} (0024)", c in lr) for c in ("layer_id", "lat", "lng", "channel")]

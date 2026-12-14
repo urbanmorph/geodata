@@ -54,16 +54,23 @@ def test_missing_admin_token_is_a_problem():
 
 @pytest.fixture
 def fake_d1(monkeypatch):
-    calls: list[str] = []
+    class Calls(list):
+        """The SQL run, plus knobs: admin tokens, and whether the status moved meanwhile."""
+        tokens = 1
+        lost = False
+        status_now = 'rejected'
+    calls = Calls()
 
     def d1(sql: str):
         calls.append(sql)
         if sql.startswith('SELECT') and 'FROM submissions' in sql:
-            return [dict(ROW)]
+            reread = any(c.startswith('UPDATE') for c in calls)  # after a lost update: what it is now
+            return [dict(ROW, status=calls.status_now if reread else ROW['status'])]
         if 'FROM submission_tokens' in sql:
-            return [{'submission_id': 'abc', 'n': fake_d1.tokens}]
+            return [{'submission_id': 'abc', 'n': calls.tokens}]
+        if sql.startswith('UPDATE'):  # RETURNING: the row it changed, none if the status moved meanwhile
+            return [] if calls.lost else [{'id': 'abc'}]
         return []
-    fake_d1.tokens = 1
     monkeypatch.setattr(m, 'd1', d1)
     return calls
 
@@ -100,6 +107,39 @@ def test_reject_records_the_reason(fake_d1):
     m.set_status('abc', 'rejected', reason="upload failed; file was not stored (contributor's error)")
     update = next(sql for sql in fake_d1 if sql.startswith('UPDATE'))
     assert "rejection_reason='upload failed; file was not stored (contributor''s error)'" in update
+
+
+def test_status_change_is_conditional_on_the_status_just_read(fake_d1, monkeypatch):
+    monkeypatch.setattr(m, 'r2_size', lambda key: 1000)
+    m.set_status('abc', 'accepted')
+    update = next(sql for sql in fake_d1 if sql.startswith('UPDATE'))
+    assert update.endswith("WHERE id='abc' AND status='pending' RETURNING id")
+
+
+@pytest.mark.parametrize('status', ['accepted', 'rejected'])
+def test_a_status_moved_meanwhile_fails_loudly(fake_d1, monkeypatch, capsys, status):
+    # Two maintainers at once: the second must not report a change it did not make.
+    monkeypatch.setattr(m, 'r2_size', lambda key: 1000)
+    fake_d1.lost = True
+    with pytest.raises(SystemExit) as e:
+        m.set_status('abc', status)
+    assert e.value.code not in (0, None)
+    assert 'abc was not changed' in str(e.value)
+    assert 'pending' in str(e.value)
+    assert '✓' not in capsys.readouterr().out
+
+
+def test_a_submission_deleted_meanwhile_fails_loudly(monkeypatch, capsys):
+    reads = []
+
+    def d1(sql):
+        if sql.startswith('SELECT') and 'FROM submissions' in sql:
+            reads.append(sql)
+            return [dict(ROW)] if len(reads) == 1 else []
+        return []
+    monkeypatch.setattr(m, 'd1', d1)
+    with pytest.raises(SystemExit, match='abc was not changed: it no longer exists'):
+        m.set_status('abc', 'rejected')
 
 
 def test_show_gives_the_maintainer_the_contact_email(fake_d1, capsys):
