@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { searchTerm, recordSearch, SEARCH_TERMS_RETENTION_SQL } from '../functions/lib/search-terms';
+import { sqliteD1 } from './helpers/sqlite-d1';
 
 describe('searchTerm: what is kept of a query', () => {
   it('lowercases, trims and collapses spaces', () => {
@@ -80,32 +81,58 @@ describe('retention', () => {
 
 describe('POST /api/search-terms: the site search box reports a settled search', async () => {
   const { onRequestPost } = await import('../functions/api/search-terms');
-  function post(body: string, origin: string | null, changes = 1) {
-    const calls: Call[] = [];
+  const { __resetLayerIndexForTest } = await import('../functions/lib/search-terms');
+  // /layer-index.json as the prerender writes it: a row's primary (p) and body (b) haystacks and the layers it holds (n).
+  const INDEX = [
+    { i: 'district', p: 'districts district zilla', b: 'districts of india lgd', t: 'Districts', s: '', h: '/view/lgd_districts', n: 3 },
+    { i: 'wards_bbmp', p: 'bengaluru wards ward municipal', b: 'bbmp wards', t: 'Bengaluru wards', s: '', h: '/view/wards_bbmp' },
+    { i: 'rivers', p: 'rivers river', b: 'rivers of india', t: 'Rivers', s: '', h: '/view/rivers' },
+  ];
+  const assets = (index: unknown) => ({ fetch: async (u: string) => (new URL(u).pathname === '/layer-index.json' && index
+    ? new Response(JSON.stringify(index), { headers: { 'content-type': 'application/json' } })
+    : new Response('<html>', { headers: { 'content-type': 'text/html' } })) });
+  async function post(body: string, origin: string | null, opts: { db?: ReturnType<typeof sqliteD1>; index?: unknown } = {}) {
+    __resetLayerIndexForTest();
+    const db = opts.db ?? sqliteD1();
     const waits: Promise<unknown>[] = [];
-    const db = {
-      prepare: (sql: string) => ({ bind: (...args: unknown[]) => ({ run: async () => { calls.push({ sql, args }); return { meta: { changes } }; } }) }),
-    };
     const headers: Record<string, string> = { 'user-agent': 'Mozilla/5.0', 'content-type': 'application/json' };
     if (origin) headers.origin = origin;
     const request = new Request('https://bharatlas.com/api/search-terms', { method: 'POST', headers, body });
-    const run = async () => {
-      const res = await (onRequestPost as any)({ request, env: { DB: db, IP_SALT: 's' }, waitUntil: (p: Promise<unknown>) => waits.push(p) });
-      await Promise.all(waits);
-      return { status: res.status, terms: calls.filter((c) => /search_terms/.test(c.sql)) };
-    };
-    return run();
+    const res = await (onRequestPost as any)({ request, env: { DB: db, IP_SALT: 's', ASSETS: assets('index' in opts ? opts.index : INDEX) },
+      waitUntil: (p: Promise<unknown>) => waits.push(p) });
+    await Promise.all(waits);
+    const terms = db.raw.prepare('SELECT surface, term, searches, results FROM search_terms ORDER BY term').all();
+    return { status: res.status, terms: terms.map((r) => ({ ...r })), db };
   }
-  it('counts a search from the site', async () => {
-    const r = await post('{"q":"Nagar Nigam","n":41}', 'https://bharatlas.com');
+  it('counts a search from the site, with the layers the server finds for it', async () => {
+    const r = await post('{"q":"Zilla","n":41}', 'https://bharatlas.com');
     expect(r.status).toBe(204);
-    expect(r.terms.map((c) => c.args.slice(1))).toEqual([['site', 'nagar nigam', 41]]);
+    expect(r.terms).toEqual([{ surface: 'site', term: 'zilla', searches: 1, results: 3 }]);
+  });
+  it('a forged n:0 for a term that matches stores the real count (the page\'s n is ignored)', async () => {
+    expect((await post('{"q":"ward","n":0}', 'https://bharatlas.com')).terms)
+      .toEqual([{ surface: 'site', term: 'ward', searches: 1, results: 1 }]);
+    expect((await post('{"q":"river"}', 'https://bharatlas.com')).terms[0].results).toBe(1);
+  });
+  it('a term that finds nothing is stored as 0, however large the n sent', async () => {
+    expect((await post('{"q":"spaceports","n":99}', 'https://bharatlas.com')).terms[0].results).toBe(0);
+  });
+  it('keeps the latest count, not the fewest (a smaller index after a deploy, then a larger one)', async () => {
+    const { db } = await post('{"q":"rivers"}', 'https://bharatlas.com');
+    await post('{"q":"rivers"}', 'https://bharatlas.com', { db, index: [] });
+    const r = await post('{"q":"rivers"}', 'https://bharatlas.com', { db });
+    expect(r.terms).toEqual([{ surface: 'site', term: 'rivers', searches: 3, results: 1 }]);
+  });
+  it('without a layer index (a broken deploy) nothing is stored rather than a guess', async () => {
+    expect((await post('{"q":"rivers","n":4}', 'https://bharatlas.com', { index: null })).terms).toEqual([]);
   });
   it('ignores another origin, bad JSON, and a caller over its daily allowance', async () => {
     expect((await post('{"q":"wards","n":1}', 'https://example.org')).terms).toEqual([]);
     expect((await post('{"q":"wards","n":1}', null)).terms).toEqual([]);
     expect((await post('not json', 'https://bharatlas.com')).terms).toEqual([]);
-    expect((await post('{"q":"wards","n":1}', 'https://bharatlas.com', 0)).terms).toEqual([]);
+    const db = sqliteD1();
+    for (let i = 0; i < 300; i++) await post(`{"q":"term ${i}"}`, 'https://bharatlas.com', { db });
+    expect((await post('{"q":"wards"}', 'https://bharatlas.com', { db })).terms.some((t) => t.term === 'wards')).toBe(false);
   });
 });
 
