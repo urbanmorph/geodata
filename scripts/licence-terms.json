@@ -25,7 +25,8 @@
     "ndem_floods_1998_2022",
     "ndem_landslide_hazard",
     "ndem_cyclone_tracks",
-    "landslide_districts"
+    "landslide_districts",
+    "ndem_landslides"
    ],
    "sha256": "bd43270e8da1cbf82da9e9cb23a466aafe15a2c731d0ff2019cc05035c0cc8e3",
    "labels": {
@@ -62,7 +63,8 @@
     "gsi_drilling_boreholes",
     "gsi_hydrocarbon_blocks",
     "gsi_mineral_deposits",
-    "gsi_geothermal_springs"
+    "gsi_geothermal_springs",
+    "gsi_landslide_polygons"
    ],
    "sha256": "845302d523b0a77f204c88e23f72098c3e7e89463032ed7deb6ae0e1a85127cc"
   },
@@ -714,7 +716,9 @@
     "gsi_drilling_boreholes",
     "gsi_hydrocarbon_blocks",
     "gsi_mineral_deposits",
-    "gsi_geothermal_springs"
+    "gsi_geothermal_springs",
+    "ndem_landslides",
+    "gsi_landslide_polygons"
    ],
    "sha256": "52b7b69ad25f669ff775a0447d6f85a9bfacf2fd612b1d33e08faaac810caf33"
   },

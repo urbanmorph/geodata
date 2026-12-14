@@ -346,6 +346,20 @@
   "mudslide",
   "past landslides"
  ],
+ "gsi_landslide_polygons": [
+  "bhukosh",
+  "debris flow",
+  "debris slide",
+  "landslide",
+  "landslide inventory",
+  "landslide map",
+  "landslides",
+  "landslip",
+  "ngdr",
+  "rockfall",
+  "slope failure",
+  "भूस्खलन"
+ ],
  "gsi_lineaments_250k": [
   "fault lines",
   "faults",
@@ -505,6 +519,19 @@
  "ndem_landslide_hazard": [
   "landslide risk",
   "landslide susceptibility"
+ ],
+ "ndem_landslides": [
+  "isro",
+  "landslide",
+  "landslide inventory",
+  "landslide map",
+  "landslides",
+  "landslip",
+  "mapped landslides",
+  "nrsc",
+  "satellite mapping",
+  "slope failure",
+  "भूस्खलन"
  ],
  "ngdr_earthquakes": [
   "earthquake history",

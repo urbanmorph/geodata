@@ -49,6 +49,8 @@ def test_tippecanoe_args_polygons_coalesce_with_budget_and_shared_borders():
     assert f'--low-detail={rt.LOW_DETAIL}' in args
     assert '--smallest-maximum-zoom-guess=11' in args
     assert '--detect-shared-borders' in args
+    # The few points of a polygon layer (NDEM_Landslides: 753) are kept, not thinned by rate: -r drops only points.
+    assert '-r1' in args
     assert args[args.index('-y') + 1] == 'name'
     assert args[-1] == 'a.geojsonl'
 
@@ -73,8 +75,17 @@ def test_tile_tries_smaller_tiles_first_then_tippecanoes_defaults():
     # Fine parcels in a small area turn to dust at country zoom with the lower
     # detail; dense lines keep less length in the smaller budget. Each later try
     # gives back one of tippecanoe's defaults.
-    assert rt.TILE_TRIES == ((rt.LOW_DETAIL, rt.MAX_TILE_BYTES, ''), (None, rt.MAX_TILE_BYTES, '.full-detail'),
-                             (None, None, '.default-budget'))
+    # Last, shapes kept unsimplified: GSI's 5 m landslide circles lost 13% of their area at z8 when
+    # simplified (gsi_landslide_polygons, Dec 2026).
+    assert rt.TILE_TRIES == ((rt.LOW_DETAIL, rt.MAX_TILE_BYTES, '', ()), (None, rt.MAX_TILE_BYTES, '.full-detail', ()),
+                             (None, None, '.default-budget', ()),
+                             (None, rt.MAX_TILE_BYTES, '.unsimplified', ('--no-line-simplification',)))
+
+
+def test_tippecanoe_args_extra_flags_go_before_the_input():
+    args = rt.tippecanoe_args(Path('a.geojsonl'), Path('a.pmtiles'), 'lyr', ['n'], 'polygon', 10,
+                              extra=('--no-line-simplification',))
+    assert args.index('--no-line-simplification') < args.index('--force') and args[-1] == 'a.geojsonl'
 
 
 def test_worse_than_the_live_tiles_per_shared_probe_tile():
@@ -222,3 +233,21 @@ def test_amount_unchanged_for_valid_shapes_and_by_kind():
     assert _measure('polygon', mixed) == pytest.approx(0.25)
     assert _measure('line', mixed) == pytest.approx(0.3)
     assert rt.amount_sql('point', 'geometry', 'e') == '0'
+
+
+def test_build_reads_a_local_parquet_for_a_layer_not_yet_on_r2(tmp_path, monkeypatch):
+    # A new layer's bake makes its tiles before the upload: nothing is fetched.
+    import pipeline
+    monkeypatch.setattr(rt, 'WORK', tmp_path / 'work')
+    monkeypatch.setattr(rt, 'download', lambda *a, **k: pytest.fail('fetched a file'))
+    flat = tmp_path / 'flat.parquet'
+    con = pipeline.make_con()
+    squares = ' UNION ALL '.join(
+        f"SELECT {i} AS id, 'kind{i % 2}' AS kind, ST_GeomFromText('POLYGON(({x} 20, {x + 1} 20, {x + 1} 21, {x} 21, "
+        f"{x} 20))') AS geometry" for i, x in enumerate((75, 80, 85)))
+    raw = tmp_path / 'raw.parquet'
+    con.execute(f"COPY ({squares}) TO '{raw}' (FORMAT PARQUET)")
+    pipeline.rebake_flatten_bbox(raw, flat)
+    layer = {'id': 'new_polys', 'rows': 3, 'parquet': {'url': 'https://r2.invalid/x.parquet', 'bytes': 1}}
+    pm, checks = rt.build(layer, rt.Deadline(30), {}, src=flat)
+    assert pm.exists() and checks['kind'] == 'polygon' and set(checks['fields']) == {'id', 'kind'}

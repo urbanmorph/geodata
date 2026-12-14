@@ -57,7 +57,7 @@ from bake_extracts import (  # noqa: E402
     write_kml_from_geojson,
 )
 from pipeline import (  # noqa: E402
-    FORMAT_MAX_BYTES, TOOL_TIMEOUT_S, atomic_output, is_fresh, over_format_limit, run, write_stable_zip,
+    FORMAT_MAX_BYTES, OGR_ENV, TOOL_TIMEOUT_S, atomic_output, is_fresh, over_format_limit, run, write_stable_zip,
 )
 
 OUT = ROOT / "data" / "baked"
@@ -146,9 +146,23 @@ def geojson_changed_features(con: duckdb.DuckDBPyConnection, parquet: Path, geom
     pairs, compared as multisets (no key is needed). Rounding alone keeps both;
     GDAL's repair of a geometry the rounding made invalid changes them."""
     src = _shape_sql(f'"{geom_col}"')
-    return con.execute(
-        f"SELECT count(*) FROM (SELECT {src} FROM '{parquet.as_posix()}' "
-        f"EXCEPT ALL SELECT {_shape_sql('geom')} FROM ST_Read('{geojson.as_posix()}'))").fetchone()[0]
+
+    def changed(read: Path) -> int:
+        return con.execute(
+            f"SELECT count(*) FROM (SELECT {src} FROM '{parquet.as_posix()}' "
+            f"EXCEPT ALL SELECT {_shape_sql('geom')} FROM ST_Read('{read.as_posix()}'))").fetchone()[0]
+    try:
+        return changed(geojson)
+    except duckdb.BinderException as e:
+        if 'duplicate column' not in str(e):
+            raise
+    # A published column ST_Read's own names clash with (ogc_fid, NDEM_Landslides): read the shapes alone,
+    # copied by GDAL at full precision.
+    with tempfile.TemporaryDirectory(prefix='shapes_') as tmp:
+        shapes = Path(tmp) / 'shapes.geojsonl'
+        run(['ogr2ogr', '-f', 'GeoJSONSeq', '-select', '', '-lco', 'COORDINATE_PRECISION=15',
+             str(shapes), str(geojson)], timeout=TOOL_TIMEOUT_S, env=OGR_ENV)
+        return changed(shapes)
 
 
 def write_geojson_whole(con: duckdb.DuckDBPyConnection, parquet: Path, out: Path) -> None:

@@ -184,14 +184,40 @@ def shapefile_zip_from_geojson(geojson: Path, out: Path, names: dict[str, str],
     def source(long: str) -> str:
         return 'FID' if long == fid_column else f'"{long}"'
     select = ', '.join(f'{source(long)} AS "{short}"' for long, short in names.items())
+    base = out.name.removesuffix('.shp.zip').removesuffix('.shp.part.zip')   # atomic_output's name too
+    kinds = geometry_kinds(geojson, layer)
+    # A shapefile holds one geometry type: a layer of several gets one file per type (<base>_points.shp ...).
+    parts = {base: ''} if len(kinds) <= 1 else {
+        f'{base}_{kind}': ' WHERE OGR_GEOMETRY IN ({})'.format(', '.join(f"'{t}'" for t in types))
+        for kind, types in kinds.items()}
     with tempfile.TemporaryDirectory(prefix='shp_') as tmp:
         tmp_dir = Path(tmp)
-        run(['ogr2ogr', '-f', 'ESRI Shapefile', '-nlt', 'PROMOTE_TO_MULTI',
-             '-lco', 'ENCODING=UTF-8', '-lco', 'RESIZE=YES', '-dialect', 'OGRSQL',
-             '-sql', f'SELECT {select} FROM "{layer}"',
-             str(tmp_dir / f'{out.name.removesuffix(".shp.zip")}.shp'), str(geojson)], timeout=TOOL_TIMEOUT_S)
+        for name, where in parts.items():
+            run(['ogr2ogr', '-f', 'ESRI Shapefile', '-nlt', 'PROMOTE_TO_MULTI',
+                 '-lco', 'ENCODING=UTF-8', '-lco', 'RESIZE=YES', '-dialect', 'OGRSQL',
+                 '-sql', f'SELECT {select} FROM "{layer}"{where}',
+                 str(tmp_dir / f'{name}.shp'), str(geojson)], timeout=TOOL_TIMEOUT_S)
         too_big = [p.name for p in sorted(tmp_dir.iterdir())
                    if p.suffix in ('.shp', '.dbf') and p.stat().st_size >= max_bytes]
         if too_big:
             raise ShapefileTooBig(f'{out.name}: {", ".join(too_big)} at or over {max_bytes:,} bytes')
-        zip_with_key(tmp_dir, out, shapefile_key(names, intro))
+        split = [] if len(parts) == 1 else [
+            f'A shapefile holds one geometry type, so this layer has one shapefile per geometry type: '
+            f'{", ".join(f"{n}.shp" for n in parts)}.']
+        zip_with_key(tmp_dir, out, shapefile_key(names, [*intro, *split]))
+
+
+GEOMETRY_KINDS = {'POINT': 'points', 'MULTIPOINT': 'points', 'LINESTRING': 'lines', 'MULTILINESTRING': 'lines',
+                  'POLYGON': 'polygons', 'MULTIPOLYGON': 'polygons'}
+
+
+def geometry_kinds(geojson: Path, layer: str) -> dict[str, list[str]]:
+    """{'points' | 'lines' | 'polygons': the OGR geometry type names of that kind in the file}."""
+    text = run(['ogrinfo', '-ro', '-q', '-dialect', 'OGRSQL', '-sql',
+                f'SELECT DISTINCT OGR_GEOMETRY FROM "{layer}"', str(geojson)], timeout=TOOL_TIMEOUT_S, text=True).stdout
+    out: dict[str, list[str]] = {}
+    for line in text.splitlines():
+        if 'OGR_GEOMETRY (String) =' in line:
+            t = line.split('=', 1)[1].strip()
+            out.setdefault(GEOMETRY_KINDS.get(t, t.lower()), []).append(t)
+    return out
