@@ -82,6 +82,7 @@ LAYERS: dict[str, dict] = {
         'description': ('Landslides mapped as polygons by the Geological Survey of India, with landslide type, '
                         'material, landform, land use, state, district and toposheet.'),
         'date_columns': (), 'count_columns': ('data_type',),
+        'requested_by': {'name': 'Dhruv Pandey'},
     },
 }
 
