@@ -16,6 +16,7 @@ import { withClientIds, importSummary } from "./import-records.js";
 import { parseShareLink, atLeastScope } from "./collect-links.js";
 import { createMapBody } from "./create-map.js";
 import { collectStore } from "./collect-store.js";
+import { ApiError, ToolError, lastRead, newClientKey, sendRetryingOnce, publishAnswer, explainConflict } from "./collect-writes.js";
 
 /** One version for the server and its user agent; bump with every release (version.test.js). */
 const VERSION = "1.9.0";
@@ -87,7 +88,8 @@ const TOOLS = [
     description:
       "A collect map's records as a GeoJSON FeatureCollection, for reading, analysis, or backup/export. " +
       "view and collect scope return published points; admin can also read pending/rejected via status. " +
-      "Each record's properties._photos lists its photo links (public once the point is approved); _ai holds notes a model wrote from the photo (others see only notes the owner accepted).",
+      "Each record's properties._photos lists its photo links (public once the point is approved); _ai holds notes a model wrote from the photo (others see only notes the owner accepted). " +
+      "properties._rev is the point's version: moderate_record sends it back.",
     inputSchema: {
       type: "object",
       properties: { id: { type: "string" }, status: { type: "string", description: "admin only: pending | published | rejected" } },
@@ -98,7 +100,10 @@ const TOOLS = [
     name: "moderate_record",
     title: "Approve or reject a point",
     annotations: { title: "Approve or reject a point", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
-    description: "Approve or reject one pending point (needs the admin link). Pass the map id it belongs to.",
+    description:
+      "Approve or reject one pending point (needs the admin link). Pass the map id it belongs to. " +
+      "It sends the point's version as you read it (rev, else the _rev get_records last showed here): a point edited since " +
+      "is refused, not moderated, and the error gives it as it is now (current, current_rev). Look again before retrying.",
     inputSchema: {
       type: "object",
       properties: {
@@ -106,6 +111,7 @@ const TOOLS = [
         record_id: { type: "string" },
         status: { enum: ["published", "rejected", "pending"] },
         reason: { type: "string" },
+        rev: { type: "integer", description: "the point's _rev as you read it (get_records); default: the one last read here" },
       },
       required: ["id", "record_id", "status"],
     },
@@ -140,12 +146,15 @@ const TOOLS = [
     annotations: { title: "Edit a collect map", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     description:
       "Edit a collect map's settings: name/description/purpose/category/data_year/basemap (needs the admin link). " +
-      "Licence can only change while the map has no records.",
+      "Licence can only change while the map has no records. " +
+      "It saves over the settings as you read them (base_rev, else the settings_rev get_map or the last edit_map gave here): " +
+      "if they changed since, nothing is saved; call get_map again and re-apply the edit.",
     inputSchema: {
       type: "object",
       properties: {
         id: { type: "string" }, name: { type: "string" }, description: { type: "string" }, purpose: { type: "string" },
         category: { type: "string" }, data_year: { type: ["integer", "null"] }, basemap: { type: "string" }, license: { type: "string" },
+        base_rev: { type: "string", description: "settings_rev from get_map; default: the one last read here (read now if none)" },
       },
       required: ["id"],
     },
@@ -157,7 +166,8 @@ const TOOLS = [
     description:
       "Submit a collect map's approved points to the bharatlas catalog for review (needs the admin link). " +
       "Nothing goes live automatically: a maintainer approves the submission first; the response status is 'pending' until then, " +
-      "and once approved the map is a community layer like any other.",
+      "and once approved the map is a community layer like any other. Sent again with nothing new, it publishes nothing and " +
+      "answers unchanged: true with the earlier submission and a new admin_token for it.",
     inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
   },
   {
@@ -166,7 +176,8 @@ const TOOLS = [
     annotations: { title: "Create a collect map", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     description:
       "Create a collect map programmatically. Needs COLLECT_API_KEY (the request-only anti-abuse gate); maps made online " +
-      "at collect.bharatlas.com need no key. The new map's admin link is registered here automatically.",
+      "at collect.bharatlas.com need no key. The new map's admin link is registered here automatically. " +
+      "A network failure is retried once, safely: the retry returns the same map, never a second one.",
     inputSchema: {
       type: "object",
       properties: {
@@ -194,19 +205,21 @@ const TOOLS = [
 // smoke test sends "bharatlas-mcp-test" so its calls are not counted.
 const USER_AGENT = process.env.BHARATLAS_MCP_UA || `bharatlas-mcp/${VERSION}`;
 
-async function request(method, url, { headers = {}, body } = {}) {
+async function request(method, url, { headers = {}, body, idempotent = false } = {}) {
   const init = { method, headers: { "user-agent": USER_AGENT, ...headers } };
   if (body !== undefined) {
     init.body = JSON.stringify(body);
     init.headers["content-type"] = "application/json";
   }
   const send = () => fetch(url, { ...init, signal: AbortSignal.timeout(30_000) });
-  // A read is sent once more after a passing 429/502/503; a write never is.
-  const res = method === "GET" ? await withRetry(send) : await send();
+  // A read is sent once more after a passing 429/502/503; a write only when the
+  // server makes a repeat harmless (create_map's client_key), after a network
+  // failure, timeout or 502/503.
+  const res = method === "GET" ? await withRetry(send) : idempotent ? await sendRetryingOnce(send) : await send();
   const text = await res.text();
   let parsed;
   try { parsed = text ? JSON.parse(text) : {}; } catch { parsed = { raw: text }; }
-  if (!res.ok) throw new Error(parsed.error || `HTTP ${res.status}: ${text.slice(0, 200)}`);
+  if (!res.ok) throw new ApiError(res.status, parsed, parsed.error || `HTTP ${res.status}: ${text.slice(0, 200)}`);
   return parsed;
 }
 
@@ -236,14 +249,26 @@ function tokenFor(id, need) {
   return m.token;
 }
 // ---- collect: HTTP (GET/POST/PATCH with auth headers): request() above ------
-function collectApi(method, path, { token, apiKey, body } = {}) {
+function collectApi(method, path, { token, apiKey, body, idempotent } = {}) {
   const headers = {};
   if (token) headers.authorization = `Bearer ${token}`;
   if (apiKey) headers["x-api-key"] = apiKey;
-  return request(method, COLLECT_API + path, { headers, body });
+  return request(method, COLLECT_API + path, { headers, body, idempotent });
 }
 
+// What the agent last read here (this session): sent back so a write on a point
+// or settings changed since is refused, not applied unseen.
+const seen = lastRead();
+
 async function handleTool(name, args) {
+  try {
+    return await runTool(name, args);
+  } catch (e) {
+    throw explainConflict(name, e, args);
+  }
+}
+
+async function runTool(name, args) {
   // --- read tools (read-tools.js) ---
   if (isReadTool(name)) {
     if (POINT_PROFILE_TOOLS.has(name) && !POINT_PROFILES) throw new Error(`Unknown tool: ${name}`);
@@ -280,20 +305,25 @@ async function handleTool(name, args) {
     case "get_map": {
       const m = mapEntry(args.id);
       const meta = await collectApi("GET", `/collections/${args.id}`, { token: m.token });
+      seen.rememberSettings(args.id, meta.settings_rev);
       return { ...meta, open_in_collect: m.link };
     }
 
     case "get_records": {
       const m = mapEntry(args.id);
       const qs = args.status ? `?status=${encodeURIComponent(args.status)}` : "";
-      return collectApi("GET", `/collections/${args.id}/records${qs}`, { token: m.token });
+      const fc = await collectApi("GET", `/collections/${args.id}/records${qs}`, { token: m.token });
+      seen.rememberRecords(fc);
+      return fc;
     }
 
-    case "moderate_record":
-      return collectApi("POST", `/records/${idSegment(args.record_id, "record_id")}/moderate`, {
-        token: tokenFor(args.id, "admin"),
-        body: { status: args.status, reason: args.reason },
-      });
+    case "moderate_record": {
+      const path = `/records/${idSegment(args.record_id, "record_id")}/moderate`;
+      const rev = args.rev ?? seen.recordRev(args.record_id); // none read: moderated as it is now
+      const r = await collectApi("POST", path, { token: tokenFor(args.id, "admin"), body: { status: args.status, reason: args.reason, rev } });
+      seen.rememberRecord(args.record_id, r.rev);
+      return r;
+    }
 
     case "import_points": {
       const records = withClientIds(Array.isArray(args.records) ? args.records : [], args.client_id_field);
@@ -305,20 +335,26 @@ async function handleTool(name, args) {
     }
 
     case "edit_map": {
-      const { id, ...patch } = args;
+      const { id, base_rev, ...patch } = args;
       const token = tokenFor(id, "admin"); // checks the id first
-      return collectApi("PATCH", `/collections/${id}`, { token, body: patch });
+      // The settings as the agent last read them (get_map, or its own last save); never read: read now.
+      const base = base_rev ?? seen.settingsRev(id) ?? (await collectApi("GET", `/collections/${id}`, { token })).settings_rev;
+      const r = await collectApi("PATCH", `/collections/${id}`, { token, body: { ...patch, base_rev: base } });
+      seen.rememberSettings(id, r.settings_rev);
+      return r;
     }
 
     case "publish":
-      return collectApi("POST", `/collections/${args.id}/publish`, { token: tokenFor(args.id, "admin") });
+      return publishAnswer(await collectApi("POST", `/collections/${args.id}/publish`, { token: tokenFor(args.id, "admin") }));
 
     case "create_map": {
       if (!COLLECT_API_KEY) {
         throw new Error("create_map needs COLLECT_API_KEY (request-only). Most maps are created online at collect.bharatlas.com; do that, then register_map with the share link.");
       }
       const { body, licenceNote } = createMapBody(args);
-      const r = await collectApi("POST", "/collections", { apiKey: COLLECT_API_KEY, body });
+      // One key per call: its retry returns the map the first try made, never a second map.
+      // The key is a credential for that map's links: never logged or returned.
+      const r = await collectApi("POST", "/collections", { apiKey: COLLECT_API_KEY, body: { ...body, client_key: newClientKey() }, idempotent: true });
       const adminLink = r.links?.admin;
       // The map exists now, so a failed save still answers with its links, and says
       // plainly that the admin link was not kept.
@@ -356,7 +392,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     };
   } catch (error) {
     return {
-      content: [{ type: "text", text: JSON.stringify({ error: error.message }) }],
+      content: [{ type: "text", text: JSON.stringify({ error: error.message, ...(error instanceof ToolError ? error.details : {}) }) }],
       isError: true,
     };
   }
