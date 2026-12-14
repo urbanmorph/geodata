@@ -67,6 +67,25 @@ export function wardTitle(props: Record<string, unknown>, idx: WardSidecar | nul
   return { title: /^ward\b/i.test(no) ? no : `Ward ${no}`, sub };
 }
 
+/** The rows a ward map's pop-up leads with, from its sidecar: the ward number ("Ward") and its official name ("Ward
+ *  name": the row's name, else its name in the local script), each only when the rows the pop-up already shows lack
+ *  it. A layer that shows only "Ward No.15" gains the name; one whose number and name sit past the rows shown (Greater
+ *  Bengaluru: tessellate, extrude, corporation, assembly...) gains both. [] without a sidecar row. */
+export function wardPopupRows(props: Record<string, unknown> | null | undefined,
+  idx: (WardSidecar & { rows: { nameLocal?: string }[] }) | null | undefined,
+  shown: [string, unknown][]): [string, string][] {
+  if (!props) return [];
+  const w = readWard(props, idx);
+  if (!idx || !w || w.row < 0) return [];
+  const row = idx.rows[w.row];
+  const name = (row.name || row.nameLocal || '').trim();
+  const values = new Set(shown.map(([, v]) => clean(v).toLowerCase()));
+  const out: [string, string][] = [];
+  if (!shown.some(([k]) => k === idx.numberCol)) out.push(['Ward', w.no]);
+  if (name && !values.has(name.toLowerCase())) out.push(['Ward name', name]);
+  return out;
+}
+
 /** Which sidecar row a map feature is (its index), or -1: the ward list's "fly to this ward" matches features by it. */
 export function wardRowFor(props: Record<string, unknown>, idx: WardSidecar | null | undefined): number {
   return readWard(props, idx)?.row ?? -1;

@@ -158,11 +158,13 @@ def test_ndem_notes_say_what_the_dates_are_and_never_call_them_event_dates():
     assert 'one of polygons and one of points' in n and 'descriptio is cut to 254 characters' in n
 
 
-def test_gsi_is_the_compilers_cc0_and_has_no_dates_or_requester():
+def test_gsi_is_the_compilers_cc0_has_no_dates_and_shares_the_request():
     import licence_watch
     e = licence_watch.labelled(b.catalog_entry('gsi_landslide_polygons', summary('gsi_landslide_polygons'), {},
                                                'https://r2'))
-    assert e['licence'] == 'CC0-1.0' and not e.get('non_commercial') and 'requested_by' not in e
+    assert e['licence'] == 'CC0-1.0' and not e.get('non_commercial')
+    # built for the same request as the NDEM polygons (owner, 2026-12-14)
+    assert e['requested_by'] == {'name': 'Dhruv Pandey'}
     assert e['attribution']['primary']['name'] == 'Geological Survey of India (NGDR / Bhukosh)'
     n = e['notes']
     assert 'CC0 1.0 from the compiler' in n and 'no date' in n and '8,297' in n

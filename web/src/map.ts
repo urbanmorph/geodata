@@ -28,8 +28,8 @@ import { wireKmlCheck } from './kml-check';
 import { closeReportForm, onPin, onReportOpen } from './layer-feedback';
 import { confirmLargeLoad, clearLargeLoad } from './large-load';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
-import type { WardIndexFile } from './ward-index';
-import { wardRowFor } from './locate-format';
+import { fetchWardIndex, type WardIndexFile } from './ward-index';
+import { wardPopupRows, wardRowFor } from './locate-format';
 import { buildFeatureFilter, parseAtParam } from './locate-actions';
 import {
   fillColorExpr, noDataFilter, hatchPixels, legendHtml, combineFilters, type ChoroplethSpec,
@@ -460,6 +460,9 @@ async function flyToWard(idx: WardIndexFile, row: number): Promise<boolean> {
 // Popup
 // ---------------------------------------------------------------------------
 
+// The open ward map's sidecar, for the official ward name its pop-up adds (null until it loads, or none).
+let popupWards: WardIndexFile | null = null;
+
 function bindPopupToLayers() {
   if (!map) return;
   const popup = new maplibregl.Popup({
@@ -470,7 +473,8 @@ function bindPopupToLayers() {
   });
 
   function buildRows(props: Record<string, unknown> | null | undefined): string {
-    return popupEntries(props, MAX_POPUP_PROPS)
+    const rows = popupEntries(props, MAX_POPUP_PROPS);
+    return [...wardPopupRows(props, popupWards, rows), ...rows]
       .map(
         ([k, v]) =>
           `<div class="geo-popup__row"><span class="geo-popup__k">${escapeHtml(k)}</span><span class="geo-popup__v">${popupValueHtml(v)}</span></div>`,
@@ -479,13 +483,16 @@ function bindPopupToLayers() {
   }
 
   let popupId: string | number | undefined;
+  let builtWith: WardIndexFile | null = null;
   const showPopup = (e: maplibregl.MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
     const f = e.features?.[0];
     if (!f) return;
     const fid = popupFeatureId(f);
-    if (fid !== popupId) {
+    // rebuilt when the sidecar arrives too, so an open pop-up gains the name
+    if (fid !== popupId || builtWith !== popupWards) {
       popup.setHTML(buildRows(f.properties));
       popupId = fid;
+      builtWith = popupWards;
     }
     showPopupAt(popup, e.lngLat, map!);
   };
@@ -702,6 +709,9 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
   });
   map = m;
   const live = () => opens.isCurrent(gen) && map === m;
+  popupWards = null;
+  // cached and shared with the ward list and locate; resolves null at once for a layer that is not a ward map
+  void fetchWardIndex(layerId).then((idx) => { if (live()) popupWards = idx; });
   const loaded = new Promise<void>((resolve) => m.once('load', () => resolve()));
   styleLoaded.set(m, loaded);
   m.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), 'top-right');
