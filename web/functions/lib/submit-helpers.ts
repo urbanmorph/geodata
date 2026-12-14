@@ -72,3 +72,11 @@ export function parseContactEmail(raw: string): string | null | Error {
   if (!raw) return null;
   return raw.length <= MAX_EMAIL && EMAIL.test(raw) ? raw : new Error('contact_email must be one email address');
 }
+
+/** The browser's idempotency key for one form fill (a UUID; any 16 to 64
+ *  letters, digits or dashes): null when absent (old pages), or an Error. */
+export const CLIENT_KEY = /^[A-Za-z0-9-]{16,64}$/;
+export function parseClientKey(raw: string): string | null | Error {
+  if (!raw) return null;
+  return CLIENT_KEY.test(raw) ? raw : new Error('client_key must be 16 to 64 letters, digits or dashes');
+}

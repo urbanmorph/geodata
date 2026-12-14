@@ -62,6 +62,27 @@ describe('persistSubmission', () => {
     expect(await counts(db)).toEqual({ submissions: 0, tokens: 0 });
   });
 
+  it('refuses a second row with the same client key and deletes its file (the race a retried submit can lose)', async () => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    const keyed = (id: string) => ({ ...row(id), client_key_hash: 'k'.repeat(64) });
+    expect(await persistSubmission({ r2, db }, { files: [file('k1')], submission: keyed('k1'), adminToken: token('k1') })).toEqual({ ok: true });
+    const out = await persistSubmission({ r2, db }, { files: [file('k2')], submission: keyed('k2'), adminToken: token('k2') });
+    expect(out).toMatchObject({ ok: false, step: 'write_rows', cleanup: 'deleted 1 file(s)' });
+    expect(out.ok === false && out.detail).toMatch(/UNIQUE.*client_key_hash/);
+    expect([...r2.objects.keys()]).toEqual(['community/k1/f.geojson']);
+    expect(await counts(db)).toEqual({ submissions: 1, tokens: 1 });
+  });
+
+  it('allows any number of rows without a client key (collect, old pages)', async () => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    for (const id of ['n1', 'n2']) {
+      expect(await persistSubmission({ r2, db }, { files: [file(id)], submission: row(id), adminToken: token(id) })).toEqual({ ok: true });
+    }
+    expect(await counts(db)).toEqual({ submissions: 2, tokens: 2 });
+  });
+
   it('keeps nothing when a file fails to store, and never writes rows', async () => {
     const db = sqliteD1();
     const r2 = fakeR2({ failPutOn: 'community/s3/b.json' });

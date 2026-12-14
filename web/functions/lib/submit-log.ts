@@ -21,7 +21,8 @@ import type { ValidationResult, ValidationReport } from './validate-server';
 import { insertAttempt } from './attempt-log';
 export type { AttemptDetail } from './attempt-log';
 
-export type AttemptOutcome = 'accepted' | 'rejected';
+// 'replayed': a retried send answered with the submission its first send made (client_key).
+export type AttemptOutcome = 'accepted' | 'rejected' | 'replayed';
 
 export type AttemptRow = {
   outcome: AttemptOutcome;
@@ -65,6 +66,20 @@ export function attemptRowFromResult(result: ValidationResult, meta: AttemptMeta
  *  (bad format, unparseable file). */
 export function attemptRowReject(gate: string, reason: string, meta: AttemptMeta): AttemptRow {
   return { outcome: 'rejected', gate, reason, ...fileFacts(meta) };
+}
+
+/** A retried send answered with an existing submission: `replay` found it
+ *  first, `replay_race` lost the insert to a parallel send of the same fill. */
+export function attemptRowReplay(
+  meta: AttemptMeta,
+  submissionId: string,
+  step: 'replay' | 'replay_race',
+  cleanup: string | null,
+): AttemptRow {
+  return {
+    outcome: 'replayed', gate: null, reason: 'same client_key: answered with its submission', ...fileFacts(meta),
+    submission_id: submissionId, step, cleanup,
+  };
 }
 
 /** A parse error for the log without the uploaded text: V8's JSON.parse

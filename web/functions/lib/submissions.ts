@@ -26,6 +26,8 @@ export type SubmissionRow = {
   ip_hash: string;
   validation_report: string | null;
   r2_key: string;
+  /** sha256 of the browser's client_key (migration 0027); null or absent when none was sent. */
+  client_key_hash?: string | null;
 };
 
 /** The INSERT for one submission row, unrun, so it can go in a D1 batch. */
@@ -34,8 +36,9 @@ export function submissionInsert(db: RunnableD1, row: SubmissionRow): D1Prepared
     .prepare(
       `INSERT INTO submissions
        (id, created_at, status, name, description, category, license, attribution, source_url, data_year, is_original,
-        format, bytes, feature_count, geometry_types, content_hash, ip_hash, validation_report, r2_key, contact_email)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        format, bytes, feature_count, geometry_types, content_hash, ip_hash, validation_report, r2_key, contact_email,
+        client_key_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       row.id,
@@ -58,6 +61,7 @@ export function submissionInsert(db: RunnableD1, row: SubmissionRow): D1Prepared
       row.validation_report,
       row.r2_key,
       row.contact_email,
+      row.client_key_hash ?? null,
     );
 }
 
@@ -88,6 +92,17 @@ export function tokenInsert(db: RunnableD1, input: TokenInput): D1PreparedStatem
       input.expiresAt ?? null,
       new Date().toISOString(),
     );
+}
+
+/** The submission an earlier send of the same form fill made, found by the
+ *  hash of its client_key (unique, migration 0027). */
+export type KeyedSubmission = Pick<SubmissionRow, 'id' | 'status' | 'content_hash' | 'validation_report'> & { created_at: string };
+
+export async function findByClientKey(db: RunnableD1, keyHash: string): Promise<KeyedSubmission | null> {
+  return (await db
+    .prepare('SELECT id, status, content_hash, validation_report, created_at FROM submissions WHERE client_key_hash = ? LIMIT 1')
+    .bind(keyHash)
+    .first()) as KeyedSubmission | null;
 }
 
 export async function findDuplicateByHash(

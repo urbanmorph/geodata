@@ -241,6 +241,17 @@ describe('/api/submit', () => {
     expect(String(a.detail)).not.toContain(secret);
   });
 
+  it('refuses a description over 500 characters with a 400 and keeps nothing', async () => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    const r = await call(form({ description: 'd'.repeat(501) }), { DB: db, R2: r2 });
+    expect(r.status).toBe(400);
+    expect(r.body.error).toBe('description too long (max 500 chars)');
+    expect(await count(db, 'submissions')).toBe(0);
+    expect(r2.objects.size).toBe(0);
+    expect((await attempts(db))[0]).toMatchObject({ outcome: 'rejected', gate: 'description' });
+  });
+
   it('keeps the optional contact email for the maintainers, and only there', async () => {
     const db = sqliteD1();
     const r = await call(form({ contact_email: 'mapper@example.org' }), { DB: db, R2: fakeR2() });
@@ -276,5 +287,163 @@ describe('/api/submit', () => {
     const db = sqliteD1();
     expect((await call(form({ data_year: String(next) }), { DB: db, R2: fakeR2() })).status).toBe(200);
     expect(await db.prepare('SELECT data_year FROM submissions').first()).toEqual({ data_year: next });
+  });
+});
+
+describe('/api/submit: a retried submission (client_key)', () => {
+  // A submit whose reply is lost and is sent again must not make a second
+  // pending submission, and must give the contributor a working admin token.
+  const sha = async (s: string) =>
+    [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
+      .map((b) => b.toString(16).padStart(2, '0')).join('');
+  const adminHashes = (db: D1Database, id: unknown) =>
+    db.prepare("SELECT token_hash FROM submission_tokens WHERE submission_id = ? AND permission = 'admin'")
+      .bind(id).all().then((r) => (r.results as { token_hash: string }[]).map((t) => t.token_hash));
+
+  it('a retry with the same key answers with the same submission and a new working token', async () => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    const key = crypto.randomUUID();
+    const first = await call(form({ client_key: key }), { DB: db, R2: r2 });
+    const retry = await call(form({ client_key: key }), { DB: db, R2: r2 });
+    expect([first.status, retry.status]).toEqual([200, 200]);
+    expect(first.body.replayed).toBeUndefined();
+    expect(retry.body).toMatchObject({ id: first.body.id, status: 'pending', replayed: true, expires_at: null });
+    expect(retry.body.share_url).toBe(first.body.share_url);
+    expect(retry.body.admin_token).not.toBe(first.body.admin_token);
+    expect(retry.body.admin_url).toBe(`https://bharatlas.com/c/${first.body.id}?key=${retry.body.admin_token}`);
+    expect(retry.body.report).toEqual(first.body.report);
+    expect(await count(db, 'submissions')).toBe(1);
+    expect(r2.objects.size).toBe(1);
+    const hashes = await adminHashes(db, first.body.id);
+    expect(hashes).toHaveLength(2);
+    expect(hashes).toContain(await sha(String(retry.body.admin_token)));
+    expect(hashes).toContain(await sha(String(first.body.admin_token)));
+    const [, a] = await attempts(db);
+    expect(a).toMatchObject({ outcome: 'replayed', gate: null, step: 'replay', submission_id: first.body.id, attempt_id: retry.body.attempt_id });
+  });
+
+  it('stores only the hash of the key, never the key', async () => {
+    const db = sqliteD1();
+    const key = crypto.randomUUID();
+    await call(form({ client_key: key }), { DB: db, R2: fakeR2() });
+    expect(await db.prepare('SELECT client_key_hash FROM submissions').first()).toEqual({ client_key_hash: await sha(key) });
+    expect(JSON.stringify(await db.prepare('SELECT * FROM submissions').all())).not.toContain(key);
+    expect(JSON.stringify(await attempts(db))).not.toContain(key);
+  });
+
+  it('different keys make different submissions', async () => {
+    const db = sqliteD1();
+    const a = await call(form({ client_key: crypto.randomUUID() }), { DB: db, R2: fakeR2() });
+    const b = await call(form({ client_key: crypto.randomUUID() }), { DB: db, R2: fakeR2() });
+    expect(a.body.id).not.toBe(b.body.id);
+    expect(await count(db, 'submissions')).toBe(2);
+  });
+
+  it('no key still works, and two keyless sends are two submissions (as before)', async () => {
+    const db = sqliteD1();
+    const a = await call(form(), { DB: db, R2: fakeR2() });
+    const b = await call(form(), { DB: db, R2: fakeR2() });
+    expect([a.status, b.status]).toEqual([200, 200]);
+    expect(await count(db, 'submissions')).toBe(2);
+    expect(await db.prepare('SELECT client_key_hash FROM submissions').first()).toEqual({ client_key_hash: null });
+  });
+
+  it.each(['short', 'x'.repeat(65), 'has space in it 1234', 'semi;colon-0123456789', "quote'0123456789abcdef", 'ünïcode-0123456789'])(
+    'a malformed key (%j) is a 400 before the file is read, and nothing is kept', async (key) => {
+      const db = sqliteD1();
+      const r2 = fakeR2();
+      const { status, body } = await call(form({ client_key: key }), { DB: db, R2: r2 });
+      expect(status).toBe(400);
+      expect(body.error).toBe('client_key must be 16 to 64 letters, digits or dashes');
+      expect(await count(db, 'submissions')).toBe(0);
+      expect(r2.objects.size).toBe(0);
+      const [a] = await attempts(db);
+      expect(a).toMatchObject({ outcome: 'rejected', gate: 'fields' });
+      expect(JSON.stringify(a)).not.toContain(key);
+    });
+
+  it('the same key with a different file is a 409 and keeps nothing new', async () => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    const key = crypto.randomUUID();
+    await call(form({ client_key: key }), { DB: db, R2: r2 });
+    const other = JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: [77.6, 12.9] }, properties: {} }] });
+    const { status, body } = await call(form({ client_key: key }, new File([other], 'other.geojson')), { DB: db, R2: r2 });
+    expect(status).toBe(409);
+    expect(body.error).toMatch(/already sent with a different file/);
+    expect(body.admin_token).toBeUndefined();
+    expect(await count(db, 'submissions')).toBe(1);
+    expect(await count(db, 'submission_tokens')).toBe(1);
+    expect(r2.objects.size).toBe(1);
+    expect((await attempts(db))[1]).toMatchObject({ outcome: 'rejected', gate: 'client_key' });
+  });
+
+  it('a key older than a day is not replayed (409): a leaked key cannot mint tokens forever', async () => {
+    const db = sqliteD1();
+    const key = crypto.randomUUID();
+    await call(form({ client_key: key }), { DB: db, R2: fakeR2() });
+    db.raw.exec("UPDATE submissions SET created_at = '2020-01-01T00:00:00.000Z'");
+    const { status, body } = await call(form({ client_key: key }), { DB: db, R2: fakeR2() });
+    expect(status).toBe(409);
+    expect(body.error).toMatch(/more than a day ago/);
+    expect(await count(db, 'submission_tokens')).toBe(1);
+  });
+
+  it('race: the second insert loses on the unique key, deletes its own file and answers as a replay', async () => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    const key = crypto.randomUUID();
+    const winner = await call(form({ client_key: key }), { DB: db, R2: r2 });
+    // The loser looked the key up before the winner committed: its first lookup sees nothing.
+    let hidden = false;
+    const late = {
+      batch: db.batch.bind(db),
+      prepare: (sql: string) => {
+        if (!hidden && /client_key_hash = \?/.test(sql)) {
+          hidden = true;
+          return { bind: () => ({ first: async () => null }) };
+        }
+        return db.prepare(sql);
+      },
+    } as unknown as D1Database;
+    const loser = await call(form({ client_key: key }), { DB: late, R2: r2 });
+    expect(loser.status).toBe(200);
+    expect(loser.body).toMatchObject({ id: winner.body.id, replayed: true });
+    expect(await count(db, 'submissions')).toBe(1);
+    expect([...r2.objects.keys()]).toEqual([`community/${winner.body.id}/yavatmal_bus_stands.geojson`]);
+    expect(await adminHashes(db, winner.body.id)).toContain(await sha(String(loser.body.admin_token)));
+    const [, a] = await attempts(db);
+    expect(a).toMatchObject({ outcome: 'replayed', step: 'replay_race', cleanup: 'deleted 1 file(s)', submission_id: winner.body.id });
+  });
+
+  it('race: two sends at once with the same key make one submission', async () => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    const key = crypto.randomUUID();
+    const [a, b] = await Promise.all([call(form({ client_key: key }), { DB: db, R2: r2 }), call(form({ client_key: key }), { DB: db, R2: r2 })]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    expect(a.body.id).toBe(b.body.id);
+    expect(await count(db, 'submissions')).toBe(1);
+    expect(r2.objects.size).toBe(1);
+    expect(await count(db, 'submission_tokens')).toBe(2);
+  });
+
+  it('a replay whose new token cannot be written is a 500 and adds nothing', async () => {
+    const db = sqliteD1();
+    const key = crypto.randomUUID();
+    await call(form({ client_key: key }), { DB: db, R2: fakeR2() });
+    const noTokens = {
+      batch: db.batch.bind(db),
+      prepare: (sql: string) => {
+        if (/INSERT INTO submission_tokens/.test(sql)) throw new Error('D1_ERROR: database overloaded');
+        return db.prepare(sql);
+      },
+    } as unknown as D1Database;
+    const { status, body } = await call(form({ client_key: key }), { DB: noTokens, R2: fakeR2() });
+    expect(status).toBe(500);
+    expect(body.admin_token).toBeUndefined();
+    expect(await count(db, 'submissions')).toBe(1);
+    expect(await count(db, 'submission_tokens')).toBe(1);
   });
 });
