@@ -111,7 +111,7 @@ async function route(ctx: Parameters<PagesFunction<Env>>[0]): Promise<Response> 
     if (p.length === 2) {
       if (method === 'GET') return h.getRecordForEdit(env, request, rid);
       if (method === 'PATCH') return h.editRecord(env, request, rid, defer);
-      if (method === 'DELETE') return h.deleteRecordHandler(env, request, rid);
+      if (method === 'DELETE') return h.deleteRecordHandler(env, request, rid, defer);
       return bad(405, 'method not allowed');
     }
     if (p.length === 3 && p[2] === 'moderate') {

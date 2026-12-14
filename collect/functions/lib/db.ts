@@ -23,6 +23,7 @@ export interface CollectionRow {
   license: string;
   moderation: number;
   ip_hash: string;
+  client_key_hash?: string | null;
 }
 
 /** A map's form and settings as stored in schema_doc (validate-collection
@@ -42,6 +43,7 @@ export interface NewCollectionRow {
   schema_doc: string;
   moderation: number;
   ip_hash: string;
+  client_key_hash?: string | null; // SHA-256 of the create wizard's key; NULL = none sent
 }
 
 /** The INSERT for a new collection, unrun (createCollection batches it with its links). */
@@ -49,10 +51,16 @@ export function collectionInsert(db: DB, c: NewCollectionRow): D1PreparedStateme
   return db
     .prepare(
       `INSERT INTO collections
-       (id, created_at, updated_at, status, name, description, data_year, purpose, schema_doc, license, moderation, ip_hash)
-       VALUES (?, ?, ?, 'open', ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, created_at, updated_at, status, name, description, data_year, purpose, schema_doc, license, moderation, ip_hash, client_key_hash)
+       VALUES (?, ?, ?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .bind(c.id, now(), now(), c.name, c.description, c.data_year, c.purpose, c.schema_doc, c.license, c.moderation, c.ip_hash);
+    .bind(c.id, now(), now(), c.name, c.description, c.data_year, c.purpose, c.schema_doc, c.license, c.moderation, c.ip_hash, c.client_key_hash ?? null);
+}
+
+/** The map an earlier create with this client key made, if any. */
+export async function collectionIdByClientKey(db: DB, clientKeyHash: string): Promise<string | null> {
+  const row = (await db.prepare(`SELECT id FROM collections WHERE client_key_hash = ?`).bind(clientKeyHash).first()) as { id: string } | null;
+  return row?.id ?? null;
 }
 
 export async function getCollection(db: DB, id: string): Promise<CollectionRow | null> {
@@ -63,17 +71,24 @@ export async function touchCollection(db: DB, id: string): Promise<void> {
   await db.prepare(`UPDATE collections SET updated_at = ? WHERE id = ?`).bind(now(), id).run();
 }
 
+/** The settings an owner edits (Edit map settings, Edit form), as read. */
+export type SettingsRow = Pick<CollectionRow, 'name' | 'purpose' | 'description' | 'data_year' | 'license' | 'schema_doc'>;
+
 // Admin edit of collection metadata. `col` keys are trusted column names from
 // validateCollectionEdit (name/purpose/description/data_year/license); schema_doc
-// is a pre-serialised merge.
-export async function updateCollection(db: DB, id: string, col: Record<string, unknown>, schemaDoc?: string): Promise<void> {
+// is a pre-serialised merge. Compare-and-set: written only while the settings
+// are still `read` (what the edit was merged into), so a save that committed in
+// between is never overwritten. False when they had changed (nothing written).
+export async function updateCollection(db: DB, id: string, read: SettingsRow, col: Record<string, unknown>, schemaDoc?: string): Promise<boolean> {
   const sets: string[] = [];
   const binds: unknown[] = [];
   for (const [k, v] of Object.entries(col)) { sets.push(`${k} = ?`); binds.push(v); }
   if (schemaDoc !== undefined) { sets.push('schema_doc = ?'); binds.push(schemaDoc); }
   sets.push('updated_at = ?'); binds.push(now());
-  binds.push(id);
-  await db.prepare(`UPDATE collections SET ${sets.join(', ')} WHERE id = ?`).bind(...binds).run();
+  binds.push(id, read.name, read.purpose, read.description, read.data_year, read.license, read.schema_doc);
+  const r = await db.prepare(`UPDATE collections SET ${sets.join(', ')}
+    WHERE id = ? AND name = ? AND purpose = ? AND description IS ? AND data_year IS ? AND license = ? AND schema_doc = ?`).bind(...binds).run();
+  return (r.meta?.changes ?? 0) > 0;
 }
 
 // ---- tokens ----------------------------------------------------------------
@@ -226,7 +241,7 @@ export async function insertRecord(db: DB, r: NewRecordRow): Promise<void> {
 export function recordImport(db: DB, r: NewRecordRow): D1PreparedStatement {
   return recordStatement(db, `${INSERT_RECORD}
     ON CONFLICT (collection_id, import_client_id) WHERE import_client_id IS NOT NULL DO UPDATE SET
-      geometry = excluded.geometry, properties = excluded.properties, source = excluded.source, contributor = excluded.contributor,
+      rev = records.rev + 1, geometry = excluded.geometry, properties = excluded.properties, source = excluded.source, contributor = excluded.contributor,
       admin_ctx = CASE WHEN records.geometry = excluded.geometry THEN records.admin_ctx END
     WHERE records.geometry IS NOT excluded.geometry OR records.properties IS NOT excluded.properties
        OR records.source IS NOT excluded.source OR records.contributor IS NOT excluded.contributor
@@ -234,11 +249,11 @@ export function recordImport(db: DB, r: NewRecordRow): D1PreparedStatement {
 }
 
 // A queued point already saved on this map (the offline queue may send it twice).
-export async function recordByClientKey(db: DB, collectionId: string, clientKeyHash: string): Promise<{ id: string; status: string; properties: string } | null> {
+export async function recordByClientKey(db: DB, collectionId: string, clientKeyHash: string): Promise<{ id: string; status: string; properties: string; rev: number } | null> {
   return (await db
-    .prepare(`SELECT id, status, properties FROM records WHERE collection_id = ? AND client_key_hash = ?`)
+    .prepare(`SELECT id, status, properties, rev FROM records WHERE collection_id = ? AND client_key_hash = ?`)
     .bind(collectionId, clientKeyHash)
-    .first()) as { id: string; status: string; properties: string } | null;
+    .first()) as { id: string; status: string; properties: string; rev: number } | null;
 }
 
 export async function setRecordTokenHash(db: DB, id: string, editTokenHash: string): Promise<void> {
@@ -259,23 +274,36 @@ export interface RecordRow {
   token_id: string | null;
   captured_at: string | null;
   ai: string | null;
+  rev: number; // content version: bumped by every edit of geometry or properties
 }
 
-/** Every record's id and answers (only those columns, page by page), optionally
- *  of one status: what the form-edit check and approve-all need, without loading
- *  geometry, notes and the rest into memory. */
-export async function recordAnswers(db: DB, collectionId: string, status?: string): Promise<Array<{ id: string; properties: Record<string, unknown> }>> {
-  const out: Array<{ id: string; properties: Record<string, unknown> }> = [];
+/** A record id with the content version someone saw (or read). */
+export type SeenRev = { id: string; rev: number };
+
+/** Every record's id, rev and answers (only those columns, page by page),
+ *  optionally of one status: what the form-edit check and approve-all need,
+ *  without loading geometry, notes and the rest into memory. */
+export async function recordAnswers(db: DB, collectionId: string, status?: string): Promise<Array<SeenRev & { properties: Record<string, unknown> }>> {
+  const out: Array<SeenRev & { properties: Record<string, unknown> }> = [];
   const PAGE = 2000;
   for (let after = ''; ;) {
     const { results } = await db
-      .prepare(`SELECT id, properties FROM records WHERE collection_id = ? AND id > ?${status ? ' AND status = ?' : ''} ORDER BY id LIMIT ?`)
+      .prepare(`SELECT id, rev, properties FROM records WHERE collection_id = ? AND id > ?${status ? ' AND status = ?' : ''} ORDER BY id LIMIT ?`)
       .bind(collectionId, after, ...(status ? [status] : []), PAGE)
-      .all<{ id: string; properties: string }>();
-    for (const r of results) out.push({ id: r.id, properties: JSON.parse(r.properties) as Record<string, unknown> });
+      .all<{ id: string; rev: number; properties: string }>();
+    for (const r of results) out.push({ id: r.id, rev: r.rev, properties: JSON.parse(r.properties) as Record<string, unknown> });
     if (results.length < PAGE) return out;
     after = results[results.length - 1].id;
   }
+}
+
+/** recordAnswers for just these ids (at most a few hundred: approve-all's `seen` batch). */
+export async function recordAnswersOf(db: DB, collectionId: string, status: string, ids: string[]): Promise<Array<SeenRev & { properties: Record<string, unknown> }>> {
+  const { results } = await db
+    .prepare(`SELECT id, rev, properties FROM records WHERE collection_id = ? AND status = ? AND id IN (SELECT value FROM json_each(?))`)
+    .bind(collectionId, status, JSON.stringify(ids))
+    .all<{ id: string; rev: number; properties: string }>();
+  return results.map((r) => ({ id: r.id, rev: r.rev, properties: JSON.parse(r.properties) as Record<string, unknown> }));
 }
 
 /** Where a page of records ended: the last row's (created_at, id). */
@@ -326,28 +354,34 @@ export async function getRecord(db: DB, id: string): Promise<RecordRow | null> {
   return (await db.prepare(`SELECT * FROM records WHERE id = ?`).bind(id).first()) as RecordRow | null;
 }
 
+/** Moderates one record while its content is still version `rev` (what was
+ *  checked or shown). False when it changed or is gone (nothing written). */
 export async function setRecordStatus(
   db: DB,
   id: string,
+  rev: number,
   status: 'pending' | 'published' | 'rejected',
   reason: string | null = null,
-): Promise<void> {
-  await db.prepare(`UPDATE records SET status = ?, rejection_reason = ? WHERE id = ?`).bind(status, reason, id).run();
+): Promise<boolean> {
+  const r = await db.prepare(`UPDATE records SET status = ?, rejection_reason = ? WHERE id = ? AND rev = ?`).bind(status, reason, id, rev).run();
+  return (r.meta?.changes ?? 0) > 0;
 }
 
-/** Moves these records (all on one map, still in `from`) to `to`: one UPDATE
- *  per few thousand ids (the ids ride as one JSON parameter, under D1's limit of
- *  100 bound parameters), unrun, for one D1 batch, so it is all or nothing. */
+/** Moves these records (all on one map, still in `from` and still at the rev
+ *  given) to `to`: one UPDATE per few thousand (the pairs ride as one JSON
+ *  parameter, under D1's limit of 100 bound parameters), unrun, for one D1
+ *  batch, so it is all or nothing. A record edited since is left alone. */
 export function setStatusOfIds(
-  db: DB, collectionId: string, ids: string[], from: string, to: 'published' | 'rejected',
+  db: DB, collectionId: string, seen: SeenRev[], from: string, to: 'published' | 'rejected',
 ): D1PreparedStatement[] {
   const CHUNK = 5000;
   const out: D1PreparedStatement[] = [];
-  for (let i = 0; i < ids.length; i += CHUNK) {
+  for (let i = 0; i < seen.length; i += CHUNK) {
+    const pairs = JSON.stringify(Object.fromEntries(seen.slice(i, i + CHUNK).map((s) => [s.id, s.rev])));
     out.push(db
       .prepare(`UPDATE records SET status = ?, rejection_reason = NULL
-                WHERE collection_id = ? AND status = ? AND id IN (SELECT value FROM json_each(?))`)
-      .bind(to, collectionId, from, JSON.stringify(ids.slice(i, i + CHUNK))));
+                WHERE collection_id = ? AND status = ? AND (id, rev) IN (SELECT key, value FROM json_each(?))`)
+      .bind(to, collectionId, from, pairs));
   }
   return out;
 }
@@ -367,24 +401,39 @@ export async function setAllRecordStatus(
   return (res.meta?.changes as number) ?? 0;
 }
 
-export async function updateRecord(
-  db: DB,
-  id: string,
-  patch: { geometry?: string; properties?: string; status?: string; admin_ctx?: string | null },
-): Promise<void> {
+export type RecordPatch = { geometry?: string; properties?: string; status?: string; admin_ctx?: string | null };
+
+/** The UPDATE for one record, unrun (null when the patch is empty). A change of
+ *  geometry or properties bumps rev; with `ifRev` it is written only while the
+ *  record is still at that rev (0 rows changed = it was edited meanwhile). */
+export function recordUpdate(db: DB, id: string, patch: RecordPatch, ifRev?: number): D1PreparedStatement | null {
   const sets: string[] = [];
   const binds: unknown[] = [];
   if (patch.geometry !== undefined) { sets.push('geometry = ?'); binds.push(patch.geometry); }
   if (patch.properties !== undefined) { sets.push('properties = ?'); binds.push(patch.properties); }
   if (patch.status !== undefined) { sets.push('status = ?'); binds.push(patch.status); }
   if (patch.admin_ctx !== undefined) { sets.push('admin_ctx = ?'); binds.push(patch.admin_ctx); }
-  if (!sets.length) return;
+  if (!sets.length) return null;
+  if (patch.geometry !== undefined || patch.properties !== undefined) sets.push('rev = rev + 1');
   binds.push(id);
-  await db.prepare(`UPDATE records SET ${sets.join(', ')} WHERE id = ?`).bind(...binds).run();
+  if (ifRev !== undefined) binds.push(ifRev);
+  return db.prepare(`UPDATE records SET ${sets.join(', ')} WHERE id = ?${ifRev !== undefined ? ' AND rev = ?' : ''}`).bind(...binds);
+}
+
+/** Runs recordUpdate; false when `ifRev` was given and the record had moved on (or is gone). */
+export async function updateRecord(db: DB, id: string, patch: RecordPatch, ifRev?: number): Promise<boolean> {
+  const stmt = recordUpdate(db, id, patch, ifRev);
+  if (!stmt) return true;
+  const r = await stmt.run();
+  return (r.meta?.changes ?? 0) > 0;
+}
+
+export function recordDelete(db: DB, id: string): D1PreparedStatement {
+  return db.prepare(`DELETE FROM records WHERE id = ?`).bind(id);
 }
 
 export async function deleteRecord(db: DB, id: string): Promise<void> {
-  await db.prepare(`DELETE FROM records WHERE id = ?`).bind(id).run();
+  await recordDelete(db, id).run();
 }
 
 export async function deidentifyRecord(db: DB, id: string): Promise<void> {
@@ -401,13 +450,16 @@ export async function nextVersion(db: DB, collectionId: string): Promise<number>
   return (row?.v ?? 0) + 1;
 }
 
-/** The content hash of one published version, or null when there is none. */
-export async function publicationHash(db: DB, collectionId: string, version: number): Promise<string | null> {
-  const row = (await db
-    .prepare(`SELECT content_hash FROM publications WHERE collection_id = ? AND version = ?`)
+/** One published version (its content hash and the submission it made), or null when there is none. */
+export async function publicationOf(
+  db: DB, collectionId: string, version: number,
+): Promise<{ content_hash: string; submission_id: string; feature_count: number; attribution_snapshot: string; status: string | null } | null> {
+  return (await db
+    .prepare(`SELECT p.content_hash, p.submission_id, p.feature_count, p.attribution_snapshot, s.status
+                FROM publications p LEFT JOIN submissions s ON s.id = p.submission_id
+               WHERE p.collection_id = ? AND p.version = ?`)
     .bind(collectionId, version)
-    .first()) as { content_hash: string } | null;
-  return row?.content_hash ?? null;
+    .first()) as { content_hash: string; submission_id: string; feature_count: number; attribution_snapshot: string; status: string | null } | null;
 }
 
 /** The INSERT for one publication row, unrun, for a D1 batch. */

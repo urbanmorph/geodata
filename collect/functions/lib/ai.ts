@@ -14,6 +14,7 @@ import { photoIdsIn, firstPhotoBytes } from './photos';
 import { modeOf, usesAi, aiFillable } from '../../src/schema/modes';
 import { validateRecordProperties, type Field } from '../../src/schema/validate-record';
 import { keepHidden } from '../../src/schema/hidden';
+import { changedSinceOpened, revOf } from './records';
 
 export const AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const DEFAULT_DAILY_PHOTOS = 600; // ~5 neurons a photo (measured Oct 2026): well inside the free 10,000 a day
@@ -242,6 +243,11 @@ export async function reviewAi(env: Env, req: Request, recordId: string): Promis
     return json(200, { id: recordId, review: 'discarded' });
   }
   if (body.action !== 'accept') return bad(400, 'action must be accept or discard');
+  // The version the owner looked at (optional, as for moderate): accepting fills
+  // blanks in the point's answers, so it must not land on an edit nobody saw.
+  const rev = revOf(body.rev);
+  if (rev === null) return bad(400, 'rev must be a whole number (the _rev the point was shown with)');
+  if (rev !== undefined && rev !== r.rev) return changedSinceOpened(env, req, recordId);
 
   const schema = db.schemaOf(c);
   const props = JSON.parse(r.properties) as Record<string, unknown>;
@@ -254,12 +260,13 @@ export async function reviewAi(env: Env, req: Request, recordId: string): Promis
   const valid = validateRecordProperties(schema.fields, merged, { photosOnly: !approve && modeOf(schema) === 'photos_ai' });
   if (!valid.ok) return bad(400, approve ? `${valid.error} before approving` : valid.error);
 
-  await db.updateRecord(env.DB, recordId, { properties: JSON.stringify(keepHidden(props, valid.properties, schema.fields)), ...(approve ? { status: 'published' } : {}) });
+  const write = { properties: JSON.stringify(keepHidden(props, valid.properties, schema.fields)), ...(approve ? { status: 'published' } : {}) };
+  if (!(await db.updateRecord(env.DB, recordId, write, r.rev))) return changedSinceOpened(env, req, recordId);
   await saveNotes(env, recordId, {
     ...notes, review: 'accepted', reviewed_at,
     description: body.description !== undefined ? cleanText(body.description) : notes.description,
     tags: body.tags !== undefined ? cleanTags(body.tags) : notes.tags,
     answers,
   });
-  return json(200, { id: recordId, review: 'accepted', status: approve ? 'published' : r.status, properties: valid.properties });
+  return json(200, { id: recordId, review: 'accepted', status: approve ? 'published' : r.status, rev: r.rev + 1, properties: valid.properties });
 }

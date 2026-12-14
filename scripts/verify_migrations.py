@@ -83,7 +83,13 @@ def main():
         ("records has edit_token_hash", "edit_token_hash" in r),
         ("records has admin_ctx", "admin_ctx" in r),
         ("records gained source (0008)", "source" in r),
+        ("records gained rev (0028)", "rev" in r),
+        ("collections gained client_key_hash (0028)", "client_key_hash" in c),
     ]
+    ck = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='index' AND name='idx_coll_client_key'").fetchone()
+    checks.append(("collections client_key_hash is UNIQUE where set (0028)",
+                   ck is not None and "UNIQUE" in (ck[0] or "") and "IS NOT NULL" in (ck[0] or "")))
 
     idx = conn.execute(
         "SELECT sql FROM sqlite_master WHERE type='index' "

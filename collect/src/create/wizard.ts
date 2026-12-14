@@ -7,6 +7,7 @@
 // Only the create screens live here: leaving the flow returns to the home
 // screen, which keeps "Your maps on all your devices" (passkey sync) as it was.
 import { apiJson } from '../api';
+import { newClientId } from '../outbox';
 import { wordmarkHtml } from '../../../shared/brand.mjs';
 import { turnstileToken } from '../turnstile';
 import { mountSchemaBuilder, type BuilderField } from '../schema-builder';
@@ -67,6 +68,9 @@ const STEP_TITLES = ['What are you mapping?', 'What will people mark?', 'What sh
 export function startCreate(host: WizardHost): void {
   const { app } = host;
   const s = fresh();
+  // One key per run of the wizard, sent with every try of Create: a try whose
+  // reply was lost and is sent again gets the same map back, not a second one.
+  const clientKey = newClientId();
   let builder: { getFields: () => BuilderField[] } | null = null;
 
   // Leaving step 3 keeps the questions as they stand.
@@ -294,6 +298,7 @@ export function startCreate(host: WizardHost): void {
           name, purpose, license: s.license, data_year: dataYear, moderation: s.moderation ? 1 : 0,
           schema_doc: schemaDocFor({ geometry: s.geometry, fields: s.fields, mode: s.mode, category: s.category, dataSaver: s.dataSaver, reference: s.ref ? { id: s.ref.id, pmtiles_url: s.ref.pmtiles_url } : null }),
           turnstile_token,
+          client_key: clientKey,
         }),
       });
       // The map exists now: keep its links before anything else (the admin link

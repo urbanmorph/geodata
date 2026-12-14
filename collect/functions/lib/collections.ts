@@ -7,9 +7,10 @@ import { generateToken, tokenPrefix, hashToken, firstVerified } from './tokens';
 import { bearer, permissionFor, adminMap } from './auth';
 import { checkCreateRate, checkKeyDayRate } from './ratelimit';
 import { deferLog } from './collect-log';
-import { nanoid, collectIpHash } from './reuse';
+import { nanoid, collectIpHash, sha256Hex } from './reuse';
 import * as db from './db';
 import { validateNewCollection, validateCollectionEdit } from '../../src/schema/validate-collection';
+import { CLIENT_ID } from '../../src/schema/validate-record';
 import { mapUrl } from '../../src/map-path';
 import { background, captchaRefusal, rejecter, type Defer } from './handler-kit';
 
@@ -22,23 +23,36 @@ async function verifyApiKey(env: Env, key: string): Promise<{ id: string; daily_
   return r ? { id: r.id, daily_limit: r.daily_limit, hash: r.key_hash } : null;
 }
 
+// `client_key` (optional): a random key the create wizard sends once per run and
+// again on a retry. A create whose reply was lost, sent again with the same key,
+// gets the map it made (with three new links: the first ones were never seen,
+// and only their hashes are kept) instead of a second map. Holding the key is
+// the proof, as a queued point's client_id is; only its SHA-256 is stored.
 export async function createCollection(env: Env, req: Request, defer?: Defer): Promise<Response> {
   const ipHash = await collectIpHash(req, env);
   const reject = rejecter(defer, env, { event: 'create', ip_hash: ipHash });
   const body = await readJson(req);
   if (body instanceof TooLarge) return bad(413, body.error);
   if (!body) return bad(400, 'invalid JSON body');
+  if (body.client_key !== undefined && !(typeof body.client_key === 'string' && CLIENT_ID.test(body.client_key))) {
+    return bad(400, 'client_key must be 16 to 64 letters, digits, - or _');
+  }
+  const clientKey = typeof body.client_key === 'string' ? await hashToken(body.client_key) : null;
 
   // Programmatic callers (MCP/REST) present an API key instead of Turnstile.
   const apiKey = req.headers.get('x-api-key');
-  if (apiKey) {
-    const k = await verifyApiKey(env, apiKey);
-    if (!k) return reject(401, 'apiKey', 'invalid API key');
-    if (!(await checkKeyDayRate(env.DB, k.hash, k.daily_limit))) return reject(429, 'rateLimit', `API key daily limit (${k.daily_limit}) reached`);
-  } else {
+  const k = apiKey ? await verifyApiKey(env, apiKey) : null;
+  if (apiKey && !k) return reject(401, 'apiKey', 'invalid API key');
+  if (!apiKey) {
     const noCaptcha = await captchaRefusal(env, req, body.turnstile_token, reject);
     if (noCaptcha) return noCaptcha;
-    if (!(await checkCreateRate(env.DB, ipHash))) return reject(429, 'rateLimit', 'rate limit: 5 collections per day');
+  }
+  const origin = new URL(req.url).origin;
+  // A repeat (after the gate, before the rate limits: a retry spends no budget).
+  const made = clientKey && (await db.collectionIdByClientKey(env.DB, clientKey));
+  if (made) return repeatedCreate(env, defer, made, ipHash, origin);
+  if (k ? !(await checkKeyDayRate(env.DB, k.hash, k.daily_limit)) : !(await checkCreateRate(env.DB, ipHash))) {
+    return reject(429, 'rateLimit', k ? `API key daily limit (${k.daily_limit}) reached` : 'rate limit: 5 collections per day');
   }
 
   const v = validateNewCollection(body);
@@ -46,23 +60,47 @@ export async function createCollection(env: Env, req: Request, defer?: Defer): P
 
   const moderation = body.moderation === 0 || body.moderation === false ? 0 : 1;
   const id = nanoid(10);
-  const tokens = { admin: generateToken('admin'), edit: generateToken('edit'), view: generateToken('view') } as const;
+  const links = await newLinks(env, id);
   // The map and its three links in one transaction: a map is never left without them.
-  const links = await Promise.all((Object.entries(tokens) as Array<['admin' | 'edit' | 'view', string]>).map(async ([permission, tok]) =>
-    db.insertToken(env.DB, { collectionId: id, prefix: tokenPrefix(tok), hash: await hashToken(tok), permission }).stmt));
-  await env.DB.batch([db.collectionInsert(env.DB, { id, ...v.value, moderation, ip_hash: ipHash }), ...links]);
+  try {
+    await env.DB.batch([db.collectionInsert(env.DB, { id, ...v.value, moderation, ip_hash: ipHash, client_key_hash: clientKey }), ...links.stmts]);
+  } catch (e) {
+    // Two repeats raced past the lookup; the unique index kept one map. Return it.
+    const raced = clientKey && (await db.collectionIdByClientKey(env.DB, clientKey));
+    if (raced) return repeatedCreate(env, defer, raced, ipHash, origin);
+    throw e;
+  }
 
   deferLog(defer, env.DB, { event: 'create', outcome: 'ok', collection_id: id, ip_hash: ipHash });
-  const origin = new URL(req.url).origin;
-  return json(200, {
-    id,
-    links: {
-      edit: mapUrl(origin, id, 'edit', tokens.edit),
-      admin: mapUrl(origin, id, 'admin', tokens.admin),
-      view: mapUrl(origin, id, 'view', tokens.view),
-    },
-    tokens, // shown once
-  });
+  return json(200, createdReply(origin, id, links.tokens));
+}
+
+type MapTokens = { admin: string; edit: string; view: string };
+
+/** Three new links (admin, edit, view) for a map: the tokens, and their INSERTs unrun. */
+async function newLinks(env: Env, collectionId: string): Promise<{ tokens: MapTokens; stmts: D1PreparedStatement[] }> {
+  const tokens: MapTokens = { admin: generateToken('admin'), edit: generateToken('edit'), view: generateToken('view') };
+  const stmts = await Promise.all((Object.entries(tokens) as Array<[keyof MapTokens, string]>).map(async ([permission, tok]) =>
+    db.insertToken(env.DB, { collectionId, prefix: tokenPrefix(tok), hash: await hashToken(tok), permission }).stmt));
+  return { tokens, stmts };
+}
+
+const createdReply = (origin: string, id: string, tokens: MapTokens) => ({
+  id,
+  links: {
+    edit: mapUrl(origin, id, 'edit', tokens.edit),
+    admin: mapUrl(origin, id, 'admin', tokens.admin),
+    view: mapUrl(origin, id, 'view', tokens.view),
+  },
+  tokens, // shown once
+});
+
+/** The answer to a create sent again: the map it made, with new links. */
+async function repeatedCreate(env: Env, defer: Defer | undefined, id: string, ipHash: string, origin: string): Promise<Response> {
+  const links = await newLinks(env, id);
+  await env.DB.batch(links.stmts);
+  deferLog(defer, env.DB, { event: 'create', outcome: 'ok', collection_id: id, ip_hash: ipHash, detail: 'repeat: same client key, new links' });
+  return json(200, createdReply(origin, id, links.tokens));
 }
 
 // ---- GET /collections/:id --------------------------------------------------
@@ -83,8 +121,25 @@ export async function getCollectionMeta(env: Env, req: Request, id: string): Pro
     status: c.status,
     moderation: c.moderation,
     schema: db.schemaOf(c),
+    // Send it back as base_rev when saving settings or the form.
+    settings_rev: await settingsRev(c),
     counts,
   });
+}
+
+/** A version of the settings an owner edits (Edit map settings and Edit form
+ *  both write them): changes with any of them, not with new points. */
+export const settingsRev = (c: db.SettingsRow): Promise<string> =>
+  sha256Hex(new TextEncoder().encode(JSON.stringify([c.name, c.purpose, c.description, c.data_year, c.license, c.schema_doc])).buffer as ArrayBuffer);
+
+export const SETTINGS_CHANGED = 'The map settings changed since you opened them (saved on another tab or device). Reload to see them, then save again.';
+
+/** Refusal for a save based on settings other than the current ones, or null
+ *  to go on. `base_rev` is optional (the bharatlas MCP edit_map sends none). */
+export async function staleSettings(c: db.SettingsRow, base: unknown): Promise<{ status: number; error: string } | null> {
+  if (base === undefined) return null;
+  if (typeof base !== 'string') return { status: 400, error: 'base_rev must be the settings_rev the settings were loaded with' };
+  return base === (await settingsRev(c)) ? null : { status: 409, error: SETTINGS_CHANGED };
 }
 
 // ---- GET /stats ------------------------------------------------------------
@@ -126,6 +181,8 @@ export async function editCollection(env: Env, req: Request, id: string): Promis
   if (body instanceof TooLarge) return bad(413, body.error);
   if (!body) return bad(400, 'invalid JSON body');
 
+  const stale = await staleSettings(c, body.base_rev);
+  if (stale) return bad(stale.status, stale.error);
   const counts = await db.statusCounts(env.DB, id);
   const cur = db.schemaOf(c);
   const v = validateCollectionEdit(body, { hasRecords: counts.total > 0, currentLicense: c.license, schema: cur });
@@ -136,6 +193,7 @@ export async function editCollection(env: Env, req: Request, id: string): Promis
     for (const [k, val] of Object.entries(v.value.schema)) { if (val === null) delete cur[k]; else cur[k] = val; }
     schemaDoc = JSON.stringify(cur);
   }
-  await db.updateCollection(env.DB, id, v.value.col, schemaDoc);
-  return json(200, { ok: true });
+  // Written only over the settings read above (a save landing meanwhile wins, and this one is refused).
+  if (!(await db.updateCollection(env.DB, id, c, v.value.col, schemaDoc))) return bad(409, SETTINGS_CHANGED);
+  return json(200, { ok: true, settings_rev: await settingsRev({ ...c, ...v.value.col, schema_doc: schemaDoc ?? c.schema_doc } as db.SettingsRow) });
 }
