@@ -1,3 +1,4 @@
 .mcpregistry_*
 test.js
 *.test.js
+*.test-helper.js

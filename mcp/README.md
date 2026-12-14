@@ -70,12 +70,12 @@ Nine tools for [collect.bharatlas.com](https://collect.bharatlas.com) maps. Each
 | **register_map** | Register a collect map from its share link, so the tools below can act on it |
 | **list_my_maps** | The maps you have registered here, each with its scope |
 | **get_map** | A map's details and record counts, and a link to open it |
-| **get_records** | A map's records as GeoJSON (admin can also read pending and rejected ones) |
-| **moderate_record** | Approve or reject one pending point (admin link) |
+| **get_records** | A map's records as GeoJSON (admin can also read pending and rejected ones); each carries its version, `_rev` |
+| **moderate_record** | Approve or reject one pending point (admin link). A point edited since you read it is refused with its current version |
 | **import_points** | Bulk-import points you already hold, with a named source and rights confirmed (admin link) |
-| **edit_map** | Change a map's name, description, purpose, category, data year or basemap (admin link) |
-| **publish** | Submit a map's approved points to bharatlas for review as a community layer (admin link) |
-| **create_map** | Create a map programmatically (needs `COLLECT_API_KEY`; maps made online need no key) |
+| **edit_map** | Change a map's name, description, purpose, category, data year or basemap (admin link). Settings saved elsewhere since you read them are not overwritten: re-read with `get_map` and edit again |
+| **publish** | Submit a map's approved points to bharatlas for review as a community layer (admin link). Sent again with nothing new, it publishes nothing and returns the earlier submission (`unchanged: true`) |
+| **create_map** | Create a map programmatically (needs `COLLECT_API_KEY`; maps made online need no key). One retry after a network failure returns the same map |
 
 ## What you can ask
 
