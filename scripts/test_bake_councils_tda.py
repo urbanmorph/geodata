@@ -1,0 +1,50 @@
+"""Tests for bake_councils_tda.py: rows typed, drawn rows linked to LGD units, entries as requested."""
+from __future__ import annotations
+
+import bake_councils_tda as b
+
+
+def test_rows_get_real_booleans_numbers_and_text_codes():
+    r = b.typed({'part': 'True', 'mapped': 'False', 'scheduled': '', 'total_population': '830',
+                 'st_population': '', 'lgd_code': 291273, 'name': 'Adooka'})
+    assert r == {'part': True, 'mapped': False, 'scheduled': None, 'total_population': 830, 'st_population': None,
+                 'lgd_code': '291273', 'name': 'Adooka'}
+
+
+def test_only_drawn_rows_link_to_an_lgd_unit():
+    rows = [{'mapped': True, 'lgd_layer': 'lgd_villages', 'lgd_code': '5'},
+            {'mapped': False, 'lgd_layer': '', 'lgd_code': ''},
+            {'mapped': True, 'lgd_layer': 'lgd_districts', 'lgd_code': '253'}]
+    assert b.parts_of(rows) == {0: [('lgd_villages', '5')], 2: [('lgd_districts', '253')]}
+
+
+def test_counts_by_council_say_how_many_are_drawn_and_in_part():
+    rows = [{'council': 'Moran Autonomous Council', 'state': 'Assam', 'mapped': True, 'part': True},
+            {'council': 'Moran Autonomous Council', 'state': 'Assam', 'mapped': False, 'part': False}]
+    assert b.counts('autonomous_councils', rows) == {
+        'Moran Autonomous Council': {'rows': 2, 'mapped': 1, 'part': 1, 'listed_no_boundary': 0,
+                                     'states': {'Assam': 2}, 'units': 1}}
+
+
+SUMMARY = {'counts': {
+    **{k: {'rows': 10, 'mapped': 4, 'part': 3, 'states': {'Assam': 10}} for k in b.ASSAM},
+    'ITDP': {'rows': 100, 'mapped': 90, 'part': 0}, 'ITDA': {'rows': 20, 'mapped': 20, 'part': 0},
+    'MADA pocket': {'rows': 3258, 'mapped': 2820, 'part': 0, 'units': 44}}}
+
+
+def test_notes_give_the_counts_and_keep_the_house_style():
+    for lid in b.LABEL:
+        text = b.notes(lid, SUMMARY)
+        assert '—' not in text and 'catalog' not in text.lower()
+    assert '20 of the 50 are drawn' in b.notes('autonomous_councils', SUMMARY)
+    assert '44 MADA pockets (3,258 villages)' in b.notes('tribal_development_areas', SUMMARY)
+
+
+def test_both_layers_are_open_curated_and_requested_anonymously():
+    s = {'rows': 1, 'names': {f: f'x.{f}' for f in b.EXT}, 'sizes': {f: 1 for f in b.EXT}, **SUMMARY}
+    for lid in b.LABEL:
+        e = b.catalog_entry(lid, s, '2026-12-15T00:00:00+00:00')
+        assert e['requested_by'] == {'anonymous': True}
+        assert e['licence'] == 'CC0-1.0' and e['provenance'] == 'curated' and e['category'] == 'boundaries'
+        assert e['tags'] == b.TAGS[lid] and e['fetched_at']
+        assert e['parquet']['url'].startswith(f'https://data.bharatlas.com/{b.R2_PREFIX[lid]}/')
