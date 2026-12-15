@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "bharatlas",
+  "displayName": "bharatlas",
+  "version": "1.9.0",
+  "description": "India's open geo data plus map authoring via MCP. Query curated layers and community submissions, locate points, download open formats, and author collect maps.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "How many villages are in Bengaluru Urban district?",
+    "What state, district and seismic zone is 12.9716, 77.5946 in?",
+    "Reservoirs within 50 km of Mysuru"
+  ],
+  "author": {
+    "name": "UrbanMorph",
+    "email": "sathya@urbanmorph.com",
+    "url": "https://bharatlas.com"
+  },
+  "homepage": "https://bharatlas.com",
+  "repository": "https://github.com/urbanmorph/geodata",
+  "license": "MIT",
+  "keywords": ["india", "geo", "gis", "geospatial", "boundaries", "maps", "mcp", "collect", "bharatlas"]
+}
