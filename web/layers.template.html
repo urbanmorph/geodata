@@ -154,8 +154,10 @@
       }
       .row--compact .row__summary::-webkit-details-marker { display: none; }
       .row--compact .row__summary:hover { background: var(--bg-card); }
-      /* Two lines, so the year or source that tells sibling layers apart stays visible. */
-      .row--compact .row__summary > .row__title { overflow: hidden; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      /* Two lines, so the year or source that tells sibling layers apart stays visible.
+         The clamp is on the name alone: badges follow it, so a long title cannot push them onto a clipped line. */
+      .row--compact .row__summary > .row__title { min-width: 0; }
+      .row--compact .row__title > .row__name { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
       .row--compact .row__summary > .row__source { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       /* display: block so text-overflow ellipsis applies to the combined
          num + unit text flow (spans inside default to inline; inline elems

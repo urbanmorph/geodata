@@ -182,10 +182,15 @@ describe('/layers weight', () => {
     expect(layers).not.toMatch(/class="dl-inline">(?:(?!<\/span><\/p>).)*class="dot"/s);
   });
   it('spells out a title the two-line clamp could cut, and leaves short ones without a tooltip', () => {
-    const titles = [...layers.matchAll(/<span class="row__title"( title="[^"]*")?>([^<]*)/g)];
+    const titles = [...layers.matchAll(/<span class="row__title"( title="[^"]*")?><span class="row__name">([^<]*)/g)];
     expect(titles.length).toBeGreaterThan(100);
     for (const [, tip, text] of titles) if (text.trim().length > 30) expect(tip, text).toBeTruthy();
     expect(titles.filter(([, tip]) => !tip).length).toBeGreaterThan(titles.length / 2);
+  });
+  it('keeps a requested or non-commercial badge outside the clamped name, so a long title cannot hide it', () => {
+    const withBadge = [...layers.matchAll(/<span class="row__title"[^>]*><span class="row__name">[^<]*<\/span> <span class="badge/g)];
+    expect(withBadge.length).toBeGreaterThan(0);
+    expect(layers).not.toMatch(/<span class="row__name">[^<]*<span class="badge/);
   });
   it('ships without source indentation (about 1 KB gzipped)', () => {
     expect(layers).not.toMatch(/\n[ \t]+/);

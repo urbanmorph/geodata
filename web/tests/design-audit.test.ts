@@ -194,8 +194,10 @@ describe('quick wins', () => {
     expect(read('src/ward-answer.ts')).toContain('>View map</a>');
   });
   it('/layers titles wrap to two lines so the year stays visible', () => {
-    expect(tmplLayers).toMatch(/\.row__summary > \.row__title \{[^}]*-webkit-line-clamp: 2;/);
+    expect(tmplLayers).toMatch(/\.row__title > \.row__name \{[^}]*-webkit-line-clamp: 2;/);
     expect(tmplLayers).not.toMatch(/\.row__summary > \.row__title \{[^}]*white-space: nowrap/);
+    // The clamp is on the name alone: a badge inside it falls on a clipped third line.
+    expect(tmplLayers).not.toMatch(/\.row__summary > \.row__title \{[^}]*line-clamp/);
   });
   it('/layers counts use tabular figures', () => {
     expect(tmplLayers).toMatch(/\.theme-index__n \{[^}]*tabular-nums/);
