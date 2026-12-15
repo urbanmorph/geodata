@@ -15745,26 +15745,26 @@
       "id": "autonomous_councils",
       "level": "autonomous_councils",
       "source": "bharatlas, compiled from the council notifications",
-      "rows": 2146,
+      "rows": 5616,
       "parquet": {
-        "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.a17bf521.parquet",
-        "bytes": 1004268
+        "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.32a92424.parquet",
+        "bytes": 1942551
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.c3717778.geojson",
-        "bytes": 4109039
+        "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.6587ef12.geojson",
+        "bytes": 9826509
       },
       "kml": {
-        "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.041fd1eb.kml",
-        "bytes": 4445718
+        "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.5038afce.kml",
+        "bytes": 11180661
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.6b168513.shp.zip",
-        "bytes": 1086535
+        "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.2f85d0e8.shp.zip",
+        "bytes": 2298659
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.03a48765.pmtiles",
-        "bytes": 453299
+        "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.4760c767.pmtiles",
+        "bytes": 1126048
       },
       "licence": "CC0-1.0",
       "attribution": {
@@ -15777,7 +15777,7 @@
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-12-15T13:43:19+00:00",
-      "notes": "Autonomous councils created by state law, outside the Sixth Schedule (the Sixth Schedule councils are in scheduled_areas_sixth). Assam: the Moran (411 villages), Matak (358), Bodo Kachari Welfare (958), Deori (115) and Thengal Kachari (237) councils, from the notifications that list their villages: Social Justice and Empowerment eCF No.246773/770 and No.246718/458 (2026), Tribal Affairs (Plain) ECF No.513453/302 (22 May 2025), WPT&BC TAD/BC/615/2018/171 (22 June 2022) and TAD/BC/16/09/40 (21 April 2010, as used for the 2022 election). Manipur: the six Autonomous District Councils under the Manipur (Hill Areas) District Councils Act, 1971, drawn by the hill districts they serve and the districts carved from them in 2016. West Bengal: the Gorkhaland Territorial Administration (West Bengal Act 20 of 2011), drawn by its hill sub-divisions and the 18 Siliguri mouzas the Act names. Mizoram: the Sinlung Hills Council, listed by village. Each feature is an LGD village, sub-district or district. In Assam, 1,361 of the 2,079 listed villages are notified only in part (where the community lives); part is true for them and the whole village is drawn, so the drawn area is larger than the council's. Each listed village is looked up in LGD's village list of 6 December 2026 (today's names and circles) and drawn by its LGD code; failing that, by its name among the 2011 Census villages LGD's boundaries carry (matched_in says which; match says how: exact, exact_alias for a name in brackets, exact_in_circle, fuzzy or close_in_circle, the last two only with the same village numbers and first letter). 856 of the 2,079 are drawn. 397 more are in LGD's list (their LGD code is given) but LGD has no boundary for them: its boundary layer covers about 55% of Assam's villages. The rest (villages LGD does not list under that name, municipal wards, forest villages) and all Mizoram villages (no LGD boundaries) are rows without geometry; why_unmapped says why. Not yet included: the Rabha Hasong, Mising and Sonowal Kachari councils (their lists are scanned gazettes), and the Tiwa and Kamatapur councils (no list published online). A compilation for reference, not a legal record: the notifications prevail.",
+      "notes": "Autonomous councils created by state law, outside the Sixth Schedule (the Sixth Schedule councils are in scheduled_areas_sixth). Assam, from the notifications that list each council's villages: Moran (411 villages, Social Justice and Empowerment eCF No.246773/770 (2026)); Matak (358 villages, Social Justice and Empowerment eCF No.246718/458 (2026)); Bodo Kachari Welfare (958 villages, Tribal Affairs (Plain) ECF No.513453/302 (22 May 2025)); Mising (1,575 villages, Tribal Affairs (Plain) ECF No.293103/1076 (10 January 2025)); Sonowal Kachari (701 villages, Tribal Affairs (Plain) ECF No.292611/545 (6 September 2024) as modified by ECF No.292711/651 (27 December 2024)); Deori (115 villages, WPT&BC TAD/BC/615/2018/171 (22 June 2022)); Thengal Kachari (237 villages, TAD/BC/16/09/40 (21 April 2010, as used for the 2022 election)); Rabha Hasong (779 villages, Assam Gazette No.192, TAD/BC/135/2005/10 (17 May 2005, core area)); Tiwa (415 villages, Assam Gazette No.191, TAD/BC/134/2005/16 (17 May 2005, core and satellite areas)). The Mising, Sonowal Kachari, Rabha Hasong and Tiwa lists are scanned gazettes, read from the page images. Manipur: the six Autonomous District Councils under the Manipur (Hill Areas) District Councils Act, 1971, drawn by the hill districts they serve and the districts carved from them in 2016. West Bengal: the Gorkhaland Territorial Administration (West Bengal Act 20 of 2011), drawn by its hill sub-divisions and the 18 Siliguri mouzas the Act names. Mizoram: the Sinlung Hills Council, listed by village. Each feature is an LGD village, sub-district or district. In Assam, 2,253 of the 5,549 listed villages are notified only in part (where the community lives); part is true for them and the whole village is drawn, so the drawn area is larger than the council's. Each listed village is looked up in LGD's village list of 6 December 2026 (today's names and circles) and drawn by its LGD code; failing that, by its name among the 2011 Census villages LGD's boundaries carry (matched_in says which; match says how: exact, exact_alias for a name in brackets, exact_in_circle, fuzzy or close_in_circle, the last two only with the same village numbers, first letter and kind of village (N.C., tea estate, forest village); near_neighbours for a near spelling or shared name settled by place, the one best-spelled candidate among the villages already drawn in its constituency or circle). 2,956 of the 5,549 are drawn. 1,177 more are in LGD's list (their LGD code is given) but LGD has no boundary for them: its boundary layer covers about 55% of Assam's villages. The rest (villages LGD does not list under that name, municipal wards, forest villages) and all Mizoram villages (no LGD boundaries) are rows without geometry; why_unmapped says why. Not yet included: the villages added to the Tiwa council in 2024 (no published list) and the Kamatapur council (no village list notified). A compilation for reference, not a legal record: the notifications prevail.",
       "tags": [
         "autonomous council",
         "statutory council",
