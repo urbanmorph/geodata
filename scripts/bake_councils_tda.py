@@ -91,8 +91,9 @@ def counts(layer_id: str, rows: list[dict]) -> dict:
     group = 'council' if layer_id == 'autonomous_councils' else 'type'
     by: dict[str, dict] = {}
     for r in rows:
-        g = by.setdefault(r[group], {'rows': 0, 'mapped': 0, 'part': 0, 'listed_no_boundary': 0,
-                                     'states': Counter(), 'units': set()})
+        key = 'counted only' if r.get('feature') == 'state' else r[group]   # counted by the Ministry, no area
+        g = by.setdefault(key, {'rows': 0, 'mapped': 0, 'part': 0, 'listed_no_boundary': 0,
+                                'states': Counter(), 'units': set()})
         g['rows'] += 1
         g['mapped'] += bool(r['mapped'])
         g['part'] += bool(r.get('part'))
@@ -211,8 +212,13 @@ def tda_notes(s: dict) -> str:
         f"({raj['MADA cluster']['rows']:,}) and the Sahariya area of "
         'Baran district (' + f"{raj['Sahariya (PVTG) area']['rows']:,}" + '), joined on the 2011 Census village '
         'code from the Tribal Area Development Department\'s pages, with each village\'s total and ST '
-        'population. Assam\'s 19 ITDPs are counted in the statement but not named, so they are not drawn. No '
-        'other state publishes its MADA or cluster villages, so they are not drawn. '
+        'population. Maharashtra\'s 11 ITDPs with single line administration are drawn by their talukas, part '
+        'talukas marked (partly) (Tribal Development Department, Annual Tribal Component Schemes 2018-19). '
+        'Assam\'s 19 ITDPs, missing from the statement, are drawn one per district from the 2016 ARIAS (World '
+        'Bank) Tribal Development Plan, which quotes the state department. The Ministry\'s 2017 table also '
+        'counts one ITDP each in Andaman and Nicobar and in Daman and Diu, and 7 MADA pockets in Bihar, but names '
+        'no area for them: they are listed without geometry. No other state publishes its MADA or cluster '
+        'villages, so they are not drawn. '
         f'Drawn: {itd["mapped"] + itda["mapped"]:,} of {itd["rows"] + itda["rows"]:,} ITDA/ITDP features and '
         f'{sum(v["mapped"] for v in raj.values()):,} of {sum(v["rows"] for v in raj.values()):,} MADA, cluster '
         'and Sahariya villages; the rest are rows without geometry, why_unmapped says why. A compilation for '

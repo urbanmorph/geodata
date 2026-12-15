@@ -60,3 +60,16 @@ def test_council_notes_name_every_assam_council_its_source_and_what_is_missing()
     assert 'E 293103/1285' in text and 'E 293103/1215' in text
     assert 'E.340223/313' in text and 'Not yet included: the Kamatapur council' in text
     assert 'their lists are scanned gazettes' not in text
+
+
+def test_rows_the_ministry_only_counts_are_kept_apart_from_drawn_types():
+    rows = [{'type': 'MADA pocket', 'feature': 'village', 'state': 'Rajasthan', 'mapped': True, 'unit': 'P1'},
+            {'type': 'MADA pocket', 'feature': 'state', 'state': 'Bihar', 'mapped': False, 'unit': 'MADA pocket (Bihar)'}]
+    c = b.counts('tribal_development_areas', rows)
+    assert c['MADA pocket']['rows'] == 1 and c['counted only']['rows'] == 1
+
+
+def test_tda_notes_name_the_added_itdps():
+    text = b.notes('tribal_development_areas', SUMMARY)
+    assert 'Maharashtra' in text and '19 ITDPs' in text and 'are not drawn' not in text.split('Assam')[1][:80]
+    assert 'Andaman and Nicobar' in text and 'Daman and Diu' in text and 'Bihar' in text

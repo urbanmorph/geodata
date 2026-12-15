@@ -15814,26 +15814,26 @@
       "id": "tribal_development_areas",
       "level": "tribal_development_areas",
       "source": "bharatlas, compiled from the Ministry of Tribal Affairs and state tribal department lists",
-      "rows": 4517,
+      "rows": 4570,
       "parquet": {
-        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.0fec1f40.parquet",
-        "bytes": 12014231
+        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.63e980d8.parquet",
+        "bytes": 13501385
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.9b05dd35.geojson",
-        "bytes": 51971733
+        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.8874b508.geojson",
+        "bytes": 55782713
       },
       "kml": {
-        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.4bfbe80f.kml",
-        "bytes": 43885355
+        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.6128f39d.kml",
+        "bytes": 46908152
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.09804756.shp.zip",
-        "bytes": 20262437
+        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.f335ce03.shp.zip",
+        "bytes": 21764334
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.1eb97164.pmtiles",
-        "bytes": 4765580
+        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.bb5f96f9.pmtiles",
+        "bytes": 5064936
       },
       "licence": "CC0-1.0",
       "attribution": {
@@ -15846,7 +15846,7 @@
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-12-15T13:43:19+00:00",
-      "notes": "Integrated Tribal Development Agencies and Projects (ITDA, ITDP), and the Modified Area Development Approach (MADA) pockets and clusters of the Tribal Sub Plan. Every ITDP/ITDA in the Ministry of Tribal Affairs' State wise ITDP / ITDA Area Statement (as on 1.6.2016; still the list a 2023 Ministry of Food Processing Industries letter cites) is drawn by the district or districts it works in, with the number of blocks, tehsils or mandals it covers (units_listed); a district split since 2016 is drawn as all its successors (match: successor_districts), so a district feature is larger than the agency's blocks. Finer lists replace the district rows where they exist: Odisha's 23 ITDAs by their 121 Tribal Sub Plan blocks (ST and SC Development Department, 2024); Himachal Pradesh's and Rajasthan's ITDPs by the tehsils the statement names; ITDA Eturnagaram (Telangana) by its scheduled and non-scheduled villages (2016 list; scheduled says which); and Rajasthan's 44 MADA pockets (3,258 villages), 11 MADA clusters (159) and the Sahariya area of Baran district (449), joined on the 2011 Census village code from the Tribal Area Development Department's pages, with each village's total and ST population. Assam's 19 ITDPs are counted in the statement but not named, so they are not drawn. No other state publishes its MADA or cluster villages, so they are not drawn. Drawn: 543 of 651 ITDA/ITDP features and 3,332 of 3,866 MADA, cluster and Sahariya villages; the rest are rows without geometry, why_unmapped says why. A compilation for reference, not a legal record: the government lists prevail.",
+      "notes": "Integrated Tribal Development Agencies and Projects (ITDA, ITDP), and the Modified Area Development Approach (MADA) pockets and clusters of the Tribal Sub Plan. Every ITDP/ITDA in the Ministry of Tribal Affairs' State wise ITDP / ITDA Area Statement (as on 1.6.2016; still the list a 2023 Ministry of Food Processing Industries letter cites) is drawn by the district or districts it works in, with the number of blocks, tehsils or mandals it covers (units_listed); a district split since 2016 is drawn as all its successors (match: successor_districts), so a district feature is larger than the agency's blocks. Finer lists replace the district rows where they exist: Odisha's 23 ITDAs by their 121 Tribal Sub Plan blocks (ST and SC Development Department, 2024); Himachal Pradesh's and Rajasthan's ITDPs by the tehsils the statement names; ITDA Eturnagaram (Telangana) by its scheduled and non-scheduled villages (2016 list; scheduled says which); and Rajasthan's 44 MADA pockets (3,258 villages), 11 MADA clusters (159) and the Sahariya area of Baran district (449), joined on the 2011 Census village code from the Tribal Area Development Department's pages, with each village's total and ST population. Maharashtra's 11 ITDPs with single line administration are drawn by their talukas, part talukas marked (partly) (Tribal Development Department, Annual Tribal Component Schemes 2018-19). Assam's 19 ITDPs, missing from the statement, are drawn one per district from the 2016 ARIAS (World Bank) Tribal Development Plan, which quotes the state department. The Ministry's 2017 table also counts one ITDP each in Andaman and Nicobar and in Daman and Diu, and 7 MADA pockets in Bihar, but names no area for them: they are listed without geometry. No other state publishes its MADA or cluster villages, so they are not drawn. Drawn: 593 of 701 ITDA/ITDP features and 3,332 of 3,866 MADA, cluster and Sahariya villages; the rest are rows without geometry, why_unmapped says why. A compilation for reference, not a legal record: the government lists prevail.",
       "tags": [
         "ITDA",
         "ITDP",

@@ -8,6 +8,10 @@ one row per LGD unit they are drawn by.
   - ITDA Eturnagaram (Telangana) by its villages, scheduled and non-scheduled (2016 list)
   - Rajasthan's 44 MADA pockets, 11 MADA clusters and the Sahariya area by their villages, joined on the
     2011 Census village code (Tribal Area Development Department, Rajasthan)
+  - Maharashtra's 11 ITDPs with single line administration by their talukas (Tribal Development Dept., 2018-19)
+  - Assam's 19 ITDPs, one per district (ARIAS / World Bank plan of 2016, quoting the department)
+  - the ITDPs and MADA pockets the Ministry counts in Andaman and Nicobar, Daman and Diu and Bihar but names no
+    area for, listed without geometry
 
 Where a finer list exists for an agency, its district rows are left out. Rows whose unit has no LGD
 boundary stay in the layer without geometry; why_unmapped says why.
@@ -42,13 +46,50 @@ ODISHA_SRC = 'ST & SC Development Dept., Odisha, TSP Blocks (121), 2024'
 ETURNAGARAM_SRC = 'ITDA Eturnagaram, list of scheduled and non-scheduled villages (2016)'
 RAJ_SRC = 'Tribal Area Development Dept., Rajasthan (tad.rajasthan.gov.in)'
 
+MAHARASHTRA_SRC = ('Tribal Development Dept., Maharashtra, Annual Tribal Component Schemes 2018-19, the 11 '
+                   'ITDPs with single line administration: https://tribal.maharashtra.gov.in/Site/Upload/Pdf/'
+                   'Annual%20Tribal%20Component%20Schemes-2018-19.pdf')
+ASSAM_SRC = ('ARIAS Society (World Bank), Tribal Development Plan, Assam CCSD Project (January 2016), quoting the '
+             'Dept. of Welfare of Plain Tribes and Backward Classes: https://www.arias.in/download/Archive/'
+             'Pub.2-Tribal%20Development%20Plan_Assam%20CCSD%20Project.pdf')
+COUNTS_SRC = ('MoTA, ITDP/ITDA, MADA pockets, clusters and States having Scheduled Area and TAC (2017): '
+              'https://tribal.nic.in/ResourcesHindi/downloads/CLM/CLM_Reports/4.pdf')
+
+# Maharashtra's 11 ITDPs with taluka jurisdictions, as printed ((p) = part; a line break inside the printed
+# cell is written as a comma): (district, ITDP, talukas).
+# Statement spelling of the agency (Pandharkawda) is used so its district rows are replaced.
+MAHARASHTRA_TALUKAS = [
+    ('Palghar', 'Jawhar', 'Jawhar,Mokhada,Wada'),
+    ('Palghar', 'Dahanu', 'Dahanu,Talasari,Palghar(p), Vasai(p)'),
+    ('Nashik', 'Nashik', 'Peth,Dindori(p),Nashik(p), Igatpuri(p)'),
+    ('Nashik', 'Kalwan', 'Surgana,Kalwan,Baglan(p)'),
+    ('Nandurbar', 'Taloda', 'Akrani,Akkalkuwa,Taloda, Shahada(p)'),
+    ('Nanded', 'Kinwat', 'Kinwat(p)'),
+    ('Amravati', 'Dharni', 'Dharni,Chikhaldara'),
+    ('Gadchiroli', 'Gadchiroli', 'Dhanora,Kurkheda,Korchi, Armori(p), Vadsa-Desaiganj(p), Gadchiroli'),
+    ('Gadchiroli', 'Bhamragad', 'Ettapalli,Bhamragad'),
+    ('Gadchiroli', 'Aheri', 'Aheri,Sironcha,Mulchera(p), Chamorshi.'),
+    ('Yavatmal', 'Pandharkawda', 'Kelapur(p),Ralegaon,), Ghatanji(p), Zari-Jamani(p).'),
+]
+# Assam's 19 ITDPs, one per district (2016 districts; a district split since is drawn as its successors).
+ASSAM_ITDP_DISTRICTS = ['Goalpara', 'Barpeta', 'Morigaon', 'Nagaon', 'Sonitpur', 'Lakhimpur', 'Dhemaji', 'Tinsukia',
+                        'Dibrugarh', 'Sivasagar', 'Jorhat', 'Golaghat', 'Cachar', 'Karimganj', 'Hailakandi',
+                        'Bongaigaon', 'Kamrup', 'Kamrup Metro', 'Nalbari']
+# Agencies the Ministry counts but names no area for: (state, type, count).
+COUNTED_ONLY = [('Andaman and Nicobar Islands', 'ITDP', '1'), ('Daman and Diu', 'ITDP', '1'),
+                ('Bihar', 'MADA pocket', '7')]
+
 # Agencies drawn finer by another list: their district rows are left out.
 FINER_STATES = {'Odisha', 'Himachal Pradesh', 'Rajasthan'}
-FINER_AGENCIES = {('Telangana', 'Eturunagaram')}
+FINER_AGENCIES = {('Telangana', 'Eturunagaram')} | {('Maharashtra', a) for _, a, _ in MAHARASHTRA_TALUKAS}
 
 # Statement districts that are neither today's name nor in the shared successor table, each checked
 # against the agency's headquarters.
 BY_HAND = {
+    # Assam's ITDP districts as listed in 2016, and the districts carved from them since
+    ('Assam', 'Morigaon'): ['Marigaon'], ('Assam', 'Sonitpur'): ['Sonitpur', 'Biswanath'],
+    ('Assam', 'Sivasagar'): ['Sivasagar', 'Charaideo'], ('Assam', 'Nagaon'): ['Nagaon', 'Hojai'],
+    ('Assam', 'Jorhat'): ['Jorhat', 'Majuli'], ('Assam', 'Barpeta'): ['Barpeta', 'Bajali'],
     ('Andhra Pradesh', 'West Godavari (Eluru)'): ['Eluru'],                  # ITDA K.R. Puram
     ('Andhra Pradesh', 'East Godavari (Kakinada)'): ['Alluri Sitharama Raju'],  # Rampachodavaram, Chinthur
     ('Andhra Pradesh', 'SPSR Nellore'): ['Spsr Nellore'],
@@ -84,6 +125,7 @@ UNIT_BY_HAND = {
     ('Odisha', 'Kudumulguma'): 'CHITRAKONDA',       # Kudumulugumma block, headquarters Chitrakonda
     ('Odisha', 'Nowrangpur'): 'NABARANGPUR', ('Odisha', 'Jharigaon'): 'JHARIGAM', ('Odisha', 'Dabugaon'): 'DABUGAM',
     ('Himachal Pradesh', 'Pooh'): 'Poo', ('Himachal Pradesh', 'Lahaul'): 'Lahul',
+    ('Maharashtra', 'Vadsa-Desaiganj (partly)'): 'Desaiganj (Vadasa)',
     ('Rajasthan', 'Salumber'): 'Salumbar',
     ('Rajasthan', 'Dhariyawad'): 'Dhariawad',       # tehsil now in Pratapgarh district
 }
@@ -122,6 +164,16 @@ def unit_names(units: str) -> list[str]:
     if not units or units.strip().isdigit():
         return []
     return [u.strip() for u in units.split(',') if u.strip()]
+
+
+def taluka_names(units: str) -> list[str]:
+    """Talukas as a Maharashtra list prints them; 'Palghar(p)' is part of Palghar taluka."""
+    out = []
+    for u in units.split(','):
+        u = u.strip(' .')
+        if u.strip(')'):                                   # a stray ')' between commas is not a taluka
+            out.append(re.sub(r'\s*\(p\)$', ' (partly)', u))
+    return out
 
 
 def _row(**kw) -> dict:
@@ -276,11 +328,40 @@ def rajasthan_features(lgd: Lgd) -> list[dict]:
     return out
 
 
+def maharashtra_features(lgd: Lgd) -> list[dict]:
+    """Maharashtra's 11 ITDPs with taluka jurisdictions, by those talukas (sub-districts)."""
+    state_pool = [x for x in lgd.subdistricts if x['state'].upper() == 'MAHARASHTRA']
+    out = []
+    for district, itdp, units in MAHARASHTRA_TALUKAS:
+        ids, _ = district_ids('Maharashtra', district, lgd.districts, lgd.successors)
+        pool = [x for x in state_pool if x['dist'] in ids]
+        base = dict(feature='subdistrict', state='Maharashtra', type='ITDP', unit=itdp, listed_by='State',
+                    district=district, units_listed=units, source_ref=MAHARASHTRA_SRC)
+        for name in taluka_names(units):
+            out.append(_unit_match(name, pool, 'lgd_subdistricts', base, {'subdistrict': name}, state_pool))
+    return out
+
+
+def assam_features(lgd: Lgd) -> list[dict]:
+    """Assam's 19 ITDPs, one per district."""
+    rows = [{'state': 'Assam', 'agency': f'ITDP {d}', 'district': d, 'units': '', 'listed_by': 'State'}
+            for d in ASSAM_ITDP_DISTRICTS]
+    return [{**r, 'source_ref': ASSAM_SRC} for r in district_features(lgd, rows)]
+
+
+def counted_only_rows() -> list[dict]:
+    return [_row(feature='state', state=st, type=kind, unit=f'{kind} ({st})', listed_by='MoTA', name=st,
+                 units_listed=n, match='none', source_ref=COUNTS_SRC,
+                 why_unmapped='the Ministry counts it here but names no area')
+            for st, kind, n in COUNTED_ONLY]
+
+
 def all_features() -> list[dict]:
     lgd = Lgd()
     rows = statement_rows()
     return (district_features(lgd, rows) + tehsil_features(lgd, rows) + odisha_features(lgd)
-            + eturnagaram_features(lgd) + rajasthan_features(lgd))
+            + eturnagaram_features(lgd) + rajasthan_features(lgd) + maharashtra_features(lgd)
+            + assam_features(lgd) + counted_only_rows())
 
 
 def write(rows: list[dict]) -> None:
