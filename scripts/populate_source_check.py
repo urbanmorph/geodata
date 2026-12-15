@@ -128,7 +128,7 @@ OVERRIDES: dict[str, dict] = {
     'wris_groundwater_levels': manual('a live API with no version, change date or row count; the readings are '
                                       'pulled per district and year by scripts/bake_wris_groundwater.py',
                                       'https://indiawris.gov.in/v3/api-docs'),
-    # NWDP (CKAN): the record's metadata_modified, of each layer's first dataset (scripts/bake_nwdp_water_quality.py)
+    # NWDP (CKAN): the checksums of each layer's first dataset's files (scripts/bake_nwdp_water_quality.py)
     **{lid: {'method': 'ckan', 'url': f'https://nwdp.nwic.gov.in/api/3/action/package_show?id={pkg}'}
        for lid, pkg in (
         ('cwc_river_water_quality',

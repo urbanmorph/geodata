@@ -49,6 +49,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import location_fix  # noqa: E402
+from check_updates import ckan_files_fingerprint  # noqa: E402
 import pipeline  # noqa: E402
 from pipeline import log  # noqa: E402
 
@@ -158,7 +159,7 @@ def pull_layer(layer_id: str, raw: Path, get_json: Callable[[str], dict],
         out[part] = {'package': package['name'], 'package_id': package['id'],
                      'organization': (package.get('organization') or {}).get('title'),
                      'title': package.get('title'), 'metadata_modified': package.get('metadata_modified'),
-                     'licence': licence, 'resources': resources}
+                     'fingerprint': ckan_files_fingerprint(package), 'licence': licence, 'resources': resources}
     return out
 
 
@@ -562,7 +563,7 @@ def catalog_entry(lid: str, summ: dict, prev: dict, r2_public: str) -> dict:
                   'category': CATEGORY, 'provenance': 'curated', 'notes': notes(lid, summ, r2_public),
                   'tags': list(spec.tags), 'fetched_at': got['pulled_at'],
                   'source_check': {**override(lid),
-                                   'fingerprint': f'metadata_modified={first.get("metadata_modified")}',
+                                   'fingerprint': first['fingerprint'],  # what check_updates.py reads
                                    'checked_at': got['pulled_at'], 'changed_at': None}})
     if spec.licence == NC_LICENCE:
         entry['non_commercial'] = True
