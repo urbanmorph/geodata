@@ -310,3 +310,7 @@ def test_a_spelling_match_with_no_listed_circle_must_lie_among_the_groups_villag
     pool = [{'id': 50, 'name': 'Dhopguri', 'sub': 'Boko', 'dist': 'Tinsukia', 'code': ''}]
     far = ac.place_by_neighbours(anchors + [held], lambda d: pool, {**CENTRES, 50: (26.0, 91.2)})[-1]
     assert (far['mapped'], far['match']) == (False, 'review')
+
+
+def test_villages_printed_as_shifted_to_golaghat_are_looked_for_there_and_where_they_came_from():
+    assert ac.pool_districts('Shifted to Golaghat') == ['Golaghat', 'Majuli', 'Jorhat']

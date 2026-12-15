@@ -270,3 +270,11 @@ def test_an_area_named_by_the_list_goes_into_the_source_reference(monkeypatch):
                                                                  'village': 'V', 'area': 'core area'}], 'Ref', None))
     monkeypatch.setattr(cl, 'transcribed', lambda files: [[]])
     assert cl.rows_for('X')[0]['source_ref'] == 'Ref, core area'
+
+
+def test_mising_rows_carry_constituency_circle_and_district_as_printed():
+    rows = cl.parse_mising([[{'page': '1', 'constituency_no': '1', 'constituency': 'JONAI', 'sl_no': '20',
+                              'village': 'Bera Chapori Kachari (Part)', 'circle': 'Jonai', 'district': 'Dhemaji'}]])
+    assert rows == [{'district': 'Dhemaji', 'constituency': '01-JONAI', 'circle': 'Jonai', 'sl': '20',
+                     'village': 'Bera Chapori Kachari (Part)'}]
+    assert cl.SOURCES['Mising'][3] == 1575

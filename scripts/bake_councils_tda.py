@@ -139,6 +139,7 @@ ASSAM_SOURCES = {
     'Moran Autonomous Council': 'Social Justice and Empowerment eCF No.246773/770 (2026)',
     'Matak Autonomous Council': 'Social Justice and Empowerment eCF No.246718/458 (2026)',
     'Bodo Kachari Welfare Autonomous Council': 'Tribal Affairs (Plain) ECF No.513453/302 (22 May 2025)',
+    'Mising Autonomous Council': 'Tribal Affairs (Plain) ECF No.293103/1076 (10 January 2025)',
     'Sonowal Kachari Autonomous Council': 'Tribal Affairs (Plain) ECF No.292611/545 (6 September 2024) as modified '
                                           'by ECF No.292711/651 (27 December 2024)',
     'Deori Autonomous Council': 'WPT&BC TAD/BC/615/2018/171 (22 June 2022)',
@@ -164,7 +165,7 @@ def councils_notes(s: dict) -> str:
     return (
         'Autonomous councils created by state law, outside the Sixth Schedule (the Sixth Schedule councils are in '
         f'scheduled_areas_sixth). Assam, from the notifications that list each council\'s villages: {councils}. '
-        'The Rabha Hasong, Tiwa and Sonowal Kachari lists are scanned gazettes, read from the page images. '
+        'The Mising, Sonowal Kachari, Rabha Hasong and Tiwa lists are scanned gazettes, read from the page images. '
         'Manipur: the six Autonomous District Councils under the Manipur (Hill Areas) '
         'District Councils Act, 1971, drawn by the hill districts they serve and the districts carved from them '
         'in 2016. West Bengal: the Gorkhaland Territorial Administration (West Bengal Act 20 of 2011), drawn by '
@@ -182,8 +183,8 @@ def councils_notes(s: dict) -> str:
         'given) but LGD has no boundary for them: its boundary layer covers about 55% of Assam\'s villages. The '
         'rest (villages LGD does not list under that name, municipal wards, forest villages) and all Mizoram '
         'villages (no LGD boundaries) are rows without geometry; why_unmapped says why. Not yet included: the '
-        'Mising council (its 2025 list is awaited), the villages added to the Tiwa council in 2024 (no published '
-        'list), and the Kamatapur council (no village list notified). A compilation for reference, not a legal '
+        'villages added to the Tiwa council in 2024 (no published list) and the Kamatapur council (no village list '
+        'notified). A compilation for reference, not a legal '
         'record: the notifications prevail.')
 
 

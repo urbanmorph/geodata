@@ -233,6 +233,11 @@ def parse_tiwa(tables: list[list[dict]]) -> list[dict]:
              'village': r['name'], 'area': f"{r['area']} area"} for r in tables[0]]
 
 
+def parse_mising(tables: list[list[dict]]) -> list[dict]:
+    return [{'district': r['district'], 'constituency': f"{int(r['constituency_no']):02d}-{r['constituency']}",
+             'circle': r['circle'], 'sl': r['sl_no'], 'village': r['village']} for r in tables[0]]
+
+
 def parse_sonowal(tables: list[list[dict]]) -> list[dict]:
     """The 6 Sep 2024 list, as modified by the 27 Dec 2024 order (which marks villages 'Sonowal part' and,
     once, names a different revenue village). A row the gazette printed twice is counted once."""
@@ -278,6 +283,8 @@ SOURCES = {
     # scanned gazettes, transcribed by hand from the page images (transcribed/, gitignored with the sources)
     'Rabha Hasong': (('rabha_hasong.csv',), parse_rabha_hasong,
                      'Assam Gazette No.192, 17 May 2005, TAD/BC/135/2005/10 (core area)', 779),
+    'Mising': (('mising_p01-13.csv+mising_p14-26.csv+mising_p27-39.csv+mising_p40-52.csv',), parse_mising,
+               'Assam TA(P) ECF No.293103/1076, 10 January 2025 (Assam Gazette No.32)', 1575),
     'Tiwa': (('tiwa.csv',), parse_tiwa,
              'Assam Gazette No.191, 17 May 2005, TAD/BC/134/2005/16', 415),
     'Sonowal Kachari': (('skac_villages_a.csv+skac_villages_b.csv', 'skac_dec2024.csv'), parse_sonowal,

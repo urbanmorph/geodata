@@ -54,7 +54,8 @@ DISTRICTS = {
     'kamrup(metro)': ['Kamrup Metro', 'Kamrup'], 'kamrup': ['Kamrup', 'Kamrup Metro'],
     'charaideo': ['Charaideo', 'Sivasagar'], 'sivasagar': ['Sivasagar', 'Charaideo'],
     'sivasagar/charaideo': ['Sivasagar', 'Charaideo'], 'biswanath': ['Biswanath', 'Sonitpur'],
-    'majuli': ['Majuli', 'Jorhat'], 'hojai': ['Hojai', 'Nagaon'], 'tamulpur': ['Tamulpur', 'Baksa'],
+    'majuli': ['Majuli', 'Jorhat'],
+    'shifted to golaghat': ['Golaghat', 'Majuli', 'Jorhat'], 'hojai': ['Hojai', 'Nagaon'], 'tamulpur': ['Tamulpur', 'Baksa'],
 }
 WHY = {'ambiguous': 'two or more LGD villages share the name and the circle does not settle it',
        'review': 'only a near spelling found; not drawn without a check',
