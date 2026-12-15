@@ -277,6 +277,22 @@ def test_layers_gone_from_the_catalog_are_dropped_from_the_status(tmp_path):
 
 # ── accept ──────────────────────────────────────────────────────────────────
 
+# What each method's fingerprint starts with: a recorded fingerprint of another kind never matches, and the layer
+# would be reported changed whenever its source answers (gw_quality_cgwb_2023 had an md5 on an http check).
+FINGERPRINT_KEYS = {'http': ('etag', 'last-modified', 'length'), 'github_release': ('updated_at', 'tag'),
+                    'github_commit': ('commit',), 'ckan': ('resources',), 'stac_latest': ('latest',),
+                    'geoboundaries': ('boundaryID',)}
+
+
+def test_every_recorded_fingerprint_is_one_its_check_can_produce():
+    catalog = json.loads((Path(__file__).resolve().parent.parent / 'catalog.json').read_text())
+    bad = [(lyr['id'], c['method'], c['fingerprint'][:40]) for lyr in catalog['layers']
+           for c in [lyr.get('source_check') or {}]
+           if c.get('fingerprint') and c.get('method') in FINGERPRINT_KEYS
+           and c['fingerprint'].split('=', 1)[0] not in FINGERPRINT_KEYS[c['method']]]
+    assert bad == []
+
+
 def test_accept_records_the_new_fingerprint_and_dates_in_the_catalog():
     cat = catalog_two_assets_one_release()
     status = {'soi_districts': {'status': 'changed', 'old': 'o', 'new': 'n', 'new_date': '2026-03-09T00:00:00Z',

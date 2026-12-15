@@ -15571,9 +15571,9 @@
       "source_check": {
         "method": "http",
         "url": "https://cgwb.gov.in/sites/default/files/inline-files/final_nhs-wq_pre_2023_compressed.pdf",
-        "fingerprint": "md5=b79e3dad9c62ef19bdc15858571077b9",
-        "checked_at": "2026-12-12T10:14:52+00:00",
-        "changed_at": null
+        "fingerprint": "etag=\"192df5-62d87b643de80\" last-modified=Fri, 07 Feb 2025 06:46:02 GMT length=1650165",
+        "checked_at": "2026-12-15T00:00:00Z",
+        "changed_at": "2025-02-07T06:46:02Z"
       },
       "refresh": {
         "class": "frozen",
