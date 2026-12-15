@@ -14,6 +14,8 @@ listed district (and the district it was carved from), never guessed:
   exact_in_circle  it matches several, and exactly one lies in the revenue circle the list names
   fuzzy            one clearly closest spelling (the shared matcher's threshold)
   close_in_circle  a close spelling (>= CLOSE) that is the only such candidate in the listed circle
+  near_neighbours  a near spelling or shared name settled by place: the one candidate among the
+                   constituency's already-drawn villages (place_by_neighbours)
 
 Any match short of exact must also be plausible: the same village numbers ('No.2' is never 'No.3')
 and the same first letter ('Outala' is never 'Choutala').
@@ -60,7 +62,15 @@ WHY = {'ambiguous': 'two or more LGD villages share the name and the circle does
 
 
 def pool_districts(listed: str) -> list[str]:
-    return DISTRICTS.get(listed.strip().lower(), [listed.strip().title() if listed.islower() else listed.strip()])
+    key = re.sub(r'\s*/\s*', '/', listed.strip().lower())
+    if key in DISTRICTS:
+        return DISTRICTS[key]
+    if '/' in key:                                  # 'Lakhimpur / Majuli': each, with the districts it came from
+        out = []
+        for part in listed.split('/'):
+            out += [d for d in pool_districts(part) if d not in out]
+        return out
+    return [listed.strip().title() if listed.islower() else listed.strip()]
 
 
 def name_forms(name: str) -> list[str]:
@@ -92,6 +102,25 @@ def _main_key(name: str) -> str:
     return m.name_key(m.BRACKET.sub(' ', cl.match_name_form(name)))
 
 
+# Kinds of village a list marks, each a different place from its plain namesake: non-cadastral ('N.C.',
+# 'N/C'), tea estate ('T.E.', 'Te 122/36', 'Tea Garden', 'Tea Estate'), forest village ('F.V.').
+KINDS = {'nc': re.compile(r'\bn\s?[./]?\s?c\.?(?=\W|$)', re.I),
+         'te': re.compile(r'\bt\.?\s?e\.?(?=\W|$)|\btea\s+(?:garden|estate|co)\b', re.I),
+         'fv': re.compile(r'\bf\s?[./]?\s?v\.?(?=\W|$)', re.I)}
+
+
+def _kind(name: str) -> frozenset:
+    """The village kinds a name is marked with ('Bhalakhowa N.C.' -> {'nc'}); plain villages have none."""
+    return frozenset(k for k, rx in KINDS.items() if rx.search(name))
+
+
+def _same_kind(listed: str, lgd: str) -> bool:
+    """Both names mark the same kind of village. LGD often drops a forest village's 'F.V.', so a listed F.V.
+    may match a plain LGD name; never the reverse, and never across N.C. or tea estate."""
+    a, b = _kind(listed), _kind(lgd)
+    return a == b or (a - b == {'fv'} and b <= a)
+
+
 def match_village(name: str, circle: str, pool: list[dict]) -> dict:
     by_id = {v['id']: v for v in pool}                       # a village with two polygons is one candidate
     keyed = [{**v, 'name': cl.match_name_form(v['name'])} for v in by_id.values()]
@@ -101,12 +130,16 @@ def match_village(name: str, circle: str, pool: list[dict]) -> dict:
         r = m.match_name(form, keyed)
         # an exact match only needs the same numbers; a spelling match also the same first letter
         ok = (lambda i: m.place_numbers(form) == m.place_numbers(by_id[i]['name']) if r.score == 1.0
-              else plausible(form, by_id[i]['name']))
+              else plausible(form, by_id[i]['name']) and _same_kind(name, by_id[i]['name']))
         if r.status in ('exact', 'fuzzy') and ok(r.ids[0]):
             alias = r.status == 'exact' and _main_key(form) != _main_key(by_id[r.ids[0]]['name'])
             return {'match': 'exact_alias' if alias else r.status, 'lgd_id': r.ids[0]}
         if r.status == 'ambiguous':
-            hits = [i for i in r.ids if in_circle(i) and ok(i)]
+            ids = [i for i in r.ids if ok(i)]                                          # 'Pt-I' vs 'Pt-II'
+            ids = [i for i in ids if _kind(by_id[i]['name']) == _kind(name)] or ids    # 'X' vs 'X N.C.'
+            if r.score == 1.0 and len(ids) == 1:
+                return {'match': 'exact', 'lgd_id': ids[0]}
+            hits = [i for i in ids if in_circle(i) and ok(i)]
             if len(hits) == 1:
                 return {'match': 'exact_in_circle' if r.score == 1.0 else 'close_in_circle', 'lgd_id': hits[0]}
         close = sorted({i for i, _, s in r.candidates if s >= CLOSE and in_circle(i) and ok(i)})
@@ -284,16 +317,99 @@ def drawn_codes(state: str) -> set[int]:
         f"AND vil_lgd > 0").fetchall()}
 
 
+# ── a held-back village placed by the villages around it ──────────────────────────────────────────
+# A council constituency (or, where the list names none, a revenue circle) is a small cluster of villages.
+# A near spelling or a shared name that the circle could not settle is drawn when exactly one plausible
+# candidate with a boundary lies among the constituency's already-drawn villages.
+NEAR_SPELLING = 0.82    # loosest spelling a neighbour check may accept; the number and first-letter guards still apply
+MIN_ANCHORS = 3         # drawn villages needed before a group says where it is
+MIN_RADIUS_KM = 5.0
+
+
+def _km(a: tuple, b: tuple) -> float:
+    import math
+    return 111.2 * math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(math.radians(a[0])))
+
+
+def _spelling(listed: str, lgd: str) -> float:
+    """How close a listed name is to an LGD name (0 when the number, first-letter or village-kind guards refuse it)."""
+    if not _same_kind(listed, lgd):
+        return 0.0
+    lgd = cl.match_name_form(lgd)
+    return max((SequenceMatcher(None, m.name_key(f), m.name_key(lgd)).ratio()
+                for f in name_forms(listed) if plausible(f, lgd)), default=0.0)
+
+
+def _group(r: dict) -> tuple:
+    return (r['council'], r['constituency'] or f"circle:{r['circle']}")
+
+
+def _area(points: list[tuple]) -> tuple[tuple, float] | None:
+    """The median centre of a group's drawn villages and the radius that holds its cluster."""
+    import statistics
+    if len(points) < MIN_ANCHORS:
+        return None
+    centre = (statistics.median(p[0] for p in points), statistics.median(p[1] for p in points))
+    return centre, max(MIN_RADIUS_KM, 2 * statistics.median(_km(centre, p) for p in points))
+
+
+def place_by_neighbours(rows: list[dict], pool_for, centres: dict) -> list[dict]:
+    """The place check on Assam rows. A held-back village ('review', 'ambiguous') is drawn when its one
+    best-spelled candidate lies among its group's drawn villages; a spelling match ('fuzzy') outside the
+    listed circle, or with no circle listed, is kept only if it lies among them. pool_for(district) -> LGD
+    villages ({id, name, sub, dist, code}); centres: LGD code -> (lat, lon) of every village with a boundary."""
+    groups = defaultdict(list)
+    for r in rows:
+        if r['state'] == 'Assam' and r['mapped'] and r['match'] != 'fuzzy' and r['lgd_code'] in centres:
+            groups[_group(r)].append(centres[r['lgd_code']])
+    areas = {g: _area(pts) for g, pts in groups.items()}
+    inside = (lambda area, i: i in centres and _km(area[0], centres[i]) <= area[1])
+    out = []
+    for r in rows:
+        area = areas.get(_group(r)) if r['state'] == 'Assam' else None
+        if area and not r['mapped'] and r['match'] in ('review', 'ambiguous'):
+            scored = {v['id']: (_spelling(r['name'], v['name']), v)
+                      for d in pool_districts(r['district']) for v in pool_for(d)}
+            best = max((s for s, _ in scored.values()), default=0)
+            # the best spelling anywhere in the district, drawn or not, and it must be the nearby one
+            near = [v for i, (s, v) in scored.items() if s >= NEAR_SPELLING and s == best and inside(area, i)]
+            if len(near) == 1:
+                v = near[0]
+                r = {**r, 'mapped': True, 'match': 'near_neighbours', 'lgd_code': v['id'], 'lgd_layer': 'lgd_villages',
+                     'matched_in': 'LGD village list (2026)', 'census_2011': v.get('code') or '', 'why_unmapped': ''}
+        elif area and r['mapped'] and r['match'] == 'fuzzy' and not inside(area, r['lgd_code']):
+            v = next((v for d in pool_districts(r['district']) for v in pool_for(d) if v['id'] == r['lgd_code']), None)
+            if not (v and r['circle'] and same_circle(r['circle'], v['sub'])):
+                r = {**r, 'mapped': False, 'match': 'review', 'lgd_code': '', 'lgd_layer': '', 'matched_in': '',
+                     'census_2011': '', 'why_unmapped': WHY['review']}
+        out.append(r)
+    return out
+
+
+# The published village layer (bbox columns only are read), for the centres of Assam's drawn villages.
+VILLAGES_URL = 'https://data.bharatlas.com/admin/villages/LGD_Villages.487fa00b.parquet'
+
+
+def village_centres(state: str) -> dict[int, tuple]:
+    import duckdb
+    con = duckdb.connect()
+    con.execute('INSTALL httpfs; LOAD httpfs;')
+    return {r[0]: (r[1], r[2]) for r in con.execute(
+        f"SELECT vil_lgd, (ymin + ymax) / 2, (xmin + xmax) / 2 FROM '{VILLAGES_URL}' "
+        f"WHERE lower(stname) = '{state.lower()}' AND vil_lgd > 0").fetchall()}
+
+
 def all_features() -> list[dict]:
     by = lgd_villages('Assam', 'West Bengal')
     pool_for = (lambda d: by.get(d.lower(), []))
     current = lgd_directory('Assam')
+    current_for = (lambda d: current.get(d.lower(), []))
     drawn = drawn_codes('Assam')
     out = []
     for f in sorted(cl.LISTS.glob('*.csv')):
         with f.open() as fh:
-            out += [village_feature(r, lambda d: current.get(d.lower(), []), pool_for, drawn)
-                    for r in csv.DictReader(fh)]
+            out += [village_feature(r, current_for, pool_for, drawn) for r in csv.DictReader(fh)]
+    out = place_by_neighbours(out, current_for, village_centres('Assam'))
     return out + manipur_features() + gta_features(pool_for) + sinlung_features()
 
 

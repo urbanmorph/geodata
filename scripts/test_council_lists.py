@@ -213,3 +213,60 @@ def test_part_markers_anywhere_and_run_together():
     assert cl.split_part('Beesakopie 8 No LC (Moran Part) (10 No. & 2 No. Majdur Line)') == (
         'Beesakopie 8 No LC (10 No. & 2 No. Majdur Line)', True)
     assert cl.split_part('Gaon (Partabpur)') == ('Gaon (Partabpur)', False)
+
+
+# ── lists transcribed from scanned gazettes ───────────────────────────────────────────────────────
+
+def test_rabha_hasong_rows_take_their_district_from_the_2005_circle():
+    rows = cl.parse_rabha_hasong([[{'circle': 'Palashbari', 'sl_no': '1', 'name': 'Marabhitha'},
+                                   {'circle': 'Dudhnoi', 'sl_no': '520', 'name': 'Bhalukdubi N.C.'}]])
+    assert [(r['district'], r['circle'], r['sl'], r['village']) for r in rows] == [
+        ('Kamrup', 'Palashbari', '1', 'Marabhitha'), ('Goalpara', 'Dudhnoi', '520', 'Bhalukdubi N.C.')]
+
+
+def _sk(no, sl, rev, local, name='SADIYA', district='Tinsukia'):
+    return {'constituency_no': no, 'constituency': name, 'district': district, 'sl_no': sl,
+            'revenue_name': rev, 'local_names': local}
+
+
+def test_sonowal_rows_apply_the_december_order_and_count_a_printed_repeat_once():
+    sep = [_sk('1', '1', 'Ratanpur', 'Ratanpur | Balioni'), _sk('1', '2', 'Muluk Chapori', 'Muluk Chapori'),
+           _sk('1', '2', 'Muluk Chapori', 'Muluk Chapori'),            # printed twice in the gazette
+           _sk('1', '3', 'No.1 Rampur Megela', 'Rampur Megala (Sonowal part)')]
+    dec = [_sk('1', '1', 'Ratanpur', 'Ratanpur (Sonowal part) | Balioni(Sonowal part)')]
+    rows = cl.parse_sonowal([sep, dec])
+    assert [(r['constituency'], r['sl'], r['village']) for r in rows] == [
+        ('1-SADIYA', '1', 'Ratanpur (Sonowal part)'), ('1-SADIYA', '2', 'Muluk Chapori'),
+        ('1-SADIYA', '3', 'No.1 Rampur Megela (Sonowal part)')]
+    assert all(r['district'] == 'Tinsukia' and r['circle'] == '' for r in rows)
+
+
+def test_sonowal_december_order_replaces_a_changed_revenue_name():
+    sep = [_sk('8', '26', 'No.3 Borhullung (Eragaon)', 'x', 'TENGAKHAT', 'Dibrugarh')]
+    dec = [_sk('8', '26', 'Horu Abhoipuria', 'Horu Abhoipuria(Sonowal part)', 'TENGAKHAT', 'Dibrugarh')]
+    assert cl.parse_sonowal([sep, dec])[0]['village'] == 'Horu Abhoipuria (Sonowal part)'
+
+
+def test_the_transcribed_sources_are_registered_with_their_declared_counts():
+    assert cl.SOURCES['Rabha Hasong'][3] == 779
+    assert cl.SOURCES['Sonowal Kachari'][3] == 701
+
+
+def test_tiwa_rows_take_district_from_circle_and_say_core_or_satellite():
+    rows = cl.parse_tiwa([[{'area': 'core', 'district': '', 'circle': 'Mayang', 'panchayat': '', 'sl_no': '1',
+                            'name': 'Pachim Mayang'},
+                           {'area': 'satellite', 'district': '', 'circle': 'Lanka', 'panchayat': 'X', 'sl_no': '40',
+                            'name': 'Lanka Gaon'},
+                           {'area': 'satellite', 'district': '', 'circle': '', 'panchayat': 'Tetelia', 'sl_no': '60',
+                            'name': 'Khat Telelia'}]])
+    assert [(r['district'], r['circle'], r['constituency'], r['area'], r['village']) for r in rows] == [
+        ('Morigaon', 'Mayang', '', 'core area', 'Pachim Mayang'), ('Hojai', 'Lanka', '', 'satellite area', 'Lanka Gaon'),
+        ('Kamrup(Metro)', '', '', 'satellite area', 'Khat Telelia')]
+    assert cl.SOURCES['Tiwa'][3] == 415
+
+
+def test_an_area_named_by_the_list_goes_into_the_source_reference(monkeypatch):
+    monkeypatch.setitem(cl.SOURCES, 'X', (('x.csv',), lambda t: [{'district': 'D', 'circle': 'C', 'sl': '1',
+                                                                 'village': 'V', 'area': 'core area'}], 'Ref', None))
+    monkeypatch.setattr(cl, 'transcribed', lambda files: [[]])
+    assert cl.rows_for('X')[0]['source_ref'] == 'Ref, core area'

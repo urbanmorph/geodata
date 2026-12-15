@@ -207,6 +207,51 @@ def parse_tkac(text: str) -> list[dict]:
     return rows
 
 
+# ── lists transcribed by hand from scanned gazettes (transcribed/*.csv, read as printed) ─────────────
+
+# The 2005 Rabha Hasong gazette names revenue circles only; each lies in one district.
+RABHA_HASONG_DISTRICTS = {'Palashbari': 'Kamrup', 'Chaigaon': 'Kamrup', 'Boko': 'Kamrup', 'Rongjuli': 'Goalpara',
+                          'Dudhnoi': 'Goalpara', 'Matia': 'Goalpara', 'Balijana': 'Goalpara', 'Lakhipur': 'Goalpara'}
+
+
+def parse_rabha_hasong(tables: list[list[dict]]) -> list[dict]:
+    return [{'district': RABHA_HASONG_DISTRICTS[r['circle']], 'constituency': '', 'circle': r['circle'],
+             'sl': r['sl_no'], 'village': r['name']} for r in tables[0]]
+
+
+# The 2005 Tiwa gazette names circles only. Lanka circle is in Hojai (carved from Nagaon in 2015); the
+# satellite rows printed without a circle are all in Sonapur-area panchayats (Nartap, Tetelia, Kamarkuchi,
+# Barkhat, Hahara, Dhupguri, Khetri, Sonapur, Baruabari), Kamrup Metro.
+TIWA_DISTRICTS = {'Mayang': 'Morigaon', 'Bhuragaon': 'Morigaon', 'Lahorighat': 'Morigaon', 'Marigaon': 'Morigaon',
+                  'Mikirbheta': 'Morigaon', 'Roha': 'Nagaon', 'Raha': 'Nagaon', 'Nagaon Sadar': 'Nagaon',
+                  'Kampur': 'Nagaon', 'Samuguri': 'Nagaon', 'Lanka': 'Hojai', 'Sonapur': 'Kamrup(Metro)',
+                  '': 'Kamrup(Metro)'}
+
+
+def parse_tiwa(tables: list[list[dict]]) -> list[dict]:
+    return [{'district': TIWA_DISTRICTS[r['circle']], 'constituency': '', 'circle': r['circle'], 'sl': r['sl_no'],
+             'village': r['name'], 'area': f"{r['area']} area"} for r in tables[0]]
+
+
+def parse_sonowal(tables: list[list[dict]]) -> list[dict]:
+    """The 6 Sep 2024 list, as modified by the 27 Dec 2024 order (which marks villages 'Sonowal part' and,
+    once, names a different revenue village). A row the gazette printed twice is counted once."""
+    sep, dec = tables[0], tables[1]
+    later = {(r['constituency_no'], r['sl_no']): r for r in dec}
+    seen, rows = set(), []
+    for r in sep:
+        key = (r['constituency_no'], r['sl_no'], r['revenue_name'], r['local_names'])
+        if key in seen:
+            continue
+        seen.add(key)
+        r = later.get(key[:2], r)
+        part = bool(PART.search(r['local_names']))
+        rows.append({'district': r['district'], 'constituency': f"{r['constituency_no']}-{r['constituency']}",
+                     'circle': '', 'sl': r['sl_no'],
+                     'village': f"{r['revenue_name']} (Sonowal part)" if part else r['revenue_name']})
+    return rows
+
+
 GENERIC = re.compile(r'\b(gaon|goan|gaun|grant|village|n\.?\s?c\.?)(?=\W|$)|\((?:ct|og)\)', re.I)
 
 
@@ -230,7 +275,16 @@ SOURCES = {
     'Deori': ('deori_2022_report.pdf', parse_deori, 'Assam WPT&BC TAD/BC/615/2018/171, 22 June 2022', None),
     'Thengal Kachari': ('thengal_kachari_2022_report.pdf', parse_tkac,
                         'Assam WPT&BC TAD/BC/16/09/40, 21 April 2010', None),
+    # scanned gazettes, transcribed by hand from the page images (transcribed/, gitignored with the sources)
+    'Rabha Hasong': (('rabha_hasong.csv',), parse_rabha_hasong,
+                     'Assam Gazette No.192, 17 May 2005, TAD/BC/135/2005/10 (core area)', 779),
+    'Tiwa': (('tiwa.csv',), parse_tiwa,
+             'Assam Gazette No.191, 17 May 2005, TAD/BC/134/2005/16', 415),
+    'Sonowal Kachari': (('skac_villages_a.csv+skac_villages_b.csv', 'skac_dec2024.csv'), parse_sonowal,
+                        'Assam TA(P) ECF No.292611/545, 6 Sep 2024, as modified by ECF No.292711/651, '
+                        '27 Dec 2024', 701),
 }
+TRANSCRIBED = ROOT / 'supporting-docs' / 'autonomous-councils' / 'transcribed'
 
 
 def pdf_text(path: Path) -> str:
@@ -238,14 +292,27 @@ def pdf_text(path: Path) -> str:
                           text=True).stdout
 
 
+def transcribed(files: tuple) -> list[list[dict]]:
+    """Each entry's rows; 'a.csv+b.csv' is one table transcribed in two halves."""
+    tables = []
+    for entry in files:
+        rows = []
+        for f in entry.split('+'):
+            with (TRANSCRIBED / f).open(newline='') as fh:
+                rows += list(csv.DictReader(fh))
+        tables.append(rows)
+    return tables
+
+
 def rows_for(council: str) -> list[dict]:
     file, parse, ref, expected = SOURCES[council]
-    raw = parse(pdf_text(SRC / file))
+    raw = parse(transcribed(file) if isinstance(file, tuple) else pdf_text(SRC / file))
     check_count(council, raw, expected)
     out = []
     for r in raw:
         name, part = split_part(r['village'])
-        out.append({'council': council, 'source_ref': ref, 'constituency': r.get('constituency', ''),
+        out.append({'council': council, 'source_ref': f"{ref}, {r['area']}" if r.get('area') else ref,
+                    'constituency': r.get('constituency', ''),
                     'district': r['district'], 'circle': r.get('circle', ''), 'sl': r['sl'],
                     'village': r['village'], 'name': name, 'part': part})
     return out

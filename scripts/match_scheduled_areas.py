@@ -164,7 +164,7 @@ ROMAN = {'i': 1, 'ii': 2, 'iii': 3, 'iv': 4, 'v': 5, 'vi': 6, 'vii': 7, 'viii': 
 def place_numbers(name: str) -> set[int]:
     """The numbers in a place name, Roman part numbers too ('Pt II' -> 2, 'No.3' -> 3)."""
     nums = {int(n) for n in re.findall(r'\d+', name)}
-    nums |= {ROMAN[r.lower()] for r in re.findall(r'\b(?:pt|part|no)\.?\s*([ivx]+)\b', name, re.I)
+    nums |= {ROMAN[r.lower()] for r in re.findall(r'\b(?:pt|part|no)[.\s-]*([ivx]+)\b', name, re.I)
              if r.lower() in ROMAN}
     return nums
 
