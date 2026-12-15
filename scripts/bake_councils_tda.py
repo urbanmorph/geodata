@@ -139,7 +139,10 @@ ASSAM_SOURCES = {
     'Moran Autonomous Council': 'Social Justice and Empowerment eCF No.246773/770 (2026)',
     'Matak Autonomous Council': 'Social Justice and Empowerment eCF No.246718/458 (2026)',
     'Bodo Kachari Welfare Autonomous Council': 'Tribal Affairs (Plain) ECF No.513453/302 (22 May 2025)',
-    'Mising Autonomous Council': 'Tribal Affairs (Plain) ECF No.293103/1076 (10 January 2025)',
+    'Mising Autonomous Council': 'Tribal Affairs (Plain) ECF No.293103/1076 (10 January 2025) as modified by '
+                                 'E 293103/1224 (28 July 2026, two villages deleted), E 293103/1284 and E 293103/1285 '
+                                 '(3 September 2026, two villages moved); E 293103/1215 (21 July 2026) is cited but '
+                                 'not published in the gazette archive, so not applied',
     'Sonowal Kachari Autonomous Council': 'Tribal Affairs (Plain) ECF No.292611/545 (6 September 2024) as modified '
                                           'by ECF No.292711/651 (27 December 2024)',
     'Deori Autonomous Council': 'WPT&BC TAD/BC/615/2018/171 (22 June 2022)',

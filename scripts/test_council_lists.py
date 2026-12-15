@@ -277,4 +277,29 @@ def test_mising_rows_carry_constituency_circle_and_district_as_printed():
                               'village': 'Bera Chapori Kachari (Part)', 'circle': 'Jonai', 'district': 'Dhemaji'}]])
     assert rows == [{'district': 'Dhemaji', 'constituency': '01-JONAI', 'circle': 'Jonai', 'sl': '20',
                      'village': 'Bera Chapori Kachari (Part)'}]
-    assert cl.SOURCES['Mising'][3] == 1575
+    assert cl.SOURCES['Mising'][3] == 1573
+
+
+def test_mising_amendments_delete_and_move_villages():
+    base = [{'page': '1', 'constituency_no': '36', 'constituency': 'SADIYA', 'sl_no': '34', 'village': 'Bozaltoli',
+             'circle': 'Sadiya', 'district': 'Tinsukia'},
+            {'page': '1', 'constituency_no': '39', 'constituency': 'GHUNASUTI', 'sl_no': '11',
+             'village': 'Bogichur Koligaon', 'circle': 'Kadam', 'district': 'Lakhimpur'}]
+    amend = [{'ref': 'E 293103/1224', 'action': 'delete', 'constituency_no': '36', 'sl_no': '34', 'village': '',
+              'to_constituency_no': '', 'to_constituency': '', 'circle': '', 'district': ''},
+             {'ref': 'E 293103/1285', 'action': 'move', 'constituency_no': '39', 'sl_no': '11',
+              'village': 'Bogichur Koligaon', 'to_constituency_no': '20', 'to_constituency': 'OBONORI',
+              'circle': 'Subansiri', 'district': 'Lakhimpur'}]
+    rows = cl.parse_mising([base, amend])
+    assert rows == [{'district': 'Lakhimpur', 'constituency': '20-OBONORI', 'circle': 'Subansiri', 'sl': '11',
+                     'village': 'Bogichur Koligaon', 'area': 'as modified by E 293103/1285'}]
+
+
+def test_a_mising_amendment_that_names_another_village_is_refused():
+    base = [{'page': '1', 'constituency_no': '32', 'constituency': 'RIKKONG MAJULI', 'sl_no': '2', 'village': 'X Gaon',
+             'circle': 'Majuli', 'district': 'Majuli'}]
+    amend = [{'ref': 'r', 'action': 'move', 'constituency_no': '32', 'sl_no': '2', 'village': 'Kaibortta Gaon',
+              'to_constituency_no': '23', 'to_constituency': 'LUHIT', 'circle': 'Majuli', 'district': 'Majuli'}]
+    import pytest
+    with pytest.raises(ValueError):
+        cl.parse_mising([base, amend])

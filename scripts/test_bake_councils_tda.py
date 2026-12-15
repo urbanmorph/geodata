@@ -57,5 +57,6 @@ def test_council_notes_name_every_assam_council_its_source_and_what_is_missing()
         assert f'{council} (10' in text, council
     assert 'near_neighbours' in text and 'No.192' in text and 'ECF No.292711/651' in text
     assert 'ECF No.293103/1076' in text and 'Mising council (its' not in text
+    assert 'E 293103/1285' in text and 'E 293103/1215' in text
     assert 'Not yet included: the villages added to the Tiwa council' in text and 'Kamatapur' in text
     assert 'their lists are scanned gazettes' not in text

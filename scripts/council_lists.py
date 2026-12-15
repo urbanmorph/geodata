@@ -234,8 +234,21 @@ def parse_tiwa(tables: list[list[dict]]) -> list[dict]:
 
 
 def parse_mising(tables: list[list[dict]]) -> list[dict]:
-    return [{'district': r['district'], 'constituency': f"{int(r['constituency_no']):02d}-{r['constituency']}",
-             'circle': r['circle'], 'sl': r['sl_no'], 'village': r['village']} for r in tables[0]]
+    """The 10 January 2025 list, then each later notification in order: a village deleted, or moved to
+    another constituency (named in the amendment, which must name the same village)."""
+    rows = {(r['constituency_no'], r['sl_no']): {
+        'district': r['district'], 'constituency': f"{int(r['constituency_no']):02d}-{r['constituency']}",
+        'circle': r['circle'], 'sl': r['sl_no'], 'village': r['village']} for r in tables[0]}
+    for a in tables[1] if len(tables) > 1 else []:
+        key = (a['constituency_no'], a['sl_no'])
+        if key not in rows or (a['village'] and not rows[key]['village'].startswith(a['village'])):
+            raise ValueError(f"Mising amendment {a['ref']}: no village {a['village']!r} at {key}")
+        if a['action'] == 'delete':
+            del rows[key]
+        else:
+            rows[key] = {**rows[key], 'constituency': f"{int(a['to_constituency_no']):02d}-{a['to_constituency']}",
+                         'circle': a['circle'], 'district': a['district'], 'area': f"as modified by {a['ref']}"}
+    return list(rows.values())
 
 
 def parse_sonowal(tables: list[list[dict]]) -> list[dict]:
@@ -283,8 +296,9 @@ SOURCES = {
     # scanned gazettes, transcribed by hand from the page images (transcribed/, gitignored with the sources)
     'Rabha Hasong': (('rabha_hasong.csv',), parse_rabha_hasong,
                      'Assam Gazette No.192, 17 May 2005, TAD/BC/135/2005/10 (core area)', 779),
-    'Mising': (('mising_p01-13.csv+mising_p14-26.csv+mising_p27-39.csv+mising_p40-52.csv',), parse_mising,
-               'Assam TA(P) ECF No.293103/1076, 10 January 2025 (Assam Gazette No.32)', 1575),
+    # 1,575 villages as notified; the July 2026 amendment deletes two
+    'Mising': (('mising_p01-13.csv+mising_p14-26.csv+mising_p27-39.csv+mising_p40-52.csv', 'mising_amendments.csv'),
+               parse_mising, 'Assam TA(P) ECF No.293103/1076, 10 January 2025 (Assam Gazette No.32)', 1573),
     'Tiwa': (('tiwa.csv',), parse_tiwa,
              'Assam Gazette No.191, 17 May 2005, TAD/BC/134/2005/16', 415),
     'Sonowal Kachari': (('skac_villages_a.csv+skac_villages_b.csv', 'skac_dec2024.csv'), parse_sonowal,
