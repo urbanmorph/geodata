@@ -288,7 +288,7 @@ function renderRow(level, layersForLevel, opts = {}) {
       <div class="row__head">
         <details class="row__details">
           <summary class="row__summary">
-            <span class="row__title"${titleTip(meta.label, nc || reqTag)}>${esc(meta.label)}${nc ? ` <span class="badge lic-badge lic-badge--nc">${NC_LABEL}</span>` : ''}${reqTag ? ` ${reqTag}` : ''}</span>
+            <span class="row__title"${titleTip(meta.label, nc || reqTag)}><span class="row__name">${esc(meta.label)}</span>${nc ? ` <span class="badge lic-badge lic-badge--nc">${NC_LABEL}</span>` : ''}${reqTag ? ` ${reqTag}` : ''}</span>
             <span class="row__source" title="${esc(primary.attribution?.primary?.name || primary.source)}">${esc(primary.source)}</span>
             <span class="row__count">${countDisplay}</span>
           </summary>
