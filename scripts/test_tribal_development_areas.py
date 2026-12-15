@@ -1,0 +1,52 @@
+"""Tests for tribal_development_areas.py: the lists joined to LGD units, never guessed."""
+from __future__ import annotations
+
+import tribal_development_areas as tda
+
+DISTRICTS = [{'state': 'TELANGANA', 'name': 'Khammam', 'id': 1}, {'state': 'TELANGANA', 'name': 'Bhadradri Kothagudem', 'id': 2},
+             {'state': 'TELANGANA', 'name': 'Mahabubabad', 'id': 3}, {'state': 'KERALA', 'name': 'Idukki', 'id': 4},
+             {'state': 'GUJARAT', 'name': 'Surat', 'id': 5}, {'state': 'GUJARAT', 'name': 'Tapi', 'id': 6}]
+SUCCESSORS = {'Telangana': {'Khammam': ['Khammam', 'Bhadradri Kothagudem', 'Mahabubabad']}}
+
+
+def test_a_listed_district_is_today_s_district_of_that_name():
+    assert tda.district_ids('Kerala', 'Idukki', DISTRICTS, SUCCESSORS) == ([4], 'district')
+
+
+def test_a_district_since_split_is_drawn_as_all_its_successors():
+    assert tda.district_ids('Telangana', 'Khammam', DISTRICTS, SUCCESSORS) == ([1, 2, 3], 'successor_districts')
+
+
+def test_hand_mapped_districts_carry_their_own_match():
+    assert tda.district_ids('Gujarat', 'Surat-I', DISTRICTS, SUCCESSORS) == ([6], 'district_by_hand')
+
+
+def test_unknown_district_is_not_guessed():
+    assert tda.district_ids('Kerala', 'Atlantis', DISTRICTS, SUCCESSORS) == ([], 'none')
+
+
+def test_statement_rows_drawn_finer_elsewhere_are_left_out_of_the_district_rows():
+    keep = tda.keep_district_row
+    assert not keep({'state': 'Odisha', 'agency': 'Baripada'})
+    assert not keep({'state': 'Himachal Pradesh', 'agency': 'Pangi'})
+    assert not keep({'state': 'Rajasthan', 'agency': 'Banswara'})
+    assert not keep({'state': 'Telangana', 'agency': 'Eturunagaram'})
+    assert keep({'state': 'Telangana', 'agency': 'Utnoor'})
+    assert keep({'state': 'Kerala', 'agency': 'Attappady'})
+
+
+def test_named_units_split_into_one_per_tehsil():
+    assert tda.unit_names('Nichar, Kalpa, Pooh') == ['Nichar', 'Kalpa', 'Pooh']
+    assert tda.unit_names('Girwa (Partly), Aburoad (Block)') == ['Girwa (Partly)', 'Aburoad (Block)']
+    assert tda.unit_names('7') == []
+
+
+def test_split_districts_entered_by_hand_are_successors():
+    d = DISTRICTS + [{'state': 'SIKKIM', 'name': 'Gangtok', 'id': 7}, {'state': 'SIKKIM', 'name': 'Pakyong', 'id': 8}]
+    assert tda.district_ids('Sikkim', 'East District', d, SUCCESSORS) == ([7, 8], 'successor_districts')
+
+
+def test_a_hand_checked_block_spelling_wins_over_the_matcher():
+    pool = [{'id': 31, 'name': 'BETNOTI'}, {'id': 32, 'name': 'BARIPADA'}]
+    row = tda._unit_match('Betanati', pool, 'lgd_blocks', {'state': 'Odisha'})
+    assert (row['match'], row['lgd_code'], row['mapped']) == ('by_hand', 31, True)

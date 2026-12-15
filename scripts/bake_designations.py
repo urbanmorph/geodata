@@ -1155,14 +1155,20 @@ TILE_FIELDS = {'aspirational_districts': ['district', 'state'], 'bbbp_districts'
 
 
 def write_layer(con, layer_id: str, rows: list[dict], parts: dict[int, list]) -> dict:
-    OUT.mkdir(parents=True, exist_ok=True)
+    return write_lgd_layer(con, OUT, RAW / 'geo', layer_id, rows, parts, TILE_FIELDS[layer_id])
+
+
+def write_lgd_layer(con, out: Path, geo: Path, layer_id: str, rows: list[dict], parts: dict[int, list],
+                    tile_fields: list[str]) -> dict:
+    """Every download format of a list layer: row i drawn by the LGD units parts[i] names, [(layer, code)]
+    (none: a row without geometry). geo holds each LGD layer's parquet (<layer>.parquet)."""
+    out.mkdir(parents=True, exist_ok=True)
     cols = list(rows[0])
-    attrs = OUT / f'{layer_id}.attrs.json'
+    attrs = out / f'{layer_id}.attrs.json'
     attrs.write_text(json.dumps([{'_row': i, **r} for i, r in enumerate(rows)]))
-    links = OUT / f'{layer_id}.parts.json'
+    links = out / f'{layer_id}.parts.json'
     links.write_text(json.dumps([{'_row': i, 'layer': lyr, 'code': code}
                                  for i, ps in parts.items() for lyr, code in ps] or [{'_row': -1, 'layer': '', 'code': ''}]))
-    geo = RAW / 'geo'
     used = sorted({lyr for ps in parts.values() for lyr, _ in ps} or {'lgd_districts'})
     # only the layers this list uses, and in them only its codes (a village list would otherwise read every
     # boundary file whole); a row of one shape takes it as it is, a row of several is their union
@@ -1174,7 +1180,7 @@ def write_layer(con, layer_id: str, rows: list[dict], parts: dict[int, list]) ->
     # GEOS. Districts and blocks are dissolved, so a district drawn from several shows no inner lines.
     merge = 'ST_Collect(list(s.geometry))' if 'lgd_villages' in used else 'ST_Union_Agg(s.geometry)'
     sel = ', '.join(f'a."{c}"' for c in cols)
-    joined = OUT / f'{layer_id}.joined.parquet'
+    joined = out / f'{layer_id}.joined.parquet'
     con.execute(f"""COPY (
         WITH s AS ({shapes}),
         p AS (SELECT l._row, CASE WHEN count(*) = 1 THEN any_value(s.geometry) ELSE {merge} END AS geometry
@@ -1186,10 +1192,10 @@ def write_layer(con, layer_id: str, rows: list[dict], parts: dict[int, list]) ->
                                     f"FROM '{joined}'").fetchone()
     if n != len(rows) or drawn != flagged:
         raise ValueError(f'{layer_id}: {n} rows, {flagged} marked mapped but {drawn} drawn')
-    path = {fmt: OUT / f'{layer_id}.{ext}' for fmt, ext in EXT.items()}
+    path = {fmt: out / f'{layer_id}.{ext}' for fmt, ext in EXT.items()}
     _, prop_cols = pipeline.rebake_flatten_bbox(joined, path['parquet'])
     import bake_formats
-    files = bake_formats.write_all_formats(con, path, layer_id, prop_cols, TILE_FIELDS[layer_id])
+    files = bake_formats.write_all_formats(con, path, layer_id, prop_cols, tile_fields)
     return {'rows': n, 'mapped': drawn, **files}
 
 

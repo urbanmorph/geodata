@@ -1,0 +1,215 @@
+"""Tests for council_lists.py: the Assam council notifications read into village rows."""
+from __future__ import annotations
+
+import council_lists as cl
+
+MORAN = """
+               Name of the Constituency: 01-TINSUKIA-BAGHJAN
+                 Sl. No.     Name of Revenue Village                         Revenue       District
+                                                                             Circle
+                    1        Gelapukhuri (Moran Part)                        Tinsukia      Tinsukia
+                    21       No.4 FS Rongagorah                              Tinsukia      Tinsukia
+                             (i) Guijan (Natun Rongagorah) (Moran Part),
+                             (ii) No.4 FS Rongagorah TE Natun Gaon
+                             (Moran Part)
+                    22       Baghjan Gaon                                    Doomdooma     Tinsukia
+                                                              Page 1 of 12
+               Name of the Constituency: 04-BAREKURI – HAPJAN (RESERVED FOR WOMEN OF THE
+               MORAN COMMUNITY)
+                 Sl. No.     Name of Revenue Village                         Revenue     District
+                    23       Hapjan Gaon                                     Doomdooma     Tinsukia
+                   3.  The S.O to the Chief Secretary, Assam.
+"""
+
+MATAK = """
+                                                   Constituency Name : No 1 Banipur
+                Sl.No       District                             Village Name                          Circle Office
+                 3         Dibrugarh     Bongal Gaon(Matak Community Inhabited Part)                     Dbr East
+                                         1/159 Orr Grant( Natun Nirmali)(Matak Community Inhabited
+                 4         Dibrugarh                                                                    Dbr West
+                                         Part)
+                 5         Dibrugarh     Natun Bharali(Matak Community Inhabited Part)                   Moran
+                      Constituency Name : No 2 Bogdung-Bharalua (Reserved For Women of Matak Community of Matak
+                                                              Community)
+                Sl.No       District                             Village Name                          Circle Office
+                 8         Dibrugarh     Pukhuri Jan Gaon (Matak Community Inhabited Part)               Chabua
+"""
+
+BKWAC = """
+                 1- Darrang District
+              Sl.No Name of Village / Part of village                           Revenue Circle
+                  1.     Balipota (Bodo part)                                   Mangaldoi
+                  2.     Durga Gaon (Bodo part)                                 Kalaigaon
+            14 –      Sribhumi District
+             Sl.No Name of Village                                       Revenue Circle
+                  3.     Dekapam                                        Patharkandi
+              1            Medli Grant (Reang)                        Pathar Kandi
+            Memo ECF No.513453/302 -A                                        Dated Dispur, the 22nd May, 2025
+                  4.     Not a village                                  Nowhere
+"""
+
+DEORI = """the Deori Autonomous Council. The name of the constituencies of the General Council is notified as follows:
+  SI. No.                                    Name of new constituencies after delimitation
+     1.     sadiya constitutency (Reserved for ST)
+            Tinsukia District
+            1. Burhaburhi Deori 2. Kopoupathar Deori
+            3. Bhabanigarh      4. Milonpur
+     8.     JORHAT CONSTITUENCY (Reserved for ST)
+            Jorhat District
+            1. Uppor Deori Gaon 2. Nam Deori Gaon            3. 2 No. Nam Deori Gaon.   4. Kareng Chapori
+10.   SISI BARGAON CONSTITUENCY (Reserved for ST)
+      Dhemaji District
+      1. Purani Dhunaguri     2. Dhunaguri (Borgayan)
+      3. Bormuria 4. Sisimukh 5. Silapathar
+     7.     rajabari constituency (Reserved for ST)
+            Sivasagar District/Charaideo District
+            1. Rajabari
+                                                                            Sd/- (Mukesh Chandra Sahu, IAS)
+      1. Not a village
+"""
+
+TKAC = """name of the constituencies of the General Election is notified as follows:-
+NAME OF DISTRICT: JORHAT
+   SI
+              Name of the Constituency                          Name of the Village
+  No.
+   1      Nagabat (ST)                         1 Nagabat Thengal gaon
+                                               2 No. 1 Ajoy nagar
+   2      Borholla (General open)              1 Borholla
+                                               2 Kalapani
+
+                                                       3
+                       5    Rajabari
+3   Madhapur (ST)       1   Kopahtoli
+NAME OF DISTRICT: GOLAGHAT
+  11 Thengal Kamar gaon (ST)        1   Salmari (No. 2 Koibarta gaon)
+7   Samoguri (Women)    1   Tokoubari
+15   Chawdang Pathar Doyang    1   Nawjan chuk
+     (Women)                   2   Suban gaon
+                                    1   Khaga
+  18   Lakhimpur East (ST)          2   Kuchiamari
+                                                                        L. PHANGCHO,
+                                    9   Not a village
+"""
+
+
+def test_part_villages_are_flagged_and_their_names_kept_whole():
+    assert cl.split_part('Gelapukhuri (Moran Part)') == ('Gelapukhuri', True)
+    assert cl.split_part('Natun Bharali(Matak Community Inhabited Part)') == ('Natun Bharali', True)
+    assert cl.split_part('Balipota (Bodo part)') == ('Balipota', True)
+    assert cl.split_part('Joypur Pichala (Part-II)') == ('Joypur Pichala', True)
+    assert cl.split_part('Dhunaguri (Borgayan)') == ('Dhunaguri (Borgayan)', False)
+    assert cl.split_part('Baghjan Gaon') == ('Baghjan Gaon', False)
+
+
+def test_moran_rows_carry_constituency_circle_district_and_wrapped_names():
+    rows = cl.parse_moran(MORAN)
+    assert [r['sl'] for r in rows] == ['1', '21', '22', '23']
+    assert rows[0] == {**rows[0], 'constituency': '01-TINSUKIA-BAGHJAN', 'circle': 'Tinsukia',
+                       'district': 'Tinsukia', 'village': 'Gelapukhuri (Moran Part)'}
+    assert rows[1]['village'] == ('No.4 FS Rongagorah (i) Guijan (Natun Rongagorah) (Moran Part), '
+                                  '(ii) No.4 FS Rongagorah TE Natun Gaon (Moran Part)')
+    assert rows[2]['circle'] == 'Doomdooma'
+    assert rows[3]['constituency'] == '04-BAREKURI – HAPJAN (RESERVED FOR WOMEN OF THE MORAN COMMUNITY)'
+
+
+def test_matak_cell_wrapped_above_and_below_its_number_line_joins_that_row():
+    rows = cl.parse_matak(MATAK)
+    assert [r['sl'] for r in rows] == ['3', '4', '5', '8']
+    assert rows[1]['village'] == '1/159 Orr Grant( Natun Nirmali)(Matak Community Inhabited Part)'
+    assert (rows[1]['district'], rows[1]['circle']) == ('Dibrugarh', 'Dbr West')
+    assert rows[2]['village'] == 'Natun Bharali(Matak Community Inhabited Part)'
+    assert all(r['constituency'] == 'No 1 Banipur' for r in rows[:3])
+    assert rows[2]['village'] == 'Natun Bharali(Matak Community Inhabited Part)'
+    assert rows[3]['constituency'] == ('No 2 Bogdung-Bharalua (Reserved For Women of Matak Community of Matak '
+                                       'Community)')
+
+
+def test_bkwac_rows_take_the_district_heading_and_stop_at_the_memo():
+    rows = cl.parse_bkwac(BKWAC)
+    assert [(r['district'], r['village'], r['circle']) for r in rows] == [
+        ('Darrang', 'Balipota (Bodo part)', 'Mangaldoi'),
+        ('Darrang', 'Durga Gaon (Bodo part)', 'Kalaigaon'),
+        ('Sribhumi', 'Dekapam', 'Patharkandi'),
+        ('Sribhumi', 'Medli Grant (Reang)', 'Pathar Kandi')]
+
+
+def test_deori_numbered_villages_several_to_a_line():
+    rows = cl.parse_deori(DEORI)
+    assert [r['village'] for r in rows] == [
+        'Burhaburhi Deori', 'Kopoupathar Deori', 'Bhabanigarh', 'Milonpur',
+        'Uppor Deori Gaon', 'Nam Deori Gaon', '2 No. Nam Deori Gaon.', 'Kareng Chapori',
+        'Purani Dhunaguri', 'Dhunaguri (Borgayan)', 'Bormuria', 'Sisimukh', 'Silapathar', 'Rajabari']
+    assert rows[0]['constituency'] == 'sadiya constitutency (Reserved for ST)'
+    assert rows[0]['district'] == 'Tinsukia'
+    assert rows[-2]['district'] == 'Dhemaji'
+    assert rows[-2]['constituency'] == 'SISI BARGAON CONSTITUENCY (Reserved for ST)'
+    assert rows[-1]['district'] == 'Sivasagar/Charaideo'
+
+
+def test_tkac_constituency_column_and_village_column():
+    rows = cl.parse_tkac(TKAC)
+    assert [(r['district'], r['constituency'], r['village']) for r in rows] == [
+        ('Jorhat', 'Nagabat (ST)', 'Nagabat Thengal gaon'),
+        ('Jorhat', 'Nagabat (ST)', 'No. 1 Ajoy nagar'),
+        ('Jorhat', 'Borholla (General open)', 'Borholla'),
+        ('Jorhat', 'Borholla (General open)', 'Kalapani'),
+        ('Jorhat', 'Borholla (General open)', 'Rajabari'),
+        ('Jorhat', 'Madhapur (ST)', 'Kopahtoli'),
+        ('Golaghat', 'Thengal Kamar gaon (ST)', 'Salmari (No. 2 Koibarta gaon)'),
+        ('Golaghat', 'Samoguri (Women)', 'Tokoubari'),
+        ('Golaghat', 'Chawdang Pathar Doyang (Women)', 'Nawjan chuk'),
+        ('Golaghat', 'Chawdang Pathar Doyang (Women)', 'Suban gaon'),
+        ('Golaghat', 'Lakhimpur East (ST)', 'Khaga'),
+        ('Golaghat', 'Lakhimpur East (ST)', 'Kuchiamari')]
+
+
+def test_count_check_names_the_council_when_a_list_comes_up_short():
+    cl.check_count('Moran', [{}] * 411, 411)
+    try:
+        cl.check_count('Moran', [{}] * 410, 411)
+    except ValueError as e:
+        assert 'Moran' in str(e) and '410' in str(e)
+    else:
+        raise AssertionError('a short list must fail')
+
+
+def test_match_key_drops_the_generic_words_assam_lists_add_or_omit():
+    assert cl.match_name_form('Gelapukhuri') == cl.match_name_form('Gelapukhuri Gaon')
+    assert cl.match_name_form('Chaulkhowa Grant Gaon') == cl.match_name_form('Chaulkhowa Grant')
+    assert cl.match_name_form('Kachujan Gaon (CT)') == cl.match_name_form('Kachujan')
+    assert cl.match_name_form('Merbil N.C.') == cl.match_name_form('Merbil')
+    assert cl.match_name_form('No. 2 Mordholi') != cl.match_name_form('No. 1 Mordholi')
+    assert cl.match_name_form('Gaon') == 'Gaon'          # never down to nothing
+
+
+def test_signature_and_split_column_headers_never_join_a_village_name():
+    text = """
+               Name of the Constituency: 30-DIBRUGARH - LAKHIMPUR
+                 Sl. No.     Name of Revenue Village                         Revenue       District
+                    411      Kabula No 28                                    Tingkhong     Dibrugarh
+                                                              (Shri Pallav Gopal Jha), IAS
+                                                      Secretary to the Govt. of Assam
+                                              Department of Social Justice and Empowerment
+                                                          Dispur ::: Guwahati-6
+"""
+    assert cl.parse_moran(text)[-1]['village'] == 'Kabula No 28'
+    bk = """
+            4– Dibrugarh District
+             Sl.No Name of Village                                       Revenue Circle
+                  11.     Dh Ekiajan Gaon No. 1(Bodo Part)              Tengakhat
+              Sl.
+                       Name of Village                    Revenue Circle
+              No.
+            5 – Lakhimpur District
+                  1.     Bihpuria (Bodo part)                           Bihpuria
+"""
+    rows = cl.parse_bkwac(bk)
+    assert [r['village'] for r in rows] == ['Dh Ekiajan Gaon No. 1(Bodo Part)', 'Bihpuria (Bodo part)']
+
+
+def test_part_markers_anywhere_and_run_together():
+    assert cl.split_part('No.1TegheriaGaon (Bodopart)') == ('No.1TegheriaGaon', True)
+    assert cl.split_part('Beesakopie 8 No LC (Moran Part) (10 No. & 2 No. Majdur Line)') == (
+        'Beesakopie 8 No LC (10 No. & 2 No. Majdur Line)', True)
+    assert cl.split_part('Gaon (Partabpur)') == ('Gaon (Partabpur)', False)

@@ -158,6 +158,30 @@ def match_name(name: str, pool: list[dict]) -> Match:
     return Match('review', [], best, cands)
 
 
+ROMAN = {'i': 1, 'ii': 2, 'iii': 3, 'iv': 4, 'v': 5, 'vi': 6, 'vii': 7, 'viii': 8, 'ix': 9, 'x': 10}
+
+
+def place_numbers(name: str) -> set[int]:
+    """The numbers in a place name, Roman part numbers too ('Pt II' -> 2, 'No.3' -> 3)."""
+    nums = {int(n) for n in re.findall(r'\d+', name)}
+    nums |= {ROMAN[r.lower()] for r in re.findall(r'\b(?:pt|part|no)\.?\s*([ivx]+)\b', name, re.I)
+             if r.lower() in ROMAN}
+    return nums
+
+
+def plausible(listed: str, lgd: str) -> bool:
+    """A match must keep the place's numbers ('No.2' is never 'No.3', 'Pt I' never 'Pt II', 'Block NC'
+    never 'Block No.1') and its first letter ('Outala' is never 'Choutala')."""
+    if place_numbers(listed) != place_numbers(lgd):
+        return False
+
+    def letters(n):
+        n = re.sub(r'\b(?:pt|part|no)\.?\s*[ivx]+\b', ' ', n, flags=re.I)
+        return name_key(re.sub(r'\d+|\bno\b\.?|\b(gaon|goan|gaun|grant|village)\b', ' ', n, flags=re.I))
+    ka, kb = letters(listed), letters(lgd)
+    return bool(ka and kb) and ka[0] == kb[0]
+
+
 # --- resolving a unit inside the pool its parent units allow -----------------------------------
 
 LEVEL_LAYER = {

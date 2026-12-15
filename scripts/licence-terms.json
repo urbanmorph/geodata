@@ -1711,6 +1711,20 @@
    "decided": "2026-11-29 (owner): CC0, bharatlas curated, sources in the notes"
   },
   {
+   "id": "bharatlas_councils_tda",
+   "publisher": "bharatlas, compiled from government lists (Assam council notifications of the Social Justice and Empowerment, Tribal Affairs (Plain) and WPT&BC departments; Manipur Department of Tribal Affairs and Hills; the Gorkhaland Territorial Administration Act, 2011; Mizoram General Administration Department; Ministry of Tribal Affairs ITDP / ITDA Area Statement; Odisha ST and SC Development Department; Rajasthan Tribal Area Development Department; ITDA Eturnagaram)",
+   "url": "https://bharatlas.com",
+   "kind": "manual",
+   "reason": "a bharatlas compilation of lists published by government departments that state no licence; no publisher terms page (same basis as bharatlas_designations)",
+   "stated": "CC0-1.0 (bharatlas curated); the lists and their sources named in the layer notes; boundaries from LGD layers",
+   "verdict": "ok",
+   "seen_at": "2026-12-15",
+   "layers": [
+    "autonomous_councils",
+    "tribal_development_areas"
+   ]
+  },
+  {
    "id": "tgsrtc_open_data",
    "publisher": "TGSRTC (Open Data Telangana), via reclaimchennai/tgsrtc",
    "url": "https://www.tgsrtc.telangana.gov.in/open-data",
