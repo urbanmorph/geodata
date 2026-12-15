@@ -15274,8 +15274,8 @@
       "source_check": {
         "method": "ckan",
         "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=surface-water-quality-manual-chemical-parameters-andhra-pradesh-central-water-commission-cwc",
-        "fingerprint": "metadata_modified=2026-12-12T00:40:11.744308",
-        "checked_at": "2026-12-12T10:11:52+00:00",
+        "fingerprint": "resources=85 content=d1bedbaa38f3f2e9",
+        "checked_at": "2026-12-15T01:18:55Z",
         "changed_at": null
       },
       "refresh": {
@@ -15351,8 +15351,8 @@
       "source_check": {
         "method": "ckan",
         "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=surface-water-quality-manual-chemical-parameters-cpcb",
-        "fingerprint": "metadata_modified=2026-12-12T00:39:22.954078",
-        "checked_at": "2026-12-12T10:19:03+00:00",
+        "fingerprint": "resources=106 content=bb7b05d399b7c781",
+        "checked_at": "2026-12-15T01:18:55Z",
         "changed_at": null
       },
       "refresh": {
@@ -15424,8 +15424,8 @@
       "source_check": {
         "method": "ckan",
         "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=graund-water-qualiy-manual-half-yearly-tamil-nadu",
-        "fingerprint": "metadata_modified=2026-10-23T18:20:52.976225",
-        "checked_at": "2026-12-12T10:12:20+00:00",
+        "fingerprint": "resources=1 content=f547e1872c21cffb",
+        "checked_at": "2026-12-15T01:18:55Z",
         "changed_at": null
       },
       "non_commercial": true,
@@ -15496,8 +15496,8 @@
       "source_check": {
         "method": "ckan",
         "url": "https://nwdp.nwic.gov.in/api/3/action/package_show?id=ground-water-quality-manual-west-bengal",
-        "fingerprint": "metadata_modified=2026-09-04T18:26:45.413145",
-        "checked_at": "2026-12-12T10:12:20+00:00",
+        "fingerprint": "resources=1 content=7652b0e2da6d6616",
+        "checked_at": "2026-12-15T01:18:55Z",
         "changed_at": null
       },
       "non_commercial": true,
@@ -15571,9 +15571,9 @@
       "source_check": {
         "method": "http",
         "url": "https://cgwb.gov.in/sites/default/files/inline-files/final_nhs-wq_pre_2023_compressed.pdf",
-        "fingerprint": "md5=b79e3dad9c62ef19bdc15858571077b9",
-        "checked_at": "2026-12-12T10:14:52+00:00",
-        "changed_at": null
+        "fingerprint": "etag=\"192df5-62d87b643de80\" last-modified=Fri, 07 Feb 2025 06:46:02 GMT length=1650165",
+        "checked_at": "2026-12-15T00:00:00Z",
+        "changed_at": "2025-02-07T06:46:02Z"
       },
       "refresh": {
         "class": "frozen",

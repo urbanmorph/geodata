@@ -82,6 +82,26 @@ def test_a_new_portal_date_alone_does_not_re_date_the_pull(tmp_path):
     assert again['parts']['chemical']['metadata_modified'] == '2026-12-13'
 
 
+def test_the_pull_records_the_fingerprint_the_weekly_check_reads(tmp_path):
+    import check_updates
+
+    def get_json(url):
+        return {'result': package(url.rsplit('=', 1)[-1])}
+
+    def download(url, dest):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(b'x')
+    got = w.pull([CWC], tmp_path, get_json, download, now='2026-12-12T00:00:00+00:00')[CWC]
+    name = w.LAYERS[CWC]['packages']['chemical']
+    want = check_updates.fingerprint({'method': 'ckan', 'url': 'x'}, get_json('=' + name))[0]
+    assert got['parts']['chemical']['fingerprint'] == want
+
+
+def test_the_entry_records_the_first_dataset_s_file_fingerprint():
+    e = w.catalog_entry(CWC, summary(CWC), {}, 'https://r2')
+    assert e['source_check']['fingerprint'] == 'resources=1 content=chemical'
+
+
 def test_the_state_layers_credit_the_departments_by_name():
     assert w.SPECS['tn_groundwater_quality'].attribution['name'] == (
         'State Ground and Surface Water Resources Data Centre (SG&SWRDC), Water Resources Department, Tamil Nadu, '
@@ -268,8 +288,8 @@ def summary(lid):
     sizes = {f: 100 for f in spec.exts}
     if w.LAYERS[lid].get('samples', True):
         names['samples'], sizes['samples'] = f'{w.samples_basename(lid)}.89abcdef.parquet', 50
-    parts = {p: {'package': n, 'licence': {'license_id': w.LAYERS[lid]['licence_id']}, 'resources': []}
-             for p, n in w.LAYERS[lid]['packages'].items()}
+    parts = {p: {'package': n, 'licence': {'license_id': w.LAYERS[lid]['licence_id']}, 'resources': [],
+                 'fingerprint': f'resources=1 content={p}'} for p, n in w.LAYERS[lid]['packages'].items()}
     import location_fix
     loc = {'counts': {**{v: 0 for v in location_fix.VALUES}, 'ok': 840, 'fixed_typo': 1, 'outside_india': 1},
            'fixed': 1, 'fixed_in_stated_district': 1, 'outside_state_pairs': {}}

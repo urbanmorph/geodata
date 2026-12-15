@@ -218,7 +218,7 @@ def last_build(layer: dict, releases: dict | None) -> str | None:
 # refresh, but only when the check is STRONG, an exact fingerprint of the published data:
 #   github_release  a release asset's updated_at and size, or a repository's latest release tag
 #   github_commit   the sha of the latest commit touching the source folder
-#   ckan            the dataset record: data.gov.in's per-resource `changed`, or CKAN's metadata_modified
+#   ckan            the dataset record: data.gov.in's per-resource `changed`, or a CKAN dataset's file checksums
 #   http            the ETag / Last-Modified / length of a data file (a path ending in a data extension, such as
 #                   Overture's STAC catalog.json) or of a dataset's API record (a path under /api/, geoBoundaries)
 # A WEAK check says nothing reliable about the data, so the layer keeps its build-date schedule:

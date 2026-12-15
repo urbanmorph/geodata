@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import argparse
 import email.utils
+import hashlib
 import json
 import os
 import re
@@ -167,10 +168,20 @@ def _github_commit(commits: list) -> tuple[str, str | None]:
     return f'commit={c["sha"]}', c['commit']['committer']['date']
 
 
+def ckan_files_fingerprint(package: dict) -> str:
+    """A CKAN dataset's version: its files' checksums (else sizes). NWDP rewrites empty placeholder files every night,
+    moving metadata_modified and their dates with no new data, so no date is trusted (issue #304, 15 Dec 2026).
+    scripts/bake_nwdp_water_quality.py records the same at its pull."""
+    files = sorted(f"{r.get('id')}:{r.get('hash') or 'size=' + str(r.get('size'))}"
+                   for r in package.get('resources') or [])
+    if not files:
+        raise CheckError('the dataset lists no files')
+    return f"resources={len(files)} content={hashlib.sha256(chr(10).join(files).encode()).hexdigest()[:16]}"
+
+
 def _ckan(doc: dict) -> tuple[str, str | None]:
-    if 'result' in doc:                     # CKAN package_show
-        mod = doc['result']['metadata_modified']
-        return f'metadata_modified={mod}', iso(parse_date(mod.split('.')[0]))
+    if 'result' in doc:                     # CKAN package_show: its files, not its dates
+        return ckan_files_fingerprint(doc['result']), None
     rows = (doc.get('data') or {}).get('rows')
     if rows:                                # data.gov.in's resource listing: counts change daily, `changed` doesn't
         changed = max(r['changed'][0] for r in rows)

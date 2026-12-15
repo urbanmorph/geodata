@@ -388,7 +388,8 @@ def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
     entry.update({'licence': LICENCE, 'attribution': {'primary': dict(CREDIT), 'publisher': None},
                   'category': CATEGORY, 'provenance': 'curated', 'notes': notes(summ), 'tags': TAGS,
                   'fetched_at': got['pulled_at'],
-                  'source_check': {**override(LAYER_ID), 'fingerprint': f'md5={got["md5"]}',
+                  # the http check fingerprints the PDF's headers, not its md5: the first check records them
+                  'source_check': {**override(LAYER_ID), 'fingerprint': None,
                                    'checked_at': got['pulled_at'], 'changed_at': None}})
     entry['refresh'] = refresh_block(entry, prev, got['pulled_at'])
     return entry

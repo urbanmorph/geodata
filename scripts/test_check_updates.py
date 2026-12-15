@@ -97,11 +97,42 @@ def test_a_github_folder_is_checked_on_the_latest_commit_touching_it():
     assert cu.fingerprint(check, commits) == ('commit=abc123', '2020-05-01T00:00:00Z')
 
 
-def test_ckan_package_show_is_dated_by_metadata_modified():
+def res(rid, h, size=829, mod='2026-12-15T00:41:22.799535'):
+    return {'id': rid, 'hash': h, 'size': size, 'last_modified': mod, 'metadata_modified': mod}
+
+
+def test_ckan_package_show_is_fingerprinted_by_its_files_not_its_dates():
+    # NWDP rewrites its empty 2026-2030 placeholder files every night (same 829 bytes, same hash), moving the
+    # dataset's metadata_modified and every placeholder's dates with no new data (issue #304, 15 Dec 2026)
     check = sc('ckan', 'https://ckan.example/api/3/action/package_show?id=x')
     assert cu.request_of(check) == ('json', check['url'])
-    assert cu.fingerprint(check, {'success': True, 'result': {'metadata_modified': '2026-01-02T03:04:05.123'}}) == (
-        'metadata_modified=2026-01-02T03:04:05.123', '2026-01-02T03:04:05Z')
+    monday = {'success': True, 'result': {'metadata_modified': '2026-12-14T00:40:14.8',
+                                          'resources': [res('a', 'h1', 480302, '2026-01-24T23:44:31'), res('b', 'h0')]}}
+    tuesday = {'success': True, 'result': {'metadata_modified': '2026-12-15T00:42:26.6',
+                                           'resources': [res('b', 'h0', mod='2026-12-15T00:42:26'),
+                                                         res('a', 'h1', 480302, '2026-01-24T23:44:31')]}}
+    fp, date = cu.fingerprint(check, monday)
+    assert fp.startswith('resources=2 content=') and date is None
+    assert cu.fingerprint(check, tuesday)[0] == fp
+    new_file = {'success': True, 'result': {'metadata_modified': '2026-12-15T00:42:26.6',
+                                            'resources': [res('a', 'h1', 480302), res('b', 'h0'), res('c', 'h2', 9000)]}}
+    edited = {'success': True, 'result': {'metadata_modified': '2026-12-15T00:42:26.6',
+                                          'resources': [res('a', 'h9', 480302), res('b', 'h0')]}}
+    assert cu.fingerprint(check, new_file)[0] != fp and cu.fingerprint(check, edited)[0] != fp
+
+
+def test_a_ckan_file_without_a_hash_is_known_by_its_size():
+    check = sc('ckan', 'https://ckan.example/api/3/action/package_show?id=x')
+
+    def doc(size):
+        return {'result': {'metadata_modified': 'x', 'resources': [{'id': 'a', 'hash': '', 'size': size}]}}
+    assert cu.fingerprint(check, doc(10))[0] != cu.fingerprint(check, doc(11))[0]
+
+
+def test_a_ckan_dataset_without_files_is_an_error():
+    check = sc('ckan', 'https://ckan.example/api/3/action/package_show?id=x')
+    with pytest.raises(cu.CheckError):
+        cu.fingerprint(check, {'result': {'metadata_modified': 'x', 'resources': []}})
 
 
 def test_the_data_gov_in_listing_is_dated_by_its_latest_changed_resource():
@@ -245,6 +276,22 @@ def test_layers_gone_from_the_catalog_are_dropped_from_the_status(tmp_path):
 
 
 # ── accept ──────────────────────────────────────────────────────────────────
+
+# What each method's fingerprint starts with: a recorded fingerprint of another kind never matches, and the layer
+# would be reported changed whenever its source answers (gw_quality_cgwb_2023 had an md5 on an http check).
+FINGERPRINT_KEYS = {'http': ('etag', 'last-modified', 'length'), 'github_release': ('updated_at', 'tag'),
+                    'github_commit': ('commit',), 'ckan': ('resources',), 'stac_latest': ('latest',),
+                    'geoboundaries': ('boundaryID',)}
+
+
+def test_every_recorded_fingerprint_is_one_its_check_can_produce():
+    catalog = json.loads((Path(__file__).resolve().parent.parent / 'catalog.json').read_text())
+    bad = [(lyr['id'], c['method'], c['fingerprint'][:40]) for lyr in catalog['layers']
+           for c in [lyr.get('source_check') or {}]
+           if c.get('fingerprint') and c.get('method') in FINGERPRINT_KEYS
+           and c['fingerprint'].split('=', 1)[0] not in FINGERPRINT_KEYS[c['method']]]
+    assert bad == []
+
 
 def test_accept_records_the_new_fingerprint_and_dates_in_the_catalog():
     cat = catalog_two_assets_one_release()

@@ -313,7 +313,9 @@ def test_the_entry_is_cc_by_credited_to_cgwb_and_says_what_it_is():
     assert e['parquet'] == {
         'url': 'https://r2/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.0123abcd.parquet', 'bytes': 100}
     assert e['category'] == 'water' and e['fetched_at'] == PULL['pulled_at']
-    assert e['source_check']['fingerprint'] == f'md5={PULL["md5"]}'
+    # an http check fingerprints the PDF's headers, never its md5: none is recorded, so the first check goes by
+    # the PDF's Last-Modified (Feb 2025, before the pull) and records them (issue #304, 15 Dec 2026)
+    assert e['source_check']['method'] == 'http' and e['source_check']['fingerprint'] is None
     assert e['refresh']['class'] == 'frozen'
     assert 'non_commercial' not in e
     for text in (e['notes'], g.description()):
