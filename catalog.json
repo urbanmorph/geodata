@@ -2562,28 +2562,28 @@
       "id": "lgd_parliament",
       "level": "parliament_constituency",
       "source": "LGD",
-      "rows": 543,
+      "rows": 545,
       "parquet": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.535f5e16.parquet",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/electoral/constituencies/LGD_Parliament_Constituencies.parquet",
-        "bytes": 23021399
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.d813855d.parquet",
+        "bytes": 22744342,
+        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/electoral/constituencies/LGD_Parliament_Constituencies.parquet"
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.pmtiles",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/electoral/constituencies/LGD_Parliament_Constituencies.pmtiles",
-        "bytes": 10788391
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.4f346d03.pmtiles",
+        "bytes": 8153184,
+        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/electoral/constituencies/LGD_Parliament_Constituencies.pmtiles"
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.geojson",
-        "bytes": 89088511
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.55fe755b.geojson",
+        "bytes": 87070456
       },
       "kml": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.kml",
-        "bytes": 70142905
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.ff502d12.kml",
+        "bytes": 68668638
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.shp.zip",
-        "bytes": 38264818
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.ba20f45b.shp.zip",
+        "bytes": 37173360
       },
       "licence": "CC0-1.0",
       "attribution": {
@@ -2598,8 +2598,8 @@
       },
       "category": "people",
       "provenance": "curated",
-      "fetched_at": "2026-05-21T10:31:10.501660+00:00",
-      "notes": "Lok Sabha constituencies: 543 polygons covering the entire country. Latest delimitation.",
+      "fetched_at": "2026-12-15T15:35:55+00:00",
+      "notes": "Lok Sabha constituencies from the Local Government Directory (LGD), as mirrored by yashveeeeeeer/india-geodata, with corrections (source and note on each row say what changed): Andhra Pradesh's seats renumbered 1 to 25 from the pre-2014 18 to 42; Assam's 14 seats of the 2023 delimitation and Jammu and Kashmir's 5 and Ladakh's 1 of the 2022 delimitation (Shijith P. K., 2024_maps_supplement, Unlicense, traced from ECI press-note maps); Dadra and Nagar Haveli and Daman and Diu under the Union Territory merged in 2020. 543 seats; 2 shapes that are not a seat (areas outside Indian administration) are kept with is_seat false. The traced shapes are approximate map references, not surveys.",
       "source_check": {
         "method": "github_release",
         "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/electoral/constituencies/LGD_Parliament_Constituencies.parquet",
@@ -2627,28 +2627,28 @@
       "id": "lgd_assembly",
       "level": "assembly_constituency",
       "source": "LGD",
-      "rows": 4177,
+      "rows": 4130,
       "parquet": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.5fdeda70.parquet",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/electoral/constituencies/LGD_Assembly_Constituencies.parquet",
-        "bytes": 41915941
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.a8609081.parquet",
+        "bytes": 45294784,
+        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/electoral/constituencies/LGD_Assembly_Constituencies.parquet"
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.pmtiles",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/electoral/constituencies/LGD_Assembly_Constituencies.pmtiles",
-        "bytes": 24419884
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.799e181d.pmtiles",
+        "bytes": 17635790,
+        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/electoral/constituencies/LGD_Assembly_Constituencies.pmtiles"
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.geojson",
-        "bytes": 169311020
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.95743b78.geojson",
+        "bytes": 193875739
       },
       "kml": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.kml",
-        "bytes": 135638842
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.de070b6a.kml",
+        "bytes": 157850340
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.shp.zip",
-        "bytes": 67986278
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.be8e1086.shp.zip",
+        "bytes": 70829475
       },
       "licence": "CC0-1.0",
       "attribution": {
@@ -2663,8 +2663,8 @@
       },
       "category": "people",
       "provenance": "curated",
-      "fetched_at": "2026-05-21T10:31:17.416707+00:00",
-      "notes": "State legislative assembly constituencies. Polygons keyed by ST_CODE.",
+      "fetched_at": "2026-12-15T15:35:55+00:00",
+      "notes": "State legislative assembly constituencies from the Local Government Directory (LGD), as mirrored by yashveeeeeeer/india-geodata, with corrections where ECI's rosters or a newer delimitation show it out of date (source and note on each row say what changed): Andhra Pradesh's pre-2014 seats split into Telangana (1 to 119) and today's Andhra Pradesh numbers (1 to 175); Assam's 126 seats of the 2023 delimitation, from ECI's 2026 results map (GeoJSON by saisantoshv3, via india-geodata); Jammu and Kashmir's 90 seats of the 2022 delimitation (Shijith P. K., 2024_maps_supplement, Unlicense, traced from NIC and CEO J&K maps; Lok Sabha seat by largest overlap); Indore 1 to 5 from ECI's 2023 results map (the source has Indore-1 covering all five); Tamil Nadu 70 named Gingee. Gujarat's Ahmedabad (45 to 56) and Surat (160 to 167) city seats are not split in any open source: Ellisbridge (44) and Surat East (159) each cover them, and say so. Seats the source draws in several shapes are joined, one row per seat; 28 shapes that are not a seat (sea, creeks, the Rann of Kutch, areas outside Indian administration, district outlines) are kept with is_seat false. status \"Pre delimitation\" marks states whose 2008 delimitation was deferred (Arunachal Pradesh, Jharkhand, Manipur, Nagaland). The ECI and traced shapes are approximate map references, not surveys, and may overlap LGD's neighbouring seats slightly at the seams.",
       "source_check": {
         "method": "github_release",
         "url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/electoral/constituencies/LGD_Assembly_Constituencies.parquet",

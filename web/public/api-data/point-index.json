@@ -2,8 +2,8 @@
   "zoom": 12,
   "archives": {
     "place": {
-      "url": "https://data.bharatlas.com/point-index/place.f0927bef.pmtiles",
-      "bytes": 123724278
+      "url": "https://data.bharatlas.com/point-index/place.5d76adc0.pmtiles",
+      "bytes": 117439726
     },
     "zones": {
       "url": "https://data.bharatlas.com/point-index/zones.c6e5cbef.pmtiles",
@@ -50,20 +50,20 @@
     "lgd_assembly": {
       "archive": "place",
       "parquet": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.5fdeda70.parquet",
-        "bytes": 41915941
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.a8609081.parquet",
+        "bytes": 45294784
       },
-      "etag": "5fdeda70613bdb3d10640e313aeb449c",
-      "pmtiles": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.pmtiles"
+      "etag": "a86090810e8fef532ab634f1481b8f45",
+      "pmtiles": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.799e181d.pmtiles"
     },
     "lgd_parliament": {
       "archive": "place",
       "parquet": {
-        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.535f5e16.parquet",
-        "bytes": 23021399
+        "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.d813855d.parquet",
+        "bytes": 22744342
       },
-      "etag": "535f5e16fa8179fecdb796b2bda2a08f",
-      "pmtiles": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.pmtiles"
+      "etag": "d813855d971fd9ac79ad4d9b0265ab3a",
+      "pmtiles": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.4f346d03.pmtiles"
     },
     "sbm_wards": {
       "archive": "place",
