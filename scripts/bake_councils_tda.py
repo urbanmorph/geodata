@@ -148,7 +148,8 @@ ASSAM_SOURCES = {
     'Deori Autonomous Council': 'WPT&BC TAD/BC/615/2018/171 (22 June 2022)',
     'Thengal Kachari Autonomous Council': 'TAD/BC/16/09/40 (21 April 2010, as used for the 2022 election)',
     'Rabha Hasong Autonomous Council': 'Assam Gazette No.192, TAD/BC/135/2005/10 (17 May 2005, core area)',
-    'Tiwa Autonomous Council': 'Assam Gazette No.191, TAD/BC/134/2005/16 (17 May 2005, core and satellite areas)',
+    'Tiwa Autonomous Council': 'Assam Gazette No.191, TAD/BC/134/2005/16 (17 May 2005, core and satellite areas) '
+                               'and the villages Tribal Affairs (Plain) E.340223/313 (3 August 2024) adds',
 }
 ASSAM = list(ASSAM_SOURCES)
 
@@ -186,8 +187,7 @@ def councils_notes(s: dict) -> str:
         'given) but LGD has no boundary for them: its boundary layer covers about 55% of Assam\'s villages. The '
         'rest (villages LGD does not list under that name, municipal wards, forest villages) and all Mizoram '
         'villages (no LGD boundaries) are rows without geometry; why_unmapped says why. Not yet included: the '
-        'villages added to the Tiwa council in 2024 (no published list) and the Kamatapur council (no village list '
-        'notified). A compilation for reference, not a legal '
+        'Kamatapur council (no village list notified). A compilation for reference, not a legal '
         'record: the notifications prevail.')
 
 

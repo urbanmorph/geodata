@@ -229,8 +229,12 @@ TIWA_DISTRICTS = {'Mayang': 'Morigaon', 'Bhuragaon': 'Morigaon', 'Lahorighat': '
 
 
 def parse_tiwa(tables: list[list[dict]]) -> list[dict]:
-    return [{'district': TIWA_DISTRICTS[r['circle']], 'constituency': '', 'circle': r['circle'], 'sl': r['sl_no'],
+    """The 2005 core and satellite areas, then the villages E.340223/313 (3 August 2024) adds, whole or part."""
+    rows = [{'district': TIWA_DISTRICTS[r['circle']], 'constituency': '', 'circle': r['circle'], 'sl': r['sl_no'],
              'village': r['name'], 'area': f"{r['area']} area"} for r in tables[0]]
+    added = tables[1] if len(tables) > 1 else []
+    return rows + [{'district': r['district'], 'constituency': '', 'circle': r['circle'], 'sl': r['sl_no'],
+                    'village': r['name'], 'area': 'added by E.340223/313, 3 August 2024'} for r in added]
 
 
 def parse_mising(tables: list[list[dict]]) -> list[dict]:
@@ -299,8 +303,9 @@ SOURCES = {
     # 1,575 villages as notified; the July 2026 amendment deletes two
     'Mising': (('mising_p01-13.csv+mising_p14-26.csv+mising_p27-39.csv+mising_p40-52.csv', 'mising_amendments.csv'),
                parse_mising, 'Assam TA(P) ECF No.293103/1076, 10 January 2025 (Assam Gazette No.32)', 1573),
-    'Tiwa': (('tiwa.csv',), parse_tiwa,
-             'Assam Gazette No.191, 17 May 2005, TAD/BC/134/2005/16', 415),
+    # 415 villages in 2005 (262 core, 153 satellite) and 113 added by E.340223/313 (Assam Gazette No.366, 2024)
+    'Tiwa': (('tiwa.csv', 'tiwa_2024.csv'), parse_tiwa,
+             'Assam Gazette No.191, 17 May 2005, TAD/BC/134/2005/16', 528),
     'Sonowal Kachari': (('skac_villages_a.csv+skac_villages_b.csv', 'skac_dec2024.csv'), parse_sonowal,
                         'Assam TA(P) ECF No.292611/545, 6 Sep 2024, as modified by ECF No.292711/651, '
                         '27 Dec 2024', 701),

@@ -262,7 +262,7 @@ def test_tiwa_rows_take_district_from_circle_and_say_core_or_satellite():
     assert [(r['district'], r['circle'], r['constituency'], r['area'], r['village']) for r in rows] == [
         ('Morigaon', 'Mayang', '', 'core area', 'Pachim Mayang'), ('Hojai', 'Lanka', '', 'satellite area', 'Lanka Gaon'),
         ('Kamrup(Metro)', '', '', 'satellite area', 'Khat Telelia')]
-    assert cl.SOURCES['Tiwa'][3] == 415
+    assert cl.SOURCES['Tiwa'][3] == 528
 
 
 def test_an_area_named_by_the_list_goes_into_the_source_reference(monkeypatch):
@@ -303,3 +303,14 @@ def test_a_mising_amendment_that_names_another_village_is_refused():
     import pytest
     with pytest.raises(ValueError):
         cl.parse_mising([base, amend])
+
+
+def test_tiwa_2024_additions_join_the_2005_list_with_their_own_district_and_reference():
+    rows = cl.parse_tiwa([[{'area': 'core', 'district': '', 'circle': 'Mayang', 'panchayat': '', 'sl_no': '1',
+                            'name': 'Sukatiputa'}],
+                          [{'sl_no': '1', 'name': 'Jaribor (Bhakuamari ST Part)', 'district': 'Morigaon',
+                            'circle': 'Bhuragaon'}]])
+    assert [(r['district'], r['circle'], r['area'], r['village']) for r in rows] == [
+        ('Morigaon', 'Mayang', 'core area', 'Sukatiputa'),
+        ('Morigaon', 'Bhuragaon', 'added by E.340223/313, 3 August 2024', 'Jaribor (Bhakuamari ST Part)')]
+    assert cl.split_part('Jaribor (Bhakuamari ST Part)') == ('Jaribor', True)
