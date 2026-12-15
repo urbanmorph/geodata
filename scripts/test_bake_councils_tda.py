@@ -36,7 +36,7 @@ def test_notes_give_the_counts_and_keep_the_house_style():
     for lid in b.LABEL:
         text = b.notes(lid, SUMMARY)
         assert '—' not in text and 'catalog' not in text.lower()
-    assert '20 of the 50 are drawn' in b.notes('autonomous_councils', SUMMARY)
+    assert '36 of the 90 are drawn' in b.notes('autonomous_councils', SUMMARY)
     assert '44 MADA pockets (3,258 villages)' in b.notes('tribal_development_areas', SUMMARY)
 
 
@@ -48,3 +48,15 @@ def test_both_layers_are_open_curated_and_requested_anonymously():
         assert e['licence'] == 'CC0-1.0' and e['provenance'] == 'curated' and e['category'] == 'boundaries'
         assert e['tags'] == b.TAGS[lid] and e['fetched_at']
         assert e['parquet']['url'].startswith(f'https://data.bharatlas.com/{b.R2_PREFIX[lid]}/')
+
+
+def test_council_notes_name_every_assam_council_its_source_and_what_is_missing():
+    text = b.notes('autonomous_councils', SUMMARY)
+    for council in ('Moran', 'Matak', 'Bodo Kachari Welfare', 'Mising', 'Deori', 'Thengal Kachari', 'Rabha Hasong',
+                    'Tiwa', 'Sonowal Kachari'):
+        assert f'{council} (10' in text, council
+    assert 'near_neighbours' in text and 'No.192' in text and 'ECF No.292711/651' in text
+    assert 'ECF No.293103/1076' in text and 'Mising council (its' not in text
+    assert 'E 293103/1285' in text and 'E 293103/1215' in text
+    assert 'E.340223/313' in text and 'Not yet included: the Kamatapur council' in text
+    assert 'their lists are scanned gazettes' not in text

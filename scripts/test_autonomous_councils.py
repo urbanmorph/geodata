@@ -168,3 +168,149 @@ def test_a_village_with_two_polygons_is_one_candidate_not_two():
 def test_a_match_through_a_bracketed_name_says_so():
     pool = [{'id': 3, 'name': 'Baligaon', 'sub': 'Titabar', 'dist': 'Jorhat'}]
     assert ac.match_village('Rungajan (Baligaon)', '', pool) == {'match': 'exact_alias', 'lgd_id': 3}
+
+
+# ── a held-back village placed by the villages around it ──────────────────────────────────────────
+
+def _drawn(i, code, lat, lon):
+    return {'state': 'Assam', 'council': 'Moran Autonomous Council', 'constituency': 'K1', 'circle': 'Tinsukia',
+            'district': 'Tinsukia', 'name': f'Anchor {i}', 'mapped': True, 'lgd_code': code, 'match': 'exact'}
+
+
+ANCHORS = [_drawn(i, 900 + i, 27.50 + i * 0.01, 95.30) for i in range(4)]
+CENTRES = {900 + i: (27.50 + i * 0.01, 95.30) for i in range(4)}
+
+
+def _held(name, match='review'):
+    return {'state': 'Assam', 'council': 'Moran Autonomous Council', 'constituency': 'K1', 'circle': 'Tinsukia',
+            'district': 'Tinsukia', 'name': name, 'mapped': False, 'lgd_code': '', 'match': match,
+            'matched_in': '', 'lgd_layer': '', 'census_2011': '', 'why_unmapped': ac.WHY[match]}
+
+
+def test_a_near_spelling_is_drawn_when_its_one_candidate_lies_among_the_constituencys_villages():
+    pool = [{'id': 50, 'name': 'Rahmoria', 'sub': 'Chabua', 'dist': 'Tinsukia', 'code': '1'}]
+    rows = ANCHORS + [_held('Rohmoria Gaon')]
+    out = ac.place_by_neighbours(rows, lambda d: pool, {**CENTRES, 50: (27.52, 95.31)})
+    r = out[-1]
+    assert (r['mapped'], r['lgd_code'], r['match'], r['why_unmapped']) == (True, 50, 'near_neighbours', '')
+    assert out[:4] == ANCHORS
+
+
+def test_a_candidate_far_from_the_constituency_is_left_alone():
+    pool = [{'id': 50, 'name': 'Rahmoria', 'sub': 'Chabua', 'dist': 'Tinsukia', 'code': '1'}]
+    out = ac.place_by_neighbours(ANCHORS + [_held('Rohmoria Gaon')], lambda d: pool, {**CENTRES, 50: (26.9, 94.6)})
+    assert out[-1]['mapped'] is False and out[-1]['match'] == 'review'
+
+
+def test_two_candidates_near_the_constituency_stay_ambiguous():
+    pool = [{'id': 50, 'name': 'Nahrubasti', 'sub': 'A', 'dist': 'Tinsukia', 'code': ''},
+            {'id': 51, 'name': 'Nahrubasti', 'sub': 'B', 'dist': 'Tinsukia', 'code': ''}]
+    out = ac.place_by_neighbours(ANCHORS + [_held('Nahrubasti', 'ambiguous')], lambda d: pool,
+                                 {**CENTRES, 50: (27.51, 95.30), 51: (27.52, 95.31)})
+    assert out[-1]['mapped'] is False
+
+
+def test_a_shared_name_is_settled_when_only_one_copy_lies_near():
+    pool = [{'id': 50, 'name': 'Nahrubasti', 'sub': 'A', 'dist': 'Tinsukia', 'code': ''},
+            {'id': 51, 'name': 'Nahrubasti', 'sub': 'B', 'dist': 'Tinsukia', 'code': ''}]
+    out = ac.place_by_neighbours(ANCHORS + [_held('Nahrubasti', 'ambiguous')], lambda d: pool,
+                                 {**CENTRES, 50: (27.51, 95.30), 51: (26.5, 93.9)})
+    assert (out[-1]['mapped'], out[-1]['lgd_code']) == (True, 50)
+
+
+def test_too_few_drawn_neighbours_places_nothing():
+    pool = [{'id': 50, 'name': 'Rahmoria', 'sub': 'Chabua', 'dist': 'Tinsukia', 'code': '1'}]
+    out = ac.place_by_neighbours(ANCHORS[:2] + [_held('Rohmoria Gaon')], lambda d: pool,
+                                 {**CENTRES, 50: (27.51, 95.30)})
+    assert out[-1]['mapped'] is False
+
+
+def test_neighbours_never_override_the_number_and_first_letter_guards():
+    pool = [{'id': 50, 'name': 'No.3 Rahmoria', 'sub': 'Chabua', 'dist': 'Tinsukia', 'code': '1'}]
+    out = ac.place_by_neighbours(ANCHORS + [_held('No.2 Rohmoria')], lambda d: pool, {**CENTRES, 50: (27.51, 95.30)})
+    assert out[-1]['mapped'] is False
+
+
+def test_a_better_spelled_village_elsewhere_blocks_a_nearby_look_alike():
+    # the real No.2 Nalbari is in LGD's list but has no boundary; the nearby No.2 Naharbari is not it
+    pool = [{'id': 50, 'name': 'No.2 Naharbari', 'sub': 'A', 'dist': 'Tinsukia', 'code': ''},
+            {'id': 60, 'name': 'No.2 Nalbari', 'sub': 'B', 'dist': 'Tinsukia', 'code': ''}]
+    out = ac.place_by_neighbours(ANCHORS + [_held('No.2 Nalbari', 'ambiguous')], lambda d: pool,
+                                 {**CENTRES, 50: (27.51, 95.30)})
+    assert out[-1]['mapped'] is False
+
+
+def test_a_loose_look_alike_is_not_enough():
+    pool = [{'id': 50, 'name': 'Telini Pukhuri', 'sub': 'A', 'dist': 'Tinsukia', 'code': ''}]
+    out = ac.place_by_neighbours(ANCHORS + [_held('Thali Pukhuri')], lambda d: pool, {**CENTRES, 50: (27.51, 95.30)})
+    assert out[-1]['mapped'] is False
+
+
+def test_a_listed_pair_of_districts_reaches_both_and_their_parents():
+    assert ac.pool_districts('Lakhimpur / Majuli') == ['Lakhimpur', 'Majuli', 'Jorhat']
+    assert ac.pool_districts('Sivasagar / Charaideo') == ['Sivasagar', 'Charaideo']
+
+
+def test_a_non_cadastral_village_and_its_namesake_are_told_apart_by_the_nc_tag():
+    pool = [{'id': 1, 'name': 'Bhalakhowa', 'sub': 'Palasbari', 'dist': 'Kamrup'},
+            {'id': 2, 'name': 'Bhalakhowa N.C.', 'sub': 'Palasbari', 'dist': 'Kamrup'}]
+    assert ac.match_village('Bhalakhowa', 'Palashbari', pool)['lgd_id'] == 1
+    assert ac.match_village('Bhalakhowa N.C.', 'Palashbari', pool)['lgd_id'] == 2
+    milaghat = [{**pool[0], 'id': 3, 'name': 'Milaghat'}, {**pool[1], 'id': 4, 'name': 'Milaghat N.C'}]
+    assert ac.match_village('Milaghat NC', 'Chaigaon', milaghat)['lgd_id'] == 4
+
+
+def test_the_2005_circle_spelling_chaigaon_is_chhaygaon():
+    assert ac.same_circle('Chaigaon', 'Chhaygaon')
+
+
+def test_numbered_parts_of_a_village_are_settled_by_their_part_number():
+    pool = [{'id': 1, 'name': 'Patpara Pt-I', 'sub': 'Rangjuli', 'dist': 'Goalpara'},
+            {'id': 2, 'name': 'Patpara Pt-Ii', 'sub': 'Rangjuli', 'dist': 'Goalpara'}]
+    assert ac.match_village('Patpara Pt-I', 'Rongjuli', pool)['lgd_id'] == 1
+    assert ac.match_village('Patpara Pt-II', 'Rongjuli', pool)['lgd_id'] == 2
+
+
+def test_a_spelling_match_never_crosses_the_nc_tag():
+    pool = [{'id': 1, 'name': 'Lawpani N.C.', 'sub': 'Doom Dooma', 'dist': 'Tinsukia'}]
+    assert ac.match_village('Laopani', '', pool)['lgd_id'] is None
+    assert ac._kind('Dirakmukh N/C') == ac._kind('Salser N.C.') == {'nc'} and not ac._kind('Nalbari')
+
+
+def test_a_spelling_match_outside_the_listed_circle_must_lie_among_the_groups_villages():
+    held = {**_held('Panbari'), 'circle': 'Tinsukia', 'mapped': True, 'match': 'fuzzy', 'lgd_code': 50,
+            'matched_in': 'LGD village list (2026)', 'lgd_layer': 'lgd_villages', 'why_unmapped': ''}
+    pool = [{'id': 50, 'name': 'Panara', 'sub': 'Rangia', 'dist': 'Tinsukia', 'code': ''}]
+    far = ac.place_by_neighbours(ANCHORS + [held], lambda d: pool, {**CENTRES, 50: (26.4, 91.6)})[-1]
+    assert (far['mapped'], far['match'], far['lgd_code']) == (False, 'review', '')
+    assert far['why_unmapped'] == ac.WHY['review']
+    near = ac.place_by_neighbours(ANCHORS + [held], lambda d: pool, {**CENTRES, 50: (27.51, 95.30)})[-1]
+    assert near['mapped'] is True and near['lgd_code'] == 50
+
+
+def test_a_tea_estate_or_forest_village_is_not_its_namesake_village():
+    pool = [{'id': 1, 'name': 'Hiloidhari T.E. Grant', 'sub': 'Chabua', 'dist': 'Dibrugarh'}]
+    assert ac.match_village('Hiloidhari Gaon', 'Chabua', pool)['lgd_id'] is None
+    assert ac._kind('Bagapani F.V.') == ac._kind('Bagapani FV') != ac._kind('Bagapani')
+    assert ac._kind('Barduar Tea Garden No.1') == ac._kind('Hatiali Te 122/36') == ac._kind('Kakajan T.E.')
+
+
+def test_a_listed_forest_village_may_match_a_plain_lgd_name_but_not_the_reverse():
+    assert ac._same_kind('Mamoroni (FV)', 'Mamorani Gaon')
+    assert not ac._same_kind('Anandakhal', 'Anandakhal F.V.')
+    assert ac._same_kind('Bhugali Pathar F.V.', 'Bhugali Pather F/V')
+    assert ac._same_kind('Duwarmara TE CO No.32 WLA', 'Duarmara Tea Co No 32 (Wla)')
+    assert not ac._same_kind('Salser N.C.', 'Shalaser') and not ac._same_kind('Hiloidhari', 'Hiloidhari T.E. Grant')
+
+
+def test_a_spelling_match_with_no_listed_circle_must_lie_among_the_groups_villages():
+    held = {**_held('Dhauguri Gaon'), 'circle': '', 'mapped': True, 'match': 'fuzzy', 'lgd_code': 50,
+            'matched_in': 'LGD village list (2026)', 'lgd_layer': 'lgd_villages', 'why_unmapped': ''}
+    anchors = [{**a, 'circle': ''} for a in ANCHORS]
+    pool = [{'id': 50, 'name': 'Dhopguri', 'sub': 'Boko', 'dist': 'Tinsukia', 'code': ''}]
+    far = ac.place_by_neighbours(anchors + [held], lambda d: pool, {**CENTRES, 50: (26.0, 91.2)})[-1]
+    assert (far['mapped'], far['match']) == (False, 'review')
+
+
+def test_villages_printed_as_shifted_to_golaghat_are_looked_for_there_and_where_they_came_from():
+    assert ac.pool_districts('Shifted to Golaghat') == ['Golaghat', 'Majuli', 'Jorhat']

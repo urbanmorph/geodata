@@ -134,8 +134,24 @@ def bake() -> dict:
 
 # ── notes ────────────────────────────────────────────────────────────────────
 
-ASSAM = ['Moran Autonomous Council', 'Matak Autonomous Council', 'Bodo Kachari Welfare Autonomous Council',
-         'Deori Autonomous Council', 'Thengal Kachari Autonomous Council']
+# Assam's councils in the notes' order, each with the notification its villages come from.
+ASSAM_SOURCES = {
+    'Moran Autonomous Council': 'Social Justice and Empowerment eCF No.246773/770 (2026)',
+    'Matak Autonomous Council': 'Social Justice and Empowerment eCF No.246718/458 (2026)',
+    'Bodo Kachari Welfare Autonomous Council': 'Tribal Affairs (Plain) ECF No.513453/302 (22 May 2025)',
+    'Mising Autonomous Council': 'Tribal Affairs (Plain) ECF No.293103/1076 (10 January 2025) as modified by '
+                                 'E 293103/1224 (28 July 2026, two villages deleted), E 293103/1284 and E 293103/1285 '
+                                 '(3 September 2026, two villages moved); E 293103/1215 (21 July 2026) is cited but '
+                                 'not published in the gazette archive, so not applied',
+    'Sonowal Kachari Autonomous Council': 'Tribal Affairs (Plain) ECF No.292611/545 (6 September 2024) as modified '
+                                          'by ECF No.292711/651 (27 December 2024)',
+    'Deori Autonomous Council': 'WPT&BC TAD/BC/615/2018/171 (22 June 2022)',
+    'Thengal Kachari Autonomous Council': 'TAD/BC/16/09/40 (21 April 2010, as used for the 2022 election)',
+    'Rabha Hasong Autonomous Council': 'Assam Gazette No.192, TAD/BC/135/2005/10 (17 May 2005, core area)',
+    'Tiwa Autonomous Council': 'Assam Gazette No.191, TAD/BC/134/2005/16 (17 May 2005, core and satellite areas) '
+                               'and the villages Tribal Affairs (Plain) E.340223/313 (3 August 2024) adds',
+}
+ASSAM = list(ASSAM_SOURCES)
 
 
 def _n(c: dict, k: str) -> str:
@@ -148,14 +164,13 @@ def councils_notes(s: dict) -> str:
     drawn = sum(c[k]['mapped'] for k in ASSAM if k in c)
     part = sum(c[k]['part'] for k in ASSAM if k in c)
     no_boundary = sum(c[k].get('listed_no_boundary', 0) for k in ASSAM if k in c)
+    councils = '; '.join(f"{k.replace(' Autonomous Council', '')} ({_n(c, k)} villages, {src})"
+                         for k, src in ASSAM_SOURCES.items())
     return (
         'Autonomous councils created by state law, outside the Sixth Schedule (the Sixth Schedule councils are in '
-        'scheduled_areas_sixth). Assam: the Moran (' + _n(c, ASSAM[0]) + ' villages), Matak (' + _n(c, ASSAM[1])
-        + '), Bodo Kachari Welfare (' + _n(c, ASSAM[2]) + '), Deori (' + _n(c, ASSAM[3]) + ') and Thengal Kachari ('
-        + _n(c, ASSAM[4]) + ') councils, from the notifications that list their villages: Social Justice and '
-        'Empowerment eCF No.246773/770 and No.246718/458 (2026), Tribal Affairs (Plain) ECF No.513453/302 '
-        '(22 May 2025), WPT&BC TAD/BC/615/2018/171 (22 June 2022) and TAD/BC/16/09/40 (21 April 2010, as used '
-        'for the 2022 election). Manipur: the six Autonomous District Councils under the Manipur (Hill Areas) '
+        f'scheduled_areas_sixth). Assam, from the notifications that list each council\'s villages: {councils}. '
+        'The Mising, Sonowal Kachari, Rabha Hasong and Tiwa lists are scanned gazettes, read from the page images. '
+        'Manipur: the six Autonomous District Councils under the Manipur (Hill Areas) '
         'District Councils Act, 1971, drawn by the hill districts they serve and the districts carved from them '
         'in 2016. West Bengal: the Gorkhaland Territorial Administration (West Bengal Act 20 of 2011), drawn by '
         'its hill sub-divisions and the 18 Siliguri mouzas the Act names. Mizoram: the Sinlung Hills Council, '
@@ -165,14 +180,15 @@ def councils_notes(s: dict) -> str:
         'is looked up in LGD\'s village list of 6 December 2026 (today\'s names and circles) and drawn by its LGD '
         'code; failing that, by its name among the 2011 Census villages LGD\'s boundaries carry (matched_in says '
         'which; match says how: exact, exact_alias for a name in brackets, exact_in_circle, fuzzy or '
-        'close_in_circle, the last two only with the same village numbers and first letter). '
+        'close_in_circle, the last two only with the same village numbers, first letter and kind of village '
+        '(N.C., tea estate, forest village); near_neighbours for a near spelling or shared name settled by place, '
+        'the one best-spelled candidate among the villages already drawn in its constituency or circle). '
         f'{drawn:,} of the {listed:,} are drawn. {no_boundary:,} more are in LGD\'s list (their LGD code is '
         'given) but LGD has no boundary for them: its boundary layer covers about 55% of Assam\'s villages. The '
         'rest (villages LGD does not list under that name, municipal wards, forest villages) and all Mizoram '
-        'villages (no LGD boundaries) are rows without geometry; why_unmapped says why. Not yet included: '
-        'the Rabha Hasong, Mising and Sonowal Kachari '
-        'councils (their lists are scanned gazettes), and the Tiwa and Kamatapur councils (no list published '
-        'online). A compilation for reference, not a legal record: the notifications prevail.')
+        'villages (no LGD boundaries) are rows without geometry; why_unmapped says why. Not yet included: the '
+        'Kamatapur council (no village list notified). A compilation for reference, not a legal '
+        'record: the notifications prevail.')
 
 
 def tda_notes(s: dict) -> str:
