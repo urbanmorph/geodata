@@ -50,3 +50,37 @@ def test_a_hand_checked_block_spelling_wins_over_the_matcher():
     pool = [{'id': 31, 'name': 'BETNOTI'}, {'id': 32, 'name': 'BARIPADA'}]
     row = tda._unit_match('Betanati', pool, 'lgd_blocks', {'state': 'Odisha'})
     assert (row['match'], row['lgd_code'], row['mapped']) == ('by_hand', 31, True)
+
+
+# ── ITDPs added from state and Ministry lists (2026-12-16) ───────────────────────────────────────
+
+def test_maharashtra_s_eleven_itdps_with_talukas_replace_their_district_rows():
+    keep = tda.keep_district_row
+    assert not keep({'state': 'Maharashtra', 'agency': 'Jawhar'})
+    assert not keep({'state': 'Maharashtra', 'agency': 'Pandharkawda'})
+    assert keep({'state': 'Maharashtra', 'agency': 'Shahapur'})
+    assert len(tda.MAHARASHTRA_TALUKAS) == 11
+
+
+def test_taluka_lists_read_part_talukas_as_partly():
+    assert tda.taluka_names('Dahanu,Talasari,Palghar(p), Vasai(p)') == [
+        'Dahanu', 'Talasari', 'Palghar (partly)', 'Vasai (partly)']
+    assert tda.taluka_names('Kelapur(p),Ralegaon,), Ghatanji(p), Zari-Jamani(p).') == [
+        'Kelapur (partly)', 'Ralegaon', 'Ghatanji (partly)', 'Zari-Jamani (partly)']
+
+
+def test_assam_s_nineteen_itdps_are_one_per_district():
+    assert len(tda.ASSAM_ITDP_DISTRICTS) == 19 and 'Kamrup Metro' in tda.ASSAM_ITDP_DISTRICTS
+
+
+def test_agencies_the_ministry_counts_without_naming_an_area_stay_listed_without_geometry():
+    rows = tda.counted_only_rows()
+    assert {(r['state'], r['type'], r['units_listed']) for r in rows} == {
+        ('Andaman and Nicobar Islands', 'ITDP', '1'), ('Daman and Diu', 'ITDP', '1'), ('Bihar', 'MADA pocket', '7')}
+    assert not any(r['mapped'] for r in rows) and all(r['why_unmapped'] for r in rows)
+
+
+def test_assam_itdp_districts_split_since_reach_their_successors():
+    assert tda.BY_HAND[('Assam', 'Sivasagar')] == ['Sivasagar', 'Charaideo']
+    assert tda.BY_HAND[('Assam', 'Morigaon')] == ['Marigaon']
+    assert tda.UNIT_BY_HAND[('Maharashtra', 'Vadsa-Desaiganj (partly)')] == 'Desaiganj (Vadasa)'
