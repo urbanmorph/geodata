@@ -217,10 +217,11 @@ def tda_notes(s: dict) -> str:
         'Nadu\'s 10 by village (Tribal Sub Plan 2015-16); Himachal Pradesh\'s, Rajasthan\'s and 12 of '
         'Maharashtra\'s by tehsil or taluka; and parts of Jharkhand, Chhattisgarh and Madhya Pradesh by block. '
         f"MADA: {mada[0].get('units', 0) + mada[1].get('units', 0)} MADA pockets and clusters drawn: Rajasthan's "
-        'by village, joined on the 2011 Census code, with each village\'s total and ST population; Odisha\'s by '
+        'and Maharashtra\'s (TRTI Pune) by village, joined on the 2011 Census code, with each village\'s total and ST '
+        'population (Maharashtra: the ITDP of each pocket is in source_ref); Odisha\'s by '
         'block (2015-16 list) and Himachal Pradesh\'s two (Chamba and Bhatiyat blocks), both marked (partly) since '
         'a pocket is a group of villages. Andhra Pradesh, Chhattisgarh, Gujarat, Jharkhand, Madhya Pradesh, '
-        'Maharashtra, Uttar Pradesh, West Bengal and Bihar publish only counts, kept as rows without geometry, as '
+        'Uttar Pradesh, West Bengal and Bihar publish only counts, kept as rows without geometry, as '
         'are the ITDPs counted in Andaman and Nicobar and in Daman and Diu. PVTG: Rajasthan\'s Sahariya area by '
         'village, Madhya Pradesh\'s Sahariya and Baiga agencies by district, and Odisha\'s micro project agencies '
         'by block (partly). source_ref names the list behind each row. '

@@ -137,8 +137,25 @@ def test_a_unit_given_with_its_lgd_code_is_joined_on_the_code():
 
 def test_mada_pockets_and_clusters_counted_but_not_listed_stay_as_counts():
     rows = {(r['state'], r['type']): r['units_listed'] for r in tda.counted_only_rows()}
-    assert rows[('Maharashtra', 'MADA pocket')] == '43' and rows[('Jharkhand', 'MADA cluster')] == '7'
+    assert rows[('Madhya Pradesh', 'MADA pocket')] == '30' and rows[('Jharkhand', 'MADA cluster')] == '7'
     assert ('Odisha', 'MADA pocket') not in rows                 # drawn by block instead
+    assert ('Maharashtra', 'MADA pocket') not in rows            # drawn by village (TRTI Pune)
+
+
+def test_villages_with_a_census_code_join_their_lgd_village_and_take_its_taluka():
+    class Villages:
+        villages = [{'state': 'MAHARASHTRA', 'sub': 'Sindewahi', 'code': 540984, 'id': 11},
+                    {'state': 'MAHARASHTRA', 'sub': 'Sawali', 'code': 540990, 'id': 12},
+                    {'state': 'MAHARASHTRA', 'sub': 'Sawali', 'code': 540990, 'id': 13}]
+    listed = [{'type': 'MADA pocket', 'unit': 'Mohali', 'itdp': 'Chandrapur', 'district': 'Chandrapur',
+               'village': v, 'census_2011': c, 'total_population': '90', 'st_population': '90',
+               'source_url': 'https://x/a.pdf'}
+              for v, c in [('Chikhal', '540984'), ('Khandala', '540990'), ('Gone', '540999')]]
+    rows = tda.census_village_rows(Villages(), 'Maharashtra', listed, 'TRTI, ITDP {itdp}: {source_url}')
+    assert [(r['name'], r['subdistrict'], r['match'], r['lgd_code'], r['mapped']) for r in rows] == [
+        ('Chikhal', 'Sindewahi', 'census_code', 11, True), ('Khandala', '', 'ambiguous', '', False),
+        ('Gone', '', 'no_polygon', '', False)]
+    assert rows[0]['source_ref'] == 'TRTI, ITDP Chandrapur: https://x/a.pdf'
 
 
 class FakeLgd:

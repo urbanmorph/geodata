@@ -8,6 +8,8 @@ one row per LGD unit they are drawn by.
   - ITDA Eturnagaram (Telangana) by its villages, scheduled and non-scheduled (2016 list)
   - Rajasthan's 44 MADA pockets, 11 MADA clusters and the Sahariya area by their villages, joined on the
     2011 Census village code (Tribal Area Development Department, Rajasthan)
+  - Maharashtra's 43 MADA pockets and 24 clusters (mini-MADA) by their villages, joined on the 2011 Census
+    village code (TRTI Pune)
   - Maharashtra's 11 ITDPs with single line administration by their talukas (Tribal Development Dept., 2018-19)
   - Assam's 19 ITDPs, one per district (ARIAS / World Bank plan of 2016, quoting the department)
   - the block, mandal, taluka and village lists in scripts/tda_units.csv (SOURCES says where each comes from):
@@ -50,6 +52,9 @@ STATEMENT = ('MoTA, State wise ITDP / ITDA Area Statement (as on 1.6.2016): '
 ODISHA_SRC = 'ST & SC Development Dept., Odisha, TSP Blocks (121), 2024'
 ETURNAGARAM_SRC = 'ITDA Eturnagaram, list of scheduled and non-scheduled villages (2016)'
 RAJ_SRC = 'Tribal Area Development Dept., Rajasthan (tad.rajasthan.gov.in)'
+TRTI_MH_SRC = ('Tribal Research & Training Institute, Pune, Villages & Towns of Maharashtra State, MADA pockets and '
+               'clusters (mini-MADA) with their villages (data as per Census 2011)')
+TRTI_MH_URL = 'https://trti.maharashtra.gov.in/homepage/images/statisticalreports/'
 
 MAHARASHTRA_SRC = ('Tribal Development Dept., Maharashtra, Annual Tribal Component Schemes 2018-19, the 11 '
                    'ITDPs with single line administration: https://tribal.maharashtra.gov.in/Site/Upload/Pdf/'
@@ -82,8 +87,6 @@ ASSAM_ITDP_DISTRICTS = ['Goalpara', 'Barpeta', 'Morigaon', 'Nagaon', 'Sonitpur',
                         'Bongaigaon', 'Kamrup', 'Kamrup Metro', 'Nalbari']
 MOTA_AR_SRC = ('MoTA, Annual Report 2024-25, para 5.38 (ITDPs, MADA pockets and clusters by state): '
                'https://tribal.nic.in/downloads/Statistics/AnnualReport/AREnglish2425.pdf')
-MH_SA_SRC = ('Governor of Maharashtra, Annual Report on the Administration of Scheduled Areas 2019-20: '
-             'https://cdnbbsr.s3waas.gov.in/s3c8758b517083196f05ac29810b924aca/uploads/2022/08/2022082473.pdf')
 GJ_SA_SRC = 'Govt. of Gujarat, Annual Report on the Administration of Scheduled Areas 2018-19 (tribal.gujarat.gov.in)'
 # Agencies counted but with no area named: (state, type, count, source).
 COUNTED_ONLY = [('Andaman and Nicobar Islands', 'ITDP', '1', COUNTS_SRC), ('Daman and Diu', 'ITDP', '1', COUNTS_SRC),
@@ -92,7 +95,6 @@ COUNTED_ONLY = [('Andaman and Nicobar Islands', 'ITDP', '1', COUNTS_SRC), ('Dama
                 ('Chhattisgarh', 'MADA pocket', '9', MOTA_AR_SRC), ('Chhattisgarh', 'MADA cluster', '2', MOTA_AR_SRC),
                 ('Jharkhand', 'MADA pocket', '34', MOTA_AR_SRC), ('Jharkhand', 'MADA cluster', '7', MOTA_AR_SRC),
                 ('Madhya Pradesh', 'MADA pocket', '30', MOTA_AR_SRC), ('Madhya Pradesh', 'MADA cluster', '6', MOTA_AR_SRC),
-                ('Maharashtra', 'MADA pocket', '43', MH_SA_SRC), ('Maharashtra', 'MADA cluster', '24', MH_SA_SRC),
                 ('Gujarat', 'MADA pocket', '15', GJ_SA_SRC), ('Gujarat', 'MADA cluster', '4', GJ_SA_SRC),
                 ('Uttar Pradesh', 'MADA pocket', '1', MOTA_AR_SRC), ('West Bengal', 'MADA cluster', '1', MOTA_AR_SRC)]
 
@@ -324,7 +326,7 @@ class Lgd:
         self.villages = rows(f"SELECT stname AS state, dtname, sdtname AS sub, vilname11 AS name, vilcode11 AS code, "
                              f"CASE WHEN vil_lgd > 0 THEN vil_lgd ELSE -OBJECTID END AS id "
                              f"FROM '{c}/lgd_villages.parquet' "
-                             f"WHERE lower(stname) IN ('rajasthan', 'telangana', 'tamil nadu')")
+                             f"WHERE lower(stname) IN ('rajasthan', 'telangana', 'tamil nadu', 'maharashtra')")
         self.successors = json.loads((HERE / 'scheduled_areas_successors.json').read_text())
 
     def district_name(self, i):
@@ -414,9 +416,13 @@ def odisha_features(lgd: Lgd) -> list[dict]:
     return out
 
 
+def pdf_text(path: Path) -> str:
+    return subprocess.run(['pdftotext', '-layout', str(path), '-'], check=True, capture_output=True, timeout=300,
+                          text=True).stdout
+
+
 def eturnagaram_features(lgd: Lgd) -> list[dict]:
-    text = subprocess.run(['pdftotext', '-layout', str(SRC / 'telangana_itda_eturnagaram.pdf'), '-'],
-                          check=True, capture_output=True, text=True, timeout=300).stdout
+    text = pdf_text(SRC / 'telangana_itda_eturnagaram.pdf')
     warangal = {m.name_key(n) for n in lgd.successors['Telangana']['Warangal']}
     tg = [v for v in lgd.villages if v['state'].lower() == 'telangana' and m.name_key(v['dtname']) in warangal]
     by_sub = defaultdict(list)
@@ -437,25 +443,47 @@ def eturnagaram_features(lgd: Lgd) -> list[dict]:
     return out
 
 
-def rajasthan_features(lgd: Lgd) -> list[dict]:
-    data = json.loads((SRC / 'rajasthan_tad_pages.json').read_text())
+def census_village_rows(lgd: Lgd, state: str, rows: list[dict], source: str) -> list[dict]:
+    """Villages listed with their 2011 Census code, each joined on that code to its LGD village polygon."""
     by_code = defaultdict(list)
     for v in lgd.villages:
-        if v['state'].lower() == 'rajasthan' and v['code']:
-            by_code[str(v['code']).zfill(6)].append(v['id'])
+        if m.name_key(v['state']) == m.name_key(state) and v['code']:
+            by_code[str(v['code']).zfill(6)].append(v)
     out = []
-    for r in t.parse_rajasthan(data):
-        ids = sorted(set(by_code.get(r['census_2011'], [])))
+    for r in rows:
+        found = by_code.get(r['census_2011'], [])
+        ids = sorted({v['id'] for v in found})
         ok = len(ids) == 1
         how = 'census_code' if ok else ('ambiguous' if ids else 'no_polygon')
-        out.append(_row(feature='village', state='Rajasthan', type=r['type'], unit=r['unit'], listed_by='State',
-                        district=r['district'], subdistrict=r['tehsil'], name=r['village'],
-                        census_2011=r['census_2011'], total_population=r['total_population'],
+        out.append(_row(feature='village', state=state, type=r['type'], unit=r['unit'], listed_by='State',
+                        district=r['district'], subdistrict=r.get('tehsil') or (found[0]['sub'] if ok else ''),
+                        name=r['village'], census_2011=r['census_2011'], total_population=r['total_population'],
                         st_population=r['st_population'], match=how, lgd_layer='lgd_villages' if ok else '',
-                        lgd_code=ids[0] if ok else '', source_ref=f"{RAJ_SRC}: {r['source_url']}", mapped=ok,
+                        lgd_code=ids[0] if ok else '', source_ref=source.format(**r), mapped=ok,
                         why_unmapped='' if ok else ('two LGD villages carry this code' if ids else
                                                     'no LGD village polygon with this 2011 Census code')))
     return out
+
+
+def rajasthan_features(lgd: Lgd) -> list[dict]:
+    data = json.loads((SRC / 'rajasthan_tad_pages.json').read_text())
+    return census_village_rows(lgd, 'Rajasthan', t.parse_rajasthan(data), RAJ_SRC + ': {source_url}')
+
+
+def trti_maharashtra_rows() -> list[dict]:
+    """TRTI Pune's district statements of MADA pockets and clusters (the PDFs, read with pdftotext)."""
+    rows = []
+    for pdf in sorted(SRC.glob('mh_trti_*.pdf')):
+        if 'abstract' in pdf.stem:
+            continue
+        name = '_'.join(w.capitalize() for w in pdf.stem.removeprefix('mh_trti_').split('_'))
+        rows += t.parse_trti_maharashtra(pdf_text(pdf), f'{TRTI_MH_URL}{name}.pdf')
+    return rows
+
+
+def maharashtra_mada_features(lgd: Lgd) -> list[dict]:
+    return census_village_rows(lgd, 'Maharashtra', trti_maharashtra_rows(),
+                               TRTI_MH_SRC + ', ITDP {itdp}: {source_url}')
 
 
 def maharashtra_features(lgd: Lgd) -> list[dict]:
@@ -527,7 +555,7 @@ def all_features() -> list[dict]:
     lgd = Lgd()
     rows = statement_rows()
     return (district_features(lgd, rows) + tehsil_features(lgd, rows) + odisha_features(lgd)
-            + eturnagaram_features(lgd) + rajasthan_features(lgd) + maharashtra_features(lgd)
+            + eturnagaram_features(lgd) + rajasthan_features(lgd) + maharashtra_features(lgd) + maharashtra_mada_features(lgd)
             + assam_features(lgd) + unit_features(lgd) + counted_only_rows())
 
 

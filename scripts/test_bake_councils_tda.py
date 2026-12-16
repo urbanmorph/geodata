@@ -38,6 +38,7 @@ def test_notes_give_the_counts_and_keep_the_house_style():
         assert '—' not in text and 'catalog' not in text.lower()
     assert '36 of the 90 are drawn' in b.notes('autonomous_councils', SUMMARY)
     assert '44 MADA pockets and clusters' in b.notes('tribal_development_areas', SUMMARY)
+    assert "Maharashtra's (TRTI Pune) by village" in b.notes('tribal_development_areas', SUMMARY)
 
 
 def test_both_layers_are_open_curated_and_requested_anonymously():
