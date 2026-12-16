@@ -197,3 +197,27 @@ def parse_rajasthan(data: dict) -> list[dict]:
                 block = []
         out += block
     return out
+
+
+# ── Maharashtra: MADA pockets and clusters (mini-MADA), village by village (TRTI Pune) ────────────
+
+TRTI_HEAD = re.compile(r'^\s*(Mada Pocket|Cluster) Name\s*:\s*(.+?)\s{2,}ITDP Name\s*:\s*(.+?)\s*$')
+TRTI_ROW = re.compile(r'^\s*\d+\s+(.+?)\s+(\d{6})\s+(\d+)\s+(\d+)\s+[\d.]+\s*$')
+
+
+def parse_trti_maharashtra(text: str, source_url: str) -> list[dict]:
+    """TRTI Pune's statement of a district's MADA pockets or clusters: each unit's heading names it and its
+    ITDP, then its villages with the 2011 Census code; '**' marks a village also in the ATSP area."""
+    out, district, unit = [], '', None
+    for line in text.splitlines():
+        if d := re.search(r'District\s*:\s*(.+?)\s*\(\d+\)', line):
+            district = d.group(1).strip()
+        elif h := TRTI_HEAD.match(line):
+            unit = {'type': 'MADA pocket' if h.group(1) == 'Mada Pocket' else 'MADA cluster',
+                    'unit': h.group(2).strip(), 'itdp': h.group(3).strip(), 'district': district}
+        elif unit and (r := TRTI_ROW.match(line)):
+            name = r.group(1).strip()
+            out.append({**unit, 'village': name.rstrip('*').strip(), 'atsp': name.endswith('**'),
+                        'census_2011': r.group(2), 'total_population': r.group(3), 'st_population': r.group(4),
+                        'source_url': source_url})
+    return out

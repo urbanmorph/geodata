@@ -15814,26 +15814,26 @@
       "id": "tribal_development_areas",
       "level": "tribal_development_areas",
       "source": "bharatlas, compiled from the Ministry of Tribal Affairs and state tribal department lists",
-      "rows": 5175,
+      "rows": 7064,
       "parquet": {
-        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.f9166787.parquet",
-        "bytes": 13064665
+        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.6669e787.parquet",
+        "bytes": 16770640
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.36f1669a.geojson",
-        "bytes": 53192995
+        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.41d4bb25.geojson",
+        "bytes": 67971305
       },
       "kml": {
-        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.b09f5475.kml",
-        "bytes": 45177073
+        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.6c6e9e83.kml",
+        "bytes": 58247606
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.803f4bae.shp.zip",
-        "bytes": 19818618
+        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.1bb2d265.shp.zip",
+        "bytes": 24716543
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.7546b901.pmtiles",
-        "bytes": 4950092
+        "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.1847c915.pmtiles",
+        "bytes": 5749933
       },
       "licence": "CC0-1.0",
       "attribution": {
@@ -15846,7 +15846,7 @@
       "category": "boundaries",
       "provenance": "curated",
       "fetched_at": "2026-12-15T13:43:19+00:00",
-      "notes": "Integrated Tribal Development Agencies and Projects (ITDA, ITDP), the Modified Area Development Approach (MADA) pockets and clusters of the Tribal Sub Plan, and the areas of agencies for Particularly Vulnerable Tribal Groups (PVTG); type says which. Each row is a unit an agency works in, drawn by its LGD boundary, and a unit it covers only in part is named (partly). ITDPs are notified by block, so a district is drawn only where an official source makes it the agency's area: Jharkhand's wholly Scheduled districts (Scheduled Areas Order 2007), Maharashtra's district-wide ITDPs, Manipur's, Sikkim's and Karnataka's ITDPs named after their districts, and the Chhattisgarh and Madhya Pradesh ITDPs whose block count is the whole district; a district split since is drawn as its successors. Every other ITDP in the Ministry of Tribal Affairs' Area Statement (as on 1.6.2016) that has no published block list, among them Assam's 19 (2016 ARIAS plan), West Bengal's and Uttar Pradesh's, is listed without geometry (match: district_only) until one is found. Block, mandal, taluka and village lists replace the districts where they exist: Odisha's 23 ITDAs by block (2024); Gujarat's 14 ITDPs by their 53 blocks (the Tribal Development Department's list, matched to LGD by the requester); Kerala's 7 by the blocks in an RTI reply; Andhra Pradesh's ITDAs by the 77 mandals of G.O.Ms.No.16 (2019), Tribal Sub-Plan mandals marked (partly); Telangana's by the Scheduled Area mandals of G.O.Ms.No.89 (2015) and ITDA Eturnagaram by village; Tamil Nadu's 10 by village (Tribal Sub Plan 2015-16); Himachal Pradesh's, Rajasthan's and 12 of Maharashtra's by tehsil or taluka; and parts of Jharkhand, Chhattisgarh and Madhya Pradesh by block. MADA: 117 MADA pockets and clusters drawn: Rajasthan's by village, joined on the 2011 Census code, with each village's total and ST population; Odisha's by block (2015-16 list) and Himachal Pradesh's two (Chamba and Bhatiyat blocks), both marked (partly) since a pocket is a group of villages. Andhra Pradesh, Chhattisgarh, Gujarat, Jharkhand, Madhya Pradesh, Maharashtra, Uttar Pradesh, West Bengal and Bihar publish only counts, kept as rows without geometry, as are the ITDPs counted in Andaman and Nicobar and in Daman and Diu. PVTG: Rajasthan's Sahariya area by village, Madhya Pradesh's Sahariya and Baiga agencies by district, and Odisha's micro project agencies by block (partly). source_ref names the list behind each row. Drawn: 952 of 1,189 ITDA/ITDP rows, 3,024 of 3,479 MADA rows and 405 of 490 PVTG rows; the rest are rows without geometry, why_unmapped says why. A compilation for reference, not a legal record: the government lists prevail.",
+      "notes": "Integrated Tribal Development Agencies and Projects (ITDA, ITDP), the Modified Area Development Approach (MADA) pockets and clusters of the Tribal Sub Plan, and the areas of agencies for Particularly Vulnerable Tribal Groups (PVTG); type says which. Each row is a unit an agency works in, drawn by its LGD boundary, and a unit it covers only in part is named (partly). ITDPs are notified by block, so a district is drawn only where an official source makes it the agency's area: Jharkhand's wholly Scheduled districts (Scheduled Areas Order 2007), Maharashtra's district-wide ITDPs, Manipur's, Sikkim's and Karnataka's ITDPs named after their districts, and the Chhattisgarh and Madhya Pradesh ITDPs whose block count is the whole district; a district split since is drawn as its successors. Every other ITDP in the Ministry of Tribal Affairs' Area Statement (as on 1.6.2016) that has no published block list, among them Assam's 19 (2016 ARIAS plan), West Bengal's and Uttar Pradesh's, is listed without geometry (match: district_only) until one is found. Block, mandal, taluka and village lists replace the districts where they exist: Odisha's 23 ITDAs by block (2024); Gujarat's 14 ITDPs by their 53 blocks (the Tribal Development Department's list, matched to LGD by the requester); Kerala's 7 by the blocks in an RTI reply; Andhra Pradesh's ITDAs by the 77 mandals of G.O.Ms.No.16 (2019), Tribal Sub-Plan mandals marked (partly); Telangana's by the Scheduled Area mandals of G.O.Ms.No.89 (2015) and ITDA Eturnagaram by village; Tamil Nadu's 10 by village (Tribal Sub Plan 2015-16); Himachal Pradesh's, Rajasthan's and 12 of Maharashtra's by tehsil or taluka; and parts of Jharkhand, Chhattisgarh and Madhya Pradesh by block. MADA: 184 MADA pockets and clusters drawn: Rajasthan's and Maharashtra's (TRTI Pune) by village, joined on the 2011 Census code, with each village's total and ST population (Maharashtra: the ITDP of each pocket is in source_ref); Odisha's by block (2015-16 list) and Himachal Pradesh's two (Chamba and Bhatiyat blocks), both marked (partly) since a pocket is a group of villages. Andhra Pradesh, Chhattisgarh, Gujarat, Jharkhand, Madhya Pradesh, Uttar Pradesh, West Bengal and Bihar publish only counts, kept as rows without geometry, as are the ITDPs counted in Andaman and Nicobar and in Daman and Diu. PVTG: Rajasthan's Sahariya area by village, Madhya Pradesh's Sahariya and Baiga agencies by district, and Odisha's micro project agencies by block (partly). source_ref names the list behind each row. Drawn: 952 of 1,189 ITDA/ITDP rows, 4,869 of 5,370 MADA rows and 405 of 490 PVTG rows; the rest are rows without geometry, why_unmapped says why. A compilation for reference, not a legal record: the government lists prevail.",
       "tags": [
         "ITDA",
         "ITDP",

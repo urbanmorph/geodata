@@ -147,3 +147,30 @@ def test_a_district_printed_between_two_agencies_goes_to_the_one_the_source_corr
     rows = t.parse_statement(text)
     assert [(r['agency'], r['district'], r['units']) for r in rows] == [
         ('Daundi Lohara', 'Balod', '4'), ('Dharamjaigarh', 'Raigarh', '5'), ('Dharamjaigarh', 'Jashpur', '1')]
+
+
+TRTI = """
+                     Tribal Research & Training Institute, Maharashtra
+                                                   Tahsil : 1) Sindewahi (4069) 2)
+District : Chandrapur (509)
+                                                   Sawali (4068)
+Mada Pocket Name : Mohali                          ITDP Name : Chandrapur
+ Sr.                                 Census Code                Population 2011
+  1    Chikhal Minghari**              540984                  90             90    100.00
+  2    Khandala                        540990                 715            402     56.22
+Note :- 1. Villages from Sr. No. 1 to 50 are from Sindewahi Tahsil
+District : Thane (517)               Tahsil : Murbad (4183)
+Cluster Name : Patgaon Chargaon                 ITDP Name : Shahapur
+  1       Fansoli                         553121             961             960     99.90
+"""
+
+
+def test_trti_maharashtra_pockets_and_clusters_by_village_with_their_itdp():
+    rows = t.parse_trti_maharashtra(TRTI, 'https://x/Mada_Pockets_Chandrapur.pdf')
+    assert [(r['type'], r['unit'], r['itdp'], r['district'], r['village'], r['census_2011'], r['atsp'])
+            for r in rows] == [
+        ('MADA pocket', 'Mohali', 'Chandrapur', 'Chandrapur', 'Chikhal Minghari', '540984', True),
+        ('MADA pocket', 'Mohali', 'Chandrapur', 'Chandrapur', 'Khandala', '540990', False),
+        ('MADA cluster', 'Patgaon Chargaon', 'Shahapur', 'Thane', 'Fansoli', '553121', False)]
+    assert rows[1]['total_population'] == '715' and rows[1]['st_population'] == '402'
+    assert rows[0]['source_url'] == 'https://x/Mada_Pockets_Chandrapur.pdf'
