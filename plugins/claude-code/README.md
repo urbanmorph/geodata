@@ -1,6 +1,6 @@
-# bharatlas plugin for Claude Code
+# bharatlas plugin for Claude Code and Antigravity
 
-Wraps the [bharatlas-mcp](https://www.npmjs.com/package/bharatlas-mcp) server as a Claude Code plugin, so Claude can query India's open geo data and author your own maps without you touching an API.
+Wraps the [bharatlas-mcp](https://www.npmjs.com/package/bharatlas-mcp) server as a plugin for Claude Code (`.claude-plugin/plugin.json`) and Google Antigravity (`.antigravity-plugin/plugin.json`), sharing the skill in `skills/bharatlas/SKILL.md`, so your assistant can query India's open geo data and author your own maps without you touching an API.
 
 ## What it does
 
@@ -10,7 +10,7 @@ Adds 20 MCP tools: 10 read tools, layer_feedback, and 9 for collect:
 
 **Author (collect):** create a map online at collect.bharatlas.com, register its share link here, then review contributions and submit approved points to bharatlas as a layer (reviewed before it appears). What you can do is set by the link scope (view / collect / admin).
 
-Claude calls the tools automatically when you ask things like:
+The assistant calls the tools automatically when you ask things like:
 
 - "how many villages are in Bengaluru Urban district?"
 - "what state, district and seismic zone is this coordinate in?"
@@ -20,6 +20,8 @@ Claude calls the tools automatically when you ask things like:
 
 ## Install
 
+**Claude Code:**
+
 ```
 /plugin marketplace add urbanmorph/geodata
 /plugin install bharatlas@bharatlas
@@ -27,9 +29,17 @@ Claude calls the tools automatically when you ask things like:
 
 Then restart Claude Code (or `/reload-plugins`).
 
+**Google Antigravity (`agy`):**
+
+From a local clone of this repository:
+
+```
+agy plugin install ./plugins/claude-code
+```
+
 ## Updates
 
-The MCP version is pinned in this plugin's `.mcp.json` (`bharatlas-mcp@<version>`). When the plugin auto-updates from the marketplace, the pin moves with it, so `npx` fetches the exact new version rather than reusing a stale cached "latest". No manual `npx cache clean` needed.
+The MCP version is pinned in `.mcp.json` and `mcp_config.json` (`bharatlas-mcp@<version>`). When the plugin updates, the pin moves with it, so `npx` fetches the exact new version rather than reusing a stale cached "latest". No manual `npx cache clean` needed.
 
 ## Authoring notes
 

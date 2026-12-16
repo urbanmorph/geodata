@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "bharatlas": {
+      "command": "npx",
+      "args": ["-y", "bharatlas-mcp@1.9.0"]
+    }
+  }
+}
