@@ -121,9 +121,12 @@
       <div class="more">
         <details>
           <summary>Set up by hand: config files by client</summary>
-          <p>Claude Code takes the URL from a terminal; most other clients take it in a JSON config.</p>
+          <p>Claude Code and Google Antigravity take the URL from a terminal; most other clients take it in a JSON config.</p>
           <pre><code># Claude Code
 claude mcp add --transport http bharatlas https://bharatlas.com/mcp
+
+# Google Antigravity
+agy mcp add bharatlas https://bharatlas.com/mcp
 
 # Any client that takes a URL (Cursor, VS Code, Windsurf)
 {
@@ -144,13 +147,16 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
 # Windsurf
 ~/.codeium/windsurf/mcp_config.json
 
+# Google Antigravity ("serverUrl" in place of "url")
+~/.gemini/config/mcp_config.json
+
 # VS Code (Copilot / Continue / Cline)
 .vscode/mcp.json (project) or settings.json</code></pre>
           <p class="small">Local models work too, through Continue, Cline or Windsurf. Developers: test tools without an LLM via <code>npx @modelcontextprotocol/inspector npx bharatlas-mcp@latest</code></p>
         </details>
 
         <details id="collect">
-          <summary>The npm package and Claude Code plugin: author your own maps</summary>
+          <summary>The npm package and plugins: author your own maps</summary>
           <p>The npm package <code>bharatlas-mcp</code> has 20 tools: the same 11, plus 9 tools that author <a href="https://collect.bharatlas.com">collect</a> maps, keeping your share links on your own machine. It is also in the MCP Registry as <code>io.github.sathya-sankaran/bharatlas-mcp</code>. Add it to your MCP client's config:</p>
           <pre><code>{
   "mcpServers": {
@@ -160,9 +166,13 @@ claude mcp add --transport http bharatlas https://bharatlas.com/mcp
     }
   }
 }</code></pre>
-          <p>In Claude Code, the plugin brings the package and a skill that knows the workflows:</p>
-          <pre><code>/plugin marketplace add urbanmorph/geodata
-/plugin install bharatlas@bharatlas</code></pre>
+          <p>In Claude Code and Google Antigravity, the plugin brings the package and a skill that knows the workflows:</p>
+          <pre><code># Claude Code
+/plugin marketplace add urbanmorph/geodata
+/plugin install bharatlas@bharatlas
+
+# Google Antigravity, from a clone of github.com/urbanmorph/geodata
+agy plugin install ./plugins/claude-code</code></pre>
           <h3>Collect: map authoring</h3>
           <p>collect is the crowd map-capture tool. Read stays the default; authoring is opt-in per map. You <strong>create maps online</strong> at collect.bharatlas.com (no account, no key), then paste a share link into the MCP with <code>register_map</code>. The link's scope sets what you can do:</p>
           <ul>

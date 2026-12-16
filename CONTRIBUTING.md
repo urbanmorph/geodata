@@ -31,7 +31,7 @@ Commit messages: a short subject; the body explains why, not what. See `git log`
 
 ### Plugins for AI tools
 
-`plugins/claude-code/` holds the plugin for Claude Code, with the shared skill in `skills/bharatlas/SKILL.md`. A plugin for another tool should sit in the same folder with that tool's own manifest, reuse the shared skill, and pin the same `bharatlas-mcp` version as `plugins/claude-code/.claude-plugin/plugin.json`. Please include the tool's validation output in the pull request.
+`plugins/claude-code/` holds the plugin for Claude Code (`.claude-plugin/`) and Google Antigravity (`.antigravity-plugin/`, with `mcp_config.json`), sharing the skill in `skills/bharatlas/SKILL.md`. A plugin for another tool should sit in the same folder with that tool's own manifest, reuse the shared skill, and pin the same `bharatlas-mcp` version as `plugins/claude-code/.claude-plugin/plugin.json`. Please include the tool's validation output in the pull request.
 
 Changes under `mcp/` (the MCP server itself) ship in a batched npm release, so they may wait a while after merging.
 

@@ -100,7 +100,7 @@ Counts are of the curated entries in `catalog.json` (10 December 2026); `GET /ap
 
 `bharatlas-mcp` is a stdio MCP server published on [npm](https://www.npmjs.com/package/bharatlas-mcp) and in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.sathya-sankaran/bharatlas-mcp) as `io.github.sathya-sankaran/bharatlas-mcp` (the npm badge above shows the current version). It is also listed on Glama, as the [repository](https://glama.ai/mcp/servers/urbanmorph/geodata) and as the [hosted connector](https://glama.ai/mcp/connectors/io.github.sathya-sankaran/bharatlas-mcp). Read tools need no key; collect tools act only on maps whose share link you register.
 
-**Where it works:** any MCP-capable assistant. Find bharatlas in Claude's connector directory; install bharatlas from [ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393); in any other MCP client, add `https://bharatlas.com/mcp` as a custom connector (no key); in Claude Code, `/plugin marketplace add urbanmorph/geodata`, then `/plugin install bharatlas@bharatlas`.
+**Where it works:** any MCP-capable assistant. Find bharatlas in Claude's connector directory; install bharatlas from [ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393); in any other MCP client, add `https://bharatlas.com/mcp` as a custom connector (no key); in Claude Code, `/plugin marketplace add urbanmorph/geodata`, then `/plugin install bharatlas@bharatlas`; in Google Antigravity, install the plugin from a clone of this repository with `agy plugin install ./plugins/claude-code`, or add the hosted server with `agy mcp add bharatlas https://bharatlas.com/mcp`.
 
 **Hosted, nothing to install.** `https://bharatlas.com/mcp` (Streamable HTTP, no key) has 11 tools: the ten read tools plus `layer_feedback`. It reads, and sends only the feedback the user asks for. Find it in Claude's connector directory, install it from [ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393), add the URL as a custom connector in any other MCP client, or:
 
@@ -132,6 +132,7 @@ The collect (authoring) tools need the npm package below, which keeps share link
 | Cursor | `~/.cursor/mcp.json` |
 | Windsurf | `~/.codeium/windsurf/mcp_config.json` |
 | VS Code | `.vscode/mcp.json` |
+| Antigravity | `~/.gemini/config/mcp_config.json` (or `agy mcp add bharatlas npx -y bharatlas-mcp@latest`) |
 
 **Claude Code**, as a plugin (updates with each release) or as a plain server:
 
@@ -256,7 +257,7 @@ web/                  bharatlas.com: viewer (src/), Pages Functions (functions/)
 collect/              collect.bharatlas.com: map-capture app and its API (functions/)
 shared/               code shared by web and collect (base map style, imagery, passkeys)
 mcp/                  bharatlas-mcp, the MCP server published to npm
-plugins/claude-code/  Claude Code plugin; .claude-plugin/marketplace.json lists it
+plugins/claude-code/  Claude Code and Antigravity plugin; .claude-plugin/marketplace.json lists it
 scripts/              Python and shell data pipeline: fetch, bake formats, build catalog.json, upload to R2, moderation
 catalog.json          the curated-layer index; the single source of truth for the viewer, API and MCP
 docs/screenshots/     images for this README (not part of the site build)
