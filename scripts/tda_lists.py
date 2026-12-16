@@ -165,7 +165,7 @@ def parse_eturnagaram(text: str) -> list[dict]:
 
 # ── Rajasthan: MADA pockets, MADA clusters and the Sahariya area, village by village ──────────────
 
-RAJ_TYPE = {'mada_pocket': 'MADA pocket', 'mada_cluster': 'MADA cluster', 'pvtg_area': 'Sahariya (PVTG) area'}
+RAJ_TYPE = {'mada_pocket': 'MADA pocket', 'mada_cluster': 'MADA cluster', 'pvtg_area': 'PVTG area'}
 
 
 def parse_rajasthan(data: dict) -> list[dict]:

@@ -31,8 +31,7 @@ def test_statement_rows_drawn_finer_elsewhere_are_left_out_of_the_district_rows(
     assert not keep({'state': 'Himachal Pradesh', 'agency': 'Pangi'})
     assert not keep({'state': 'Rajasthan', 'agency': 'Banswara'})
     assert not keep({'state': 'Telangana', 'agency': 'Eturunagaram'})
-    assert keep({'state': 'Telangana', 'agency': 'Utnoor'})
-    assert keep({'state': 'Kerala', 'agency': 'Attappady'})
+    assert keep({'state': 'Karnataka', 'agency': 'Kodagu', 'district': 'Kodagu'})
 
 
 def test_named_units_split_into_one_per_tehsil():
@@ -75,8 +74,8 @@ def test_assam_s_nineteen_itdps_are_one_per_district():
 
 def test_agencies_the_ministry_counts_without_naming_an_area_stay_listed_without_geometry():
     rows = tda.counted_only_rows()
-    assert {(r['state'], r['type'], r['units_listed']) for r in rows} == {
-        ('Andaman and Nicobar Islands', 'ITDP', '1'), ('Daman and Diu', 'ITDP', '1'), ('Bihar', 'MADA pocket', '7')}
+    assert {('Andaman and Nicobar Islands', 'ITDP', '1'), ('Daman and Diu', 'ITDP', '1'), ('Bihar', 'MADA pocket', '7')} <= {
+        (r['state'], r['type'], r['units_listed']) for r in rows}
     assert not any(r['mapped'] for r in rows) and all(r['why_unmapped'] for r in rows)
 
 
@@ -84,3 +83,67 @@ def test_assam_itdp_districts_split_since_reach_their_successors():
     assert tda.BY_HAND[('Assam', 'Sivasagar')] == ['Sivasagar', 'Charaideo']
     assert tda.BY_HAND[('Assam', 'Morigaon')] == ['Marigaon']
     assert tda.UNIT_BY_HAND[('Maharashtra', 'Vadsa-Desaiganj (partly)')] == 'Desaiganj (Vadasa)'
+
+
+# ── block, mandal and village lists, and districts drawn only with an official basis (2026-12-16) ─────
+
+def test_an_itdp_with_a_unit_list_replaces_its_district_row():
+    keep = tda.keep_district_row
+    assert not keep({'state': 'Telangana', 'agency': 'Utnoor', 'district': 'Adilabad'})
+    assert not keep({'state': 'Kerala', 'agency': 'Attappady', 'district': 'Palakkad'})       # the whole state's list
+    assert not keep({'state': 'Chhattisgarh', 'agency': 'Dharamjaigarh', 'district': 'Raigarh'})
+    assert keep({'state': 'Chhattisgarh', 'agency': 'Dharamjaigarh', 'district': 'Jashpur'})  # that part has no list
+
+
+def test_a_district_is_drawn_only_where_an_official_source_makes_it_the_itdp_s_area():
+    basis = tda.district_basis
+    assert basis('Jharkhand', 'Ranchi', 'Ranchi') == 'whole'                    # wholly Scheduled (C.O. 229)
+    assert basis('Jharkhand', 'Chaibaasa', 'Pashchimi Singhbhum') == 'partly'   # two ITDPs share the district
+    assert basis('Maharashtra', 'Pen', 'Ratnagiri') == 'whole'
+    assert basis('Chhattisgarh', 'Jashpur', 'Jashpur') == 'partly'
+    assert basis('Assam', 'ITDP Nagaon', 'Nagaon') == ''                        # notified by block; no list yet
+    assert basis('West Bengal', 'Purulia', 'Purulia') == ''
+    assert basis('Maharashtra', 'Chimur', 'Chandrapur') == ''
+
+
+def test_a_district_without_a_basis_is_listed_not_drawn():
+    rows = tda.district_features(FakeLgd(), [{'state': 'Telangana', 'agency': 'Elsewhere', 'district': 'Mahabubabad',
+                                              'units': '3', 'listed_by': 'MoTA'}])
+    assert [(r['name'], r['mapped'], r['lgd_code'], r['match']) for r in rows] == [
+        ('Mahabubabad', False, '', 'district_only')]
+    assert 'block' in rows[0]['why_unmapped']
+
+
+def test_a_district_shared_with_another_itdp_is_drawn_and_marked_partly():
+    rows = tda.district_features(FakeLgd(), [{'state': 'Telangana', 'agency': 'Elsewhere', 'district': 'Mahabubabad',
+                                              'units': '5', 'listed_by': 'MoTA'}], basis=lambda *a: 'partly')
+    assert [(r['name'], r['mapped'], r['lgd_code']) for r in rows] == [('Mahabubabad (partly)', True, 3)]
+
+
+def test_unit_list_rows_name_their_source_and_flag_part_units():
+    units = tda.unit_rows()
+    assert {u['source'] for u in units} <= set(tda.SOURCES)
+    assert any(u['partly'] for u in units if u['state'] == 'Andhra Pradesh')
+    kinds = {(u['state'], u['type']) for u in units}
+    assert {('Odisha', 'MADA pocket'), ('Odisha', 'MADA cluster'), ('Madhya Pradesh', 'PVTG area'),
+            ('Tamil Nadu', 'ITDP'), ('Gujarat', 'ITDP')} <= kinds
+
+
+def test_a_unit_given_with_its_lgd_code_is_joined_on_the_code():
+    pool = [{'id': 4110, 'name': 'AHWA'}, {'id': 7109, 'name': 'SUBIR'}]
+    row = tda._unit_match('Subir#7109', pool, 'lgd_blocks', {'state': 'Gujarat'})
+    assert (row['name'], row['match'], row['lgd_code'], row['mapped']) == ('Subir', 'lgd_code', 7109, True)
+
+
+def test_mada_pockets_and_clusters_counted_but_not_listed_stay_as_counts():
+    rows = {(r['state'], r['type']): r['units_listed'] for r in tda.counted_only_rows()}
+    assert rows[('Maharashtra', 'MADA pocket')] == '43' and rows[('Jharkhand', 'MADA cluster')] == '7'
+    assert ('Odisha', 'MADA pocket') not in rows                 # drawn by block instead
+
+
+class FakeLgd:
+    districts = DISTRICTS
+    successors = SUCCESSORS
+
+    def district_name(self, i):
+        return next(d['name'] for d in DISTRICTS if d['id'] == i)
