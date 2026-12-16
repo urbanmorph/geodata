@@ -37,7 +37,7 @@ def test_notes_give_the_counts_and_keep_the_house_style():
         text = b.notes(lid, SUMMARY)
         assert '—' not in text and 'catalog' not in text.lower()
     assert '36 of the 90 are drawn' in b.notes('autonomous_councils', SUMMARY)
-    assert '44 MADA pockets (3,258 villages)' in b.notes('tribal_development_areas', SUMMARY)
+    assert '44 MADA pockets and clusters' in b.notes('tribal_development_areas', SUMMARY)
 
 
 def test_both_layers_are_open_curated_and_requested_anonymously():
@@ -69,7 +69,12 @@ def test_rows_the_ministry_only_counts_are_kept_apart_from_drawn_types():
     assert c['MADA pocket']['rows'] == 1 and c['counted only']['rows'] == 1
 
 
-def test_tda_notes_name_the_added_itdps():
+def test_tda_notes_draw_a_district_only_with_an_official_basis_and_name_every_list():
     text = b.notes('tribal_development_areas', SUMMARY)
-    assert 'Maharashtra' in text and '19 ITDPs' in text and 'are not drawn' not in text.split('Assam')[1][:80]
-    assert 'Andaman and Nicobar' in text and 'Daman and Diu' in text and 'Bihar' in text
+    assert 'notified by block' in text and 'district_only' in text and '(partly)' in text
+    for place in ('Gujarat', 'Kerala', 'Andhra Pradesh', 'Telangana', 'Tamil Nadu', 'Jharkhand', 'Chhattisgarh',
+                  'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Sikkim', 'Karnataka', 'Assam', 'West Bengal',
+                  'Odisha', 'Himachal Pradesh', 'Rajasthan', 'Andaman and Nicobar', 'Daman and Diu', 'Bihar'):
+        assert place in text, place
+    assert 'PVTG' in text and 'tda_units.csv' not in text
+    assert 'anonymous' not in b.description('tribal_development_areas').lower()

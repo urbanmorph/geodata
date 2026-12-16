@@ -10,11 +10,16 @@ one row per LGD unit they are drawn by.
     2011 Census village code (Tribal Area Development Department, Rajasthan)
   - Maharashtra's 11 ITDPs with single line administration by their talukas (Tribal Development Dept., 2018-19)
   - Assam's 19 ITDPs, one per district (ARIAS / World Bank plan of 2016, quoting the department)
-  - the ITDPs and MADA pockets the Ministry counts in Andaman and Nicobar, Daman and Diu and Bihar but names no
-    area for, listed without geometry
+  - the block, mandal, taluka and village lists in scripts/tda_units.csv (SOURCES says where each comes from):
+    Gujarat, Kerala, Andhra Pradesh, Telangana, Tamil Nadu, parts of Jharkhand, Chhattisgarh, Madhya Pradesh and
+    Maharashtra; Odisha's and Himachal Pradesh's MADA pockets and clusters; Madhya Pradesh's and Odisha's PVTG
+    agencies. A unit the agency covers only in part is named "(partly)".
+  - the ITDPs and MADA pockets and clusters a ministry or state counts but names no area for, listed without geometry
 
-Where a finer list exists for an agency, its district rows are left out. Rows whose unit has no LGD
-boundary stay in the layer without geometry; why_unmapped says why.
+ITDPs are notified by block, so a district is drawn only where an official source makes it the ITDP's area
+(district_basis); otherwise the row stays listed without geometry until a block list is found. Where a finer list
+exists for an agency, its district rows are left out. Rows whose unit has no LGD boundary stay in the layer without
+geometry; why_unmapped says why.
 
 Run: python3 -u scripts/tribal_development_areas.py   (writes data/tribal_development_areas/features.csv)
 """
@@ -75,9 +80,74 @@ MAHARASHTRA_TALUKAS = [
 ASSAM_ITDP_DISTRICTS = ['Goalpara', 'Barpeta', 'Morigaon', 'Nagaon', 'Sonitpur', 'Lakhimpur', 'Dhemaji', 'Tinsukia',
                         'Dibrugarh', 'Sivasagar', 'Jorhat', 'Golaghat', 'Cachar', 'Karimganj', 'Hailakandi',
                         'Bongaigaon', 'Kamrup', 'Kamrup Metro', 'Nalbari']
-# Agencies the Ministry counts but names no area for: (state, type, count).
-COUNTED_ONLY = [('Andaman and Nicobar Islands', 'ITDP', '1'), ('Daman and Diu', 'ITDP', '1'),
-                ('Bihar', 'MADA pocket', '7')]
+MOTA_AR_SRC = ('MoTA, Annual Report 2024-25, para 5.38 (ITDPs, MADA pockets and clusters by state): '
+               'https://tribal.nic.in/downloads/Statistics/AnnualReport/AREnglish2425.pdf')
+MH_SA_SRC = ('Governor of Maharashtra, Annual Report on the Administration of Scheduled Areas 2019-20: '
+             'https://cdnbbsr.s3waas.gov.in/s3c8758b517083196f05ac29810b924aca/uploads/2022/08/2022082473.pdf')
+GJ_SA_SRC = 'Govt. of Gujarat, Annual Report on the Administration of Scheduled Areas 2018-19 (tribal.gujarat.gov.in)'
+# Agencies counted but with no area named: (state, type, count, source).
+COUNTED_ONLY = [('Andaman and Nicobar Islands', 'ITDP', '1', COUNTS_SRC), ('Daman and Diu', 'ITDP', '1', COUNTS_SRC),
+                ('Bihar', 'MADA pocket', '7', COUNTS_SRC),
+                ('Andhra Pradesh', 'MADA pocket', '41', MOTA_AR_SRC), ('Andhra Pradesh', 'MADA cluster', '17', MOTA_AR_SRC),
+                ('Chhattisgarh', 'MADA pocket', '9', MOTA_AR_SRC), ('Chhattisgarh', 'MADA cluster', '2', MOTA_AR_SRC),
+                ('Jharkhand', 'MADA pocket', '34', MOTA_AR_SRC), ('Jharkhand', 'MADA cluster', '7', MOTA_AR_SRC),
+                ('Madhya Pradesh', 'MADA pocket', '30', MOTA_AR_SRC), ('Madhya Pradesh', 'MADA cluster', '6', MOTA_AR_SRC),
+                ('Maharashtra', 'MADA pocket', '43', MH_SA_SRC), ('Maharashtra', 'MADA cluster', '24', MH_SA_SRC),
+                ('Gujarat', 'MADA pocket', '15', GJ_SA_SRC), ('Gujarat', 'MADA cluster', '4', GJ_SA_SRC),
+                ('Uttar Pradesh', 'MADA pocket', '1', MOTA_AR_SRC), ('West Bengal', 'MADA cluster', '1', MOTA_AR_SRC)]
+
+# Where each list in tda_units.csv comes from.
+SOURCES = {
+    'gujarat_requester': ('Tribal Development Dept., Gujarat, tribal talukas by ITDP (the department\'s list, matched '
+                          'to LGD blocks by the requester; the department site was offline in December 2026), with '
+                          'ITDPs by district from the ' + GJ_SA_SRC),
+    'kerala_rti': 'Scheduled Tribes Development Dept., Kerala, RTI reply listing each ITDP office\'s blocks',
+    'jharkhand_co229': ('The Scheduled Areas (State of Jharkhand) Order, 2007 (C.O. 229): '
+                        'https://egazette.gov.in/WriteReadData/2007/E_180_2011_010.pdf'),
+    'ap_go16': ('Govt. of Andhra Pradesh, G.O.Ms.No.16 (26 November 2019), Annexure-I, the 77 Scheduled and Tribal '
+                'Sub-Plan mandals of 7 ITDAs: https://static.vikaspedia.in/mediastorage/document/2019WCDW_MS16.PDF'),
+    'tg_go89': ('Govt. of Telangana, G.O.Ms.No.89 Finance (12 June 2015), mandals in Scheduled Areas: '
+                'https://treasury.telangana.gov.in/docs_old/gos/splpays/2015FIN_MS89.PDF'),
+    'tg_mannanur': 'ITDA (PTG) Mannanur, Chenchu mandals: https://nagarkurnool.telangana.gov.in/?p=29114',
+    'mh_nandurbar': STATEMENT + '; ' + MAHARASHTRA_SRC,
+    'cg_gariaband': 'Gariaband district, Tribal Development: https://gariaband.gov.in/en/departments/tribal/',
+    'cg_co192': ('The Scheduled Areas (States of Chhattisgarh, Jharkhand and Madhya Pradesh) Order, 2003 (C.O. 192): '
+                 'https://egazette.gov.in/WriteReadData/2003/E_79_2011_033.pdf'),
+    'mp_blocks': ('Tribal Affairs Dept., Madhya Pradesh, 89 tribal development blocks: '
+                  'https://www.tribal.mp.gov.in/CMS/?page=smih00isXDuS3lZf2pkMzw%3D%3D'),
+    'odisha_mada': ('ST & SC Development Dept., Odisha, Annual Activity Report 2015-16, Annexures VI and VIII (MADA '
+                    'pockets and clusters by block; the 2024-25 report counts 44 pockets and 14 clusters without '
+                    'naming them)'),
+    'hp_mada': ('Tribal Development Dept., Himachal Pradesh, Tribal Sub-Plan Chapterisation 2022-23: '
+                'https://tribal.hp.gov.in/pdf/Chapterisation_2022-23.pdf'),
+    'mp_pvtg': ('Tribal Affairs Dept., Madhya Pradesh, Administrative Report 2025-26, p.4: https://www.tribal.mp.gov.in/'
+                'CMS/Uploaded%20Document/Administrative-Report/JanjatiyaAnnualReport2026_Final.pdf'),
+    'odisha_mpa': ('IFAD, OPELIP Final Design Report (August 2014), Appendix 1, Table 1 (micro project agencies by '
+                   'block), with agency names from CAG Report No. 8 of 2025 (Odisha)'),
+    'odisha_mpa_new': ('CAG Report No. 8 of 2025 (Odisha): micro project agencies set up in 2020-21, areas not '
+                       'published: https://cag.gov.in/webroot/uploads/download_audit_report/2025/'
+                       'Report-8-of-2025-English-version-069cbab30942897.72780755.pdf'),
+    'tn_tsp': ('Adi Dravidar and Tribal Welfare Dept., Tamil Nadu, Tribal Sub Plan 2015-16, Tables 40-48: '
+               'https://cms.tn.gov.in/cms_migrated/document/docfiles/tribal_sub_plan_2015_16.PDF'),
+}
+UNITS = HERE / 'tda_units.csv'
+
+# Districts drawn as an ITDP's area, each with an official basis; any other district row is listed without
+# geometry. Jharkhand: twelve districts wholly Scheduled (C.O. 229; Khunti from Ranchi). Maharashtra: ITDPs whose
+# tehsil counts are their districts' and whose offices work district-wide (Governor's report 2018-19). Manipur,
+# Sikkim, Karnataka: ITDPs named after and run as their districts. Chhattisgarh and Madhya Pradesh: ITDPs whose
+# block count is the whole district's.
+WHOLE_DISTRICT_STATES = {'Jharkhand', 'Manipur', 'Sikkim', 'Karnataka'}
+WHOLE_DISTRICT_AGENCIES = {('Maharashtra', a) for a in (
+    'Ghodegaon', 'Akola', 'Aurangabad', 'Borivali', 'Pen', 'Solapur', 'Nagpur', 'Kalamnuri', 'Yawal', 'Rajur',
+    'Shahapur', 'Deori', 'Dhule', 'Bhandara')} | {('Madhya Pradesh', 'Alirajpur'), ('Madhya Pradesh', 'Jhabua')} | {
+    ('Chhattisgarh', a) for a in ('Jagdalpur', 'Kondagaon', 'Bijapur', 'Dantewada', 'Sukma', 'Surajpur', 'Baikunthpur')}
+WHOLE_DISTRICT_ROWS = {('Chhattisgarh', 'Ambikapur', 'Surguja'), ('Chhattisgarh', 'Korba', 'Korba'),
+                       ('Chhattisgarh', 'Narayanpur', 'Narayanpur')}
+# Districts an ITDP shares with another, or covers but for a block or two: drawn, named "(partly)".
+PART_DISTRICT_ROWS = {('Jharkhand', 'Chaibaasa', 'Pashchimi Singhbhum'), ('Jharkhand', 'Chakradharpur', 'Pashchimi Singhbhum'),
+                      ('Chhattisgarh', 'Jashpur', 'Jashpur'), ('Chhattisgarh', 'Ramanujganj (Pal)', 'Balarampur'),
+                      ('Chhattisgarh', 'Ambikapur', 'Balrampur'), ('Chhattisgarh', 'Bhanupratappur', 'Kanker')}
 
 # Agencies drawn finer by another list: their district rows are left out.
 FINER_STATES = {'Odisha', 'Himachal Pradesh', 'Rajasthan'}
@@ -115,6 +185,14 @@ BY_HAND = {
     ('West Bengal', 'Dakshin Dinajpur'): ['Dinajpur Dakshin'],
     ('West Bengal', 'Darjeeling -Gorkhaland Teritorial'): ['Darjeeling', 'Kalimpong'],
     ('West Bengal', 'Siliguri'): ['Darjeeling'],
+    # Manipur's hill districts and the districts carved from them in 2016
+    ('Manipur', 'Senapati'): ['Senapati', 'Kangpokpi'], ('Manipur', 'Chandel'): ['Chandel', 'Tengnoupal'],
+    ('Manipur', 'Churachandpur'): ['Churachandpur', 'Pherzawl'], ('Manipur', 'Tamenglong'): ['Tamenglong', 'Noney'],
+    ('Manipur', 'Ukhrul'): ['Ukhrul', 'Kamjong'],
+    # Tamil Nadu's 2015 districts (Tribal Sub Plan 2015-16) and the districts carved from them since
+    ('Tamil Nadu', 'Villupuram'): ['Villupuram', 'Kallakurichi'],                 # Kallakurichi 2019
+    ('Tamil Nadu', 'Vellore'): ['Vellore', 'Tirupathur', 'Ranipet'],              # split 2019
+    ('Tamil Nadu', 'Trichy'): ['Tiruchirappalli'], ('Tamil Nadu', 'Thiruvannamalai'): ['Tiruvannamalai'],
 }
 # Blocks and tehsils whose listed spelling differs from LGD's, each checked: (state, listed) -> LGD name.
 UNIT_BY_HAND = {
@@ -128,8 +206,19 @@ UNIT_BY_HAND = {
     ('Maharashtra', 'Vadsa-Desaiganj (partly)'): 'Desaiganj (Vadasa)',
     ('Rajasthan', 'Salumber'): 'Salumbar',
     ('Rajasthan', 'Dhariyawad'): 'Dhariawad',       # tehsil now in Pratapgarh district
+    ('Andhra Pradesh', 'G.K.VEEDHI'): 'Gudem Kotha Veedhi', ('Andhra Pradesh', 'ROWTHALPUDI'): 'ROWTHULAPUDI',
+    ('Andhra Pradesh', 'VILERPADU'): 'VELAIRPADU',
+    ('Telangana', 'Penubelli'): 'PENUBALLI', ('Telangana', 'Sirpur (U)'): 'Sirpur U', ('Telangana', 'Kerimeri'): 'Kerameri',
+    ('Telangana', 'Jainad'): 'JAINATH', ('Telangana', 'Rebbana'): 'Rebbena',
+    ('Telangana', 'Thirumalagiri'): 'Tirumalagiri Sagar',   # the Nalgonda mandal (Nagarjuna Sagar), not Suryapet's
+    ('Odisha', 'Pallahara'): 'PALALAHADA', ('Odisha', 'Jujumura'): 'JUJOMURA', ('Odisha', 'M.Rampur'): 'MADANPUR RAMPUR',
+    ('Odisha', 'Barchana'): 'BADCHANA', ('Odisha', 'Belpada'): 'BELPARA', ('Odisha', 'Dhenkanal'): 'DHENKANAL SADAR',
+    ('Odisha', 'Moroda'): 'MORADA',
 }
 WHY = {'none': 'district name not found among current LGD districts',
+       'district_only': 'ITDPs are notified by block; only the district is published, so it is listed until a block '
+                        'list is found',
+       'no_list': 'its villages are not published',
        'no_polygon': 'no LGD boundary for this unit',
        'review': 'name not matched with confidence', 'ambiguous': 'two or more LGD units share the name'}
 
@@ -156,8 +245,38 @@ def district_ids(state: str, name: str, districts: list[dict], successors: dict)
     return [], 'none'
 
 
+def unit_rows() -> list[dict]:
+    with UNITS.open() as fh:
+        return [{**r, 'partly': r['partly'] == 'yes'} for r in csv.DictReader(fh)]
+
+
+def _replaced() -> set:
+    """Statement rows a unit list replaces: (state, agency, district), or (state, '*', '*') for a whole state."""
+    out = set()
+    for u in unit_rows():
+        if u['replaces'] == '*':
+            out.add((u['state'], '*', '*'))
+        elif u['replaces']:
+            out.add((u['state'], *u['replaces'].split('|')))
+    return out
+
+
+REPLACED = _replaced()
+
+
 def keep_district_row(r: dict) -> bool:
-    return r['state'] not in FINER_STATES and (r['state'], r['agency']) not in FINER_AGENCIES
+    return (r['state'] not in FINER_STATES and (r['state'], r['agency']) not in FINER_AGENCIES
+            and (r['state'], '*', '*') not in REPLACED and (r['state'], r['agency'], r.get('district')) not in REPLACED)
+
+
+def district_basis(state: str, agency: str, district: str) -> str:
+    """'whole' or 'partly' where an official source makes the district the ITDP's area, else ''."""
+    if (state, agency, district) in PART_DISTRICT_ROWS:
+        return 'partly'
+    if (state in WHOLE_DISTRICT_STATES or (state, agency) in WHOLE_DISTRICT_AGENCIES
+            or (state, agency, district) in WHOLE_DISTRICT_ROWS):
+        return 'whole'
+    return ''
 
 
 def unit_names(units: str) -> list[str]:
@@ -204,7 +323,8 @@ class Lgd:
                            f"USING (dist_lgd)")
         self.villages = rows(f"SELECT stname AS state, dtname, sdtname AS sub, vilname11 AS name, vilcode11 AS code, "
                              f"CASE WHEN vil_lgd > 0 THEN vil_lgd ELSE -OBJECTID END AS id "
-                             f"FROM '{c}/lgd_villages.parquet' WHERE lower(stname) IN ('rajasthan', 'telangana')")
+                             f"FROM '{c}/lgd_villages.parquet' "
+                             f"WHERE lower(stname) IN ('rajasthan', 'telangana', 'tamil nadu')")
         self.successors = json.loads((HERE / 'scheduled_areas_successors.json').read_text())
 
     def district_name(self, i):
@@ -215,20 +335,24 @@ def statement_rows() -> list[dict]:
     return t.parse_statement((SRC / 'mota_itdp_area_2016.txt').read_text())
 
 
-def district_features(lgd: Lgd, rows: list[dict]) -> list[dict]:
+def district_features(lgd: Lgd, rows: list[dict], basis=district_basis) -> list[dict]:
     out = []
     for r in rows:
         if not keep_district_row(r):
             continue
         ids, how = district_ids(r['state'], r['district'], lgd.districts, lgd.successors)
         base = dict(feature='district', state=r['state'], type=_type(r['state']), unit=r['agency'],
-                    listed_by=r['listed_by'], units_listed=r['units'], source_ref=STATEMENT)
+                    listed_by=r['listed_by'], units_listed=r['units'], source_ref=STATEMENT, district=r['district'])
+        drawn = basis(r['state'], r['agency'], r['district'])
         if not ids:
-            out.append(_row(**base, district=r['district'], name=r['district'], match='none',
-                            why_unmapped=WHY['none']))
+            out.append(_row(**base, name=r['district'], match='none', why_unmapped=WHY['none']))
         for i in ids:
-            out.append(_row(**base, district=r['district'], name=lgd.district_name(i), match=how,
-                            lgd_layer='lgd_districts', lgd_code=i, mapped=True))
+            name = lgd.district_name(i)
+            if not drawn:
+                out.append(_row(**base, name=name, match='district_only', why_unmapped=WHY['district_only']))
+            else:
+                out.append(_row(**base, name=f'{name} (partly)' if drawn == 'partly' else name, match=how,
+                                lgd_layer='lgd_districts', lgd_code=i, mapped=True))
     return out
 
 
@@ -236,6 +360,12 @@ def _unit_match(name, pool, layer, base, extra=None, state_pool=None) -> dict:
     """Match a block, tehsil or village by name in its pool; a hand-checked spelling first (looked up in
     the whole state's pool, since a tehsil can have moved district)."""
     pool = list({u['id']: u for u in pool}.values())        # a unit with two polygons is one candidate
+    if '#' in name:                                         # given with its LGD code (the requester's Gujarat file)
+        name, code = name.split('#')
+        name, hits = name.title(), [u['id'] for u in (state_pool or pool) if str(u['id']) == code]
+        if len(hits) == 1:
+            return _row(**base, **(extra or {}), name=name, match='lgd_code', lgd_layer=layer, lgd_code=hits[0],
+                        mapped=True)
     fixed = UNIT_BY_HAND.get((base['state'], name))
     if fixed:
         hits = [u['id'] for u in (state_pool or pool) if u['name'].lower() == fixed.lower()]
@@ -350,10 +480,47 @@ def assam_features(lgd: Lgd) -> list[dict]:
 
 
 def counted_only_rows() -> list[dict]:
-    return [_row(feature='state', state=st, type=kind, unit=f'{kind} ({st})', listed_by='MoTA', name=st,
-                 units_listed=n, match='none', source_ref=COUNTS_SRC,
-                 why_unmapped='the Ministry counts it here but names no area')
-            for st, kind, n in COUNTED_ONLY]
+    return [_row(feature='state', state=st, type=kind, unit=f'{kind}s ({st})', listed_by='MoTA', name=st,
+                 units_listed=n, match='none', source_ref=src,
+                 why_unmapped='counted, but no list of its areas is published')
+            for st, kind, n, src in COUNTED_ONLY]
+
+
+LEVEL_LAYER = {'block': 'lgd_blocks', 'subdistrict': 'lgd_subdistricts', 'village': 'lgd_villages'}
+
+
+def unit_features(lgd: Lgd) -> list[dict]:
+    """The rows of tda_units.csv, each matched among its district's units (a district since split: its successors)."""
+    out = []
+    for u in unit_rows():
+        ids, _ = district_ids(u['state'], u['district'], lgd.districts, lgd.successors)
+        src = SOURCES[u['source']] + (f" ({u['note']})" if u['note'] else '')
+        base = dict(feature=u['level'] if u['level'] != 'gp' else 'village', state=u['state'], type=u['type'],
+                    unit=u['unit'], listed_by='State', district=u['district'], subdistrict=u['within'], source_ref=src)
+        label = f"{u['name']} (partly)" if u['partly'] else u['name']
+        if u['level'] == 'gp':
+            out.append(_row(**base, name=label, match='none', why_unmapped=WHY['no_list']))
+            continue
+        if u['level'] == 'district':
+            out += [_row(**base, name=lgd.district_name(i), match='district', lgd_layer='lgd_districts', lgd_code=i,
+                         mapped=True) for i in ids]
+            continue
+        everything = {'block': lgd.blocks, 'subdistrict': lgd.subdistricts, 'village': lgd.villages}[u['level']]
+        state_pool = [x for x in everything if m.name_key(x['state']) == m.name_key(u['state'])]
+        pool = [x for x in state_pool if x.get('dist') in ids or m.name_key(x.get('dtname', '')) in
+                {m.name_key(lgd.district_name(i)) for i in ids}] or state_pool
+        taluk = [x for x in pool if u['within'] and m.name_key(x.get('sub', '')) == m.name_key(u['within'])]
+        row = _unit_match(u['name'], taluk or pool, LEVEL_LAYER[u['level']], base, None, state_pool)
+        if taluk and not row['mapped']:                     # the village is now in a taluk carved since the list
+            row = _unit_match(u['name'], pool, LEVEL_LAYER[u['level']], base, None, state_pool)
+        if row['match'] == 'none' and u['level'] != 'village' and pool is not state_pool:
+            again = _unit_match(u['name'], state_pool, LEVEL_LAYER[u['level']], base, None, state_pool)
+            if again['match'] == 'exact':                   # a unit since moved to a district the list doesn't name
+                row = again
+        if u['partly'] and row['name'] == u['name']:
+            row['name'] = label
+        out.append(row)
+    return out
 
 
 def all_features() -> list[dict]:
@@ -361,7 +528,7 @@ def all_features() -> list[dict]:
     rows = statement_rows()
     return (district_features(lgd, rows) + tehsil_features(lgd, rows) + odisha_features(lgd)
             + eturnagaram_features(lgd) + rajasthan_features(lgd) + maharashtra_features(lgd)
-            + assam_features(lgd) + counted_only_rows())
+            + assam_features(lgd) + unit_features(lgd) + counted_only_rows())
 
 
 def write(rows: list[dict]) -> None:
