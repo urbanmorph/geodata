@@ -4,8 +4,10 @@ name: source-updates
 # them? scripts/check_updates.py asks each source for metadata only (no data
 # files) and compares it with the fingerprint in catalog.json. The result goes
 # to ONE issue titled "Source updates" (label source-updates): open while any
-# layer has changed, any check errors or any rebuild is due by the layer's
-# refresh class ("Due or overdue"); closed when none is. Its body ends with a
+# layer has changed, any rebuild is due by the layer's refresh class ("Due or
+# overdue") or any licence terms changed; closed when none is. A check that
+# errors (a source that didn't answer) is listed but never opens the issue:
+# nothing is known to have changed (owner, 16 Dec 2026). Its body ends with a
 # JSON summary (<!-- update-summary {...} -->, with counts, changed, error,
 # due and due_count) that the ops dashboard reads.
 #
@@ -78,8 +80,9 @@ jobs:
           set -euo pipefail
           title='Source updates'
           label='source-updates'
-          # open while anything needs a person: a changed source, a failing check, a rebuild due or changed licence terms
-          pending=$(jq '(.counts.changed // 0) + (.counts.error // 0) + (.due_count // 0) + (.licence_changed // [] | length)' data/update-summary.json)
+          # open while anything needs a person: a changed source, a rebuild due or changed licence terms (not a check
+          # that errored: nothing is known to have changed)
+          pending=$(jq '(.counts.changed // 0) + (.due_count // 0) + (.licence_changed // [] | length)' data/update-summary.json)
           gh label create "$label" --color FBCA04 --description 'Weekly upstream source check' --force
           num=$(gh issue list --label "$label" --state all --limit 1 --json number --jq '.[0].number // empty')
           if [ -z "$num" ]; then
@@ -93,6 +96,6 @@ jobs:
             gh issue reopen "$num"
           elif [ "$pending" -eq 0 ] && [ "$state" = OPEN ]; then
             gh issue close "$num" --reason completed \
-              --comment 'No source has changed since it was ingested, every check answered, and no rebuild is due.'
+              --comment 'No source has changed since it was ingested, and no rebuild is due.'
           fi
           echo "issue #$num: $pending changed, erroring, due or with changed licence terms"
