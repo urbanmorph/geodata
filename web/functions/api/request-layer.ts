@@ -1,5 +1,6 @@
 // POST /api/request-layer: the one form on /docs for three kinds of message (owner, 2026-12-04):
 //   new      a layer bharatlas does not have (/take-part#request). Free: the owner checks an open source allows any use.
+//            use (optional) says what the requester will do with it.
 //   support  one or more current layers (/take-part#support): Rs 1,000 a layer for a year, credited "Supported by
 //            <name>"; any number of supporters per layer. layers lists their ids.
 //   grant    an institution funding maintainership or development (/take-part#grants): what, and the organisation.
@@ -13,14 +14,14 @@ import { json, logFailure, logOutcome } from '../lib/http';
 import { EMAIL, ipHashFor, nanoid, submitterSalt } from '../lib/submit-helpers';
 import { SUPPORT_COST } from '../../../shared/requested-by.mjs';
 
-const LIMITS = { what: 2000, place: 200, source: 500, name: 80, email: 200, q: 200 } as const;
+const LIMITS = { what: 2000, place: 200, source: 500, use: 1000, name: 80, email: 200, q: 200 } as const;
 const LAYER_ID = /^[a-z0-9_]{1,80}$/;
 const MAX_LAYERS = 50;
 const KINDS = ['new', 'support', 'grant'] as const;
 type Kind = typeof KINDS[number];
 
 export type LayerRequest = {
-  kind: Kind; what: string; place: string; source: string; credit_name: string; email: string; query: string;
+  kind: Kind; what: string; place: string; source: string; use_for: string; credit_name: string; email: string; query: string;
   layers: string[];
 };
 
@@ -56,7 +57,7 @@ export function validateRequest(body: Record<string, unknown>):
   const support = kind === 'support';
   return { ok: true, value: {
     kind, what: support ? '' : text(body, 'what'), place: kind === 'new' ? text(body, 'place') : '',
-    source: kind === 'new' ? text(body, 'source') : '', credit_name: text(body, 'name'), email: text(body, 'email'),
+    source: kind === 'new' ? text(body, 'source') : '', use_for: kind === 'new' ? text(body, 'use') : '', credit_name: text(body, 'name'), email: text(body, 'email'),
     query: kind === 'new' ? text(body, 'q') : '', layers,
   } };
 }
@@ -99,10 +100,10 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   const r = v.value;
   try {
     await ctx.env.DB.prepare(
-      `INSERT INTO layer_requests (id, created_at, kind, what, place, source, credit_name, email, query, ip_hash, support_layer)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(reference, new Date().toISOString(), r.kind, r.what, r.place, r.source, r.credit_name, r.email, r.query, ipHash,
-      r.layers.join(' ')).run();
+      `INSERT INTO layer_requests (id, created_at, kind, what, place, source, use_for, credit_name, email, query, ip_hash,
+         support_layer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(reference, new Date().toISOString(), r.kind, r.what, r.place, r.source, r.use_for, r.credit_name, r.email, r.query,
+      ipHash, r.layers.join(' ')).run();
   } catch (e) {
     note({ outcome: 'failed', status: 500, reason: 'insert', detail: (e as Error).message });
     // Nothing was kept, so the send does not count against the hour.

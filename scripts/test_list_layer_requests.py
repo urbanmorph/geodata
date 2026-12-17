@@ -60,3 +60,10 @@ def test_a_problem_without_a_pin_shows_no_point():
              'query': '', 'support_layer': '', 'layer_id': 'lgd_villages', 'lat': None, 'lng': None, 'channel': 'web'}]
     out = lr.table(rows)
     assert 'layer: lgd_villages  via web' in out and 'point:' not in out
+
+
+def test_a_new_request_shows_what_it_will_be_used_for():
+    rows = [{'id': 'req_u', 'created_at': '2026-12-17T10:00', 'status': 'new', 'kind': 'new', 'email': 'a@b.in',
+             'credit_name': '', 'what': 'Check dams', 'place': '', 'source': '', 'query': '',
+             'use_for': 'A donor impact report'}]
+    assert 'use: A donor impact report' in lr.table(rows)
