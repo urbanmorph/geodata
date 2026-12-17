@@ -130,7 +130,7 @@ describe('every way in points at /take-part, or straight at the upload', () => {
   });
   it('the home page and the privacy page', () => {
     expect(read('index.template.html')).toContain('<a href="/take-part#request">Request one</a>');
-    expect(read('privacy.template.html')).toContain('<a href="/take-part">the Take part page</a>');
+    expect(read('privacy.template.html')).toContain('<a href="/take-part">Take part</a>');
   });
 });
 

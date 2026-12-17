@@ -65,11 +65,12 @@ export function installSheetMetrics(): void {
 }
 
 const TERMS = 'https://bharatlas.com/terms';
+const PRIVACY = 'https://bharatlas.com/privacy';
 // Content-safety: a report/takedown path (mailto, no accounts) + terms link.
 export function safetyFooter(): string {
   const subject = encodeURIComponent(`Report: collect map ${S.ctx.id}`);
   const body = encodeURIComponent(`Reporting this map:\n${mapUrl(location.origin, S.ctx.id)}\n\nReason:\n`);
-  return `<p class="hint" style="margin-top:12px">Public places and assets only, not people. <a href="mailto:sathya@urbanmorph.com?subject=${subject}&body=${body}">Report this map</a> · <a href="${TERMS}" target="_blank" rel="noopener">Terms</a></p>`;
+  return `<p class="hint" style="margin-top:12px">Public places and assets only, not people. <a href="mailto:sathya@urbanmorph.com?subject=${subject}&body=${body}">Report this map</a> · <a href="${TERMS}" target="_blank" rel="noopener">Terms</a> · <a href="${PRIVACY}" target="_blank" rel="noopener">Privacy</a></p>`;
 }
 
 // The Photo questions on a form, each mounted into its placeholder.

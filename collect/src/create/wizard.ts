@@ -240,7 +240,7 @@ export function startCreate(host: WizardHost): void {
         <input id="year" inputmode="numeric" placeholder="2026" value="${escapeHtml(s.year)}" />
         <label class="toggle"><input type="checkbox" id="data-saver"${s.dataSaver ? ' checked' : ''}> <span><strong>Data saver</strong><span class="hint">Smaller photos (about 150 KB instead of 300 KB), for paid or weak mobile data.</span></span></label>
       </details>
-      <p class="hint">Map <strong>public places and assets</strong>, not people or private details. You're responsible for what's collected and published. <a href="https://bharatlas.com/terms" target="_blank" rel="noopener">Terms</a>.</p>`,
+      <p class="hint">Map <strong>public places and assets</strong>, not people or private details. You're responsible for what's collected and published. <a href="https://bharatlas.com/terms" target="_blank" rel="noopener">Terms</a> · <a href="https://bharatlas.com/privacy" target="_blank" rel="noopener">Privacy</a>.</p>`,
     footer('Create map', 'create'));
 
     const $ = <T extends HTMLElement>(sel: string) => app.querySelector<T>(sel)!;
