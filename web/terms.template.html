@@ -17,16 +17,26 @@
     <main id="main" class="prose sheet">
     <h1 class="page-title">Terms</h1>
     <p class="page-lead">
-      By using bharatlas you agree to these terms. They're short because the platform is
-      simple.
+      These terms cover bharatlas.com, its API, the bharatlas MCP server and its plugins, and
+      collect.bharatlas.com. By using any of them you agree to these terms.
     </p>
 
     <section>
     <h2>What you can do</h2>
     <ul>
-      <li>Browse, view, slice and download any layer for any lawful purpose, subject to the licence shown on that card.</li>
-      <li>Contribute geo files you have the right to share, under one of the open licences in the publish form (CC0, CC-BY, CC-BY-SA, ODbL, ODC-PDDL, GODL-India, CDLA Permissive 2.0).</li>
-      <li>Embed any map in your blog, report or product via the iframe snippet on the map view.</li>
+      <li>Browse, view, filter and download any layer for any lawful purpose, under that layer's licence.</li>
+      <li>Embed any map with the snippet on its page, under that layer's licence.</li>
+      <li>Contribute geo files you have the right to share, under one of the open licences on the Contribute page (CC0, CC-BY, CC-BY-SA, ODbL, ODC-PDDL, GODL-India, CDLA Permissive 2.0).</li>
+      <li>Make maps on collect.bharatlas.com, and ask for layers on <a href="/take-part">Take part</a>.</li>
+    </ul>
+    </section>
+
+    <section>
+    <h2 id="licences">Licences</h2>
+    <ul>
+      <li>Each layer keeps its source's licence or terms, and names it on its card. Credit the source as each layer asks.</li>
+      <li>Where a government source states no licence, we publish its data under CC-BY-4.0 with credit to the source. What bharatlas adds itself (codes, matching, fixes) is CC0.</li>
+      <li>Layers marked <strong>Non-commercial only</strong> cannot be used in products, for clients or in paid work, including when embedded.</li>
     </ul>
     </section>
 
@@ -34,46 +44,88 @@
     <h2>When you contribute</h2>
     <ul>
       <li>You confirm you own the file or have the right to share it under the open licence you select.</li>
-      <li>You accept that your contribution becomes permanently available under that licence. We can soft-delete a submission on your admin-token request or on legal request, but distribution that already happened under the open licence may continue downstream.</li>
-      <li>You attest that the file's content does not violate Indian law: no classified data, no content that violates someone's privacy, no copyrighted material presented as your own.</li>
+      <li>Every contribution is reviewed before it appears. Once published it stays available under that licence: you can't edit or remove it yourself, but we will hide it on request with its admin token, or for a legal reason. Copies already made under the open licence may continue downstream.</li>
+      <li>The file must not break Indian law: no classified data, nothing that violates someone's privacy, nothing you don't have the right to share.</li>
+    </ul>
+    </section>
+
+    <section>
+    <h2 id="collect">Collect</h2>
+    <ul>
+      <li>Each collect map belongs to whoever holds its admin link. They choose its licence (CC0 unless they pick another open licence), decide who gets its links, and are responsible for what it gathers.</li>
+      <li>When you add a point or photo to a map, you release it under that map's licence.</li>
+      <li>Map public places and assets, never people or private details.</li>
+      <li>Notes that AI suggests from photos are suggestions until a person accepts them.</li>
+      <li>A map becomes a bharatlas layer only after a curator approves it. To remove a map, or report one, write to us.</li>
+    </ul>
+    </section>
+
+    <section>
+    <h2>Requests and support</h2>
+    <ul>
+      <li>Asking for a layer is free. We may decline a request we can't build from an open source.</li>
+      <li>Support is a voluntary contribution, not a purchase. It buys a year of “Supported by” credit on the layers you choose, not data, a licence, priority or exclusivity. We may decline a credit name.</li>
+      <li>Grants and partnerships are agreed in writing, one by one.</li>
+    </ul>
+    </section>
+
+    <section>
+    <h2>API, MCP and AI assistants</h2>
+    <ul>
+      <li>Keep to the limits published on <a href="/docs">the docs</a>. For bulk work, download the whole layer from its page instead of calling the API in a loop.</li>
+      <li>AI assistants can misread or misstate a layer. Check important answers against the layer itself.</li>
+      <li>We send feedback from an assistant only when you ask it to.</li>
+      <li>Dated releases and their w3id.org addresses are meant to be permanent. We withdraw one only for a legal reason or a takedown, and say so at its address.</li>
     </ul>
     </section>
 
     <section>
     <h2>What we don't warrant</h2>
     <ul>
-      <li>We do not guarantee the accuracy, completeness or fitness of any layer for any particular purpose.</li>
+      <li>We do not guarantee the accuracy, completeness or fitness of any layer for any purpose. Some layers are modelled or detected by machine; their notes say so, and they are estimates.</li>
       <li>Boundaries shown are <strong>for reference, not legal authority</strong>. For official, administrative or land-record use, refer to LGD, SOI, Bhuvan or the state revenue department.</li>
-      <li>Community submissions are reviewed by a curator before they appear, but accuracy and authorship are not independently verified. Verify provenance via the source link on each card before relying on community data.</li>
+      <li>Contributions are reviewed by a curator before they appear, but accuracy and authorship are not independently verified. Check the source link on each card before relying on community data.</li>
     </ul>
     </section>
 
     <section>
-    <h2 id="liability">Limitation of liability</h2>
+    <h2 id="liability">No liability</h2>
     <ul>
-      <li>The content on bharatlas is provided <strong>AS IS</strong>, without warranty of any kind, express or implied. This includes warranties of accuracy, completeness, merchantability, fitness for a particular purpose, non-infringement, and continuity of service.</li>
-      <li>To the maximum extent permitted by law, the maintainer (Sathya Sankaran / Urban Morph) is not liable for any direct, indirect, incidental, special, consequential or punitive damages arising from your use of the maps or data. You assume all risk associated with decisions or actions taken based on what you find here.</li>
-      <li><strong>Boundaries, place names, codes and nomenclature are rendered exactly as published by the upstream source</strong> (LGD, Survey of India, Bhuvan, geoBoundaries, OpenCity, etc.), except derived layers, which bharatlas builds from named sources and describes in each layer's notes; the source's own map remains the authority. bharatlas does not edit, correct, reconcile, or take an editorial position on what upstream sources publish. If you believe a boundary or name is wrong, the source is the place to raise it.</li>
-      <li>Specifically: depictions of Jammu and Kashmir, Ladakh, the Line of Actual Control, the Line of Control, areas under PoK administration, and any other disputed or politically sensitive territory follow the upstream source. Different sources may disagree. Our rendering is neither a political endorsement nor a claim to authoritative status.</li>
-      <li>Do not use any layer as legal authority for land, jurisdiction, electoral, taxation or regulatory purposes, or for safety-critical applications (navigation, emergency response, structural decisions), without independent verification against the official source.</li>
+      <li>Everything on bharatlas, its API, the MCP server and collect is provided <strong>as is</strong>, without warranty of any kind, express or implied, including accuracy, completeness, merchantability, fitness for a particular purpose, non-infringement and continuity of service.</li>
+      <li>To the fullest extent the law allows, the maintainer (Sathya Sankaran / Urban Morph) and anyone who contributes to bharatlas disclaim all liability for any loss or damage of any kind, direct or indirect, arising from your use of the site, the data, the API, the MCP server or collect. You use them at your own risk, and you are responsible for decisions you make with them.</li>
+      <li>Do not use any layer as legal authority for land, jurisdiction, electoral, taxation or regulatory purposes, or for safety-critical uses (navigation, emergency response, structural decisions), without checking it against the official source.</li>
+    </ul>
+    </section>
+
+    <section>
+    <h2 id="sources">Boundaries and sources</h2>
+    <ul>
+      <li><strong>We show each source as it publishes it</strong> (LGD, Survey of India, Bhuvan, geoBoundaries, OpenCity and others), and the source's own map remains the authority. Where we change anything (a misplaced point moved into its stated state, a constituency redrawn to a newer official roster, LGD codes added), the layer's notes say what changed and the source's own columns stay as published. Derived layers are built from named sources and described in their notes. We never redraw a boundary to take a side. If you believe a boundary or name is wrong, raise it with the source.</li>
+      <li>Depictions of Jammu and Kashmir, Ladakh, the Line of Actual Control, the Line of Control, areas under PoK administration, and any other disputed or politically sensitive territory follow the upstream source. Different sources may disagree. Our rendering is neither a political endorsement nor a claim to authority.</li>
     </ul>
     </section>
 
     <section>
     <h2>Acceptable use</h2>
     <ul>
-      <li>Don't scrape rate-limited endpoints. The R2 PMTiles URLs are public and unrate-limited; use those for bulk reads.</li>
-      <li>Don't submit malware, harmful files, or content that infringes others' rights.</li>
-      <li>Don't attempt to bypass anti-abuse mechanisms (Turnstile, IP rate-limits).</li>
+      <li>Don't send malware, harmful files, or content that infringes others' rights.</li>
+      <li>Don't try to get around the check on our forms or the rate limits.</li>
+      <li>We may block or limit an address that breaks these terms, and remove anything that breaks them or the law.</li>
     </ul>
     </section>
 
     <section>
-    <h2>Removal + governance</h2>
+    <h2 id="takedown">Takedown</h2>
     <ul>
-      <li>Repeated violations may result in IP-level rate-limit tightening or submission removal.</li>
-      <li>We can remove submissions that violate these terms or applicable law.</li>
-      <li>We can change these terms with a note + updated date at the bottom of this page.</li>
+      <li>If you hold rights in a source and want its layer changed or removed, write to the contact address below. We take it down while we look into it.</li>
+    </ul>
+    </section>
+
+    <section>
+    <h2>Changes</h2>
+    <ul>
+      <li>We can change these terms. Each change gets a dated note here.</li>
+      <li>2026-12-17: these terms now cover the API, the MCP server, collect, requests and support; licences and takedown are stated; all liability is disclaimed; how we show sources is described as it is.</li>
     </ul>
     </section>
 
@@ -84,7 +136,7 @@
       <li>Security: same address, prefix the subject with <code>security:</code></li>
     </ul>
 
-    <p class="footnote">Last updated: 2026-12-10.</p>
+    <p class="footnote">Last updated: 2026-12-17.</p>
     </section>
     </main>
 

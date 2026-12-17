@@ -17,42 +17,57 @@
     <main id="main" class="prose sheet">
     <h1 class="page-title">Privacy</h1>
     <p class="page-lead">
-      bharatlas runs without accounts and without tracking cookies, ad-tech, or
-      behavioural profiling. The only thing we measure is cookieless, aggregate traffic
-      (Cloudflare Web Analytics), with no personal data. This page is short because we
-      collect little.
+      bharatlas and collect.bharatlas.com run without accounts and without tracking cookies, ad-tech or
+      behavioural profiling. This page says what we keep, for how long, and who else sees anything.
     </p>
 
     <section>
-    <h2>What we store</h2>
+    <h2 id="one-year">How long we keep it</h2>
+    <p>
+      <strong>One rule: personal data is kept for one year from when you give it, then deleted
+      automatically.</strong> That covers emails, IP hashes, the names on points a map rejected, and the
+      logs of publish attempts. What you choose to publish (a layer, a point on a collect map, the credit
+      you chose) stays as long as it is published. Two exceptions: data a court or authority tells us to
+      keep stays until they release it, and payment records for support are kept as long as tax law
+      requires.
+    </p>
+    </section>
+
+    <section>
+    <h2>What we keep</h2>
     <ul class="pairs">
-      <li><span class="k">Your submissions</span> <span>Community submissions you publish: the file, the metadata you typed, and the time. On Cloudflare R2 (file) and D1 (metadata). Linked to a one-way SHA-256 hash of your IP for rate-limit purposes only. If you give an email with a layer, we use it only to write to you about that layer, for example a problem found in review or reported later. It is not published, not shared and not used for anything else. We delete it automatically 12 months after you submit, or sooner if you ask.</span></li>
-      <li><span class="k">Requests, support and grants</span> <span>If you use the form on <a href="/take-part">the Take part page</a> to request a layer, support layers or ask about a grant: what you wrote or chose, the email you gave (only to write back to you, never shown or shared), and the credit you chose, which is required: a name, organisation, handle, or anonymous (shown as “Requested by X”, “Requested by <em>handle</em>”, “Requested anonymously” or “Supported by X”). In D1, linked to the same one-way IP hash for rate limits. We delete the email automatically 12 months after you send the form, or sooner if you ask.</span></li>
-      <li><span class="k">Useful votes and problem reports</span> <span>If you mark a layer useful, a one-way hash of your IP, so each person counts once; take the vote back and it is deleted. If you report a problem with a layer: what you wrote, the layer, the point you pinned (if any) and the email you gave (if any, only to write back to you, never shown or shared). In D1, linked to the same one-way IP hash for rate limits. We delete the email automatically 12 months after you send the report, or sooner if you ask. Feedback an AI assistant sends with the bharatlas MCP tool <code>layer_feedback</code>, only when you ask it to, reaches the same queue, with no email.</span></li>
-      <li><span class="k">API and MCP calls</span> <span>For each call to the API or the bharatlas MCP: the layer and the endpoint, how long it took, which Cloudflare data centre answered and, for the bharatlas MCP, its version number. We read your <code>User-Agent</code> only to tell apps, AI tools and crawlers apart, and don't store it. Never your IP or the point you asked about.</span></li>
-      <li><span class="k">Searches</span> <span>The words searched for, in the site's search box or sent to the API or MCP to find a layer, so we can see which searches find nothing and fix them. One count per word or phrase per day, with how many layers it found. Never your IP or the time, so a search is not linked to you. A search that looks like an email, a phone number or a coordinate is not kept; anything else is kept as typed, so please don't type personal details such as a name or home address into the search. We delete them 90 days after the day they were searched.</span></li>
-      <li><span class="k">In your browser</span> <span>localStorage holds the admin tokens for any submissions you made from this device, your basemap preference, and which layers we already asked you about after a download. No cookies, no fingerprinting. Nothing leaves your browser until you click <strong>Publish</strong>.</span></li>
-      <li><span class="k">Server logs</span> <span>Cloudflare's edge logs HTTP requests for around 24 hours. We don't aggregate them, sell them, or look at them unless investigating abuse.</span></li>
+      <li><span class="k">Layers you contribute</span> <span>The file, what you typed about it, and the time. An email if you give one, used only to write to you about that layer and seen only by the maintainer. Each publish attempt, including refused ones, is logged with the reason, the file type and size, so we can fix what fails.</span></li>
+      <li><span class="k">Requests, support and grants</span> <span>From the form on <a href="/take-part">Take part</a>: what you wrote or chose (including what you will use a layer for, if you say), the search that brought you there, the credit you chose (a name, organisation, handle, or anonymous, shown as “Requested by X”, “Requested anonymously” or “Supported by X”), and your email, only to write back to you and seen only by the maintainer.</span></li>
+      <li><span class="k">Votes and problem reports</span> <span>If you mark a layer useful, a one-way hash of your IP so each person counts once; take the vote back and it is deleted. After a year the hash is replaced with one linked to no one, so the count stays. If you report a problem: what you wrote, the layer, the point you pinned and your email if you give one. Feedback an AI assistant sends with the bharatlas MCP tool <code>layer_feedback</code>, only when you ask it to, has no email.</span></li>
+      <li><span class="k">Collect maps</span> <span>On <a href="https://collect.bharatlas.com">collect.bharatlas.com</a>, each map's owner decides what it asks for and shows you why before you add anything. When you add a point we keep your answers, where the point is and when you added it, any photos (with when they were taken, and where if the point was placed there), and a name only if you choose to give one. A published point, its photos and your name appear on the map and in the layer's credits. On maps that use it, a model on Cloudflare Workers AI reads photos to suggest notes; a note is published only if the map's owner accepts it.</span></li>
+      <li><span class="k">IP hashes</span> <span>A one-way SHA-256 hash of your IP address, salted with a secret, kept with what you send for rate limits and abuse checks. For each API or MCP call, and each download, a daily hash with the layer, kept 2 days to count each caller once a day. Never your IP itself.</span></li>
+      <li><span class="k">API and MCP calls</span> <span>The layer and endpoint, how long it took, which Cloudflare data centre answered and, for the bharatlas MCP, its version. We read your <code>User-Agent</code> only to tell apps, AI tools and crawlers apart, and don't store it. Never the point you asked about. Answers to point lookups are cached for up to two hours, keyed by the question and linked to no one.</span></li>
+      <li><span class="k">Searches</span> <span>The words searched for, on the site or through the API and MCP, counted per day with how many layers they found, so we can fix searches that find nothing. Never your IP or the time. Anything that looks like an email, phone number or coordinate is dropped; please don't type names or addresses. Kept 90 days.</span></li>
+      <li><span class="k">In your browser</span> <span>localStorage and IndexedDB hold the admin links for what you published from this device, your basemap choice, which layers we already asked you about, a file you are previewing, and on collect your maps, your name if you gave one, and points waiting to send while you are offline. A service worker keeps pages working offline. No cookies set by us, no fingerprinting.</span></li>
+      <li><span class="k">Sync with a passkey</span> <span>If you turn it on, an encrypted copy of your admin links is kept on our server so another device can fetch it. We cannot read it. It is deleted after a year unused.</span></li>
+      <li><span class="k">The installed MCP</span> <span>The bharatlas MCP you install from npm keeps your collect links in a file on your own computer (<code>~/.bharatlas-mcp.json</code>). We never see that file.</span></li>
+      <li><span class="k">Server logs</span> <span>Cloudflare's edge logs HTTP requests for around a day. We look at them only to investigate abuse.</span></li>
     </ul>
     </section>
 
     <section>
     <h2>What we don't do</h2>
     <ul class="pairs">
-      <li><span class="k">Accounts</span> <span>No accounts. No email or name collection, except what you type into a layer request, the optional email on a problem report, or the optional email on a contributed layer.</span></li>
-      <li><span class="k">Tracking</span> <span>No behavioural, cross-site, or ad-tech analytics (no Google Analytics, no Hotjar, no Mixpanel, no fingerprinting libraries).</span></li>
-      <li><span class="k">Ads and sale</span> <span>No advertising. No data sharing. No data sale.</span></li>
-      <li><span class="k">Pixels</span> <span>No social-network embed pixels.</span></li>
+      <li><span class="k">Accounts</span> <span>No accounts and no sign-up.</span></li>
+      <li><span class="k">Tracking</span> <span>No behavioural, cross-site or ad-tech analytics (no Google Analytics, Hotjar, Mixpanel or fingerprinting libraries), and no social-network pixels.</span></li>
+      <li><span class="k">Sale</span> <span>No advertising and no sale of data. Your email is never published or given to anyone.</span></li>
     </ul>
     </section>
 
     <section>
-    <h2>Third parties involved</h2>
+    <h2>Who else is involved</h2>
     <ul class="pairs">
-      <li><span class="k">Cloudflare</span> <span>Pages, R2, D1 and Turnstile host everything. Their <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">privacy policy</a> covers their edge logs.</span></li>
-      <li><span class="k">Turnstile</span> <span>A CAPTCHA replacement, also Cloudflare, that loads only on the forms: publishing a file, the Report a problem form on a layer's map, and the form on <a href="/take-part">Take part</a> (requesting, supporting or funding a layer). It deters automated abuse. No personal data is sent to it.</span></li>
-      <li><span class="k">Web Analytics</span> <span>Cloudflare Web Analytics counts aggregate page views and load performance so we can see what gets used. It is cookieless, sets nothing on your device, collects no personal data, and cannot follow you across sites.</span></li>
-      <li><span class="k">Map tiles</span> <span>The maps you browse stream from R2 with no usage tracking by us.</span></li>
+      <li><span class="k">Cloudflare</span> <span>Hosts everything: Pages, R2 (files), D1 (records), KV (caches), Workers AI (photo notes on collect) and Web Analytics. Their <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">privacy policy</a> covers what they see.</span></li>
+      <li><span class="k">Turnstile</span> <span>Cloudflare's check that tells people from bots. It sees your IP address and browser details. It loads only on forms: contributing a layer, Report a problem, Take part, and on collect when you create a map or send points.</span></li>
+      <li><span class="k">Web Analytics</span> <span>Cloudflare Web Analytics counts page views and load times. It is cookieless, does not store your IP and cannot follow you across sites.</span></li>
+      <li><span class="k">Basemaps</span> <span>Our layers stream from Cloudflare R2. The basemap under them (Streets, Topo, Satellite, and collect's default map) loads from OpenFreeMap, OpenStreetMap, OpenTopoMap or Esri, which see your IP address and the area you are looking at.</span></li>
+      <li><span class="k">jsDelivr</span> <span>Filter &amp; export and the Contribute preview load their database engine from jsDelivr and duckdb.org, which see your IP address. Your data stays in your browser.</span></li>
+      <li><span class="k">GitHub</span> <span>Runs our scheduled jobs, including the one that deletes data after a year.</span></li>
     </ul>
     </section>
 
@@ -67,25 +82,22 @@
     </section>
 
     <section>
-    <h2>Removal</h2>
+    <h2 id="your-data">Your data</h2>
     <ul class="pairs">
-      <li><span class="k">Your upload</span> <span>To change or remove a community submission you uploaded, email <a href="mailto:sathya@urbanmorph.com">sathya@urbanmorph.com</a> with the admin token you received when you submitted it.</span></li>
-      <li><span class="k">Lost token</span> <span>If you've lost the token, email <a href="mailto:sathya@urbanmorph.com">sathya@urbanmorph.com</a> from an address that proves ownership of the submission.</span></li>
-      <li><span class="k">Anything else</span> <span>For other privacy concerns, same address.</span></li>
+      <li><span class="k">See, correct or delete</span> <span>To ask what we hold about you, to correct it, to delete it sooner than a year, or to change or remove a layer you contributed, email<a href="mailto:sathya@urbanmorph.com">sathya@urbanmorph.com</a>. For a layer, include the admin token you received when you contributed it.</span></li>
+      <li><span class="k">Lost token</span> <span>If you've lost the token, email <a href="mailto:sathya@urbanmorph.com">sathya@urbanmorph.com</a> from the email you gave with the layer, or use passkey sync to recover your links.</span></li>
+      <li><span class="k">Collect points</span> <span>To change or remove a point you added, use its edit link, or ask the map's owner.</span></li>
+      <li><span class="k">Complaints</span> <span>Same address. We reply within 7 days.</span></li>
     </ul>
     </section>
 
     <section>
     <h2>Changes</h2>
-    <p>
-      We'll keep this page short. Substantive changes get a note + date here.
-    </p>
+    <p>Substantive changes get a dated note here.</p>
+    <p>2026-12-17: one rule for how long we keep personal data (one year); collect.bharatlas.com, basemaps and the other services involved are now described; a Your data section.</p>
+    <p>2026-12-11: we now keep the words people search for, not linked to who searched (see Searches above).</p>
 
-    <p>
-      2026-12-11: we now keep the words people search for, not linked to who searched (see Searches above).
-    </p>
-
-    <p class="footnote">Last updated: 2026-12-11.</p>
+    <p class="footnote">Last updated: 2026-12-17.</p>
     </section>
     </main>
 

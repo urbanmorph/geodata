@@ -25,7 +25,7 @@ MIT code. Open data, credited to its source. A few layers are for non-commercial
 Evidence: [LICENSE](./LICENSE), the open-licence allowlist in the submit flow.
 
 ### Privacy: ✅
-No ad-tech, no behavioural or cross-site tracking, no tracking cookies, no fingerprinting. The only measurement is Cloudflare Web Analytics: cookieless, aggregate page counts with no personal data, disclosed on the privacy page. Contribution is anonymous: no account, no email, no personal data collected.
+No ad-tech, no behavioural or cross-site tracking, no tracking cookies, no fingerprinting. The only measurement is Cloudflare Web Analytics: cookieless, aggregate page counts with no personal data, disclosed on the privacy page. Contribution needs no account. An email is optional, used only to reply, and deleted after a year with the rest of the personal data (see the privacy page).
 Evidence: [/privacy](https://bharatlas.com/privacy), the anonymous token flow.
 
 ### Platform cooperativism: ✅

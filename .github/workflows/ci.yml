@@ -114,6 +114,18 @@ jobs:
           # The email on the /take-part form is kept 12 months from sending, as the form and /privacy
           # promise (contact-email-retention.test.ts runs this statement). email is NOT NULL, so '' means deleted.
           run "request emails older than 12 months deleted" '{"sql":"UPDATE layer_requests SET email = '\'''\'' WHERE email <> '\'''\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          # One rule (owner, 2026-12-17), as /privacy says: personal data is kept one year from when it was
+          # given, then deleted; what a person publishes stays with the layer. web/tests/retention.test.ts runs
+          # each statement. Votes keep their count: the hash becomes a random one linked to no one.
+          run "IP hashes on contributions older than 12 months cleared" '{"sql": "UPDATE submissions SET ip_hash = '\'''\'' WHERE ip_hash <> '\'''\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          run "IP hashes on requests older than 12 months cleared" '{"sql": "UPDATE layer_requests SET ip_hash = '\'''\'' WHERE ip_hash <> '\'''\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          run "IP hashes on collect maps older than 12 months cleared" '{"sql": "UPDATE collections SET ip_hash = '\'''\'' WHERE ip_hash <> '\'''\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          run "IP hashes on collect points older than 12 months cleared, and names on rejected ones" '{"sql": "UPDATE records SET ip_hash = '\'''\'', contributor = CASE WHEN status = '\''rejected'\'' THEN NULL ELSE contributor END WHERE created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'') AND (ip_hash <> '\'''\'' OR (status = '\''rejected'\'' AND contributor IS NOT NULL))"}'
+          run "IP hashes on collect photos older than 12 months cleared" '{"sql": "UPDATE collect_photos SET ip_hash = '\'''\'' WHERE ip_hash <> '\'''\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          run "publish attempts older than 12 months deleted" '{"sql": "DELETE FROM submit_attempts WHERE created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          run "collect attempts older than 12 months deleted" '{"sql": "DELETE FROM collect_attempts WHERE created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          run "vote IP hashes older than 12 months unlinked" '{"sql": "UPDATE layer_votes SET ip_hash = '\''gone:'\'' || lower(hex(randomblob(8))) WHERE ip_hash NOT LIKE '\''gone:%'\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          run "old-style vote IP hashes older than 12 months unlinked" '{"sql": "UPDATE submission_ratings SET ip_hash = '\''gone:'\'' || lower(hex(randomblob(8))) WHERE ip_hash NOT LIKE '\''gone:%'\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
           # Search terms are kept 90 days, as /privacy says (web/functions/lib/search-terms.ts
           # SEARCH_TERMS_RETENTION_SQL; search-terms.test.ts checks this line).
           run "search term rows older than 90 days deleted" '{"sql":"DELETE FROM search_terms WHERE day < date('\''now'\'', '\''-90 days'\'')"}'
