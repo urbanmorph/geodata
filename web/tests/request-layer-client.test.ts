@@ -11,19 +11,20 @@ describe('request-layer form', () => {
   });
 
   it('sends a new layer request with its fields, the search and the token', () => {
-    expect(requestBody('new', { what: ' Schools ', place: 'Pune', source: '', name: '', email: 'a@b.in' }, [], 'anganwadi', 'tok'))
-      .toEqual({ kind: 'new', what: 'Schools', place: 'Pune', source: '', name: '', email: 'a@b.in', q: 'anganwadi',
-        turnstile_token: 'tok' });
+    expect(requestBody('new', { what: ' Schools ', place: 'Pune', source: '', use: ' A ward report ', name: '', email: 'a@b.in' },
+      [], 'anganwadi', 'tok'))
+      .toEqual({ kind: 'new', what: 'Schools', place: 'Pune', source: '', use: 'A ward report', name: '', email: 'a@b.in',
+        q: 'anganwadi', turnstile_token: 'tok' });
   });
 
   it('sends a support request with its layers and no request fields', () => {
-    expect(requestBody('support', { what: 'left over', place: 'x', source: 'y', name: ' Org A ', email: 'a@b.in' },
+    expect(requestBody('support', { what: 'left over', place: 'x', source: 'y', use: 'z', name: ' Org A ', email: 'a@b.in' },
       ['a', 'b'], 'q', 'tok'))
       .toEqual({ kind: 'support', layers: ['a', 'b'], name: 'Org A', email: 'a@b.in', turnstile_token: 'tok' });
   });
 
   it('sends a grant with what to fund and the organisation', () => {
-    expect(requestBody('grant', { what: ' Ward layers ', place: 'x', source: '', name: 'Example Foundation', email: 'a@b.in' },
+    expect(requestBody('grant', { what: ' Ward layers ', place: 'x', source: '', use: 'z', name: 'Example Foundation', email: 'a@b.in' },
       ['a'], 'q', 'tok'))
       .toEqual({ kind: 'grant', what: 'Ward layers', name: 'Example Foundation', email: 'a@b.in', turnstile_token: 'tok' });
   });

@@ -12,7 +12,7 @@ import { KIND_HASH, kindOfHash, type Kind } from './take-part-hash';
 import { getCatalog } from './catalog';
 import { fetchWithTimeout, isTimeout, TIMEOUT_MESSAGE } from './util';
 
-type Fields = { what: string; place: string; source: string; name: string; email: string };
+type Fields = { what: string; place: string; source: string; use: string; name: string; email: string };
 type CatalogLike = { layers?: { id: string; level?: string | null; source?: string; licence?: string; non_commercial?: boolean;
   provenance?: string }[]; level_meta?: Record<string, { label?: string }> };
 
@@ -91,7 +91,7 @@ export function requestBody(kind: Kind, f: Fields, layers: string[], q: string, 
   const who = { name: f.name.trim(), email: f.email.trim(), turnstile_token: token || '' };
   if (kind === 'support') return { kind, layers, ...who };
   if (kind === 'grant') return { kind, what: f.what.trim(), ...who };
-  return { kind, what: f.what.trim(), place: f.place.trim(), source: f.source.trim(), ...who, q };
+  return { kind, what: f.what.trim(), place: f.place.trim(), source: f.source.trim(), use: f.use.trim(), ...who, q };
 }
 
 const sentence = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/\.?$/, '.') : s);
@@ -214,7 +214,7 @@ export function wireRequestForm(): void {
     }
     const k = kind;
     const f = { what: k === 'grant' ? field('fund').value : field('what').value, place: field('place').value,
-      source: field('source').value, name: field('name').value, email: field('email').value };
+      source: field('source').value, use: field('use').value, name: field('name').value, email: field('email').value };
     send.disabled = true;
     status.dataset.state = '';
     status.textContent = 'Sending…';

@@ -8,6 +8,7 @@ import { onRequestPost, validateRequest } from '../functions/api/request-layer';
 const good = {
   what: 'Anganwadi centres in Pune with their ward', place: 'Pune', source: 'https://example.org/anganwadi',
   name: 'Asha R.', email: 'asha@example.org', q: 'anganwadi pune', turnstile_token: 'tok',
+  use: 'Plan nutrition visits ward by ward',
 };
 
 async function call(body: unknown, db: D1Database, turnstileOk = true) {
@@ -33,7 +34,7 @@ describe('/api/request-layer', () => {
     expect(JSON.stringify(body)).not.toContain('asha@example.org');
     const [r] = await rows(db);
     expect(r).toMatchObject({ id: body.reference, kind: 'new', what: good.what, place: 'Pune', credit_name: 'Asha R.',
-      email: 'asha@example.org', query: 'anganwadi pune', status: 'new' });
+      email: 'asha@example.org', query: 'anganwadi pune', status: 'new', use_for: 'Plan nutrition visits ward by ward' });
     expect(body.message).toBe("Request received. We'll reply within 7 days to say whether we can build it. It's free.");
     expect(String(r.ip_hash)).not.toContain('203.0.113.9');
   });
@@ -52,6 +53,15 @@ describe('/api/request-layer', () => {
     expect(r1.body.field).toBe('what');
     expect(r2.body.field).toBe('email');
     expect(await rows(db)).toEqual([]);
+  });
+
+  // Owner, 2026-12-17: what the layer is for is optional, and asked only of a new layer request.
+  it('keeps what a new layer is for, optional and at most 1000 characters; support and grants have none', () => {
+    const v = (b: Record<string, unknown>) => validateRequest(b);
+    expect(v({ ...good, use: '' })).toMatchObject({ ok: true, value: { use_for: '' } });
+    expect(v({ ...good, use: 'x'.repeat(1001) })).toMatchObject({ ok: false, field: 'use' });
+    expect(v({ ...good, kind: 'support', layers: ['states'] })).toMatchObject({ ok: true, value: { use_for: '' } });
+    expect(v({ ...good, kind: 'grant' })).toMatchObject({ ok: true, value: { use_for: '' } });
   });
 
   // Owner, 2026-12-09: the credit is required; "anonymous" is an answer, a blank is not.

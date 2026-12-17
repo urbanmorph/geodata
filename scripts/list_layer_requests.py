@@ -56,6 +56,8 @@ def table(rows: list[dict]) -> str:
         for k in ('place', 'source', 'query'):
             if r.get(k):
                 out.append(f'    {k}: {r[k]}')
+        if r.get('use_for'):
+            out.append(f"    use: {r['use_for']}")
     return '\n'.join(out)
 
 
