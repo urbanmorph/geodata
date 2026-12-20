@@ -6,12 +6,10 @@
 // DOM and fetch. No imports but a shared .mjs: prerender (plain Node) loads this file too.
 import { escapeHtml as esc } from '../../shared/format.mjs';
 
-/** Older and common city spellings people still search with (ward-answer.ts uses them too). */
-export const CITY_ALIASES: Record<string, string> = {
-  bangalore: 'bengaluru', bombay: 'mumbai', gurgaon: 'gurugram', calcutta: 'kolkata',
-  madras: 'chennai', baroda: 'vadodara', vizag: 'visakhapatnam', cochin: 'kochi', mysore: 'mysuru',
-  bhubaneshwar: 'bhubaneswar',
-};
+// The older names and the spelling-tolerant key live in shared/place-names.mjs, so prerender (plain Node) and
+// town-names.ts read the same ones.
+export { CITY_ALIASES, nameKey } from '../../shared/place-names.mjs';
+import { CITY_ALIASES, nameKey } from '../../shared/place-names.mjs';
 
 /** layers: [id, city, ward count, the map's title when it is not the city's first map ('' when it is)];
  *  wards: [layer index, ward number, name]; places: [layer index, ward number, locality], the localities an
@@ -30,12 +28,6 @@ const MAX_HITS = 3;
 const FILLER = new Set(['ward', 'wards', 'in', 'the', 'area', 'city', 'no', 'number']);
 
 const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-
-/** A spelling-tolerant key: letters and digits only, ee as i, oo as u, doubled letters (not digits: Sector 2
- *  is not Sector 22) once. */
-export function nameKey(s: string): string {
-  return words(s).join('').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/([a-z])\1+/g, '$1');
-}
 
 /** The index: every map with a sidecar, in order (a city's current map before its others), named wards
  *  only. cityOf names a layer's city (ward-places.ts: "Bengaluru" for both its maps; the sidecar's place
@@ -116,8 +108,6 @@ export function findWards(index: WardNames, query: string): WardHit[] {
 /** The answer card above the search results: one ward, or a short list of them; '' for none. */
 export function wardNamesHtml(hits: WardHit[]): string {
   if (!hits.length) return '';
-  const href = (h: WardHit) => `/view/${encodeURIComponent(h.layerId)}`;
-  const where = (h: WardHit) => (h.other ? `${esc(h.city)}, on ${esc(h.other)}` : esc(h.city));
   if (hits.length === 1) {
     const [h] = hits;
     const title = h.locality
@@ -125,9 +115,14 @@ export function wardNamesHtml(hits: WardHit[]): string {
       : `${esc(h.name)} is <strong>ward ${esc(h.no)}</strong> in ${esc(h.city)}`;
     return `<p class="ward-answer__title">${title}</p>` +
       `<p class="ward-answer__meta">${h.other ? `On ${esc(h.other)}, ` : ''}1 of ${h.total} wards in ${esc(h.city)}</p>` +
-      `<a class="btn btn--fill ward-answer__go" href="${href(h)}">View map</a>`;
+      `<a class="btn btn--fill ward-answer__go" href="/view/${encodeURIComponent(h.layerId)}">View map</a>`;
   }
   return `<p class="ward-answer__title">Wards matching your search</p>` +
-    `<ul class="ward-answer__list">${hits.map((h) =>
-      `<li><a href="${href(h)}">${esc(h.name)}</a> <span class="ward-answer__meta">ward ${esc(h.no)}, ${where(h)}</span></li>`).join('')}</ul>`;
+    `<ul class="ward-answer__list">${hits.map(wardItemHtml).join('')}</ul>`;
+}
+
+/** One ward in a list of answers. */
+export function wardItemHtml(h: WardHit): string {
+  const where = h.other ? `${esc(h.city)}, on ${esc(h.other)}` : esc(h.city);
+  return `<li><a href="/view/${encodeURIComponent(h.layerId)}">${esc(h.name)}</a> <span class="ward-answer__meta">ward ${esc(h.no)}, ${where}</span></li>`;
 }

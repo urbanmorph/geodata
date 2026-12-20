@@ -5,3 +5,4 @@ export declare function expandAliases(text: string): string;
 export declare function buildPrimaryHaystack(o: { label?: string; level?: string; tags?: string[]; moreTags?: (string[] | undefined)[] }): string;
 export declare function buildBodyHaystack(o: Record<string, unknown>): string;
 export declare function searchMatches(entries: { primary: string; body: string }[], query: string): boolean[];
+export declare function townWords(index: { layer: string; towns: unknown[][] } | null | undefined): Record<string, string>;

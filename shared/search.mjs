@@ -72,6 +72,30 @@ export const SEARCH_ALIASES = {
   'puducherry':    ['pondicherry'],
   'thiruvananthapuram': ['trivandrum'],
   'prayagraj':     ['allahabad'],
+  // Towns of the all-India ward map by the name its wards carry, and the older or other name people search
+  // (the town answer reads the same pairs from web/src/ward-names.ts CITY_ALIASES).
+  'panaji':        ['panjim'],
+  'kozhikode':     ['calicut'],
+  'thrissur':      ['trichur'],
+  'varanasi':      ['banaras', 'benares'],
+  'kanpur':        ['cawnpore'],
+  'mangalore':     ['mangaluru'],
+  'belagavi':      ['belgaum'],
+  'kalaburagi':    ['gulbarga'],
+  'shimla':        ['simla'],
+  'thoothukudi':   ['tuticorin'],
+  'udhagamandalam': ['ooty'],
+  'bellary':       ['ballari'],
+  'shimoga':       ['shivamogga'],
+  'tumakuru':      ['tumkur'],
+  'mormugoa':      ['mormugao', 'vasco'],
+  'kollam':        ['quilon'],
+  'alappuzha':     ['alleppey'],
+  'thalassery':    ['tellicherry'],
+  'palakkad':      ['palghat'],
+  'ayodhya':       ['faizabad'],
+  'hosapete':      ['hospet'],
+  'hubli':         ['hubballi'],
   // v3: CoRE Stack water / groundwater / agro-zone domain bridges.
   'aquifer':       ['groundwater', 'water table', 'hydrogeology', 'borewell', 'principal aquifer', 'CGWB'],
   'groundwater':   ['aquifer', 'water table', 'recharge', 'bore well'],
@@ -199,11 +223,13 @@ export function buildPrimaryHaystack(o) {
   return expandAliases([o.label, o.level, ...tags].filter(Boolean).join(' ')).toLowerCase();
 }
 
-/** The low-signal haystack: what a layer says about itself. Searched only when
- *  no layer matches on its primary haystack. */
+/** The low-signal haystack: what a layer says about itself, and the places it
+ *  holds (townWords). Searched only when no layer matches on its primary
+ *  haystack, so a town's name never hides a layer that is about the word. */
 export function buildBodyHaystack(o) {
   const parts = [
     o.description,
+    o.places,
     o.attributionName,
     o.notes,
     o.source,
@@ -214,4 +240,12 @@ export function buildBodyHaystack(o) {
     Array.isArray(o.tags) ? o.tags.join(' ') : '',
   ];
   return expandAliases(parts.filter(Boolean).join(' ')).toLowerCase();
+}
+
+/** The towns a layer holds as search words, by layer: shared/town_index.json
+ *  (scripts/build_town_index.py), each town's name and its other spellings, so
+ *  "Panaji" finds the all-India ward map that holds it. */
+export function townWords(index) {
+  if (!index?.layer || !Array.isArray(index.towns)) return {};
+  return { [index.layer]: index.towns.map((t) => [t[0], ...(Array.isArray(t[7]) ? t[7] : [])].join(' ')).join(' ') };
 }

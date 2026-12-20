@@ -48,6 +48,19 @@ export function skyLinkHtml(url: string, wardName: string): string {
 // Parse the ?at=lat,lng deep-link back into coords. Rejects anything outside the
 // India bbox (same gate as the endpoint) so a malformed/hostile param can't
 // drive the map somewhere nonsensical.
+/** ?bbox=west,south,east,north: a link that opens the map framed on a place (a town answered by the home
+ *  search, town-names.ts). Null unless it is four numbers, the right way round, inside India and no bigger
+ *  than a state (10 degrees), so a bad link opens the layer's own view. */
+export function parseBboxParam(raw: string | null): [number, number, number, number] | null {
+  if (!raw) return null;
+  const v = raw.split(',').map(Number);
+  if (v.length !== 4 || !v.every(Number.isFinite)) return null;
+  const [w, s, e, n] = v;
+  const [W, S, E, N] = INDIA_BBOX;
+  if (w >= e || s >= n || w < W || e > E || s < S || n > N || e - w > 10 || n - s > 10) return null;
+  return [w, s, e, n];
+}
+
 export function parseAtParam(raw: string | null): { lat: number; lng: number } | null {
   if (!raw) return null;
   const parts = raw.split(',');
