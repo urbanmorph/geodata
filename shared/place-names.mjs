@@ -37,12 +37,18 @@ export function placeKey(words) {
 const GENERIC_WARD_WORDS = new Set(['nagar', 'ward', 'colony', 'road', 'para', 'pada', 'gali', 'mohalla', 'basti',
   'north', 'south', 'east', 'west', 'chowk', 'bazar', 'bazaar', 'market', 'vihar', 'puram', 'tola', 'toli', 'area',
   'sector', 'block', 'part', 'khurd', 'kalan', 'camp', 'line', 'lines', 'new', 'old', 'upper', 'lower', 'gram',
-  'village', 'ganj', 'patti', 'wadi', 'peth', 'nagri', 'purva', 'paschim', 'uttar', 'dakshin']);
+  'village', 'ganj', 'patti', 'wadi', 'peth', 'nagri', 'purva', 'paschim', 'uttar', 'dakshin',
+  // and in localities' names ("Shanti Society", "Indira Nagar Extension")
+  'society', 'societies', 'apartment', 'apartments', 'residency', 'complex', 'extension', 'layout', 'phase',
+  'street', 'enclave']);
+
+/** The places a name lists ("Ravidass Nagar, Gobind Nagar"): split on commas, slashes, & and "and". */
+export const NAME_PARTS = /,|\/|&|\band\b/i;
 
 /** The keys a ward name is found by: the whole name, each comma part, each later word on (not a generic one). */
 export function wardKeys(name) {
   const keys = new Set();
-  for (const part of String(name).split(/,|\/|&|\band\b/i)) {
+  for (const part of String(name).split(NAME_PARTS)) {
     const ws = placeWords(part);
     if (!ws.length) continue;
     keys.add(placeKey(ws));
@@ -52,6 +58,3 @@ export function wardKeys(name) {
   }
   return [...keys].filter((k) => k.length >= 2);
 }
-
-/** The file a key's wards are in: /ward-search/<first two letters>.json. */
-export const shardOf = (key) => key.slice(0, 2);

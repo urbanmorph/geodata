@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { wardKeys, shardOf } from '../../shared/place-names.mjs';
-import { buildTownIndex, buildWardShards, townsInQuery, type RawTownWards, type TownIndex } from '../src/town-names';
+import { wardKeys } from '../../shared/place-names.mjs';
+import { buildTownIndex, buildWardShards, shardFor, townsInQuery, type RawTownWards, type TownIndex } from '../src/town-names';
 import { findTownWards, findTownWardsIn, townWardNumberQuery, townWardsHtml, wardByNumber, wardQueries, townWardHref, type WardQuery } from '../src/town-wards';
 
 const wardQuery = (idx: TownIndex, q: string): WardQuery | null => wardQueries(idx, q)[0] ?? null;
@@ -57,7 +57,7 @@ describe('buildWardShards', () => {
   });
   it('is filed where the query looks', () => {
     for (const [shard, entries] of Object.entries(shards)) {
-      for (const e of entries) expect(wardKeys(e[2]).map(shardOf)).toContain(shard);
+      for (const e of entries) expect(wardKeys(e[2]).map((k) => shardFor(index, k))).toContain(shard);
     }
   });
   it('splits a big file by the third letter, and a query finds its way to it', () => {

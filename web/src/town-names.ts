@@ -6,7 +6,7 @@
 // the ward files the ward search reads (buildWardShards, town-wards.ts). Pure: main.ts owns the DOM and fetch.
 // No imports but shared code: prerender (plain Node) loads this file too.
 import { escapeHtml as esc } from '../../shared/format.mjs';
-import { placeKey as canon, placeWords as words, shardOf, wardKeys } from '../../shared/place-names.mjs';
+import { placeKey as canon, placeWords as words, wardKeys } from '../../shared/place-names.mjs';
 
 export type Bbox = [number, number, number, number];
 /** shared/town_index.json: [name, state, wards, w, s, e, n, other spellings, layer (index into layers), id]. */
@@ -23,8 +23,13 @@ export type TownHit = {
   name: string; state: string; wards: number; bbox: Bbox; layer: string; city: string; cityName: string;
   id: string; exact: boolean;
 };
-/** One entry of a /ward-search/<shard>.json file: [town id, ward number, ward name, w, s, e, n]. */
-export type WardEntry = [string, string, string, number, number, number, number];
+/** shared/town_localities.json: each town's localities, [name, ward number, source, w, s, e, n], by town id;
+ *  source s Swachh Bharat Mission, w West Bengal AMRUT, o OpenStreetMap. */
+export type LocalityRow = [string, string, string, number, number, number, number];
+export type RawTownLocalities = { towns: Record<string, LocalityRow[]> };
+/** One entry of a /ward-search/<shard>.json file: [town id, ward number, ward name, w, s, e, n], and a
+ *  locality's source after (a ward has none). */
+export type WardEntry = [string, string, string, number, number, number, number] | [string, string, string, number, number, number, number, string];
 
 const MIN_KEY = 4;
 const MAX_HITS = 3;
@@ -52,11 +57,15 @@ export function buildTownIndex(raw: RawTownIndex, places: Record<string, { city:
   return { towns, cities, shards };
 }
 
-/** The ward search files: each named ward under the first two letters of each key it is found by (wardKeys), a
- *  file bigger than SHARD_BYTES split by the third letter ("ma" into "mah", "man"...), so a keystroke fetches a
- *  few KB; a town with its own city ward map left out (its city map answers its wards). */
+/** The ward search files: each named ward and each locality under the first two letters of each key it is found
+ *  by (wardKeys), a file bigger than SHARD_BYTES split by the next letter ("ma" into "mah", "man"..., up to
+ *  four letters), so a keystroke fetches a few KB; the wards of a town with its own city ward map left out (its city map answers
+ *  them), its localities kept (they open that map). */
 export const SHARD_BYTES = 40_000;
-export function buildWardShards(raw: RawTownWards, index: TownIndex): Record<string, WardEntry[]> {
+// The longest a file's letters go: no longer than the shortest query (MIN_KEY), so a query's file holds every
+// key that starts with it.
+const MAX_SHARD_LEN = MIN_KEY;
+export function buildWardShards(raw: RawTownWards, index: TownIndex, localities: RawTownLocalities = { towns: {} }): Record<string, WardEntry[]> {
   const withCityMap = new Set(index.towns.filter((t) => t[8]).map((t) => t[10]));
   const byLen = (len: number, entries: [WardEntry, string[]][]) => {
     const out: Record<string, [WardEntry, string[]][]> = {};
@@ -70,23 +79,34 @@ export function buildWardShards(raw: RawTownWards, index: TownIndex): Record<str
     if (withCityMap.has(id)) continue;
     for (const [no, name, w, s, e, n] of wards) if (name) all.push([[id, no, name, w, s, e, n], wardKeys(name)]);
   }
+  for (const [id, locs] of Object.entries(localities.towns)) {
+    for (const [name, no, src, w, s, e, n] of locs) all.push([[id, no, name, w, s, e, n, src], wardKeys(name)]);
+  }
   const out: Record<string, WardEntry[]> = {};
-  for (const [shard, entries] of Object.entries(byLen(2, all))) {
+  // A shard's entries, with only the keys it holds; too big, they go by the next letter into files of their own,
+  // a key no longer than the shard staying in the shard's file.
+  const fill = (shard: string, entries: [WardEntry, string[]][]) => {
     const plain = entries.map(([e]) => e);
-    if (JSON.stringify(plain).length <= SHARD_BYTES) { out[shard] = plain; continue; }
-    // keys of this shard only, split by their third letter (a two-letter key stays in the two-letter file)
-    const here = entries.map(([e, keys]): [WardEntry, string[]] => [e, keys.filter((k) => k.startsWith(shard))]);
-    for (const [s3, es] of Object.entries(byLen(3, here))) out[s3] = es.map(([e]) => e);
-    const short = here.filter(([, keys]) => keys.some((k) => k.length === 2)).map(([e]) => e);
+    if (shard.length >= MAX_SHARD_LEN || JSON.stringify(plain).length <= SHARD_BYTES) { out[shard] = plain; return; }
+    for (const [sub, es] of Object.entries(byLen(shard.length + 1, entries))) {
+      fill(sub, es.map(([e, keys]): [WardEntry, string[]] => [e, keys.filter((k) => k.startsWith(sub))]));
+    }
+    const short = entries.filter(([, keys]) => keys.some((k) => k.length === shard.length)).map(([e]) => e);
     if (short.length) out[shard] = short;
+  };
+  for (const [shard, entries] of Object.entries(byLen(2, all))) {
+    fill(shard, entries.map(([e, keys]): [WardEntry, string[]] => [e, keys.filter((k) => k.startsWith(shard))]));
   }
   return out;
 }
 
-/** The file a ward key is in: its three-letter file when its two-letter one was split, else the two-letter one;
- *  '' when there is none. */
+/** The file a ward key is in: the one of its first letters, the most letters there is a file for (a file split
+ *  by its next letter has its own); '' when there is none. */
 export function shardFor(index: TownIndex, key: string): string {
-  return [key.slice(0, 3), shardOf(key)].find((s) => s.length >= 2 && s.length <= key.length && index.shards.includes(s)) ?? '';
+  for (let len = Math.min(MAX_SHARD_LEN, key.length); len >= 2; len--) {
+    if (index.shards.includes(key.slice(0, len))) return key.slice(0, len);
+  }
+  return '';
 }
 
 // Each town's keys, its name's words and the states, worked out once per index (a search runs on every
