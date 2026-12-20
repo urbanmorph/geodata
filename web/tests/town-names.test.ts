@@ -6,17 +6,18 @@ import { buildTownIndex, findTowns, townsHtml, townHref, type TownIndex } from '
 // Towns of the all-India ward map in the home search: "Panaji" answers "Panaji, Goa: 31 wards" with a link that
 // opens the map on the town; a town with its own city ward map links that map instead.
 const RAW = {
-  layer: 'sbm_wards',
+  layers: ['sbm_wards', 'wb_amrut_wards'],
   towns: [
-    ['Aurangabad', 'Bihar', 23, 84.35, 24.73, 84.4, 24.78],
-    ['Aurangabad', 'Maharashtra', 115, 75.25, 19.8, 75.42, 19.95],
-    ['Bruhat Bengaluru', 'Karnataka', 198, 77.46, 12.83, 77.78, 13.14],
-    ['Kurduvadi', 'Maharashtra', 17, 75.4, 18.07, 75.45, 18.11, ['Kurduwadi']],
-    ['Panaji', 'Goa', 31, 73.787, 15.45, 73.881, 15.507],
-    ['Pernem', 'Goa', 10, 73.76, 15.686, 73.813, 15.734],
-    ['Lucknow', 'Uttar Pradesh', 110, 80.83, 26.74, 81.06, 26.93],
-    ['Navi Mumbai', 'Maharashtra', 111, 72.98, 18.98, 73.1, 19.2],
-    ['Mysore', 'Karnataka', 65, 76.58, 12.24, 76.72, 12.38],
+    ['Aurangabad', 'Bihar', 23, 84.35, 24.73, 84.4, 24.78, [], 0, 's801300'],
+    ['Aurangabad', 'Maharashtra', 115, 75.25, 19.8, 75.42, 19.95, [], 0, 's802765'],
+    ['Bruhat Bengaluru', 'Karnataka', 198, 77.46, 12.83, 77.78, 13.14, [], 0, 's803162'],
+    ['Kurduvadi', 'Maharashtra', 17, 75.4, 18.07, 75.45, 18.11, ['Kurduwadi'], 0, 's802800'],
+    ['Panaji', 'Goa', 31, 73.787, 15.45, 73.881, 15.507, [], 0, 's803243'],
+    ['Pernem', 'Goa', 10, 73.76, 15.686, 73.813, 15.734, [], 0, 's803240'],
+    ['Lucknow', 'Uttar Pradesh', 110, 80.83, 26.74, 81.06, 26.93, [], 0, 's800994'],
+    ['Navi Mumbai', 'Maharashtra', 111, 72.98, 18.98, 73.1, 19.2, [], 0, 's802794'],
+    ['Mysore', 'Karnataka', 65, 76.58, 12.24, 76.72, 12.38, [], 0, 's803211'],
+    ['Durgapur', 'West Bengal', 43, 87.25, 23.5, 87.35, 23.58, [], 1, 'w250034'],
   ],
 } as const;
 const PLACES = {
@@ -46,13 +47,14 @@ describe('buildTownIndex', () => {
     expect(city('Bruhat Bengaluru')).toBe('wards_bengaluru_gba');
     expect(city('Navi Mumbai')).toBe('wards_navi_mumbai'); // not Mumbai's map: its centre is outside it
     expect(city('Panaji')).toBe('');
+    expect(index.towns.find((t) => t[0] === 'Durgapur')?.slice(9)).toEqual(['wb_amrut_wards', 'w250034']);
     expect(city('Mysore')).toBe('wards_mysuru'); // an older name of the city
     expect(index.cities).toEqual({ wards_lucknow: [110, 'Lucknow'], wards_bengaluru_gba: [369, 'Bengaluru'],
       wards_navi_mumbai: [111, 'Navi Mumbai'], wards_mysuru: [65, 'Mysuru'] });
   });
 
   it('needs the state to agree as well as the place', () => {
-    const idx = buildTownIndex({ layer: 'sbm_wards', towns: [['Lucknow', 'Bihar', 5, 80.9, 26.8, 80.95, 26.85]] } as never,
+    const idx = buildTownIndex({ layers: ['sbm_wards'], towns: [['Lucknow', 'Bihar', 5, 80.9, 26.8, 80.95, 26.85, [], 0, 'x']] } as never,
       PLACES, BBOXES, ROWS);
     expect(idx.towns[0][8]).toBe('');
   });
@@ -97,8 +99,8 @@ describe('findTowns', () => {
   });
 
   it('gives at most three towns', () => {
-    const many = buildTownIndex({ layer: 'sbm_wards', towns: ['Bihar', 'Assam', 'Goa', 'Kerala'].map((s, i) =>
-      ['Rampur', s, 10 + i, 80, 20, 80.1, 20.1]) } as never, {}, {}, {});
+    const many = buildTownIndex({ layers: ['sbm_wards'], towns: ['Bihar', 'Assam', 'Goa', 'Kerala'].map((s, i) =>
+      ['Rampur', s, 10 + i, 80, 20, 80.1, 20.1, [], 0, `r${i}`]) } as never, {}, {}, {});
     expect(findTowns(many, 'rampur')).toHaveLength(3);
   });
 });
@@ -119,6 +121,8 @@ describe('townsHtml', () => {
     const html = townsHtml(findTowns(index, 'panaji'));
     expect(html).toContain('Panaji, Goa: <strong>31 wards</strong>');
     expect(html).toContain('On the all-India ward map');
+    expect(townsHtml(findTowns(index, 'durgapur'))).toContain('On the West Bengal ward map');
+    expect(townHref(findTowns(index, 'durgapur')[0])).toBe('/view/wb_amrut_wards?bbox=87.25,23.5,87.35,23.58');
     expect(html).toContain('href="/view/sbm_wards?bbox=73.787,15.45,73.881,15.507"');
     expect(html).toContain('>View map</a>');
   });
@@ -140,7 +144,7 @@ describe('townsHtml', () => {
   });
   it('is empty for no town, and escapes what it shows', () => {
     expect(townsHtml([])).toBe('');
-    const idx = buildTownIndex({ layer: 'sbm_wards', towns: [['A<b>cde', 'Goa', 1, 74, 15, 74.1, 15.1]] } as never, {}, {}, {});
+    const idx = buildTownIndex({ layers: ['sbm_wards'], towns: [['A<b>cde', 'Goa', 1, 74, 15, 74.1, 15.1, [], 0, 'a']] } as never, {}, {}, {});
     expect(townsHtml(findTowns(idx, 'abcde'))).not.toContain('<b>');
   });
   it('carries no em-dash', () => {
@@ -153,11 +157,17 @@ describe('the built town list', () => {
   it('has Panaji with its wards, framed in Goa', () => {
     const p = built.towns.find((t: unknown[]) => t[0] === 'Panaji');
     expect(p.slice(0, 3)).toEqual(['Panaji', 'Goa', 31]);
+    expect(built.layers[p[8]]).toBe('sbm_wards');
     const [w, s, e, n] = p.slice(3, 7);
     expect(w).toBeGreaterThan(73.7);
     expect(e).toBeLessThan(74);
     expect(s).toBeGreaterThan(15.3);
     expect(n).toBeLessThan(15.6);
+  });
+  it('holds West Bengal\'s towns from its own ward map', () => {
+    const wb = built.towns.filter((t: unknown[]) => built.layers[t[8] as number] === 'wb_amrut_wards');
+    expect(wb.length).toBeGreaterThan(40);
+    expect(wb.every((t: unknown[]) => t[1] === 'West Bengal')).toBe(true);
   });
   it('names no town after the source app\'s default (Canacona) outside Goa', () => {
     const canacona = built.towns.filter((t: unknown[]) => t[0] === 'Canacona');

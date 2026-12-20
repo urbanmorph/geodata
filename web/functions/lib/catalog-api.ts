@@ -177,8 +177,8 @@ function requestedFields(layer: CatalogLayer): Pick<ApiLayer, 'requested_by' | '
 
 type LevelMeta = Record<string, { label?: string; description?: string }>;
 const BUILTIN = LEVEL_META as LevelMeta;
-// The towns a layer holds (the all-India ward map's), so "panaji" finds it as the site search does.
-const TOWN_WORDS = townWords(townIndex as { layer: string; towns: unknown[][] });
+// The towns a ward map holds (the all-India and West Bengal ones), so "panaji" finds it as the site search does.
+const TOWN_WORDS = townWords(townIndex as { layers: string[]; towns: unknown[][] });
 
 /** The layers that pass every filter. q matches as the site search does
  *  (shared/search.mjs searchMatches): word by word, filler words dropped, on

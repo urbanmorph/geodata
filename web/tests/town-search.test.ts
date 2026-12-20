@@ -10,8 +10,9 @@ const TOWNS = JSON.parse(readFileSync(resolve(__dirname, '../../shared/town_inde
 
 describe('townWords', () => {
   it('gives each town and its other spellings, under the layer', () => {
-    const w = townWords({ layer: 'sbm_wards', towns: [['Panaji', 'Goa', 31, 0, 0, 0, 0], ['Kurduvadi', 'M', 1, 0, 0, 0, 0, ['Kurduwadi']]] });
-    expect(w).toEqual({ sbm_wards: 'Panaji Kurduvadi Kurduwadi' });
+    const w = townWords({ layers: ['sbm_wards', 'wb_amrut_wards'], towns: [['Panaji', 'Goa', 31, 0, 0, 0, 0, [], 0, 'a'],
+      ['Kurduvadi', 'M', 1, 0, 0, 0, 0, ['Kurduwadi'], 0, 'b'], ['Durgapur', 'WB', 43, 0, 0, 0, 0, [], 1, 'c']] });
+    expect(w).toEqual({ sbm_wards: 'Panaji Kurduvadi Kurduwadi', wb_amrut_wards: 'Durgapur' });
   });
   it('is empty for no index', () => {
     expect(townWords(null)).toEqual({});

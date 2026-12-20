@@ -246,6 +246,12 @@ export function buildBodyHaystack(o) {
  *  (scripts/build_town_index.py), each town's name and its other spellings, so
  *  "Panaji" finds the all-India ward map that holds it. */
 export function townWords(index) {
-  if (!index?.layer || !Array.isArray(index.towns)) return {};
-  return { [index.layer]: index.towns.map((t) => [t[0], ...(Array.isArray(t[7]) ? t[7] : [])].join(' ')).join(' ') };
+  if (!Array.isArray(index?.layers) || !Array.isArray(index.towns)) return {};
+  const out = {};
+  for (const t of index.towns) {
+    const layer = index.layers[t[8]];
+    if (!layer) continue;
+    (out[layer] ??= []).push(t[0], ...(Array.isArray(t[7]) ? t[7] : []));
+  }
+  return Object.fromEntries(Object.entries(out).map(([l, w]) => [l, w.join(' ')]));
 }

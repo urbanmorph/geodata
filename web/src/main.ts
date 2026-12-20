@@ -208,6 +208,18 @@ function fetchOnce<T>(url: string): () => Promise<T | null> {
 }
 const fetchWardNames = fetchOnce<import('./ward-names').WardNames>('/ward-names.json');
 const fetchTowns = fetchOnce<import('./town-names').TownIndex>('/town-index.json');
+/** A JSON file by name, fetched once each (the ward search's files: a shard, a town's wards). */
+function fetchEach<T>(dir: string): (name: string) => Promise<T | null> {
+  const got = new Map<string, () => Promise<T | null>>();
+  return (name) => {
+    let f = got.get(name);
+    if (!f) got.set(name, (f = fetchOnce<T>(`/${dir}/${encodeURIComponent(name)}.json`)));
+    return f();
+  };
+}
+const fetchWardShard = fetchEach<import('./town-names').WardEntry[]>('ward-search');
+const fetchTownWards = fetchEach<[string, string, number, number, number, number][]>('town-wards');
+
 async function showWardAnswer(raw: string): Promise<void> {
   if (!wardBox) return;
   const seq = ++wardSeq;
@@ -220,11 +232,26 @@ async function showWardAnswer(raw: string): Promise<void> {
         const idx = await fetchWardIndex(q.layerId);
         const a = idx && m.wardAnswer(idx, q.number);
         if (a) html = m.wardAnswerHtml(q, a);
+      } else {
+        // "ward 12 panaji": a town of the all-India or West Bengal ward map
+        const [tw, towns] = await Promise.all([import('./town-wards'), fetchTowns()]);
+        const tq = towns && tw.townWardNumberQuery(towns, raw);
+        if (tq) {
+          const found = await Promise.all(tq.towns.map(async (t) => {
+            const wards = await fetchTownWards(t.id);
+            return wards ? tw.wardByNumber(wards, t, tq.no) : null;
+          }));
+          html = tw.townWardsHtml(found.filter((w) => w !== null));
+        }
       }
     } else if ((raw.match(/[a-z]/gi) || []).length >= 4) {
-      const [m, t, a, names, towns] = await Promise.all([import('./ward-names'), import('./town-names'),
-        import('./search-answer'), fetchWardNames(), fetchTowns()]);
-      html = a.searchAnswerHtml(names ? m.findWards(names, raw) : [], towns ? t.findTowns(towns, raw) : []);
+      const [m, t, tw, a, names, towns] = await Promise.all([import('./ward-names'), import('./town-names'),
+        import('./town-wards'), import('./search-answer'), fetchWardNames(), fetchTowns()]);
+      const qs = towns ? tw.wardQueries(towns, raw) : [];
+      const shards = [...new Set(qs.map((q) => q.shard))];
+      const files = Object.fromEntries(await Promise.all(shards.map(async (s) => [s, await fetchWardShard(s)] as const)));
+      html = a.searchAnswerHtml(names ? m.findWards(names, raw) : [], towns ? t.findTowns(towns, raw) : [],
+        towns ? tw.findTownWardsIn(files, qs, towns) : []);
     }
   } catch {
     html = ''; // a chunk or index that failed to load: no answer, and no stale one left showing

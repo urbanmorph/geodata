@@ -21,3 +21,37 @@ export function nameKey(s) {
   return String(s).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join('')
     .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/([a-z])\1+/g, '$1');
 }
+
+/** A text's words, lowercased, letters and digits only. */
+export function placeWords(s) {
+  return String(s).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+/** A name's key with older names read as the current one (Mysore and Mysuru, Panjim and Panaji are one key). */
+export function placeKey(words) {
+  return nameKey(words.map((w) => CITY_ALIASES[w] || w).join(' '));
+}
+
+// Words too common in ward names to find one by ("Nagar" of "Indira Nagar"): a ward is found by its whole name,
+// each comma part of it, and each later word on that is not one of these.
+const GENERIC_WARD_WORDS = new Set(['nagar', 'ward', 'colony', 'road', 'para', 'pada', 'gali', 'mohalla', 'basti',
+  'north', 'south', 'east', 'west', 'chowk', 'bazar', 'bazaar', 'market', 'vihar', 'puram', 'tola', 'toli', 'area',
+  'sector', 'block', 'part', 'khurd', 'kalan', 'camp', 'line', 'lines', 'new', 'old', 'upper', 'lower', 'gram',
+  'village', 'ganj', 'patti', 'wadi', 'peth', 'nagri', 'purva', 'paschim', 'uttar', 'dakshin']);
+
+/** The keys a ward name is found by: the whole name, each comma part, each later word on (not a generic one). */
+export function wardKeys(name) {
+  const keys = new Set();
+  for (const part of String(name).split(/,|\/|&|\band\b/i)) {
+    const ws = placeWords(part);
+    if (!ws.length) continue;
+    keys.add(placeKey(ws));
+    ws.forEach((w, i) => {
+      if (i > 0 && w.length >= 4 && !GENERIC_WARD_WORDS.has(w)) keys.add(placeKey(ws.slice(i)));
+    });
+  }
+  return [...keys].filter((k) => k.length >= 2);
+}
+
+/** The file a key's wards are in: /ward-search/<first two letters>.json. */
+export const shardOf = (key) => key.slice(0, 2);

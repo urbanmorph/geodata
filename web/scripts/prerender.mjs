@@ -39,7 +39,7 @@ import { expandAliases, buildBodyHaystack, buildPrimaryHaystack, townWords } fro
 import { publicCatalogJson } from './public-catalog.mjs';
 import { availableDownloads } from '../src/format-hints.ts';
 import { buildWardNames } from '../src/ward-names.ts';
-import { buildTownIndex } from '../src/town-names.ts';
+import { buildTownIndex, buildWardShards } from '../src/town-names.ts';
 import { turnstileSiteKey } from './turnstile-key.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -871,10 +871,19 @@ const wardNames = buildWardNames(wardSidecars, [...Object.keys(WARD_PLACES), ...
   Object.fromEntries(Object.entries(WARD_PLACES).map(([id, p]) => [id, p.city])),
   Object.fromEntries([...curatedById.values()].map((l) => [l.id, LEVEL_META[l.level]?.label || l.id])));
 await writeFile(resolve(WEB, 'public', 'ward-names.json'), JSON.stringify(wardNames));
-// Towns of the all-India ward map for the home search (src/town-names.ts), each with the city ward map that
-// covers it, if any.
-await writeFile(resolve(WEB, 'public', 'town-index.json'), JSON.stringify(buildTownIndex(TOWN_INDEX, WARD_PLACES, WARD_BBOXES,
-  Object.fromEntries([...curatedById.values()].map((l) => [l.id, l.rows])))));
+// Towns of the ward maps that hold many towns, for the home search (src/town-names.ts), each with the city
+// ward map that covers it, if any; their wards by name (/ward-search/<shard>.json) and by town
+// (/town-wards/<id>.json, src/town-wards.ts). Rebuilt whole, so a town or shard that went leaves no file.
+const TOWN_WARDS = JSON.parse(readFileSync(resolve(ROOT, 'shared', 'town_wards.json'), 'utf8'));
+const layerRows = Object.fromEntries([...curatedById.values()].map((l) => [l.id, l.rows]));
+const townIndexBase = buildTownIndex(TOWN_INDEX, WARD_PLACES, WARD_BBOXES, layerRows);
+const wardShards = buildWardShards(TOWN_WARDS, townIndexBase);
+await writeFile(resolve(WEB, 'public', 'town-index.json'), JSON.stringify({ ...townIndexBase, shards: Object.keys(wardShards).sort() }));
+for (const [dir, files] of [['ward-search', wardShards], ['town-wards', TOWN_WARDS.towns]]) {
+  await rm(resolve(WEB, 'public', dir), { recursive: true, force: true });
+  await mkdir(resolve(WEB, 'public', dir), { recursive: true });
+  for (const [name, body] of Object.entries(files)) await writeFile(resolve(WEB, 'public', dir, `${name}.json`), JSON.stringify(body));
+}
 // Each row's downloads, fetched when the row opens; rebuilt whole so a retired row leaves no file.
 const LAYER_DL = resolve(WEB, 'public', 'layer-dl');
 await rm(LAYER_DL, { recursive: true, force: true });

@@ -126,11 +126,11 @@ def test_the_extent_is_rounded_outward():
 
 def test_the_index_is_compact_and_sorted():
     rows = [row('1', 'Valpoi', 'Goa', 74.13, 15.53), row('2', 'Panaji', 'Goa', 73.83, 15.49)]
-    out = t.index_json(t.build_towns(rows), source='https://example/SBM_Wards.parquet', rows=2)
-    assert out['layer'] == 'sbm_wards'
+    out = t.index_json(t.build_towns(rows), {'sbm_wards': {'url': 'https://example/SBM_Wards.parquet', 'rows': 2},
+                                             'wb_amrut_wards': {'url': 'u', 'rows': 0}})
+    assert out['layers'] == ['sbm_wards', 'wb_amrut_wards']
     assert [x[0] for x in out['towns']] == ['Panaji', 'Valpoi']
-    assert out['towns'][0][:3] == ['Panaji', 'Goa', 1]
-    assert len(out['towns'][0]) == 7          # no aka: none written
+    assert out['towns'][0] == ['Panaji', 'Goa', 1, 73.82, 15.48, 73.84, 15.5, [], 0, 's2']
 
 
 def test_clean_name_reads_the_sources_misspellings_of_the_kind_of_body():
@@ -178,10 +178,68 @@ def test_another_towns_name_on_some_wards_is_not_kept_as_a_spelling():
     assert town['aka'] == []
 
 
-def test_the_town_index_was_built_from_the_layer_now_published():
-    """A re-baked sbm_wards needs `python3 scripts/build_town_index.py --refresh`, or the search frames old towns."""
+def test_the_town_index_was_built_from_the_layers_now_published():
+    """A re-baked ward layer needs `python3 scripts/build_town_index.py --refresh`, or the search frames old towns."""
     import json
     index = json.loads(t.OUT.read_text())
-    layer = next(x for x in json.loads(t.CATALOG.read_text())['layers'] if x['id'] == t.LAYER)
-    assert index['source'] == layer['parquet']['url']
-    assert index['rows'] == layer['rows']
+    layers = {x['id']: x for x in json.loads(t.CATALOG.read_text())['layers']}
+    assert list(index['sources']) == list(t.MULTI_TOWN)
+    for lid, src in index['sources'].items():
+        assert src == {'url': layers[lid]['parquet']['url'], 'rows': layers[lid]['rows']}, lid
+
+
+def wrow(code, town, ward, no, x=74.0, y=15.5, layer='sbm_wards'):
+    r = row(code, town, 'Goa', x, y)
+    r.update(wardname=ward, wardno=no, layer=layer)
+    return r
+
+
+def test_ward_numbers_come_from_the_code_or_the_name():
+    assert t.ward_number('12', 'Chamunda Vihar') == '12'
+    assert t.ward_number('012', '') == '12'
+    assert t.ward_number(None, 'Ward No. 7') == '7'
+    assert t.ward_number('802780001', 'Ward 3') == '3'
+    assert t.ward_number(None, 'Chamunda Vihar') == ''
+    assert t.ward_number(5, None) == '5'
+
+
+def test_a_ward_name_that_only_gives_its_number_or_its_town_is_no_name():
+    assert t.ward_name('Ward 12', 'Panaji') == ''
+    assert t.ward_name('Ward No. 12', 'Panaji') == ''
+    assert t.ward_name('Ward', 'Panaji') == ''
+    assert t.ward_name('PANAJI', 'Panaji') == ''
+    assert t.ward_name('', 'Panaji') == ''
+    assert t.ward_name('One', 'Panaji') == ''
+    assert t.ward_name('Twenty One', 'Panaji') == ''
+    assert t.ward_name('Ward Thirty-Two', 'Panaji') == ''
+    assert t.ward_name('Onera', 'Panaji') == 'Onera'
+    assert t.ward_name('\tSardar Vallab Bhai Patel Ward', 'Sukma') == 'Sardar Vallab Bhai Patel Ward'
+    assert t.ward_name('INDRA NAGAR', 'Sidhpura') == 'Indra Nagar'
+    assert t.ward_name('Ravidass Nagar, Gobind Nagar', 'Malerkotla') == 'Ravidass Nagar, Gobind Nagar'
+    assert t.ward_name('Naulakha &Amp; Army Area', 'Agra') == 'Naulakha & Army Area'
+
+
+def test_a_town_lists_its_wards_once_each_by_number():
+    rows = [wrow('1', 'Kashipur', 'Chamunda Vihar', '12'), wrow('1', 'Kashipur', 'Ward 3', '3'),
+            wrow('1', 'Kashipur', 'Chamunda Vihar', '12', x=74.01), wrow('1', 'Kashipur', '', None)]
+    [town] = t.build_towns(rows)
+    assert town['wards'] == 4
+    assert [w[:2] for w in town['ward_rows']] == [['3', ''], ['12', 'Chamunda Vihar']]
+    assert town['ward_rows'][1][4] >= 74.02  # the two copies of ward 12 are one extent
+
+
+def test_a_town_in_both_layers_is_the_one_with_more_wards():
+    rows = [wrow('a', 'Durgapur', 'Ward 1', '1') for _ in range(3)]
+    rows += [wrow('250034', 'Durgapur', 'Durgapur', str(i), layer='wb_amrut_wards') for i in range(1, 44)]
+    [town] = t.build_towns(rows)
+    assert (town['layer'], town['wards'], town['id']) == ('wb_amrut_wards', 43, 'w250034')
+
+
+def test_the_ward_file_is_by_town_id():
+    towns = t.build_towns([wrow('802780', 'Sinnar', 'Shivaji Nagar', '4')])
+    assert t.wards_json(towns)['towns'] == {'s802780': [['4', 'Shivaji Nagar', 73.99, 15.49, 74.01, 15.51]]}
+
+
+def test_town_ids_are_safe_in_a_file_name():
+    [town] = t.build_towns([row(None, 'Valpoi (M)', 'Goa', 74.13, 15.53)])
+    assert town['id'] == 's-valpoi-goa'
