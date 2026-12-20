@@ -3,6 +3,9 @@ layers.html
 take-part.html
 public/layer-index.json
 public/ward-names.json
+public/town-index.json
+public/ward-search/
+public/town-wards/
 public/layer-dl/
 # /design, from design.template.html + shared/tokens.mjs
 design.html

@@ -35,10 +35,11 @@ import { trailOf } from '../../shared/breadcrumbs.mjs';
 import { fetchUsageTotals, usageBlockHtml, homeUsageSuffix } from './usage-totals.mjs';
 import { docsStats, layerTotal } from './docs-stats.mjs';
 import { renderCommunityActions, channelOf, CHANNEL_LABEL } from './community-card.mjs';
-import { expandAliases, buildBodyHaystack, buildPrimaryHaystack } from '../../shared/search.mjs';
+import { expandAliases, buildBodyHaystack, buildPrimaryHaystack, townWords } from '../../shared/search.mjs';
 import { publicCatalogJson } from './public-catalog.mjs';
 import { availableDownloads } from '../src/format-hints.ts';
 import { buildWardNames } from '../src/ward-names.ts';
+import { buildTownIndex, buildWardShards } from '../src/town-names.ts';
 import { turnstileSiteKey } from './turnstile-key.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -121,6 +122,9 @@ const LEVEL_ORDER = [...BUILTIN_LEVEL_ORDER, ...externalLevels];
 // submission whose category isn't in it counts as 'other' (catOf), so the
 // sections, their counts and the theme index agree.
 const CATEGORY_ORDER = Object.keys(catalog.categories || {});
+// The towns of the all-India ward map (scripts/build_town_index.py): its search words, and the town answer.
+const TOWN_INDEX = JSON.parse(readFileSync(resolve(ROOT, 'shared', 'town_index.json'), 'utf8'));
+const TOWN_WORDS = townWords(TOWN_INDEX);
 const catOf = (c) => (c && CATEGORY_ORDER.includes(c) ? c : 'other');
 
 // Search-index alias dictionary + haystack builders live in
@@ -261,6 +265,8 @@ function renderRow(level, layersForLevel, opts = {}) {
     altSources: layersForLevel.map((l) => l.source).join(' '),
     // Per-layer search tags (groundwater, over-exploited, agro-ecological…).
     tags: primary.tags,
+    // The towns it holds ("Panaji" finds the all-India ward map).
+    places: TOWN_WORDS[primary.id] || '',
   });
 
   const sub = [rowsText(primary, meta), primary.source].filter(Boolean).join(' · ');
@@ -865,6 +871,19 @@ const wardNames = buildWardNames(wardSidecars, [...Object.keys(WARD_PLACES), ...
   Object.fromEntries(Object.entries(WARD_PLACES).map(([id, p]) => [id, p.city])),
   Object.fromEntries([...curatedById.values()].map((l) => [l.id, LEVEL_META[l.level]?.label || l.id])));
 await writeFile(resolve(WEB, 'public', 'ward-names.json'), JSON.stringify(wardNames));
+// Towns of the ward maps that hold many towns, for the home search (src/town-names.ts), each with the city
+// ward map that covers it, if any; their wards by name (/ward-search/<shard>.json) and by town
+// (/town-wards/<id>.json, src/town-wards.ts). Rebuilt whole, so a town or shard that went leaves no file.
+const TOWN_WARDS = JSON.parse(readFileSync(resolve(ROOT, 'shared', 'town_wards.json'), 'utf8'));
+const layerRows = Object.fromEntries([...curatedById.values()].map((l) => [l.id, l.rows]));
+const townIndexBase = buildTownIndex(TOWN_INDEX, WARD_PLACES, WARD_BBOXES, layerRows);
+const wardShards = buildWardShards(TOWN_WARDS, townIndexBase);
+await writeFile(resolve(WEB, 'public', 'town-index.json'), JSON.stringify({ ...townIndexBase, shards: Object.keys(wardShards).sort() }));
+for (const [dir, files] of [['ward-search', wardShards], ['town-wards', TOWN_WARDS.towns]]) {
+  await rm(resolve(WEB, 'public', dir), { recursive: true, force: true });
+  await mkdir(resolve(WEB, 'public', dir), { recursive: true });
+  for (const [name, body] of Object.entries(files)) await writeFile(resolve(WEB, 'public', dir, `${name}.json`), JSON.stringify(body));
+}
 // Each row's downloads, fetched when the row opens; rebuilt whole so a retired row leaves no file.
 const LAYER_DL = resolve(WEB, 'public', 'layer-dl');
 await rm(LAYER_DL, { recursive: true, force: true });

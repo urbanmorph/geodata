@@ -7,7 +7,8 @@ import { realmOf } from '../../../shared/realms.mjs';
 import { usesServerFilter } from '../../../shared/large-load.mjs';
 import { requestedBy, supportedBy } from '../../../shared/requested-by.mjs';
 import { LEVEL_META } from '../../../shared/level-meta.mjs';
-import { buildPrimaryHaystack, expandAliases, searchMatches } from '../../../shared/search.mjs';
+import { buildPrimaryHaystack, expandAliases, searchMatches, townWords } from '../../../shared/search.mjs';
+import townIndex from '../../../shared/town_index.json';
 export interface CatalogLayer {
   id: string;
   level: string;
@@ -176,6 +177,8 @@ function requestedFields(layer: CatalogLayer): Pick<ApiLayer, 'requested_by' | '
 
 type LevelMeta = Record<string, { label?: string; description?: string }>;
 const BUILTIN = LEVEL_META as LevelMeta;
+// The towns a ward map holds (the all-India and West Bengal ones), so "panaji" finds it as the site search does.
+const TOWN_WORDS = townWords(townIndex as { layers: string[]; towns: unknown[][] });
 
 /** The layers that pass every filter. q matches as the site search does
  *  (shared/search.mjs searchMatches): word by word, filler words dropped, on
@@ -205,7 +208,7 @@ function haystacksOf(l: CatalogLayer, levelMeta: LevelMeta): { primary: string; 
   if (!h) {
     const meta = BUILTIN[l.level] ?? levelMeta[l.level] ?? {};
     const primary = buildPrimaryHaystack({ label: meta.label, level: l.level, tags: [l.id, ...(l.tags || [])] });
-    h = { primary, body: expandAliases(`${primary} ${meta.description || ''} ${l.source} ${l.notes || ''} ${l.category}`).toLowerCase() };
+    h = { primary, body: expandAliases(`${primary} ${meta.description || ''} ${l.source} ${l.notes || ''} ${l.category} ${TOWN_WORDS[l.id] || ''}`).toLowerCase() };
     byLayer.set(l, h);
   }
   return h;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildFeatureFilter, shareUrl, parseAtParam, skyUrl } from '../src/locate-actions';
+import { buildFeatureFilter, shareUrl, parseAtParam, parseBboxParam, skyUrl } from '../src/locate-actions';
 
 describe('buildFeatureFilter', () => {
   it('matches a feature on all its scalar properties', () => {
@@ -48,6 +48,23 @@ describe('parseAtParam', () => {
     expect(parseAtParam('abc,def')).toBeNull();
     expect(parseAtParam('51.5,-0.12')).toBeNull(); // London, outside India bbox
     expect(parseAtParam('12.9716,77.5946,5')).toBeNull();
+  });
+});
+
+describe('parseBboxParam: a link that opens the map framed on a place (a town from the home search)', () => {
+  it('reads west,south,east,north inside India', () => {
+    expect(parseBboxParam('73.787,15.45,73.881,15.507')).toEqual([73.787, 15.45, 73.881, 15.507]);
+  });
+  it('rejects malformed, inverted, outside India, too big or missing', () => {
+    expect(parseBboxParam(null)).toBeNull();
+    expect(parseBboxParam('')).toBeNull();
+    expect(parseBboxParam('73.7,15.4,73.8')).toBeNull();
+    expect(parseBboxParam('73.7,15.4,73.8,15.5,1')).toBeNull();
+    expect(parseBboxParam('a,b,c,d')).toBeNull();
+    expect(parseBboxParam('73.9,15.4,73.8,15.5')).toBeNull(); // west east of east
+    expect(parseBboxParam('73.7,15.5,73.8,15.4')).toBeNull(); // south north of north
+    expect(parseBboxParam('-0.2,51.4,0.1,51.6')).toBeNull(); // London
+    expect(parseBboxParam('68,6,98,38')).toBeNull(); // all of India: that is the layer's own view
   });
 });
 

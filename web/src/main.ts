@@ -194,13 +194,32 @@ if (openFile && openFileInput) wireOpenFile(openFile, openFileInput, (file) => v
 // Naranpura" above the results. The parser and city list load only once a
 // query has "ward" and a number; each city's ward index is fetched once
 // (ward-index.ts). A ward or area by name ("Husainabad") is answered from
-// /ward-names.json (ward-names.ts), before "Request this layer" is offered.
+// /ward-names.json (ward-names.ts), before "Request this layer" is offered. A town ("Panaji") is answered
+// from /town-index.json (town-names.ts): a whole town name before a ward name, a ward name before the start
+// of a town's.
 const wardBox = document.getElementById('ward-answer');
 let wardSeq = 0;
-let wardNamesP: Promise<import('./ward-names').WardNames | null> | null = null;
-const fetchWardNames = () => (wardNamesP ??= fetch('/ward-names.json')
-  .then((r) => (r.ok ? (r.json() as Promise<import('./ward-names').WardNames>) : null))
-  .catch(() => { wardNamesP = null; return null; }));
+/** A JSON file fetched once, the first time a search needs it; a failed fetch is tried again next time. */
+function fetchOnce<T>(url: string): () => Promise<T | null> {
+  let p: Promise<T | null> | null = null;
+  return () => (p ??= fetch(url)
+    .then((r) => (r.ok ? (r.json() as Promise<T>) : null))
+    .catch(() => { p = null; return null; }));
+}
+const fetchWardNames = fetchOnce<import('./ward-names').WardNames>('/ward-names.json');
+const fetchTowns = fetchOnce<import('./town-names').TownIndex>('/town-index.json');
+/** A JSON file by name, fetched once each (the ward search's files: a shard, a town's wards). */
+function fetchEach<T>(dir: string): (name: string) => Promise<T | null> {
+  const got = new Map<string, () => Promise<T | null>>();
+  return (name) => {
+    let f = got.get(name);
+    if (!f) got.set(name, (f = fetchOnce<T>(`/${dir}/${encodeURIComponent(name)}.json`)));
+    return f();
+  };
+}
+const fetchWardShard = fetchEach<import('./town-names').WardEntry[]>('ward-search');
+const fetchTownWards = fetchEach<[string, string, number, number, number, number][]>('town-wards');
+
 async function showWardAnswer(raw: string): Promise<void> {
   if (!wardBox) return;
   const seq = ++wardSeq;
@@ -213,10 +232,26 @@ async function showWardAnswer(raw: string): Promise<void> {
         const idx = await fetchWardIndex(q.layerId);
         const a = idx && m.wardAnswer(idx, q.number);
         if (a) html = m.wardAnswerHtml(q, a);
+      } else {
+        // "ward 12 panaji": a town of the all-India or West Bengal ward map
+        const [tw, towns] = await Promise.all([import('./town-wards'), fetchTowns()]);
+        const tq = towns && tw.townWardNumberQuery(towns, raw);
+        if (tq) {
+          const found = await Promise.all(tq.towns.map(async (t) => {
+            const wards = await fetchTownWards(t.id);
+            return wards ? tw.wardByNumber(wards, t, tq.no) : null;
+          }));
+          html = tw.townWardsHtml(found.filter((w) => w !== null));
+        }
       }
     } else if ((raw.match(/[a-z]/gi) || []).length >= 4) {
-      const [m, names] = await Promise.all([import('./ward-names'), fetchWardNames()]);
-      if (names) html = m.wardNamesHtml(m.findWards(names, raw));
+      const [m, t, tw, a, names, towns] = await Promise.all([import('./ward-names'), import('./town-names'),
+        import('./town-wards'), import('./search-answer'), fetchWardNames(), fetchTowns()]);
+      const qs = towns ? tw.wardQueries(towns, raw) : [];
+      const shards = [...new Set(qs.map((q) => q.shard))];
+      const files = Object.fromEntries(await Promise.all(shards.map(async (s) => [s, await fetchWardShard(s)] as const)));
+      html = a.searchAnswerHtml(names ? m.findWards(names, raw) : [], towns ? t.findTowns(towns, raw) : [],
+        towns ? tw.findTownWardsIn(files, qs, towns) : []);
     }
   } catch {
     html = ''; // a chunk or index that failed to load: no answer, and no stale one left showing

@@ -30,7 +30,7 @@ import { confirmLargeLoad, clearLargeLoad } from './large-load';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
 import { fetchWardIndex, type WardIndexFile } from './ward-index';
 import { wardPopupRows, wardRowFor } from './locate-format';
-import { buildFeatureFilter, parseAtParam } from './locate-actions';
+import { buildFeatureFilter, parseAtParam, parseBboxParam } from './locate-actions';
 import {
   fillColorExpr, noDataFilter, hatchPixels, legendHtml, combineFilters, type ChoroplethSpec,
 } from '../../shared/choropleth.mjs';
@@ -227,6 +227,12 @@ function flyTo(
     padding: opts?.padding ?? fitPadding(),
     duration: opts?.duration ?? 600,
   });
+}
+
+// Where a layer opens: the place its link frames (?bbox=, a town from the home
+// search), else the whole layer.
+function arrivalBounds(): Bounds {
+  return parseBboxParam(new URLSearchParams(location.search).get('bbox')) ?? layerBounds;
 }
 
 // Arrival framing: the base padding (clears the top controls), widened on the
@@ -537,7 +543,7 @@ async function attachData(m: MlMap, layer: Layer, tiles: Promise<PmtilesInfo> | 
       maxzoom: header.maxZoom,
     });
     layerBounds = snapToIndiaIfLarge([header.minLon, header.minLat, header.maxLon, header.maxLat]);
-    flyTo(layerBounds, { padding: arrivalPadding(), duration: 0 });
+    flyTo(arrivalBounds(), { padding: arrivalPadding(), duration: 0 });
     addDataLayers('layer', sourceLayer, layer.choropleth);
   } else if (layer.geojson?.url) {
     // A whole-file load: if it is large or slow on this connection, the reader chooses first.
@@ -562,7 +568,7 @@ async function attachData(m: MlMap, layer: Layer, tiles: Promise<PmtilesInfo> | 
       }
       if (!live()) return;
     }
-    flyTo(layerBounds, { padding: arrivalPadding(), duration: 0 });
+    flyTo(arrivalBounds(), { padding: arrivalPadding(), duration: 0 });
     currentSourceLayer = undefined;
     m.addSource('layer', { type: 'geojson', data: data as maplibregl.GeoJSONSourceSpecification['data'], attribution: layer.source });
     addDataLayers('layer', undefined, layer.choropleth);
