@@ -119,3 +119,19 @@ describe('the answer above the results', () => {
     expect(wardNamesHtml([{ layerId: 'w', city: 'C', no: '1', name: '<b>', total: 1, other: '' }])).toContain('&lt;b&gt;');
   });
 });
+
+// A search written as an address (owner, 2026-12-20): commas part its places, and the data decides which words
+// make a name.
+describe('a ward name in an address', () => {
+  it('reads each comma part in turn, in the city another part names', () => {
+    expect(findWards(idx, 'Sri Hussainabad, Chowk, Lucknow').map((w) => w.name)).toEqual(['Hussainabad']);
+    expect(findWards(idx, 'Chowk, Ramganj, Jaipur').map((w) => w.name)).toEqual(['Ramganj']);
+  });
+  it('finds the words that are a whole name, and only a whole one', () => {
+    expect(findWards(idx, 'near ramganj jaipur').map((w) => w.name)).toEqual(['Ramganj']);
+    expect(findWards(idx, 'sri ismail lucknow')).toEqual([]); // "Ismail" only starts "Ismail Ganj 1st"
+  });
+  it('tries some of the words only in a city the search names', () => {
+    expect(findWards(idx, 'near ramganj')).toEqual([]);
+  });
+});

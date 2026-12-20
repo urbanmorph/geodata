@@ -9,7 +9,7 @@ import { escapeHtml as esc } from '../../shared/format.mjs';
 // The older names and the spelling-tolerant key live in shared/place-names.mjs, so prerender (plain Node) and
 // town-names.ts read the same ones.
 export { CITY_ALIASES, nameKey } from '../../shared/place-names.mjs';
-import { CITY_ALIASES, nameKey } from '../../shared/place-names.mjs';
+import { CITY_ALIASES, nameCandidates, nameKey, placeTokens } from '../../shared/place-names.mjs';
 
 /** layers: [id, city, ward count, the map's title when it is not the city's first map ('' when it is)];
  *  wards: [layer index, ward number, name]; places: [layer index, ward number, locality], the localities an
@@ -63,10 +63,11 @@ export function buildWardNames(sidecars: Sidecar[], order: string[], cityOf: Rec
 /** The wards whose name the query names (from a word start), narrowed to a city the query names; the exact
  *  name first, then names that start with it, then the rest; a name both of a city's maps have, once, from
  *  its current map; at most three. A locality answers just after a ward name matched as closely (an exact
- *  locality before a ward name that only starts with the query), a ward once. A "ward 9 ahmedabad" query is
- *  the ward-number answer's (ward-answer.ts). */
+ *  locality before a ward name that only starts with the query), a ward once. The query is read as the names it
+ *  can mean, in order (nameCandidates: an address's comma parts, the words that make a name), and answered by the
+ *  first that finds any. A "ward 9 ahmedabad" query is the ward-number answer's (ward-answer.ts). */
 export function findWards(index: WardNames, query: string): WardHit[] {
-  let text = ` ${words(query).map((w) => CITY_ALIASES[w] || w).join(' ')} `;
+  let text = ` ${placeTokens(query).map((w) => CITY_ALIASES[w] || w).join(' ')} `;
   if (/ wards? /.test(text) && /\d/.test(text)) return [];
   const cities = new Set<string>();
   for (const [, city] of index.layers) {
@@ -76,22 +77,32 @@ export function findWards(index: WardNames, query: string): WardHit[] {
       text = text.replace(c, ' ');
     }
   }
-  const q = nameKey(words(text).filter((w) => !FILLER.has(w)).join(' '));
-  if (q.length < MIN_KEY) return [];
-  // [rank, entry]: ward names first, then localities (rank + 0.5); an entry is its index in that order
+  const names = nameCandidates(text.split(' ').filter(Boolean), FILLER, MIN_KEY, cities.size > 0);
+  if (!names.length) return [];
+  const whole = new Map<string, number>(); // a name that must be a whole ward name: its place in the order
+  names.forEach((n, j) => { if (!n.loose) whole.set(n.key, j); });
+  // [name, rank, entry]: the name (its place in the order) it matched; ward names first, then localities (rank
+  // + 0.5); an entry is its index in that order
   const entries = [...index.wards, ...(index.places ?? [])];
-  const ranked: [number, number][] = [];
+  const ranked: [number, number, number][] = [];
   entries.forEach(([li, , name], i) => {
     if (cities.size && !cities.has(index.layers[li][1])) return;
     const ws = words(name);
     const full = nameKey(name);
-    const rank = full === q ? 0 : full.startsWith(q) ? 1
-      : ws.some((_, k) => k > 0 && nameKey(ws.slice(k).join(' ')).startsWith(q)) ? 2 : -1;
-    if (rank >= 0) ranked.push([rank + (i < index.wards.length ? 0 : 0.5), i]);
+    let best: [number, number] | null = whole.has(full) ? [whole.get(full)!, 0] : null;
+    for (let j = 0; j < names.length && (!best || j < best[0]); j++) {
+      const q = names[j].key;
+      if (!names[j].loose) continue;
+      const rank = full === q ? 0 : full.startsWith(q) ? 1
+        : ws.some((_, k) => k > 0 && nameKey(ws.slice(k).join(' ')).startsWith(q)) ? 2 : -1;
+      if (rank >= 0) best = [j, rank];
+    }
+    if (best) ranked.push([best[0], best[1] + (i < index.wards.length ? 0 : 0.5), i]);
   });
+  const first = Math.min(...ranked.map((r) => r[0])); // the first name that finds any answers
   const once = new Set<string>();
   const hits: WardHit[] = [];
-  for (const [, i] of ranked.sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+  for (const [, , i] of ranked.filter((r) => r[0] === first).sort((a, b) => a[1] - b[1] || a[2] - b[2])) {
     const [li, no, name] = entries[i];
     const [layerId, city, total, other] = index.layers[li];
     const locality = i >= index.wards.length;
