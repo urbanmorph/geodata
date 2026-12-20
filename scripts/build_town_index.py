@@ -7,6 +7,11 @@ ward map sbm_wards and West Bengal's wb_amrut_wards):
                           31 wards" with a link that opens the map on the town.
   shared/town_wards.json  each town's wards: number, name and extent. The home search answers a ward by its name
                           ("Chamunda Vihar is ward 12 in Kashipur") or its number ("ward 12 panaji").
+  shared/town_localities.json  each town's localities (a colony, a para, a neighbourhood): names only, for the
+                          search, never a map. "Maharani Veedhi is in Visakhapatnam" opens the ward map there, framed
+                          on it. The names come from Swachh Bharat Mission's localities, West Bengal AMRUT's and
+                          OpenStreetMap's neighbourhoods (via a pinned Overture release, ODbL, credited in each
+                          answer); each is placed in the ward its point lies in.
 
 The layers themselves are not changed (their rows stay as published). The index is a reading of them:
   - a town is its ULB code; rows without one group by name and state;
@@ -18,10 +23,10 @@ The layers themselves are not changed (their rows stay as published). The index 
     the layers is the one with more wards;
   - a ward's name is left out when it only says its number ("Ward 12") or its town's name.
 
-Reads only the name, code, state, ward and extent columns of each published parquet, cached in data/town-index/
-(the parquets live in R2, so the cache can always be rebuilt from them); a second run with the same parquets
-changes nothing. web/tests/ward-search-coverage.test.ts fails when a layer here changes and this has not been
-run again.
+Reads only the name, code, state, ward and extent columns of each published parquet (and, for the localities,
+the ward shapes and the locality names and points), cached in data/town-index/ (every source is published, so the
+cache can always be rebuilt from it); a second run with the same sources changes nothing.
+web/tests/ward-search-coverage.test.ts fails when a layer here changes and this has not been run again.
 
 Usage:
     python3 scripts/build_town_index.py            # build (downloads the columns once)
@@ -40,12 +45,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_wards_derived import name_key  # noqa: E402
 from pipeline import log, write_atomic  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / 'catalog.json'
 OUT = ROOT / 'shared' / 'town_index.json'
 WARDS_OUT = ROOT / 'shared' / 'town_wards.json'
+LOCALITIES_OUT = ROOT / 'shared' / 'town_localities.json'
 CACHE_DIR = ROOT / 'data' / 'town-index'
 # The ward maps that hold many towns, and how to read a town, its state and each ward from them.
 MULTI_TOWN = ('sbm_wards', 'wb_amrut_wards')
@@ -75,7 +82,7 @@ _KINDS = [
     r'notified\s*area\s*(?:council|committee)', r'mahanagara\s*palike', r'city\s*corporation', r'corporation',
 ]
 _KIND_RE = '|'.join(_KINDS)
-_LEAD = re.compile(rf'^(?:{_KIND_RE}|(?:np|npp|mc)\b)\s*', re.I)
+_LEAD = re.compile(rf'^(?:(?:{_KIND_RE})(?:\s+of\b)?|(?:np|npp|mc|cmc|tmc)\b)\s*', re.I)
 _TRAIL = re.compile(rf'\s*(?:{_KIND_RE})$', re.I)
 # Short forms at the end: "Halol (M)", "Batala(Mcl)", "Jhalawar(M.Council", "Mundervan NP", "Mandvi_S".
 _TRAIL_SHORT = re.compile(r'\s*(?:\([^)]*\)*|\b(?:np|npp|npc|nac|mc|mcl|m cl|cmc|tmc|m\.?\s*corp)\b\.?|_[a-z0-9]*)$', re.I)
@@ -83,6 +90,9 @@ _TRAIL_SHORT = re.compile(r'\s*(?:\([^)]*\)*|\b(?:np|npp|npc|nac|mc|mcl|m cl|cmc
 # A name the source's app fills in by default: "Canacona" (a Goa town) sits on wards of Saharanpur,
 # Visakhapatnam and Odisha towns. Outside the town itself it names nothing, and its state with it.
 PLACEHOLDERS = {'canacona': (73.9, 14.8, 74.25, 15.2)}
+# Towns whose wards name them only by their body's initials ("Gvmc": Greater Visakhapatnam Municipal
+# Corporation), by code, each checked against where its wards lie; the initials stay as another spelling.
+NAMED_BY_INITIALS = {'802947': 'Visakhapatnam', '802887': 'Kolhapur'}
 
 
 def placeholder(r: dict) -> bool:
@@ -146,7 +156,7 @@ def _median(xs: list[float]) -> float:
     return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
 
 
-_WARD_ONLY_NUMBER = re.compile(r'^(?:ward|wd|warrd)?\s*(?:no\.?|number)?\s*[-:.]?\s*\d*\s*$', re.I)
+_WARD_ONLY_NUMBER = re.compile(r'^(?:ward|wd|warrd|prabhag|prabag)?\s*(?:no\.?|number)?\s*[-:.]?\s*\d*\s*$', re.I)
 _UNITS = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|' \
     'seventeen|eighteen|nineteen'
 _TENS = 'twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred'
@@ -189,6 +199,9 @@ def _town(group: list[dict]) -> dict | None:
     name = ranked[0][0]
     aka = [n for n, c in ranked[1:] if c >= AKA_SHARE * len(group) and _key(n) != _key(name)
            and difflib.SequenceMatcher(None, _key(n), _key(name)).ratio() >= SPELLING]
+    initials = NAMED_BY_INITIALS.get(str(group[0].get('ulbcode') or '').strip())
+    if initials:
+        name, aka = initials, [name, *aka]
     states = Counter(s for s in (canonical_state(r['statename']) for r in named) if s)
     centres = [((r['xmin'] + r['xmax']) / 2, (r['ymin'] + r['ymax']) / 2, r) for r in group]
     mid = (_median([c[0] for c in centres]), _median([c[1] for c in centres]))
@@ -236,15 +249,20 @@ def _outward(ext: list[float]) -> list[float]:
             math.ceil(e * 1000) / 1000, math.ceil(n * 1000) / 1000]
 
 
+def _group_key(r: dict) -> tuple:
+    """The town a ward row is of, before towns are merged: its layer and code, or its name and state."""
+    code = str(r.get('ulbcode') or '').strip()
+    layer = r.get('layer', LAYER)
+    return (layer, 'c', code) if code else (layer, 'n', _key(clean_name(r['ulbname'])), canonical_state(r['statename']))
+
+
 def build_towns(rows: list[dict]) -> list[dict]:
-    """One entry per town: name, aka (other spellings), state, wards, bbox [w, s, e, n]."""
+    """One entry per town: name, aka (other spellings), state, wards, bbox [w, s, e, n]; keys: the ward rows'
+    towns (_group_key) it is."""
     groups: dict[tuple, list[dict]] = defaultdict(list)
     for r in rows:
-        code = str(r.get('ulbcode') or '').strip()
-        layer = r.get('layer', LAYER)
-        key = (layer, 'c', code) if code else (layer, 'n', _key(clean_name(r['ulbname'])), canonical_state(r['statename']))
-        groups[key].append(r)
-    towns = [t for t in (_town(g) for g in groups.values()) if t]
+        groups[_group_key(r)].append(r)
+    towns = [dict(t, keys=[k]) for k, t in ((k, _town(g)) for k, g in groups.items()) if t]
     # Two codes, one town: the same name in the same state (or none given), close together. In one layer they
     # are one town; across two layers the one with more wards is the town.
     merged: list[dict] = []
@@ -263,8 +281,9 @@ def build_towns(rows: list[dict]) -> list[dict]:
         same['ext'] = [min(same['ext'][0], t['ext'][0]), min(same['ext'][1], t['ext'][1]),
                        max(same['ext'][2], t['ext'][2]), max(same['ext'][3], t['ext'][3])]
         same['aka'] += [a for a in t['aka'] if a not in same['aka']]
+        same['keys'] += t['keys']
     return [{'name': t['name'], 'aka': t['aka'], 'state': t['state'], 'wards': t['wards'], 'bbox': _outward(t['ext']),
-             'layer': t['layer'], 'id': t['id'], 'ward_rows': _wards_of(t)} for t in merged]
+             'layer': t['layer'], 'id': t['id'], 'ward_rows': _wards_of(t), 'keys': t['keys']} for t in merged]
 
 
 def index_json(towns: list[dict], sources: dict[str, dict]) -> dict:
@@ -289,37 +308,165 @@ def wards_json(towns: list[dict]) -> dict:
     }
 
 
+# Localities: the names of places inside a town (a colony, a para, a neighbourhood), for the search only. Each
+# answers "Krishna Nagar is in ward 23 of Kashipur" and opens the ward map on it; none is a map of its own.
+MAX_LOCALITY_PARTS = 8  # a name that lists places ("Old Sc Colony, Rajakawada, Indiranagar") gives its first ones
+LOCALITY_SAME_KM = 1.5  # one name this close in one town, from two sources, is one place
+SOURCE_ORDER = 'swo'  # a government source's copy of a place (s, w) before OpenStreetMap's (o)
+# Half the side of the box a point opens the map on, by its kind in OpenStreetMap (degrees: about 650 m, 650 m,
+# 1.5 km), and the least any locality opens on, so a small one still shows the streets around it
+LOCALITY_MIN_HALF = 0.006
+OSM_HALF = {'microhood': LOCALITY_MIN_HALF, 'neighborhood': LOCALITY_MIN_HALF, 'macrohood': 0.015}
+_NOT_A_PLACE = {'area category', 'area name', 'area', 'null', 'na', 'n a', 'other', 'others', 'residential',
+                'commercial', 'primarily residential', 'primarily commercial'}
+_NEAR = re.compile(r'^(?:near|nr\.?|opp\.?|opposite|behind)\s+', re.I)
+
+
+def locality_names(raw: object, town: str) -> list[str]:
+    """The places a locality's name says, as people say them: each one it lists, once; none for a number, a
+    ward's number, its town's name or the source's filler."""
+    out: list[str] = []
+    for part in re.split(r'[,;|]', _unescape(str(raw or ''))):
+        part = _NEAR.sub('', re.sub(r'\s+', ' ', part).strip(' .-'))
+        name = ward_name(part, town)
+        if (not name or len(re.sub(r'[^A-Za-z]', '', name)) < 3 or name.lower() in _NOT_A_PLACE
+                or any(_key(name) == _key(x) for x in out)):
+            continue
+        out.append(name)
+        if len(out) == MAX_LOCALITY_PARTS:
+            break
+    return out
+
+
+def build_localities(locs: list[dict], towns: list[dict]) -> dict[str, list[list]]:
+    """Each town's localities, [name, ward number, source, w, s, e, n], by name: in the town and ward whose ward
+    holds it; none named as a ward of its town (the ward answers it); one place from two sources once."""
+    town_of = {k: t for t in towns for k in t['keys']}
+    ward_keys = {t['id']: {name_key(p) for w in t['ward_rows'] if w[1] for p in [w[1], *w[1].split(',')]} for t in towns}
+    found: dict[str, dict[str, list[list]]] = defaultdict(lambda: defaultdict(list))
+    for r in locs:
+        town = town_of.get(_group_key(r))
+        if town is None:
+            continue
+        no = ward_number(r.get('wardno'), r.get('wardname'))
+        x, y = (r['xmin'] + r['xmax']) / 2, (r['ymin'] + r['ymax']) / 2
+        half = OSM_HALF.get(r.get('kind') or '', OSM_HALF['neighborhood'])
+        ext = [x - half, y - half, x + half, y + half] if r['src'] == 'o' else [
+            min(r['xmin'], x - LOCALITY_MIN_HALF), min(r['ymin'], y - LOCALITY_MIN_HALF),
+            max(r['xmax'], x + LOCALITY_MIN_HALF), max(r['ymax'], y + LOCALITY_MIN_HALF)]
+        for name in locality_names(r['name'], town['name']):
+            k = name_key(name)
+            if k in ward_keys[town['id']]:
+                continue
+            here = found[town['id']][k]
+            near = next((e for e in here if _km((e[7], e[8]), (x, y)) <= LOCALITY_SAME_KM), None)
+            entry = [name, no, r['src'], *_outward(ext), x, y]
+            if near is None:
+                here.append(entry)
+            elif SOURCE_ORDER.index(r['src']) < SOURCE_ORDER.index(near[2]):
+                near[:] = entry
+    return {tid: sorted((e[:7] for es in by_name.values() for e in es), key=lambda e: (e[0].lower(), e[1], e[3]))
+            for tid, by_name in sorted(found.items())}
+
+
+def localities_json(localities: dict[str, list[list]], wards_from: dict[str, dict], sources: dict[str, str]) -> dict:
+    """The locality file: each town's localities by town id; the ward layers they were placed in (wards_from,
+    as town_index.json's sources) and where the names come from."""
+    return {
+        'about': 'Localities of the towns in town_index.json, for the search only (scripts/build_town_index.py): '
+                 '[name, ward number, source, w, s, e, n]; source s Swachh Bharat Mission, w West Bengal AMRUT, '
+                 'o OpenStreetMap (names (c) OpenStreetMap contributors, ODbL 1.0, via Overture Maps). '
+                 'Generated: do not edit.',
+        'wards_from': wards_from, 'sources': sources, 'towns': localities,
+    }
+
+
 def _duckdb_json(sql: str) -> list[dict]:
     out = subprocess.run(['duckdb', '-no-agent', '-json', '-c', sql], check=True, timeout=600,
                          capture_output=True, text=True).stdout
     return json.loads(out or '[]')
 
 
-def _cached(name: str, url: str, columns: str, refresh: bool) -> Path:
-    """The columns of a published parquet, read once into data/town-index/ (atomically, so a killed run leaves none)."""
+def _cached(name: str, query: str, refresh: bool) -> Path:
+    """A query's answer (columns of a published parquet), read once into data/town-index/ (atomically, so a
+    killed run leaves none)."""
     path = CACHE_DIR / f'{name}.parquet'
     if refresh or not path.exists():
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         part = path.with_suffix('.part.parquet')
-        log(f'reading {columns} of {url}')
-        subprocess.run(['duckdb', '-no-agent', '-c', f"INSTALL httpfs; LOAD httpfs; COPY (SELECT {columns} FROM '{url}') "
-                        f"TO '{part}' (FORMAT parquet);"], check=True, timeout=900)
+        log(f'reading {name}: {query[:160]}')
+        subprocess.run(['duckdb', '-no-agent', '-c', "INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial; "
+                        f"SET s3_region='us-west-2'; COPY ({query}) TO '{part}' (FORMAT parquet);"], check=True, timeout=1800)
         part.replace(path)
     return path
 
 
+def _wb_ulbs(layers: dict[str, dict], refresh: bool) -> Path:
+    """West Bengal's towns' names by code: its ward layer gives only the code."""
+    return _cached('wb_amrut_ulbs_cols', f"SELECT ULB_Code, Name FROM '{layers['wb_amrut_ulbs']['parquet']['url']}'", refresh)
+
+
 def read_rows(layers: dict[str, dict], refresh: bool) -> list[dict]:
     """Every ward of the MULTI_TOWN layers as {layer, ulbcode, ulbname, statename, wardname, wardno, extent}."""
-    sbm = _cached('sbm_wards_cols', layers['sbm_wards']['parquet']['url'],
-                  'statename, ulbname, ulbcode, wardname, wardcode, xmin, ymin, xmax, ymax', refresh)
-    wb = _cached('wb_amrut_wards_cols', layers['wb_amrut_wards']['parquet']['url'],
-                 'ULB_Code, Name, Ward_No, xmin, ymin, xmax, ymax', refresh)
-    wbu = _cached('wb_amrut_ulbs_cols', layers['wb_amrut_ulbs']['parquet']['url'], 'ULB_Code, Name', refresh)
+    sbm = _cached('sbm_wards_cols', f"SELECT statename, ulbname, ulbcode, wardname, wardcode, xmin, ymin, xmax, ymax "
+                  f"FROM '{layers['sbm_wards']['parquet']['url']}'", refresh)
+    wb = _cached('wb_amrut_wards_cols', f"SELECT ULB_Code, Name, Ward_No, xmin, ymin, xmax, ymax "
+                 f"FROM '{layers['wb_amrut_wards']['parquet']['url']}'", refresh)
+    wbu = _wb_ulbs(layers, refresh)
     rows = [dict(r, layer='sbm_wards', wardno=r.pop('wardcode')) for r in _duckdb_json(f"SELECT * FROM '{sbm}'")]
     rows += [dict(r, layer='wb_amrut_wards', statename='West Bengal') for r in _duckdb_json(
         f"SELECT w.ULB_Code ulbcode, u.Name ulbname, w.Name wardname, w.Ward_No wardno, w.xmin, w.ymin, w.xmax, w.ymax "
         f"FROM '{wb}' w LEFT JOIN (SELECT DISTINCT ULB_Code, Name FROM '{wbu}') u USING (ULB_Code)")]
     return rows
+
+
+# Where the locality names come from. The two government files are DataMeet's copies, released by ramSeraph
+# (CC0, credit the source); OpenStreetMap's neighbourhoods come through an Overture Maps release, pinned so a
+# second run reads the same names.
+URBAN = 'https://github.com/ramSeraph/indian_admin_boundaries/releases/download/urban'
+LOCALITY_SOURCES = {'sbm_areas': f'{URBAN}/SBM_Areas.parquet', 'wb_amrut_localities': f'{URBAN}/WB_AMRUT_Localities.parquet'}
+OVERTURE_RELEASE = '2026-12-16.0'
+OVERTURE_DIVISIONS = f's3://overturemaps-us-west-2/release/{OVERTURE_RELEASE}/theme=divisions/type=division/*'
+# A polygon's point inside it; its box's middle when the polygon is broken (rings that do not close).
+_INSIDE = ("coalesce(try(ST_PointOnSurface(geometry)), "
+           "ST_Point((bbox.xmin + bbox.xmax) / 2, (bbox.ymin + bbox.ymax) / 2))")
+
+
+def read_localities(layers: dict[str, dict], refresh: bool) -> list[dict]:
+    """Every locality with the ward (of a MULTI_TOWN layer) its point lies in, as build_localities reads them:
+    {src, name, kind, layer, ulbcode, ulbname, statename, wardno, wardname, xmin, ymin, xmax, ymax}."""
+    sbm = _cached('sbm_wards_geom', f"SELECT ulbcode, ulbname, statename, wardcode, wardname, geometry "
+                  f"FROM '{layers['sbm_wards']['parquet']['url']}'", refresh)
+    wb = _cached('wb_amrut_wards_geom', f"SELECT ULB_Code, Name, Ward_No, geometry "
+                 f"FROM '{layers['wb_amrut_wards']['parquet']['url']}'", refresh)
+    wbu = _wb_ulbs(layers, False)  # read_rows has read it (again, with --refresh)
+    areas = _cached('sbm_areas_names', f"SELECT areaname name, {_INSIDE} p, bbox.* FROM '{LOCALITY_SOURCES['sbm_areas']}'",
+                    refresh)
+    wbl = _cached('wb_amrut_localities_names', f"SELECT Locality name, {_INSIDE} p, bbox.* "
+                  f"FROM '{LOCALITY_SOURCES['wb_amrut_localities']}'", refresh)
+    osm = _cached(f'osm_neighbourhoods_{OVERTURE_RELEASE}',
+                  f"SELECT names.primary name, subtype kind, geometry p FROM read_parquet('{OVERTURE_DIVISIONS}', "
+                  "hive_partitioning=1) WHERE country = 'IN' AND subtype IN ('neighborhood', 'macrohood', 'microhood') "
+                  "AND names.primary IS NOT NULL", refresh)
+    ok = "try(ST_Intersects(geometry, ST_Point(0, 0))) IS NOT NULL"  # a ward whose shape GEOS cannot read is left out
+    return _duckdb_json(f"""INSTALL spatial; LOAD spatial;
+        CREATE TEMP TABLE wards AS
+          SELECT 'sbm_wards' layer, ulbcode, ulbname, statename, wardcode::VARCHAR wardno, wardname, geometry g
+            FROM '{sbm}' WHERE {ok}
+          UNION ALL
+          SELECT 'wb_amrut_wards', w.ULB_Code, u.Name, 'West Bengal', w.Ward_No::VARCHAR, w.Name, w.geometry
+            FROM '{wb}' w LEFT JOIN (SELECT DISTINCT ULB_Code, Name FROM '{wbu}') u USING (ULB_Code) WHERE {ok};
+        CREATE TEMP TABLE locs AS
+          SELECT row_number() OVER () rid, * FROM (
+            SELECT 's' src, name, '' kind, p, xmin, ymin, xmax, ymax FROM '{areas}'
+            UNION ALL SELECT 'w', name, '', p, xmin, ymin, xmax, ymax FROM '{wbl}'
+            UNION ALL SELECT 'o', name, kind, p, ST_X(p), ST_Y(p), ST_X(p), ST_Y(p) FROM '{osm}')
+          WHERE name IS NOT NULL AND trim(name) <> '';
+        SELECT l.src, l.name, l.kind, w.layer, w.ulbcode, w.ulbname, w.statename, w.wardno, w.wardname,
+               l.xmin, l.ymin, l.xmax, l.ymax
+          FROM locs l JOIN wards w ON ST_Intersects(w.g, l.p)
+          QUALIFY row_number() OVER (PARTITION BY l.rid ORDER BY w.layer, w.ulbcode, w.wardno) = 1
+          ORDER BY l.rid""")
 
 
 def _write(path: Path, data: dict) -> None:
@@ -340,6 +487,12 @@ def main(argv: list[str]) -> int:
     log(f'{len(towns):,} towns, {sum(len(t["ward_rows"]) for t in towns):,} wards with a number or a name')
     _write(OUT, index_json(towns, sources))
     _write(WARDS_OUT, wards_json(towns))
+    locs = read_localities(layers, '--refresh' in argv)
+    localities = build_localities(locs, towns)
+    log(f'{len(locs):,} localities inside a ward; {sum(map(len, localities.values())):,} names in '
+        f'{len(localities):,} towns')
+    _write(LOCALITIES_OUT, localities_json(localities, sources, {
+        **LOCALITY_SOURCES, 'osm': f'OpenStreetMap neighbourhoods via Overture Maps {OVERTURE_RELEASE}'}))
     return 0
 
 

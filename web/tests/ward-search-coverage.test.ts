@@ -9,11 +9,13 @@ import { WARD_PLACES } from '../functions/lib/ward-places';
 //   - a city ward map (wards_<city>): its city (ward-places.ts), its extent (ward-bboxes.ts, which also lets
 //     locate find it) and its ward list (public/ward-index/<id>.json, the ward answers);
 //   - a ward map of many towns (sbm_wards, wb_amrut_wards): its towns and wards, read from the published
-//     parquet by scripts/build_town_index.py into shared/town_index.json and shared/town_wards.json.
+//     parquet by scripts/build_town_index.py into shared/town_index.json and shared/town_wards.json, and the
+//     localities inside their wards into shared/town_localities.json.
 const ROOT = resolve(__dirname, '../..');
 const catalog = JSON.parse(readFileSync(resolve(ROOT, 'catalog.json'), 'utf8'));
 const townIndex = JSON.parse(readFileSync(resolve(ROOT, 'shared/town_index.json'), 'utf8'));
 const townWards = JSON.parse(readFileSync(resolve(ROOT, 'shared/town_wards.json'), 'utf8'));
+const townLocalities = JSON.parse(readFileSync(resolve(ROOT, 'shared/town_localities.json'), 'utf8'));
 
 // Layers under the city-wards theme that are not ward maps a ward is looked up in, each with why.
 const NOT_WARD_MAPS: Record<string, string> = {
@@ -64,5 +66,12 @@ describe('every ward map is in the search', () => {
     const ids = new Set(townIndex.towns.map((t: unknown[]) => t[9]));
     const orphans = Object.keys(townWards.towns).filter((id) => !ids.has(id));
     expect(orphans, 'shared/town_wards.json is out of step with town_index.json: run `python3 scripts/build_town_index.py`').toEqual([]);
+  });
+
+  it('has the localities of the towns it has, placed in the wards now published', () => {
+    const ids = new Set(townIndex.towns.map((t: unknown[]) => t[9]));
+    const fix = 'shared/town_localities.json is out of step with town_index.json: run `python3 scripts/build_town_index.py`';
+    expect(townLocalities.wards_from, fix).toEqual(townIndex.sources);
+    expect(Object.keys(townLocalities.towns).filter((id) => !ids.has(id)), fix).toEqual([]);
   });
 });

@@ -243,3 +243,104 @@ def test_the_ward_file_is_by_town_id():
 def test_town_ids_are_safe_in_a_file_name():
     [town] = t.build_towns([row(None, 'Valpoi (M)', 'Goa', 74.13, 15.53)])
     assert town['id'] == 's-valpoi-goa'
+
+
+# Localities: names only, for the search. Each is a place inside a ward of the town whose ward holds it.
+
+def loc(name, src='s', code='1', town='Kashipur', ward='Chamunda Vihar', no='12', x=74.0, y=15.5, d=0.002, kind=''):
+    """A locality as read_localities gives it: its name and extent, and the ward (with its town) it lies in."""
+    return {'src': src, 'name': name, 'kind': kind, 'layer': 'sbm_wards', 'ulbcode': code, 'ulbname': town,
+            'statename': 'Goa', 'wardno': no, 'wardname': ward,
+            'xmin': x - d, 'ymin': y - d, 'xmax': x + d, 'ymax': y + d}
+
+
+def kashipur():
+    return t.build_towns([wrow('1', 'Kashipur', 'Chamunda Vihar', '12'), wrow('1', 'Kashipur', 'Ward 3', '3')])
+
+
+def test_a_locality_name_is_each_place_it_lists():
+    assert t.locality_names('Old Sc Colony, Rajakawada, Indiranagar', 'Hyderabad') == [
+        'Old Sc Colony', 'Rajakawada', 'Indiranagar']
+    assert t.locality_names('KRISHNA NAGAR', 'Visakhapatnam') == ['Krishna Nagar']
+    assert t.locality_names('Near Vyasaraya Mata', 'Kundapura') == ['Vyasaraya Mata']
+    assert t.locality_names('Shiv Colony; Ram Nagar; Shiv Colony', 'Agra') == ['Shiv Colony', 'Ram Nagar']
+
+
+def test_a_locality_name_that_says_nothing_is_no_name():
+    assert t.locality_names('Ward 2', 'Ahmedabad') == []
+    assert t.locality_names('9', 'Kapurthala') == []
+    assert t.locality_names('Agra', 'Agra') == []
+    assert t.locality_names('Area Category', 'Agra') == []
+    assert t.locality_names('', 'Agra') == []
+    assert t.locality_names('Pr', 'Agra') == []
+
+
+def test_a_long_list_keeps_its_first_places():
+    names = t.locality_names(', '.join(f'Place {c}' for c in 'abcdefghijkl'), 'Indore')
+    assert len(names) == t.MAX_LOCALITY_PARTS and names[0] == 'Place a'
+
+
+def test_a_locality_goes_to_the_town_and_ward_it_lies_in():
+    out = t.build_localities([loc('Shiv Colony', d=0.01)], kashipur())
+    assert out == {'s1': [['Shiv Colony', '12', 's', 73.99, 15.49, 74.01, 15.51]]}
+
+
+def test_a_small_locality_opens_the_map_with_room_around_it():
+    [[e]] = t.build_localities([loc('Shiv Colony', d=0.0005)], kashipur()).values()
+    assert e[5] - e[3] >= 2 * t.LOCALITY_MIN_HALF and e[6] - e[4] >= 2 * t.LOCALITY_MIN_HALF
+    assert e[3] < 74.0 < e[5]
+
+
+def test_a_locality_in_no_town_we_have_is_left_out():
+    assert t.build_localities([loc('Shiv Colony', code='999', town='Elsewhere')], kashipur()) == {}
+
+
+def test_a_locality_named_as_its_ward_is_left_to_the_ward():
+    assert t.build_localities([loc('Chamunda Vihar'), loc('Chamunda  vihaar')], kashipur()) == {}
+
+
+def test_one_place_from_two_sources_is_one_the_government_one_kept():
+    out = t.build_localities([loc('Krishna Nagar', src='o', x=74.004, d=0, kind='neighborhood'),
+                              loc('Krishna Nagar', src='s')], kashipur())
+    assert [e[2] for e in out['s1']] == ['s']
+
+
+def test_one_name_far_apart_in_a_town_is_two_places():
+    out = t.build_localities([loc('Krishna Nagar'), loc('Krishna Nagar', x=74.05, no='3', ward='Ward 3')], kashipur())
+    assert [e[1] for e in out['s1']] == ['12', '3']
+
+
+def test_an_osm_point_gets_a_box_the_size_of_its_kind():
+    out = t.build_localities([loc('Krishna Nagar', src='o', d=0, kind='neighborhood'),
+                              loc('Old Town', src='o', d=0, kind='macrohood', x=74.1)], kashipur())
+    small, big = sorted(out['s1'], key=lambda e: e[0])
+    assert small[0] == 'Krishna Nagar' and small[5] - small[3] < 0.015
+    assert big[0] == 'Old Town' and big[5] - big[3] > 0.015
+
+
+def test_the_locality_file_records_its_sources_and_is_by_town():
+    out = t.localities_json({'s1': [['Shiv Colony', '12', 's', 1, 2, 3, 4]]}, {'sbm_wards': {'url': 'u', 'rows': 1}},
+                            {'osm': 'Overture 2026-12-16.0'})
+    assert out['towns'] == {'s1': [['Shiv Colony', '12', 's', 1, 2, 3, 4]]}
+    assert out['wards_from'] == {'sbm_wards': {'url': 'u', 'rows': 1}}
+    assert out['sources'] == {'osm': 'Overture 2026-12-16.0'}
+    assert 'OpenStreetMap' in out['about']
+
+
+def test_a_town_named_only_by_its_bodys_initials_gets_its_name():
+    [town] = t.build_towns([row('802947', 'Gvmc', 'Andhra Pradesh', 83.2, 17.7) for _ in range(3)])
+    assert (town['name'], town['aka']) == ('Visakhapatnam', ['Gvmc'])
+    assert t.clean_name('Cmc Chamajanagar') == 'Chamajanagar'
+    assert t.clean_name('Tmc Hukkeri') == 'Hukkeri'
+
+
+def test_a_name_after_the_kind_of_body_loses_its_of():
+    assert t.clean_name('Municipal Corporation Of Greater Mumbai') == 'Greater Mumbai'
+    assert t.clean_name('Municipal Corporation of Delhi') == 'Delhi'
+    assert t.clean_name('Ofrai') == 'Ofrai'
+
+
+def test_prabhag_is_a_ward_by_its_number():
+    assert t.ward_name('Prabhag 16', 'Wardha') == ''
+    assert t.ward_name('Prabhag No. 3', 'Wardha') == ''
+    assert t.locality_names('Prabhag 16', 'Wardha') == []
