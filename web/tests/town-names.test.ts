@@ -181,3 +181,14 @@ describe('the built town list', () => {
     expect(canacona.map((t: unknown[]) => t[1])).toEqual(['Goa']);
   });
 });
+
+// An address that lists a town as one of its parts (owner, 2026-12-20): the town, if nothing in it is found, and
+// not as the whole answer (exact: false), so a ward or locality the address names comes first.
+describe('a town in an address', () => {
+  it('is the comma part that is a whole town name', () => {
+    expect(findTowns(index, 'Krishna Nagar, Maharani pet, Panaji').map((h) => [h.name, h.exact])).toEqual([['Panaji', false]]);
+  });
+  it('is not read out of a search with no commas ("schools panaji" stays a search for a layer)', () => {
+    expect(findTowns(index, 'schools panaji')).toEqual([]);
+  });
+});

@@ -5,7 +5,7 @@
 // wards of a town with its own city ward map are left to that map's own answers (ward-names.ts, ward-answer.ts);
 // its localities open that map. Pure: main.ts owns the DOM and fetch.
 import { escapeHtml as esc } from '../../shared/format.mjs';
-import { NAME_PARTS, placeKey, placeWords, wardKeys } from '../../shared/place-names.mjs';
+import { NAME_PARTS, nameCandidates, placeKey, placeTokens, placeWords, wardKeys } from '../../shared/place-names.mjs';
 import { type TownHit, type TownIndex, type WardEntry, answerListHtml, mapName, shardFor, townReadings, townsInQuery, wardsText } from './town-names';
 
 const MIN_KEY = 4;
@@ -17,23 +17,26 @@ export type TownWard = {
   name: string; no: string; town: string; state: string; townWards: number; layer: string; bbox: [number, number, number, number];
   src: string; city: string; cityName: string;
 };
-/** A ward name query: its key, the file it is in, and the towns it names (empty: any town). */
-export type WardQuery = { q: string; shard: string; towns: Map<string, TownHit> };
+/** A ward name query: its key, the file it is in, the towns it names (empty: any town), and whether it may
+ *  match the start of a name (loose) or only a whole one (nameCandidates). */
+export type WardQuery = { q: string; shard: string; towns: Map<string, TownHit>; loose: boolean };
 
 /** What a query asks for by ward name: with each town it names taken out in turn ("indira nagar dehradun"),
- *  then the whole of it, since a ward's name can hold a town's ("Gobind Nagar": there is a town called Nagar). Each
- *  with too little of a name left, or no file to look in, is left out. */
+ *  then the whole of it, since a ward's name can hold a town's ("Gobind Nagar": there is a town called Nagar);
+ *  each the names it can mean, in order (nameCandidates: an address's comma parts, the words that make a name).
+ *  Each with too little of a name left, or no file to look in, is left out. */
 export function wardQueries(index: TownIndex, raw: string): WardQuery[] {
   const out: WardQuery[] = [];
   const add = (rest: string[], towns: TownHit[]) => {
-    const q = placeKey(rest.filter((w) => !FILLER.has(w)));
-    const shard = q.length >= MIN_KEY ? shardFor(index, q) : '';
-    if (shard && !out.some((x) => x.q === q && x.towns.size === towns.length)) {
-      out.push({ q, shard, towns: new Map(towns.map((t) => [t.id, t])) });
+    for (const { key: q, loose } of nameCandidates(rest, FILLER, MIN_KEY, towns.length > 0)) {
+      const shard = shardFor(index, q);
+      if (shard && !out.some((x) => x.q === q && x.towns.size === towns.length)) {
+        out.push({ q, shard, towns: new Map(towns.map((t) => [t.id, t])), loose });
+      }
     }
   };
   for (const r of townReadings(index, raw)) add(r.rest, r.towns);
-  add(placeWords(raw), []);
+  add(placeTokens(raw), []);
   return out;
 }
 
@@ -46,19 +49,30 @@ export function findTownWardsIn(files: Record<string, WardEntry[] | null>, qs: W
   return [];
 }
 
-/** The wards and localities whose name the query names: a whole name (or comma part) first, then a later part of
- *  one ("Aminabad" of "Garhi Anshik Aminabad"), then names that start with it, then names a later word of which
- *  starts with it, a ward before a locality; in the towns the query names, if any; at most three. */
+/** An entry's keys (wardKeys), its whole name's and those of the names it lists, worked out once (a search
+ *  tries many names against the same file). */
+const ENTRY_KEYS = new WeakMap<WardEntry, { keys: string[]; whole: string; parts: string[] }>();
+function entryKeys(e: WardEntry) {
+  let k = ENTRY_KEYS.get(e);
+  if (!k) {
+    ENTRY_KEYS.set(e, (k = { keys: wardKeys(e[2]), whole: placeKey(placeWords(e[2])),
+      parts: String(e[2]).split(NAME_PARTS).map((p) => placeKey(placeWords(p))) }));
+  }
+  return k;
+}
+
+/** The wards and localities whose name the query names: a whole name (or comma part) first, then (a loose query
+ *  only) a later part of one ("Aminabad" of "Garhi Anshik Aminabad"), then names that start with it, then names a
+ *  later word of which starts with it, a ward before a locality; in the towns the query names, if any; at most three. */
 export function findTownWards(entries: WardEntry[], wq: WardQuery, index: TownIndex): TownWard[] {
   const byId = townsById(index);
   const ranked: [number, WardEntry][] = [];
   for (const e of entries) {
     if (wq.towns.size && !wq.towns.has(e[0])) continue;
-    const keys = wardKeys(e[2]);
-    const whole = placeKey(placeWords(e[2]));
-    const named = keys.includes(wq.q)
-      && String(e[2]).split(NAME_PARTS).some((p) => placeKey(placeWords(p)) === wq.q); // the name, or one it lists
-    const rank = named ? 0 : keys.includes(wq.q) ? 1 : whole.startsWith(wq.q) ? 2 : keys.some((k) => k.startsWith(wq.q)) ? 3 : -1;
+    const { keys, whole, parts } = entryKeys(e);
+    const has = keys.includes(wq.q);
+    const named = has && parts.includes(wq.q); // the name, or one it lists (a whole name: all a run may match)
+    const rank = named ? 0 : !wq.loose ? -1 : has ? 1 : whole.startsWith(wq.q) ? 2 : keys.some((k) => k.startsWith(wq.q)) ? 3 : -1;
     if (rank >= 0 && byId.has(e[0])) ranked.push([rank, e]);
   }
   const once = new Set<string>();

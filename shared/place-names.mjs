@@ -33,6 +33,41 @@ export function placeKey(words) {
   return nameKey(words.map((w) => CITY_ALIASES[w] || w).join(' '));
 }
 
+/** A text's words and its commas, lowercased: a comma parts the places an address lists. */
+export function placeTokens(s) {
+  return String(s).toLowerCase().match(/[a-z0-9]+|,/g) ?? [];
+}
+
+/** The names a search can mean, in the order to try them, from its words and commas (placeTokens): all of it
+ *  (commas read as spaces, so a name with a comma in it is found as written), then each comma part, first to
+ *  last, and after each part the runs of its words, the longest and the first first. All of it and a whole part
+ *  are `loose` (they may match the start of a name, as one types); a run of some words only as a whole name. So
+ *  the data decides which words make a name ("Krishna Nagar" of "Sri Krishna Nagar"), not a list of words.
+ *  `inPlace`: the search names the town or city to look in. With none, only the first part (an address names
+ *  the place first, and where it is after: "West" of "padumpur-ii, west" is no place to look for) and no runs
+ *  (a run finds names all over India: "West" of "west bengal"). */
+export function nameCandidates(tokens, filler, minKey, inPlace) {
+  const parts = [[]];
+  for (const t of tokens) {
+    if (t === ',') parts.push([]);
+    else if (!filler.has(t)) parts[parts.length - 1].push(t);
+  }
+  const out = [];
+  const seen = new Set();
+  const add = (ws, loose) => {
+    const key = placeKey(ws);
+    if (key.length >= minKey && !seen.has(key)) out.push({ key, loose }), seen.add(key);
+  };
+  add(parts.flat(), true);
+  for (const p of inPlace ? parts : parts.slice(0, 1)) {
+    add(p, true);
+    for (let len = inPlace ? p.length - 1 : 0; len >= 1; len--) {
+      for (let i = 0; i + len <= p.length; i++) add(p.slice(i, i + len), false);
+    }
+  }
+  return out;
+}
+
 // Words too common in ward names to find one by ("Nagar" of "Indira Nagar"): a ward is found by its whole name,
 // each comma part of it, and each later word on that is not one of these.
 const GENERIC_WARD_WORDS = new Set(['nagar', 'ward', 'colony', 'road', 'para', 'pada', 'gali', 'mohalla', 'basti',

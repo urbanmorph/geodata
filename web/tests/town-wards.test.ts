@@ -174,3 +174,36 @@ describe('the built wards', () => {
     expect(biggest).toBeLessThan(100_000);
   });
 });
+
+// A search written as an address (owner, 2026-12-20): "Sri Krishna Nagar, Maharani pet, visakhapatnam" found
+// nothing, though Krishna Nagar is ward 29 of Visakhapatnam. Commas part the places an address lists, and the
+// data decides which of its words make a name: no list of words to drop.
+describe('a search written as an address', () => {
+  it('reads each comma part in turn, the first first, in the town another part names', () => {
+    expect(find('Sri Chamunda Vihar, Maharani pet, Kashipur')).toEqual(['Chamunda Vihar 12 Kashipur']);
+    expect(find('Maharani pet, Indira Nagar, Sitapur')).toEqual(['Indira Nagar 3 Sitapur']);
+  });
+  it('finds the words of a part that are a whole name ("Sri" of "Sri Chamunda Vihar" is none)', () => {
+    expect(find('sri chamunda vihar kashipur')).toEqual(['Chamunda Vihar 12 Kashipur']);
+    expect(find('near rampura nijhra, kashipur')).toEqual(['Rampura Nijhra 1 Kashipur']);
+  });
+  it('takes some of the words only as a whole name, never as the start of one', () => {
+    expect(find('chamunda kashipur')).toEqual(['Chamunda Vihar 12 Kashipur']); // all of it: the start of a name, as before
+    expect(find('sri chamunda kashipur')).toEqual([]); // some of it: "Chamunda" is no name
+    expect(find('near nijhra kashipur')).toEqual([]); // nor a later word of one ("Nijhra" of "Rampura Nijhra")
+  });
+  it('tries some of the words only in a town the search names (logged: "west bengal" found a locality "West")', () => {
+    expect(find('sri chamunda vihar')).toEqual([]);
+  });
+  it('with no town named, reads only the first part, the place (logged: "padumpur-ii, west" found "West ...")', () => {
+    expect(find('chamunda vihar, rampura')).toEqual(['Chamunda Vihar 12 Kashipur']);
+    expect(find('maharani pet, rampura')).toEqual([]);
+  });
+  it('still finds a name with a comma in it, written as it is', () => {
+    expect(find('ravidass nagar, gobind nagar')).toEqual(['Ravidass Nagar, Gobind Nagar 14 Malerkotla']);
+  });
+  it('puts the first part that names something first', () => {
+    const qs = wardQueries(index, 'sri chamunda vihar, indira nagar, kashipur').map((q) => q.q);
+    expect(qs.indexOf('chamundavihar')).toBeLessThan(qs.indexOf('indiranagar'));
+  });
+});

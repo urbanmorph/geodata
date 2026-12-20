@@ -6,7 +6,7 @@
 // the ward files the ward search reads (buildWardShards, town-wards.ts). Pure: main.ts owns the DOM and fetch.
 // No imports but shared code: prerender (plain Node) loads this file too.
 import { escapeHtml as esc } from '../../shared/format.mjs';
-import { placeKey as canon, placeWords as words, wardKeys } from '../../shared/place-names.mjs';
+import { placeKey as canon, placeTokens, placeWords as words, wardKeys } from '../../shared/place-names.mjs';
 
 export type Bbox = [number, number, number, number];
 /** shared/town_index.json: [name, state, wards, w, s, e, n, other spellings, layer (index into layers), id]. */
@@ -158,9 +158,9 @@ function keysOf(index: TownIndex): Keys {
   return k;
 }
 
-/** The query's words with any state it names taken out (and those states). */
+/** The query's words and commas with any state it names taken out (and those states). */
 function withoutStates(index: TownIndex, query: string): { text: string; states: Set<string> } {
-  let text = ` ${words(query).join(' ')} `;
+  let text = ` ${placeTokens(query).join(' ')} `;
   const states = new Set<string>();
   for (const [st, c] of keysOf(index).states) {
     if (text.includes(c)) {
@@ -173,20 +173,29 @@ function withoutStates(index: TownIndex, query: string): { text: string; states:
 
 /** The towns the query names: a whole name (or another spelling) first, then names that start with it, then
  *  names a later word of which starts with it; the most wards first within each; a state named narrows them;
- *  at most three. */
+ *  at most three. Failing that, an address's first comma part that is a whole town name ("Krishna Nagar,
+ *  Panaji"), not as the whole answer (exact: false), so a ward or locality the address names comes first. */
 export function findTowns(index: TownIndex, query: string): TownHit[] {
   const keys = keysOf(index);
   const { text, states } = withoutStates(index, query);
-  const q = canon(words(text).filter((w) => !FILLER.has(w)));
-  if (q.length < MIN_KEY) return [];
   const ranked: [number, TownRow][] = [];
-  index.towns.forEach((t, i) => {
-    if (states.size && !states.has(t[1])) return;
-    const { full, tails } = keys.towns[i];
-    const rank = full.includes(q) ? 0 : full.some((f) => f.startsWith(q)) ? 1 : tails.some((f) => f.startsWith(q)) ? 2 : -1;
-    if (rank >= 0) ranked.push([rank, t]);
-  });
-  return ranked.sort((a, b) => a[0] - b[0] || b[1][2] - a[1][2]).slice(0, MAX_HITS).map(([rank, t]) => townHit(index, t, rank === 0));
+  const rank = (q: string, loose: boolean) => {
+    if (q.length < MIN_KEY) return;
+    index.towns.forEach((t, i) => {
+      if (states.size && !states.has(t[1])) return;
+      const { full, tails } = keys.towns[i];
+      const r = full.includes(q) ? 0 : !loose ? -1
+        : full.some((f) => f.startsWith(q)) ? 1 : tails.some((f) => f.startsWith(q)) ? 2 : -1;
+      if (r >= 0) ranked.push([r, t]);
+    });
+  };
+  const named = (part: string) => canon(words(part).filter((w) => !FILLER.has(w)));
+  rank(named(text), true);
+  const whole = ranked.length > 0;
+  const parts = text.split(',');
+  for (let p = 0; !ranked.length && parts.length > 1 && p < parts.length; p++) rank(named(parts[p]), false);
+  return ranked.sort((a, b) => a[0] - b[0] || b[1][2] - a[1][2]).slice(0, MAX_HITS)
+    .map(([r, t]) => townHit(index, t, whole && r === 0));
 }
 
 function townHit(index: TownIndex, t: TownRow, exact: boolean): TownHit {
@@ -196,13 +205,14 @@ function townHit(index: TownIndex, t: TownRow, exact: boolean): TownHit {
   };
 }
 
-/** What a query asks of a town's wards: the rest of it once a town (a whole town name in it) and any state are
- *  taken out, with the towns it names; each reading in turn, the longest town name first. "chamunda vihar
- *  kashipur" asks for "chamunda vihar" in Kashipur. A query that is only a town has none, unless `alone`. */
+/** What a query asks of a town's wards: the rest of it (its words and commas) once a town (a whole town name in
+ *  it) and any state are taken out, with the towns it names; each reading in turn, the longest town name first.
+ *  "chamunda vihar kashipur" asks for "chamunda vihar" in Kashipur. A query that is only a town has none, unless
+ *  `alone`. */
 export function townReadings(index: TownIndex, query: string, alone = false): { rest: string[]; towns: TownHit[] }[] {
   const keys = keysOf(index);
   const { text, states } = withoutStates(index, query);
-  const ws = words(text);
+  const ws = text.split(' ').filter(Boolean); // words and commas: a town's name never spans a comma
   const out: { rest: string[]; towns: TownHit[] }[] = [];
   for (let len = Math.min(keys.longest, ws.length); len >= 1; len--) {
     for (let i = 0; i + len <= ws.length; i++) {
@@ -211,7 +221,7 @@ export function townReadings(index: TownIndex, query: string, alone = false): { 
       if (!hits.length) continue;
       const rest = [...ws.slice(0, i), ...ws.slice(i + len)];
       // the query is the town itself: that is findTowns' answer, unless the caller asks for it ("ward 12 panaji")
-      if (!alone && !rest.some((w) => !FILLER.has(w))) continue;
+      if (!alone && !rest.some((w) => w !== ',' && !FILLER.has(w))) continue;
       out.push({ rest, towns: hits.map((t) => townHit(index, t, true)) });
     }
   }
