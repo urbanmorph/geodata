@@ -509,6 +509,21 @@
    "sha256": "ed733626a6372eced88b1abfba4aee10f5fbf61be8acc8dd0720ef7a4dd58b68"
   },
   {
+   "id": "esri_india_living_atlas",
+   "publisher": "Esri India (Living Atlas)",
+   "url": "https://api.github.com/repos/ramSeraph/indian_admin_boundaries/releases/tags/urban",
+   "kind": "json",
+   "json_path": "$.body",
+   "stated": "CC0-1.0 from compiler, credit Esri India Living Atlas; Esri India states no licence on the release",
+   "quote": "Source: ESRI LivingAtlas India (no licence stated)",
+   "verdict": "ok (owner decided 2026-12-20 to republish the towns no other ward map has, with credit)",
+   "seen_at": "2026-12-20",
+   "layers": [
+    "livingatlas_wards"
+   ],
+   "sha256": "ed733626a6372eced88b1abfba4aee10f5fbf61be8acc8dd0720ef7a4dd58b68"
+  },
+  {
    "id": "jal_jeevan_mission",
    "publisher": "Jal Jeevan Mission (DDWS, Ministry of Jal Shakti)",
    "url": "https://jaljeevanmission.gov.in/website-policies",
@@ -718,7 +733,8 @@
     "gsi_mineral_deposits",
     "gsi_geothermal_springs",
     "ndem_landslides",
-    "gsi_landslide_polygons"
+    "gsi_landslide_polygons",
+    "livingatlas_wards"
    ],
    "sha256": "52b7b69ad25f669ff775a0447d6f85a9bfacf2fd612b1d33e08faaac810caf33"
   },

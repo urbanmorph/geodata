@@ -13,6 +13,7 @@ export const CITY_ALIASES = {
   tuticorin: 'thoothukudi', ooty: 'udhagamandalam', ballari: 'bellary', shivamogga: 'shimoga', tumkur: 'tumakuru',
   mormugao: 'mormugoa', vasco: 'mormugoa', quilon: 'kollam', alleppey: 'alappuzha', tellicherry: 'thalassery',
   palghat: 'palakkad', faizabad: 'ayodhya', hospet: 'hosapete', hubballi: 'hubli',
+  dombivali: 'dombivli', // Kalyan Dombivali (all-India map), Kalyan-Dombivli (its city ward map)
 };
 
 /** A spelling-tolerant key: letters and digits only, ee as i, oo as u, doubled letters (not digits: Sector 2

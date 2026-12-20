@@ -69,7 +69,7 @@ export function findTownWards(entries: WardEntry[], wq: WardQuery, index: TownIn
     const key = `${e[0]}|${e[1]}|${e[2]}`;
     if (once.has(key)) continue;
     once.add(key);
-    out.push(townWard(index, byId.get(e[0])!, e[1], e[2], [e[3], e[4], e[5], e[6]], e[7] ?? ''));
+    out.push(townWard(index, byId.get(e[0])!, e[1], e[2], [e[3], e[4], e[5], e[6]], e[7] ?? '', e[8]));
     if (out.length === MAX_HITS) break;
   }
   return out;
@@ -82,13 +82,13 @@ function townsById(index: TownIndex) {
   return m;
 }
 
-/** A ward or locality of a town. A locality in a town with its own city ward map opens that map, so it says no
- *  ward number: the number is the all-India map's, which can differ from the city map's. */
+/** A ward or locality of a town. A locality in a town with its own city ward map opens that map, so it says the
+ *  ward number that map shows (cityNos), never the all-India map's, which can differ. */
 function townWard(index: TownIndex, t: TownIndex['towns'][number], no: string, name: string,
-  bbox: [number, number, number, number], src: string): TownWard {
+  bbox: [number, number, number, number], src: string, cityNos?: Record<string, string>): TownWard {
   const city = src ? t[8] : '';
   return {
-    name, no: city ? '' : no, town: t[0], state: t[1], townWards: t[2], layer: t[9], bbox, src,
+    name, no: city ? cityNos?.[city] ?? '' : no, town: t[0], state: t[1], townWards: t[2], layer: t[9], bbox, src,
     city, cityName: index.cities[city]?.[1] ?? '',
   };
 }
