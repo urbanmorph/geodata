@@ -1479,6 +1479,11 @@
       "label": "Tribal development areas (ITDA, ITDP, MADA pockets and clusters)",
       "unit": "areas",
       "description": "Integrated Tribal Development Agencies and Projects, MADA pockets and clusters, and PVTG agency areas, by the blocks, mandals, talukas or villages they cover, or by district where that is their notified area."
+    },
+    "livingatlas_wards": {
+      "label": "Urban wards, more towns (Esri India Living Atlas)",
+      "unit": "wards",
+      "description": "Ward boundaries of the towns no other ward map here has, among them the capitals Agartala, Aizawl, Imphal, Itanagar and Kohima, and Srinagar, Warangal and Thanjavur, from Esri India's Living Atlas."
     }
   },
   "level_order": [
@@ -1684,7 +1689,8 @@
     "ndem_landslides",
     "gsi_landslide_polygons",
     "autonomous_councils",
-    "tribal_development_areas"
+    "tribal_development_areas",
+    "livingatlas_wards"
   ],
   "layers": [
     {
@@ -15872,6 +15878,117 @@
       "requested_by": {
         "anonymous": true
       }
+    },
+    {
+      "id": "livingatlas_wards",
+      "level": "livingatlas_wards",
+      "source": "Esri India Living Atlas",
+      "rows": 1000,
+      "parquet": {
+        "url": "https://data.bharatlas.com/boundaries/livingatlas-wards/LivingAtlas_Wards.9a0aa297.parquet",
+        "bytes": 1555552
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/boundaries/livingatlas-wards/LivingAtlas_Wards.783afc0d.pmtiles",
+        "bytes": 678652
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/boundaries/livingatlas-wards/LivingAtlas_Wards.f2c2af59.geojson",
+        "bytes": 8350497
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/boundaries/livingatlas-wards/LivingAtlas_Wards.587ced80.kml",
+        "bytes": 5853912
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/boundaries/livingatlas-wards/LivingAtlas_Wards.662f37dd.shp.zip",
+        "bytes": 1852852
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Esri India Living Atlas",
+          "url": "https://www.esri.in/en-in/products/about-arcgis/living-atlas/overview"
+        },
+        "publisher": {
+          "name": "ramSeraph/indianopenmaps (DataMeet)",
+          "url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/tag/urban"
+        }
+      },
+      "category": "city-wards",
+      "provenance": "curated",
+      "notes": "Compiled by Esri India in its Living Atlas and republished by ramSeraph/indianopenmaps (DataMeet) (LivingAtlas_Wards, CC0 1.0 from the compiler; Esri India states no licence on the release). Living Atlas has 154 towns' ward maps; this layer holds the 27 towns whose wards mostly lie on no other ward map here (fewer than 20% of their wards inside one), checked against the ward maps published when it was baked. Many Living Atlas maps are older than the all-India ward map, built on the 2011 census wards; the towns another map has are left to it. Each town's map came from a different source, so each fills different columns: the town in townname_1 or TownName, the ward number in sourcewardcode_1, wardcode or SourceWardCode, and the source's sub-layer in layer. Every row and column is as published. Towns (wards): Agartala (102), Aizawl (19), Basti (25), Bulandshahr (37), Chengalpattu (33), Diamond Harbour (16), Dindigul (48), Diu (13), Hosur (45), Imphal (28), Itanagar (20), Kannur (43), Karur (48), Kohima (19), Leh (13), Moirang (12), Naya Raipur (40), Pasighat (8), Port Blair (24), Shillong (27), Silchar (42), Silvassa (15), Srinagar (76), Thanjavur (102), Thoubal (18), Tiruppur (60), Warangal (67).",
+      "tags": [
+        "Living Atlas",
+        "Esri India",
+        "ward boundaries",
+        "municipal wards",
+        "town wards",
+        "ulb wards",
+        "Agartala",
+        "Aizawl",
+        "Basti",
+        "Bulandshahr",
+        "Chengalpattu",
+        "Diamond Harbour",
+        "Dindigul",
+        "Diu",
+        "Hosur",
+        "Imphal",
+        "Itanagar",
+        "Kannur",
+        "Karur",
+        "Kohima",
+        "Leh",
+        "Moirang",
+        "Naya Raipur",
+        "Pasighat",
+        "Port Blair",
+        "Shillong",
+        "Silchar",
+        "Silvassa",
+        "Srinagar",
+        "Thanjavur",
+        "Thoubal",
+        "Tiruppur",
+        "Warangal",
+        "Andaman & Nicobar",
+        "Arunachal Pradesh",
+        "Assam",
+        "Chhattisgarh",
+        "Dadra Nagar Haveli",
+        "Daman & Diu",
+        "Jammu And Kashmir",
+        "Kerala",
+        "Ladakh",
+        "Manipur",
+        "Meghalaya",
+        "Mizoram",
+        "Nagaland",
+        "Tamil Nadu",
+        "Telangana",
+        "Tripura",
+        "Uttar Pradesh",
+        "UttarPradesh",
+        "West Bengal"
+      ],
+      "fetched_at": "2026-12-20T07:23:30+00:00",
+      "source_check": {
+        "method": "github_release",
+        "url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/download/urban/LivingAtlas_Wards.parquet",
+        "fingerprint": "updated_at=2026-03-09T00:37:23Z size=12147260",
+        "checked_at": "2026-12-20T07:23:30+00:00",
+        "changed_at": "2026-03-09T00:37:23Z"
+      },
+      "refresh": {
+        "class": "regular",
+        "check": "weekly",
+        "rebuild": "monthly_if_changed",
+        "release": "on_rebuild",
+        "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
+        "audited_at": null,
+        "next_due": "2027-01-20"
+      }
     }
   ],
   "state_extracts": [],
@@ -18476,6 +18593,10 @@
     "bharatlas, compiled from the Ministry of Tribal Affairs and state tribal department lists": {
       "name": "bharatlas, compiled from the Ministry of Tribal Affairs and state tribal department lists",
       "url": "https://bharatlas.com"
+    },
+    "Esri India Living Atlas": {
+      "name": "Esri India Living Atlas",
+      "url": "https://www.esri.in/en-in/products/about-arcgis/living-atlas/overview"
     }
   },
   "licence_summary": {

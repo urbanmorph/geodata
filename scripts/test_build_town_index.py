@@ -344,3 +344,46 @@ def test_prabhag_is_a_ward_by_its_number():
     assert t.ward_name('Prabhag 16', 'Wardha') == ''
     assert t.ward_name('Prabhag No. 3', 'Wardha') == ''
     assert t.locality_names('Prabhag 16', 'Wardha') == []
+
+
+# Every ward map places localities: a city ward map gives the ward number its map shows.
+
+def test_a_locality_on_a_city_ward_map_keeps_that_maps_ward_number():
+    r = dict(loc('Shiv Colony', d=0.01), cities=[{'layer': 'wards_kashipur', 'no': '7'}])
+    assert t.build_localities([r], kashipur()) == {
+        's1': [['Shiv Colony', '12', 's', 73.99, 15.49, 74.01, 15.51, {'wards_kashipur': '7'}]]}
+
+
+def test_a_locality_only_a_city_ward_map_holds_goes_to_that_maps_city():
+    r = {'src': 'o', 'name': 'Salt Lake', 'kind': 'neighborhood', 'layer': None, 'ulbcode': None, 'ulbname': None,
+         'statename': None, 'wardno': None, 'wardname': None, 'xmin': 88.4, 'ymin': 22.58, 'xmax': 88.4, 'ymax': 22.58,
+         'cities': [{'layer': 'wards_kolkata', 'no': '32'}, {'layer': 'wards_kolkata_old', 'no': '30'}]}
+    [[e]] = t.build_localities([r], kashipur()).values()
+    assert list(t.build_localities([r], kashipur())) == ['c-wards_kolkata']
+    assert (e[0], e[1], e[7]) == ('Salt Lake', '', {'wards_kolkata': '32', 'wards_kolkata_old': '30'})
+
+
+def test_the_living_atlas_map_is_one_of_the_maps_of_many_towns():
+    assert 'livingatlas_wards' in t.MULTI_TOWN
+    towns = t.build_towns([wrow('249785', 'Agartala', 'Ward No.9', '9', layer='livingatlas_wards')])
+    assert towns[0]['id'] == 'l249785'
+
+
+def test_a_ward_the_source_draws_twice_is_counted_once():
+    rows = [wrow('1', 'Agartala', 'Ward No.9', '9'), wrow('1', 'Agartala', 'Ward No.9', '9'),
+            wrow('1', 'Agartala', 'Ward No.10', '10', x=74.05)]
+    [town] = t.build_towns(rows)
+    assert town['wards'] == 2
+
+
+def test_union_territories_as_the_sources_spell_them():
+    assert t.canonical_state('Andaman & Nicobar') == 'Andaman and Nicobar Islands'
+    assert t.canonical_state('Daman & Diu') == 'Dadra and Nagar Haveli and Daman and Diu'
+    assert t.canonical_state('Dadra Nagar Haveli') == 'Dadra and Nagar Haveli and Daman and Diu'
+    assert t.canonical_state('Jammu And Kashmir') == 'Jammu and Kashmir'
+
+
+def test_a_city_maps_ward_number_is_read_like_any_other():
+    r = dict(loc('Alipore', d=0.01), cities=[{'layer': 'wards_kolkata', 'no': '074\n'}, {'layer': 'wards_mumbai', 'no': ' A '}])
+    [[e]] = t.build_localities([r], kashipur()).values()
+    assert e[7] == {'wards_kolkata': '74', 'wards_mumbai': 'A'}

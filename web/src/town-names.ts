@@ -17,19 +17,21 @@ export type RawTownWards = { towns: Record<string, [string, string, number, numb
 /** /town-index.json: [name, state, wards, w, s, e, n, other spellings, city ward map id or '', layer, id] per
  *  town; each city ward map's ward count and city; the ward search files there are (shards). */
 export type TownRow = [string, string, number, number, number, number, number, string[], string, string, string];
-export type TownIndex = { towns: TownRow[]; cities: Record<string, [number, string]>; shards: string[] };
+/** cityTowns: each city ward map's town, the one that opens it or another map of its city (prerender only). */
+export type TownIndex = { towns: TownRow[]; cities: Record<string, [number, string]>; shards: string[]; cityTowns?: Record<string, string> };
 /** city: the city ward map's id ('' for none), cityName: its city (Mysuru for the town Mysore). */
 export type TownHit = {
   name: string; state: string; wards: number; bbox: Bbox; layer: string; city: string; cityName: string;
   id: string; exact: boolean;
 };
-/** shared/town_localities.json: each town's localities, [name, ward number, source, w, s, e, n], by town id;
- *  source s Swachh Bharat Mission, w West Bengal AMRUT, o OpenStreetMap. */
-export type LocalityRow = [string, string, string, number, number, number, number];
+/** shared/town_localities.json: each town's localities, [name, ward number, source, w, s, e, n, {city ward map:
+ *  its ward number there}?], by town id (c-<map>: a city ward map's city); source s Swachh Bharat Mission,
+ *  w West Bengal AMRUT, o OpenStreetMap. */
+export type LocalityRow = [string, string, string, number, number, number, number, Record<string, string>?];
 export type RawTownLocalities = { towns: Record<string, LocalityRow[]> };
-/** One entry of a /ward-search/<shard>.json file: [town id, ward number, ward name, w, s, e, n], and a
- *  locality's source after (a ward has none). */
-export type WardEntry = [string, string, string, number, number, number, number] | [string, string, string, number, number, number, number, string];
+/** One entry of a /ward-search/<shard>.json file: [town id, ward number, ward name, w, s, e, n], and after it a
+ *  locality's source and {city ward map: its ward number there} (a ward has neither). */
+export type WardEntry = [string, string, string, number, number, number, number, string?, Record<string, string>?];
 
 const MIN_KEY = 4;
 const MAX_HITS = 3;
@@ -37,7 +39,8 @@ const FILLER = new Set(['ward', 'wards', 'map', 'maps', 'of', 'in', 'the', 'town
   'corporation', 'council', 'list', 'boundary', 'boundaries', 'no', 'number']);
 
 /** The index the page reads: each town with the city ward map that covers it (the city's name in the town's, its
- *  state the same, the town's centre inside the map), the city's current map first (ward-places order). */
+ *  state the same, the town's centre inside the map), the city's current map first (ward-places order); and a
+ *  town for each city no town opens a map of (Kolkata, on no map of many towns), opening its first map. */
 export function buildTownIndex(raw: RawTownIndex, places: Record<string, { city: string; stateName: string }>,
   bboxes: Record<string, Bbox>, rowsOf: Record<string, number>, shards: string[] = []): TownIndex {
   const cities: Record<string, [number, string]> = {};
@@ -54,7 +57,18 @@ export function buildTownIndex(raw: RawTownIndex, places: Record<string, { city:
     if (city) cities[city] = [rowsOf[city] ?? 0, places[city].city];
     return [name, state, wards, w, s, e, n, aka ?? [], city, raw.layers[layer] ?? '', id];
   });
-  return { towns, cities, shards };
+  const cityKey = (cid: string) => `${places[cid].city}|${places[cid].stateName}`;
+  const opens = new Map(towns.filter((t) => t[8]).map((t) => [cityKey(t[8]), t[10]]));
+  for (const [cid, p] of Object.entries(places)) {
+    const b = bboxes[cid];
+    if (!b || opens.has(cityKey(cid))) continue;
+    towns.push([p.city, p.stateName, rowsOf[cid] ?? 0, ...b, [], cid, cid, `c-${cid}`]);
+    cities[cid] = [rowsOf[cid] ?? 0, p.city];
+    opens.set(cityKey(cid), `c-${cid}`);
+  }
+  const cityTowns = Object.fromEntries(Object.keys(places).filter((cid) => opens.has(cityKey(cid)))
+    .map((cid) => [cid, opens.get(cityKey(cid))!]));
+  return { towns, cities, shards, cityTowns };
 }
 
 /** The ward search files: each named ward and each locality under the first two letters of each key it is found
@@ -79,8 +93,14 @@ export function buildWardShards(raw: RawTownWards, index: TownIndex, localities:
     if (withCityMap.has(id)) continue;
     for (const [no, name, w, s, e, n] of wards) if (name) all.push([[id, no, name, w, s, e, n], wardKeys(name)]);
   }
-  for (const [id, locs] of Object.entries(localities.towns)) {
-    for (const [name, no, src, w, s, e, n] of locs) all.push([[id, no, name, w, s, e, n, src], wardKeys(name)]);
+  // a locality only a city ward map holds (town c-<map>) goes to the town that opens that map's city
+  const towns = new Set(index.towns.map((t) => t[10]));
+  for (const [raw, locs] of Object.entries(localities.towns)) {
+    const id = raw.startsWith('c-') ? index.cityTowns?.[raw.slice(2)] : raw;
+    if (!id || !towns.has(id)) continue;
+    for (const [name, no, src, w, s, e, n, cityNos] of locs) {
+      all.push([cityNos ? [id, no, name, w, s, e, n, src, cityNos] : [id, no, name, w, s, e, n, src], wardKeys(name)]);
+    }
   }
   const out: Record<string, WardEntry[]> = {};
   // A shard's entries, with only the keys it holds; too big, they go by the next letter into files of their own,
@@ -212,6 +232,7 @@ export function townHref(h: TownHit): string {
 export const MAP_NAME: Record<string, string> = {
   sbm_wards: 'the all-India ward map (Swachh Bharat Mission)',
   wb_amrut_wards: 'the West Bengal ward map (AMRUT)',
+  livingatlas_wards: 'the Living Atlas ward map (Esri India)',
 };
 export const mapName = (layer: string) => MAP_NAME[layer] ?? 'the ward map';
 

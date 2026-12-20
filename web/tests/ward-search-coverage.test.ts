@@ -10,7 +10,7 @@ import { WARD_PLACES } from '../functions/lib/ward-places';
 //     locate find it) and its ward list (public/ward-index/<id>.json, the ward answers);
 //   - a ward map of many towns (sbm_wards, wb_amrut_wards): its towns and wards, read from the published
 //     parquet by scripts/build_town_index.py into shared/town_index.json and shared/town_wards.json, and the
-//     localities inside their wards into shared/town_localities.json.
+//     localities inside their wards into shared/town_localities.json (placed in every ward map, city maps too).
 const ROOT = resolve(__dirname, '../..');
 const catalog = JSON.parse(readFileSync(resolve(ROOT, 'catalog.json'), 'utf8'));
 const townIndex = JSON.parse(readFileSync(resolve(ROOT, 'shared/town_index.json'), 'utf8'));
@@ -28,7 +28,8 @@ const NOT_WARD_MAPS: Record<string, string> = {
 };
 const CITY_FIX = (id: string) =>
   `${id} is a city ward map: add it to web/functions/lib/ward-places.ts, then run ` +
-  '`node web/scripts/gen-ward-bboxes.mjs` and `python3 scripts/build_ward_index.py ' + id + '`';
+  '`node web/scripts/gen-ward-bboxes.mjs`, `python3 scripts/build_ward_index.py ' + id + '` and ' +
+  '`python3 scripts/build_town_index.py` (its localities)';
 const TOWNS_FIX = (id: string) =>
   `${id} holds many towns: add it to MULTI_TOWN in scripts/build_town_index.py (and read its town and ward ` +
   'columns there), then run `python3 scripts/build_town_index.py --refresh`';
@@ -68,10 +69,16 @@ describe('every ward map is in the search', () => {
     expect(orphans, 'shared/town_wards.json is out of step with town_index.json: run `python3 scripts/build_town_index.py`').toEqual([]);
   });
 
-  it('has the localities of the towns it has, placed in the wards now published', () => {
+  it('has the localities of the towns it has, placed in every ward map now published', () => {
+    // Every ward map places localities (a city map gives the ward number it shows), so a ward map added or
+    // re-baked means building them again: that is how a new map gets its localities.
+    const fix = 'a ward map changed since the localities were placed: run `python3 scripts/build_town_index.py`';
+    const maps = catalog.layers.filter((l: { id: string }) => l.id.startsWith('wards_') || l.id in townIndex.sources);
+    expect(townLocalities.wards_from, fix).toEqual(Object.fromEntries(maps.map((l: { id: string; rows: number; parquet: { url: string } }) =>
+      [l.id, { url: l.parquet.url, rows: l.rows }])));
     const ids = new Set(townIndex.towns.map((t: unknown[]) => t[9]));
-    const fix = 'shared/town_localities.json is out of step with town_index.json: run `python3 scripts/build_town_index.py`';
-    expect(townLocalities.wards_from, fix).toEqual(townIndex.sources);
-    expect(Object.keys(townLocalities.towns).filter((id) => !ids.has(id)), fix).toEqual([]);
+    const orphans = Object.keys(townLocalities.towns)
+      .filter((id) => !ids.has(id) && !(id.startsWith('c-') && id.slice(2) in WARD_PLACES));
+    expect(orphans, 'shared/town_localities.json is out of step with town_index.json: run `python3 scripts/build_town_index.py`').toEqual([]);
   });
 });

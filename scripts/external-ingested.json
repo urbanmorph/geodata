@@ -4081,5 +4081,33 @@
       "villages",
       "boundaries"
     ]
+  },
+  {
+    "id": "livingatlas_wards",
+    "name": "Urban wards, more towns (Esri India Living Atlas)",
+    "level": "livingatlas_wards",
+    "category": "city-wards",
+    "source": "Esri India Living Atlas",
+    "description": "Ward boundaries of the towns no other ward map here has, among them the capitals Agartala, Aizawl, Imphal, Itanagar and Kohima, and Srinagar, Warangal and Thanjavur, from Esri India's Living Atlas.",
+    "unit": "wards",
+    "features": 1000,
+    "license": "CC0-1.0",
+    "r2_prefix": "boundaries/livingatlas-wards",
+    "parquet_file": "LivingAtlas_Wards.9a0aa297.parquet",
+    "parquet_bytes": 1555552,
+    "pmtiles_file": "LivingAtlas_Wards.783afc0d.pmtiles",
+    "pmtiles_bytes": 678652,
+    "source_url": "https://github.com/ramSeraph/indian_admin_boundaries/releases/download/urban/LivingAtlas_Wards.parquet",
+    "source_org": "Esri India Living Atlas, via ramSeraph/indianopenmaps",
+    "source_version": "sha256 b0f48700ebb0",
+    "notes": "Compiled by Esri India in its Living Atlas and republished by ramSeraph/indianopenmaps (DataMeet) (LivingAtlas_Wards, CC0 1.0 from the compiler; Esri India states no licence on the release). Living Atlas has 154 towns' ward maps; this layer holds the 27 towns whose wards mostly lie on no other ward map here (fewer than 20% of their wards inside one), checked against the ward maps published when it was baked. Many Living Atlas maps are older than the all-India ward map, built on the 2011 census wards; the towns another map has are left to it. Each town's map came from a different source, so each fills different columns: the town in townname_1 or TownName, the ward number in sourcewardcode_1, wardcode or SourceWardCode, and the source's sub-layer in layer. Every row and column is as published. Towns (wards): Agartala (102), Aizawl (19), Basti (25), Bulandshahr (37), Chengalpattu (33), Diamond Harbour (16), Dindigul (48), Diu (13), Hosur (45), Imphal (28), Itanagar (20), Kannur (43), Karur (48), Kohima (19), Leh (13), Moirang (12), Naya Raipur (40), Pasighat (8), Port Blair (24), Shillong (27), Silchar (42), Silvassa (15), Srinagar (76), Thanjavur (102), Thoubal (18), Tiruppur (60), Warangal (67).",
+    "tags": [
+      "Living Atlas",
+      "Esri India",
+      "ward boundaries",
+      "municipal wards",
+      "town wards",
+      "ulb wards"
+    ]
   }
 ]

@@ -50,7 +50,14 @@ describe('buildTownIndex', () => {
     expect(index.towns.find((t) => t[0] === 'Durgapur')?.slice(9)).toEqual(['wb_amrut_wards', 'w250034']);
     expect(city('Mysore')).toBe('wards_mysuru'); // an older name of the city
     expect(index.cities).toEqual({ wards_lucknow: [110, 'Lucknow'], wards_bengaluru_gba: [369, 'Bengaluru'],
-      wards_navi_mumbai: [111, 'Navi Mumbai'], wards_mysuru: [65, 'Mysuru'] });
+      wards_navi_mumbai: [111, 'Navi Mumbai'], wards_mysuru: [65, 'Mysuru'], wards_mumbai: [227, 'Mumbai'] });
+  });
+
+  it('makes a town of a city whose map no town opens, once, and knows each map\'s town', () => {
+    expect(index.towns.filter((t) => t[0] === 'Mumbai').map((t) => t.slice(8))).toEqual([['wards_mumbai', 'wards_mumbai', 'c-wards_mumbai']]);
+    expect(index.cityTowns?.wards_mumbai).toBe('c-wards_mumbai');
+    expect(index.cityTowns?.wards_bengaluru_bbmp_2022).toBe(index.cityTowns?.wards_bengaluru_gba);
+    expect(names('mumbai')[0]).toBe('Mumbai, Maharashtra');
   });
 
   it('needs the state to agree as well as the place', () => {
@@ -156,7 +163,7 @@ describe('the built town list', () => {
   const built = JSON.parse(readFileSync(resolve(__dirname, '../../shared/town_index.json'), 'utf8'));
   it('has Panaji with its wards, framed in Goa', () => {
     const p = built.towns.find((t: unknown[]) => t[0] === 'Panaji');
-    expect(p.slice(0, 3)).toEqual(['Panaji', 'Goa', 31]);
+    expect(p.slice(0, 3)).toEqual(['Panaji', 'Goa', 30]); // 31 rows, one a repeat
     expect(built.layers[p[8]]).toBe('sbm_wards');
     const [w, s, e, n] = p.slice(3, 7);
     expect(w).toBeGreaterThan(73.7);
