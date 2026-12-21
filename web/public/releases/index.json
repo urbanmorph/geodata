@@ -2,14 +2,288 @@
  "note": "bharatlas releases: each code is immutable and pinned by its SHA-256. Data from others keeps its source's licence; credit the source first.",
  "latest": {
   "airports": "bharatlas-airports-2026.12",
+  "bus_stops": "bharatlas-bus_stops-2026.12",
   "catalog": "bharatlas-catalog-2026.11",
   "cw": "bharatlas-cw-2026.11",
   "ir_stations": "bharatlas-ir_stations-2026.12",
   "lgd_districts": "bharatlas-lgd_districts-2026.12",
   "mgnrega_districts": "bharatlas-mgnrega_districts-2026.11",
-  "overture_places_india": "bharatlas-overture_places_india-2026.11"
+  "osm_mines_caves": "bharatlas-osm_mines_caves-2026.12",
+  "osm_tunnels": "bharatlas-osm_tunnels-2026.12",
+  "osm_underground_utilities": "bharatlas-osm_underground_utilities-2026.12",
+  "overture_places_india": "bharatlas-overture_places_india-2026.12",
+  "urban_rail_lines": "bharatlas-urban_rail_lines-2026.12",
+  "urban_rail_stations": "bharatlas-urban_rail_stations-2026.12"
  },
  "releases": [
+  {
+   "code": "bharatlas-urban_rail_stations-2026.12",
+   "dataset": "urban_rail_stations",
+   "title": "Metro and RRTS stations, OpenStreetMap",
+   "released": "2026-12-21",
+   "sha256": "ce78e858d591a3e266f3d390aac3adc480acf31b7095750ec89b9e7f830fbcf7",
+   "pin": "bharatlas-urban_rail_stations-2026.12+sha256:ce78e858d591a3e266f3d390aac3adc480acf31b7095750ec89b9e7f830fbcf7",
+   "url": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/urban_rail_stations/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "urban_rail_stations.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/urban_rail_stations.geojson",
+     "sha256": "6649891d1bb5c5c7747b0064dd2bf27e937fd906e9ba3ed29180d22c54b987ac",
+     "bytes": 472681,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "urban_rail_stations.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/urban_rail_stations.kml",
+     "sha256": "dd77759f4e9d53e2707f952e05f5f8c3e712bd09833662265b4df8daae290d28",
+     "bytes": 886819,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "urban_rail_stations.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/urban_rail_stations.parquet",
+     "sha256": "7253981781aed27b12f90b2194a02680084eea5edb0112f8b5aa22fb914e1237",
+     "bytes": 60897,
+     "rows": 884,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "urban_rail_stations.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/urban_rail_stations.shp.zip",
+     "sha256": "36303d819e3966845d9680476bbb5e8a9150ec285df177d94bbdc9830f0a849d",
+     "bytes": 65958,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-urban_rail_lines-2026.12",
+   "dataset": "urban_rail_lines",
+   "title": "Metro and RRTS lines, OpenStreetMap",
+   "released": "2026-12-21",
+   "sha256": "bdb0adb4a2c63abfdc312579615d1f78c0d5c525e104c47bc5acbde4a20f5791",
+   "pin": "bharatlas-urban_rail_lines-2026.12+sha256:bdb0adb4a2c63abfdc312579615d1f78c0d5c525e104c47bc5acbde4a20f5791",
+   "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/urban_rail_lines/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "urban_rail_lines.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/urban_rail_lines.geojson",
+     "sha256": "49f4f81f8bdcd49a415cd147bc70aacf4efe6fd4519d5a349bcfcf7b5b81e2a5",
+     "bytes": 866767,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "urban_rail_lines.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/urban_rail_lines.kml",
+     "sha256": "6b2aa7a34f6d94cc65d605cee2ade368b4d2862212b9524202b2ddb6b7769a40",
+     "bytes": 717402,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "urban_rail_lines.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/urban_rail_lines.parquet",
+     "sha256": "2891abc57bd4d56234f8e8f7cf67d41f3428af7d0d3725f40dd555f35b3bb32b",
+     "bytes": 389202,
+     "rows": 54,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "urban_rail_lines.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/urban_rail_lines.shp.zip",
+     "sha256": "4851c44de8c49ccab21f2ddc06e0fea2c6dec3a83a9b94cab2cf0ff15242c85f",
+     "bytes": 358646,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-overture_places_india-2026.12",
+   "dataset": "overture_places_india",
+   "title": "Places (Overture Maps, Dec 2026), Overture",
+   "released": "2026-12-21",
+   "sha256": "06dbb9961f2db95735ac570151e0d785df715c76572e7a83bfe10dd8dfa1e792",
+   "pin": "bharatlas-overture_places_india-2026.12+sha256:06dbb9961f2db95735ac570151e0d785df715c76572e7a83bfe10dd8dfa1e792",
+   "url": "https://bharatlas.com/releases/bharatlas-overture_places_india-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/overture_places_india/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-overture_places_india-2026.12/manifest.json",
+   "previous": "bharatlas-overture_places_india-2026.11",
+   "files": [
+    {
+     "name": "overture_places_india.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-overture_places_india-2026.12/overture_places_india.geojson",
+     "sha256": "efb3db46f0be20a953f2a99dcd6c26f701ca6810868188694f126c4869e48c46",
+     "bytes": 6400914951,
+     "rows": null,
+     "licence": "CDLA-Permissive-2.0 / Apache-2.0"
+    },
+    {
+     "name": "overture_places_india.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-overture_places_india-2026.12/overture_places_india.parquet",
+     "sha256": "f943576886599c4ec37a5c73e16aaf0a852a029f407b3b8881538980680c0bd1",
+     "bytes": 646815084,
+     "rows": 4973908,
+     "licence": "CDLA-Permissive-2.0 / Apache-2.0"
+    },
+    {
+     "name": "overture_places_india.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-overture_places_india-2026.12/overture_places_india.shp.zip",
+     "sha256": "d4191db5fde4b10bedac24f3f392a97950b7e218f33188a9c3e393093252261b",
+     "bytes": 559740750,
+     "rows": null,
+     "licence": "CDLA-Permissive-2.0 / Apache-2.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-osm_underground_utilities-2026.12",
+   "dataset": "osm_underground_utilities",
+   "title": "Underground pipelines and cables (OpenStreetMap), OpenStreetMap",
+   "released": "2026-12-21",
+   "sha256": "5b683ffa24a8411f19f6c320b6420e7461cafdeff7a08e64d4a5feb23affb7c0",
+   "pin": "bharatlas-osm_underground_utilities-2026.12+sha256:5b683ffa24a8411f19f6c320b6420e7461cafdeff7a08e64d4a5feb23affb7c0",
+   "url": "https://bharatlas.com/releases/bharatlas-osm_underground_utilities-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/osm_underground_utilities/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-osm_underground_utilities-2026.12/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "osm_underground_utilities.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_underground_utilities-2026.12/osm_underground_utilities.geojson",
+     "sha256": "3310574bb39af548d79b8839ff39ccdbf67f7553726df032bb49caba495a0e45",
+     "bytes": 1143692,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "osm_underground_utilities.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_underground_utilities-2026.12/osm_underground_utilities.kml",
+     "sha256": "114b684740ee3c53d4096e256ab3468e76396c7e2ccb020adbf63c2b53d9a3d5",
+     "bytes": 1026979,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "osm_underground_utilities.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_underground_utilities-2026.12/osm_underground_utilities.parquet",
+     "sha256": "d468545bb3bca9864817ed2097c6b5bb3fa25bfd05b6ede265a98d7743609d56",
+     "bytes": 291169,
+     "rows": 857,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "osm_underground_utilities.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_underground_utilities-2026.12/osm_underground_utilities.shp.zip",
+     "sha256": "5265c541a225cf70707ee184450759e5969e7ea53352c632660e7cea9f4959fb",
+     "bytes": 278072,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-osm_tunnels-2026.12",
+   "dataset": "osm_tunnels",
+   "title": "Tunnels (OpenStreetMap), OpenStreetMap",
+   "released": "2026-12-21",
+   "sha256": "b52a46dcd514099ca488223b7e54820ecbf932c5a7314415a8e531b508f398f0",
+   "pin": "bharatlas-osm_tunnels-2026.12+sha256:b52a46dcd514099ca488223b7e54820ecbf932c5a7314415a8e531b508f398f0",
+   "url": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/osm_tunnels/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "osm_tunnels.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/osm_tunnels.geojson",
+     "sha256": "79a1571298abe49fa57df87d647653ad6aa93d8edf839a3a63268d425b49eed1",
+     "bytes": 18956932,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "osm_tunnels.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/osm_tunnels.kml",
+     "sha256": "1b202783832d7a793cf061eef58553628ce61f13c748242f5972d0107f9f6b26",
+     "bytes": 17130159,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "osm_tunnels.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/osm_tunnels.parquet",
+     "sha256": "d1281ffcd0405068b15deee6b18ba9d655d80c6214f2c533479096ce9b2594df",
+     "bytes": 1834052,
+     "rows": 23046,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "osm_tunnels.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/osm_tunnels.shp.zip",
+     "sha256": "ceacf47e484105160f50c8fc546e77a12c21341b7718e6cd51683aecfa82f0fc",
+     "bytes": 2237487,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-osm_mines_caves-2026.12",
+   "dataset": "osm_mines_caves",
+   "title": "Mine shafts and caves (OpenStreetMap), OpenStreetMap",
+   "released": "2026-12-21",
+   "sha256": "1b1ed77023cad46756c17a84f1a3b60e9667c7510b5c2813a3549acbdac7b2bb",
+   "pin": "bharatlas-osm_mines_caves-2026.12+sha256:1b1ed77023cad46756c17a84f1a3b60e9667c7510b5c2813a3549acbdac7b2bb",
+   "url": "https://bharatlas.com/releases/bharatlas-osm_mines_caves-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/osm_mines_caves/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-osm_mines_caves-2026.12/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "osm_mines_caves.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_mines_caves-2026.12/osm_mines_caves.geojson",
+     "sha256": "38bba870cf160206831d84741967cd08528b97747d06e1f76a4d9fa72116aac0",
+     "bytes": 663835,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "osm_mines_caves.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_mines_caves-2026.12/osm_mines_caves.kml",
+     "sha256": "0d86a80f2769e1e3058ca7ef5ac6a1529a0b3104a46dad2337f67fad1497dd43",
+     "bytes": 665895,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "osm_mines_caves.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_mines_caves-2026.12/osm_mines_caves.parquet",
+     "sha256": "da4d595141be2da137ee13ed2843675e8229d69806831ea4a5491d4732954485",
+     "bytes": 60376,
+     "rows": 1095,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "osm_mines_caves.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-osm_mines_caves-2026.12/osm_mines_caves.shp.zip",
+     "sha256": "f68267291663b4637cf4c1bad382ea5d64f3bdb1b49417b5194043a5658f0bef",
+     "bytes": 62406,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    }
+   ]
+  },
   {
    "code": "bharatlas-lgd_districts-2026.12",
    "dataset": "lgd_districts",
@@ -99,6 +373,52 @@
      "bytes": 1533868,
      "rows": null,
      "licence": "CC-BY-4.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-bus_stops-2026.12",
+   "dataset": "bus_stops",
+   "title": "Bus stops, OpenStreetMap and city bus feeds",
+   "released": "2026-12-21",
+   "sha256": "b43451dd1245bb10684673afcd63b112c1ba0be9ac1fcbf405e93774d8410777",
+   "pin": "bharatlas-bus_stops-2026.12+sha256:b43451dd1245bb10684673afcd63b112c1ba0be9ac1fcbf405e93774d8410777",
+   "url": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/bus_stops/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "bus_stops.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/bus_stops.geojson",
+     "sha256": "8605b2b0b58902eaa9a93c7dae26de65a1065bc27c467e788b95051e0351caad",
+     "bytes": 17045379,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "bus_stops.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/bus_stops.kml",
+     "sha256": "2927846e72e38be102b9bfbd814cbe7f5e15d2ae503d92a63e6610e812e3e329",
+     "bytes": 30978855,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "bus_stops.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/bus_stops.parquet",
+     "sha256": "93cda374677a749be290c01dbffa954c7dbaee9a03a46b54456ec2940fedc9e7",
+     "bytes": 1729176,
+     "rows": 41015,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "bus_stops.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/bus_stops.shp.zip",
+     "sha256": "b3c38829938f5efa8e04d0ad2ffdc0d34ba96d9fd813202bec240e9089bc131a",
+     "bytes": 2123027,
+     "rows": null,
+     "licence": "ODbL-1.0"
     }
    ]
   },

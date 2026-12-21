@@ -1,0 +1,213 @@
+{
+ "code": "bharatlas-osm_tunnels-2026.12",
+ "dataset": "osm_tunnels",
+ "title": "Tunnels (OpenStreetMap), OpenStreetMap",
+ "description": "Published under the Open Database License (ODbL 1.0): you may copy, change and share it if you credit © OpenStreetMap contributors and share changed versions of the data under ODbL. From a dated Geofabrik extract of OpenStreetMap. A tunnel is a way tagged tunnel=yes, or tunnel=flooded (a canal or stream tunnel full of water). Culverts (tunnel=culvert, small drains under a road), passages through buildings and covered drains are left out. Many short road tunnels are underpasses beneath a railway or a road. A tunnel mapped as two ways (one per direction or per bore) is two rows. Features still tagged as under construction or disused keep those tags. Every OpenStreetMap tag is kept as mapped: a tag used on at least 1% of the rows is its own column, every other tag is in other_tags (a JSON object). osm_type and osm_id link each row to openstreetmap.org/<osm_type>/<osm_id>; as_of is the extract date. OpenStreetMap is mapped by volunteers, so coverage is incomplete and uneven: a place with no feature here may simply not be mapped yet.",
+ "released": "2026-12-21",
+ "sha256": "b52a46dcd514099ca488223b7e54820ecbf932c5a7314415a8e531b508f398f0",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-osm_tunnels-2026.12+sha256:b52a46dcd514099ca488223b7e54820ecbf932c5a7314415a8e531b508f398f0",
+ "files": [
+  {
+   "name": "osm_tunnels.geojson",
+   "sha256": "79a1571298abe49fa57df87d647653ad6aa93d8edf839a3a63268d425b49eed1",
+   "bytes": 18956932,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/below-ground/osm/OSM_Tunnels.858e1911.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/osm_tunnels.geojson"
+  },
+  {
+   "name": "osm_tunnels.kml",
+   "sha256": "1b202783832d7a793cf061eef58553628ce61f13c748242f5972d0107f9f6b26",
+   "bytes": 17130159,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/below-ground/osm/OSM_Tunnels.ec230c5a.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/osm_tunnels.kml"
+  },
+  {
+   "name": "osm_tunnels.parquet",
+   "sha256": "d1281ffcd0405068b15deee6b18ba9d655d80c6214f2c533479096ce9b2594df",
+   "bytes": 1834052,
+   "rows": 23046,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/below-ground/osm/OSM_Tunnels.5e09813d.parquet",
+   "columns": [
+    {
+     "name": "osm_type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "osm_id",
+     "type": "BIGINT"
+    },
+    {
+     "name": "tunnel",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "layer",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "highway",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "waterway",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "surface",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "oneway",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "railway",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ref",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "usage",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "gauge",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "electrified",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source:tunnel",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "lanes",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "voltage",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "frequency",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "intermittent",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "maxheight",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "maxspeed",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "passenger_lines",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "level",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "alt_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ref:old",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "construction",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "fixme",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "other_tags",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "as_of",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/osm_tunnels.parquet"
+  },
+  {
+   "name": "osm_tunnels.shp.zip",
+   "sha256": "ceacf47e484105160f50c8fc546e77a12c21341b7718e6cd51683aecfa82f0fc",
+   "bytes": 2237487,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/below-ground/osm/OSM_Tunnels.99ee7e66.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/osm_tunnels.shp.zip"
+  }
+ ],
+ "licence": "ODbL-1.0",
+ "attribution": {
+  "sources": [
+   {
+    "name": "© OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/copyright",
+    "fetched": "2026-12-20"
+   },
+   {
+    "name": "bharatlas",
+    "url": "https://bharatlas.com"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "© OpenStreetMap contributors; bharatlas. Tunnels (OpenStreetMap), OpenStreetMap, as released by bharatlas: bharatlas-osm_tunnels-2026.12 (sha256:b52a46dcd514099ca488223b7e54820ecbf932c5a7314415a8e531b508f398f0). https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/",
+ "url": "https://bharatlas.com/releases/bharatlas-osm_tunnels-2026.12/",
+ "w3id_proposed": "https://w3id.org/bharatlas/osm_tunnels/2026.12",
+ "previous": null,
+ "layer": {
+  "id": "osm_tunnels",
+  "view": "https://bharatlas.com/view/osm_tunnels"
+ }
+}
