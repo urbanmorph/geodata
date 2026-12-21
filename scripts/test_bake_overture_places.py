@@ -283,14 +283,15 @@ def test_fetched_at_changes_with_the_release_only():
 
 def test_upload_never_overwrites_a_published_release_key(tmp_path, monkeypatch):
     # <release>-r<N>/ keys are not content-addressed: a re-run after a code
-    # change must refuse rather than put new bytes under a live URL.
+    # change must refuse rather than put new bytes under a live URL. Each file goes up resumable and retried
+    # (r2_upload_retrying): a dropped connection on part 9 of the 650 MB parquet failed the 21 Dec 2026 upload.
     import pipeline
     for fmt, ext in b.FORMATS.items():
         (tmp_path / f'{b.LAYER_ID}.{ext}').write_bytes(fmt.encode())
     (tmp_path / 'summary.json').write_text('{"sizes": {}, "rows": 1}')
     calls = []
     monkeypatch.setattr(pipeline, 'r2_client', lambda: 'S3')
-    monkeypatch.setattr(pipeline, 'r2_upload', lambda s3, local, key, **kw: calls.append((key, kw)))
+    monkeypatch.setattr(pipeline, 'r2_upload_retrying', lambda s3, local, key, **kw: calls.append((key, kw)))
     monkeypatch.setattr(b, 'CATALOG', tmp_path / 'missing.json')
     with pytest.raises(FileNotFoundError):  # stops at the catalog patch; the uploads are what is checked
         b.upload('2026-11-18.0', tmp_path)

@@ -1,9 +1,10 @@
 {
  "note": "bharatlas releases: each code is immutable and pinned by its SHA-256. Data from others keeps its source's licence; credit the source first.",
  "latest": {
-  "airports": "bharatlas-airports-2026.11",
+  "airports": "bharatlas-airports-2026.12",
   "catalog": "bharatlas-catalog-2026.11",
   "cw": "bharatlas-cw-2026.11",
+  "ir_stations": "bharatlas-ir_stations-2026.12",
   "lgd_districts": "bharatlas-lgd_districts-2026.12",
   "mgnrega_districts": "bharatlas-mgnrega_districts-2026.11",
   "overture_places_india": "bharatlas-overture_places_india-2026.11"
@@ -52,6 +53,98 @@
      "bytes": 54044751,
      "rows": null,
      "licence": "LGD terms"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-ir_stations-2026.12",
+   "dataset": "ir_stations",
+   "title": "Railway stations, bharatlas (CRIS, PM GatiShakti, Wikidata)",
+   "released": "2026-12-21",
+   "sha256": "c77c51c0680ecf63297e54c6c15ec38f9492196787aefc4a0f06244b62f2c3ed",
+   "pin": "bharatlas-ir_stations-2026.12+sha256:c77c51c0680ecf63297e54c6c15ec38f9492196787aefc4a0f06244b62f2c3ed",
+   "url": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/ir_stations/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "ir_stations.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/ir_stations.geojson",
+     "sha256": "0796a9de8770d9a1510017a03af7a080c367872d6ac51e00b59225421a08135e",
+     "bytes": 14149816,
+     "rows": null,
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "name": "ir_stations.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/ir_stations.kml",
+     "sha256": "2ecf83804732b18e63fed09a26b4999fe5cee202e54b1eb9e5ad2e9d8656298a",
+     "bytes": 22332256,
+     "rows": null,
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "name": "ir_stations.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/ir_stations.parquet",
+     "sha256": "a781c8bf3b6617c1d8ce53e789d8bf1ebe29fe4ebda10fa46b68a1cb5e7c1b1f",
+     "bytes": 1258037,
+     "rows": 9483,
+     "licence": "CC-BY-4.0"
+    },
+    {
+     "name": "ir_stations.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/ir_stations.shp.zip",
+     "sha256": "d13819a797d40a8441e75342083a4f7c2dfc14f5af0537b4baef434a52ff77c4",
+     "bytes": 1533868,
+     "rows": null,
+     "licence": "CC-BY-4.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-airports-2026.12",
+   "dataset": "airports",
+   "title": "Airports, airfields and heliports, OurAirports",
+   "released": "2026-12-21",
+   "sha256": "35dd7241794cad2db8e469aaed92bacef05c96155d1ec1aee00b771ba0be3b08",
+   "pin": "bharatlas-airports-2026.12+sha256:35dd7241794cad2db8e469aaed92bacef05c96155d1ec1aee00b771ba0be3b08",
+   "url": "https://bharatlas.com/releases/bharatlas-airports-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/airports/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-airports-2026.12/manifest.json",
+   "previous": "bharatlas-airports-2026.11",
+   "files": [
+    {
+     "name": "airports.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-airports-2026.12/airports.geojson",
+     "sha256": "55c9334b2ea90331cd5deb33fb644fecef9e0a6774553d334c28c598579a542c",
+     "bytes": 492730,
+     "rows": null,
+     "licence": "Unlicense"
+    },
+    {
+     "name": "airports.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-airports-2026.12/airports.kml",
+     "sha256": "e656cd3cdc6561d3de1e43c37c8295470b6f21f8b8c317fc3c462a26c6062201",
+     "bytes": 861574,
+     "rows": null,
+     "licence": "Unlicense"
+    },
+    {
+     "name": "airports.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-airports-2026.12/airports.parquet",
+     "sha256": "72088dadd849fb31a79c15b87e79445fe5c6bdf23618238e5836e8e82d376310",
+     "bytes": 69470,
+     "rows": 661,
+     "licence": "Unlicense"
+    },
+    {
+     "name": "airports.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-airports-2026.12/airports.shp.zip",
+     "sha256": "cee87e4bb25fd5ac87feeeca7126e47e905feb402b73221f954dd130bf635866",
+     "bytes": 66776,
+     "rows": null,
+     "licence": "Unlicense"
     }
    ]
   },
