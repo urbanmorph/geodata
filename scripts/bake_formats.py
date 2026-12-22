@@ -113,11 +113,11 @@ def write_pmtiles(src: Path, out: Path, layer: str, fields: Iterable[str], paral
 
 
 def write_all_formats(con, path: dict[str, Path], layer: str, prop_cols: list[str], tile_fields: Iterable[str],
-                      **tile_kw) -> dict[str, dict]:
+                      shp_names: dict[str, str] | None = None, **tile_kw) -> dict[str, dict]:
     """From the layer's parquet at path['parquet']: the GeoJSON, and from it the
-    KML, the shapefile zip (short DBF names for prop_cols, with their key) and
-    the pmtiles (tile_kw: write_pmtiles' max_zoom, keep_all). Returns the
-    summary's sizes and names of every file in `path`."""
+    KML, the shapefile zip (short DBF names for prop_cols, with their key, or
+    the bake's own `shp_names`) and the pmtiles (tile_kw: write_pmtiles'
+    max_zoom, keep_all). Returns the summary's sizes and names of every file in `path`."""
     from bake_extracts import write_kml_from_geojson
     from bake_whole_layer import write_geojson_whole
     log(f'  {layer}: geojson')
@@ -125,7 +125,7 @@ def write_all_formats(con, path: dict[str, Path], layer: str, prop_cols: list[st
     log(f'  {layer}: kml')
     write_kml_from_geojson(path['geojson'], layer, path['kml'])
     log(f'  {layer}: shapefile')
-    shapefile_zip_from_geojson(path['geojson'], path['shapefile'], short_field_names(prop_cols))
+    shapefile_zip_from_geojson(path['geojson'], path['shapefile'], shp_names or short_field_names(prop_cols))
     log(f'  {layer}: pmtiles')
     write_pmtiles(path['geojson'], path['pmtiles'], layer, tile_fields, **tile_kw)
     return sizes_and_names(path)

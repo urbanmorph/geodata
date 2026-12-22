@@ -123,6 +123,11 @@ OVERRIDES: dict[str, dict] = {
     'glhymps_permeability': manual('a paper\'s published data on Borealis, pinned at version 1.0 by md5 and sha256 '
                                    '(scripts/bake_glhymps_permeability.py); no check method reads the Dataverse '
                                    'API yet', 'https://doi.org/10.5683/SP2/TTJNIU'),
+    'one_landcover_blocks': manual('an Earth Engine image (the ONE map of Koulgi and Madhusudan); no check method '
+                                   'reads Earth Engine yet: scripts/bake_one_landcover.py pins the image\'s '
+                                   'updateTime and size and stops when they change',
+                                   'https://code.earthengine.google.com/?asset=projects/ee-open-natural-ecosystems/'
+                                   'assets/publish/onesWith7Classes/landcover_hier'),
     'core_mws_water_balance': manual(CORE_MWS, CORE_MWS_STAC),
     'core_mws_drought': manual(CORE_MWS, CORE_MWS_STAC),
     'wris_groundwater_levels': manual('a live API with no version, change date or row count; the readings are '

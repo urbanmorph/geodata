@@ -169,6 +169,16 @@ def _column_types() -> dict[str, str]:
     return types
 
 
+def block_rows(con, blocks_parquet: Path) -> list[tuple]:
+    """(OBJECTID, block_lgd, block_name, dist_lgd, district, state_lgd, state, area_ha) of every block.
+    con is a pipeline.make_con connection (geometry_always_xy), so the lon/lat geometry goes in as it is:
+    ST_FlipCoordinates there gives areas several times too small (4.5x on a degree square at 12 N)."""
+    return con.execute(f"""
+        SELECT OBJECTID, block_lgd, block_name, dist_lgd, district, state_lgd, state,
+               ST_Area_Spheroid(geometry) / 1e4 AS area_ha
+        FROM read_parquet('{blocks_parquet.as_posix()}')""").fetchall()
+
+
 def bake(results_path: Path, blocks_parquet: Path, out_dir: Path) -> dict:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from bake_extracts import write_kml_from_geojson
@@ -177,10 +187,7 @@ def bake(results_path: Path, blocks_parquet: Path, out_dir: Path) -> dict:
 
     results = {int(k): v for k, v in json.loads(results_path.read_text()).items()}
     con = make_con()
-    blocks = con.execute(f"""
-        SELECT OBJECTID, block_lgd, block_name, dist_lgd, district, state_lgd, state,
-               ST_Area_Spheroid(ST_FlipCoordinates(geometry)) / 1e4 AS area_ha
-        FROM read_parquet('{blocks_parquet.as_posix()}')""").fetchall()
+    blocks = block_rows(con, blocks_parquet)
 
     ids = {b[0] for b in blocks}
     if ids != set(results):
