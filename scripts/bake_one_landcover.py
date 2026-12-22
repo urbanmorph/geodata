@@ -52,8 +52,8 @@ import pipeline  # noqa: E402
 from pipeline import log, make_con  # noqa: E402
 
 LAYER_ID = 'one_landcover_blocks'
-CATEGORY = 'environment'
-R2_PREFIX = 'environment/one-landcover-blocks'
+CATEGORY = 'agriculture'
+R2_PREFIX = 'agriculture/one-landcover-blocks'
 BASENAME = 'ONE_Landcover_Blocks_2019_21'
 IMAGERY_YEARS = '2019-2021'
 EXT = pipeline.ALL_FORMATS
@@ -128,6 +128,7 @@ PROBE_SIMPLIFY_DEG = 0.002
 PROBE_SCALE_M = 1000
 EE_TIMEOUT_S = 300
 MAIN_STATE_PCT = 50             # a state at least this mapped is one the map covers; below, an edge state
+MIN_MAPPED_PCT = 1              # blocks with less of their area mapped (slivers along the map's border) are left out
 
 SOURCE = 'ONE (Koulgi and Madhusudan 2024)'
 LICENCE = 'MIT'
@@ -169,8 +170,9 @@ def derive_row(sums_m2: dict[str, float], block_area_ha: float) -> dict:
 
 
 def is_mapped(row: dict) -> bool:
-    """Blocks the map does not reach are left out; partly covered ones stay, with their mapped_pct."""
-    return row['mapped_ha'] > 0
+    """Blocks the map does not reach, or reaches on under MIN_MAPPED_PCT of their area (slivers along its
+    border), are left out; other partly covered ones stay, with their mapped_pct."""
+    return row['mapped_pct'] is not None and row['mapped_pct'] >= MIN_MAPPED_PCT
 
 
 def parse_results(text: str) -> dict[int, dict[str, float]]:
@@ -249,11 +251,13 @@ def check_asset(info: dict) -> None:
 
 # ── pure: copy and the catalog entry ─────────────────────────────────────────
 
-def split_states(mapped_pct: dict[str, float], cut: float = MAIN_STATE_PCT) -> tuple[list[str], list[str]]:
+def split_states(mapped_pct: dict[str, float], cut: float = MAIN_STATE_PCT,
+                 present: set[str] | None = None) -> tuple[list[str], list[str]]:
     """(states the map covers, states it reaches only at its edges), by the share of the state's blocks'
-    area that is mapped."""
-    return (sorted(s for s, p in mapped_pct.items() if p >= cut),
-            sorted(s for s, p in mapped_pct.items() if 0 < p < cut))
+    area that is mapped; with `present`, only states that still have a block in the layer."""
+    pct = {s: p for s, p in mapped_pct.items() if present is None or s in present}
+    return (sorted(s for s, p in pct.items() if p >= cut),
+            sorted(s for s, p in pct.items() if 0 < p < cut))
 
 
 STATE_NAMES = {'DADRA,NAGAR HAVELI,DAMAN & DIU': 'Dadra and Nagar Haveli and Daman and Diu'}
@@ -285,9 +289,10 @@ def notes(states: Iterable[str], edge_states: Iterable[str] = ()) -> str:
         f'The map covers 18 non-Himalayan states as its authors count them: {state_list(states)}. '
         + (f'At its edges it also reaches a few blocks of {state_list(edge_states)}, each mapped only in part. '
            if edge_states else '')
-        + 'Blocks outside the map are left out, and blocks it covers only in part are kept, with mapped_pct '
-        'giving the share of the block that is mapped (coastal blocks, the Rann of Kutch and blocks along the '
-        'border of the map). The authors made the labels for the '
+        + f'Blocks outside the map and blocks with under {MIN_MAPPED_PCT}% of their area mapped are left out; '
+        'other blocks it covers only in part are kept, with mapped_pct giving the share of the block that is '
+        'mapped (coastal blocks, the Rann of Kutch and blocks along the border of the map). The authors made '
+        'the labels for the '
         'semi-arid lowlands (up to 1,000 m above sea level and 1,200 mm of rain a year) and say they may work '
         'less well elsewhere. They name the classes most often confused: low-biomass agriculture and open '
         'savanna, above all in rainfed areas; high-biomass agriculture (crops such as coffee, areca nut and '
@@ -625,7 +630,7 @@ def assemble(states: list[str]) -> tuple[list[dict], dict]:
         SELECT OBJECTID, block_lgd, block_name, dist_lgd, district, state_lgd, state,
                {AREA_HA_SQL.format(g='geometry')}
         FROM read_parquet('{blocks_parquet().as_posix()}') ORDER BY OBJECTID""").fetchall()
-    rows, dropped, over = [], 0, []
+    rows, dropped, slivers, over = [], 0, 0, []
     state_ha: dict[str, list[float]] = {}
     for oid, blk, bname, dlgd, dist, slgd, st, area in blocks:
         if oid not in results:
@@ -636,7 +641,10 @@ def assemble(states: list[str]) -> tuple[list[dict], dict]:
         tot[0] += r['mapped_ha']
         tot[1] += area
         if not is_mapped(r):
-            dropped += 1
+            if r['mapped_ha'] > 0:
+                slivers += 1
+            else:
+                dropped += 1
             continue
         classes = sum(r[f'{s}_ha'] for s in CLASSES.values())
         if abs(classes - r['mapped_ha']) > 0.01 * len(CLASSES):
@@ -648,7 +656,8 @@ def assemble(states: list[str]) -> tuple[list[dict], dict]:
         raise ValueError(f'mapped area over 102% of the block: {[o for o in over if o[1] > 1.02][:10]}')
     l1 = sum(results[r['objectid']].get('l1_one', 0) for r in rows) / 1e4
     checks = {'state_mapped_pct': {st: 100 * m / a for st, (m, a) in sorted(state_ha.items()) if a > 0},
-              'blocks_in_states': len(results), 'unmapped_dropped': dropped, 'over_100_5pct': over,
+              'blocks_in_states': len(results), 'unmapped_dropped': dropped,
+              'slivers_dropped': slivers, 'over_100_5pct': over,
               'partly_mapped': sum(1 for r in rows if (r['mapped_pct'] or 0) < 99),
               'one_ha_l2': round(sum(r['one_ha'] for r in rows), 1), 'one_ha_l1': round(l1, 1)}
     return rows, checks
@@ -691,7 +700,7 @@ def step_bake(a) -> dict:
         n, prop_cols = pipeline.rebake_flatten_bbox(unsorted, path['parquet'], con)
     files = bake_formats.write_all_formats(con, path, LAYER_ID, prop_cols, TILE_FIELDS, shp_names=SHP_NAMES)
     ops = json.loads((WORK / 'operations.json').read_text())
-    main, edge = split_states(checks['state_mapped_pct'])
+    main, edge = split_states(checks['state_mapped_pct'], present={r['state'] for r in rows})
     summary = {'rows': n, 'states': main, 'edge_states': edge, 'pulled_at': pulled_at,
                'asset': {'id': ASSET, 'updateTime': ASSET_UPDATE_TIME, 'sizeBytes': ASSET_SIZE},
                'eecu_h': round(eecu_hours(ops), 3), 'checks': checks, **files}

@@ -111,7 +111,14 @@ class TestDeriveRow:
 class TestKeep:
     def test_blocks_outside_the_map_are_left_out_partly_covered_kept(self):
         assert not one.is_mapped(derive_row({}, block_area_ha=10))
-        assert one.is_mapped(derive_row(sums(c9=0.01), block_area_ha=10))
+        assert one.is_mapped(derive_row(sums(c9=0.1), block_area_ha=10))
+
+    def test_sliver_blocks_under_one_percent_mapped_are_left_out(self):
+        assert not one.is_mapped(derive_row(sums(c9=0.99), block_area_ha=100))   # 0.99% mapped
+        assert one.is_mapped(derive_row(sums(c9=1), block_area_ha=100))          # exactly 1% stays
+
+    def test_block_without_an_area_is_left_out(self):
+        assert not one.is_mapped(derive_row(sums(c9=1), block_area_ha=0))        # mapped_pct None
 
 
 class TestStates:
@@ -125,6 +132,15 @@ class TestStates:
         n = one.notes(['GUJARAT'], ['WEST BENGAL'])
         assert 'West Bengal' in n and 'edge' in n
         assert 'edge' not in one.notes(['GUJARAT'], [])
+
+    def test_edge_states_are_only_those_with_blocks_left(self):
+        # a state whose every block is a sliver is not named in the notes
+        main, edge = one.split_states({'GUJARAT': 93.7, 'WEST BENGAL': 0.1, 'UTTARAKHAND': 0.01},
+                                      present={'GUJARAT', 'WEST BENGAL'})
+        assert main == ['GUJARAT'] and edge == ['WEST BENGAL']
+
+    def test_notes_say_slivers_are_left_out(self):
+        assert 'under 1% of their area mapped are left out' in one.notes(['GUJARAT'])
 
 
 class TestParseResults:
@@ -246,12 +262,15 @@ class TestCatalogEntry:
         assert e['id'] == 'one_landcover_blocks'
         assert e['licence'] == 'MIT'
         assert e['provenance'] == 'modelled'
-        assert e['category'] == one.CATEGORY
+        assert e['category'] == one.CATEGORY == 'agriculture'
         assert e['rows'] == 4200
         assert e['fetched_at'] == '2026-12-22T10:00:00+00:00'
         assert e['attribution']['primary']['url'] == 'https://github.com/mapping-place/one7types'
         assert 'Koulgi' in e['attribution']['primary']['name']
         assert e['tags'] and 'open natural ecosystems' in e['tags']
+
+    def test_files_live_under_the_category(self):
+        assert one.R2_PREFIX == 'agriculture/one-landcover-blocks'
 
     def test_every_format_has_a_versioned_url(self):
         e = self.entry()
