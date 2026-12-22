@@ -152,3 +152,20 @@ class TestShapefileNames:
     def test_short_names_are_unique_case_insensitively(self):
         lowered = [v.lower() for v in SHP_NAMES.values()]
         assert len(lowered) == len(set(lowered))
+
+
+class TestBlockArea:
+    def test_block_area_reads_lon_lat_on_a_pipeline_connection(self, tmp_path):
+        # make_con sets geometry_always_xy, so the parquet's lon/lat goes to ST_Area_Spheroid as it is;
+        # ST_FlipCoordinates on such a connection made block_area_ha about 3x too small.
+        from bake_corestack_lulc import block_rows
+        from pipeline import make_con
+        con = make_con()
+        blocks = tmp_path / 'blocks.parquet'
+        con.execute(f"""COPY (SELECT 1 AS OBJECTID, 10 AS block_lgd, 'B' AS block_name, 20 AS dist_lgd,
+                                     'D' AS district, 30 AS state_lgd, 'S' AS state,
+                                     ST_GeomFromText('POLYGON((77 12, 78 12, 78 13, 77 13, 77 12))') AS geometry)
+                        TO '{blocks}' (FORMAT parquet)""")
+        (row,) = block_rows(con, blocks)
+        assert row[:7] == (1, 10, 'B', 20, 'D', 30, 'S')
+        assert row[7] == pytest.approx(1_208_000, rel=0.01)   # one degree square at 12-13 N is ~12,080 km²
