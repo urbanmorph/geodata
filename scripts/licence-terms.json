@@ -2085,6 +2085,44 @@
     "gw_quality_cgwb_2023"
    ],
    "decided": "2026-12-06 (owner): data taken straight from a government source is CC-BY-4.0 with credit"
+  },
+  {
+   "id": "ioln_one_data",
+   "publisher": "India Open LandCover Network, ONE map (Koulgi and Madhusudan), one-india.streamlit.app",
+   "url": "https://raw.githubusercontent.com/openlandcover/one-viz/oneviz/app.py",
+   "kind": "text",
+   "start": "This map data and analysis code are available",
+   "end": "MIT License](https://mit-license.org/).",
+   "stated": "MIT (map data and analysis code), stated on the ONE viewer one-india.streamlit.app",
+   "quote": "This map data and analysis code are available for free and open public use, under MIT License",
+   "verdict": "ok",
+   "layers": [
+    "one_landcover_blocks"
+   ],
+   "labels": {
+    "licence": "MIT",
+    "credit": {
+     "name": "Pradeep Koulgi and M.D. Madhusudan (2024), India Open LandCover Network",
+     "url": "https://github.com/mapping-place/one7types"
+    }
+   },
+   "sha256": "bb8bc61270e79aae7527a9083e3cdcb7f3d020d4c0832c0299b285cdd261a59e",
+   "seen_at": "2026-12-22"
+  },
+  {
+   "id": "ioln_one7types_repo",
+   "publisher": "mapping-place/one7types (the ONE map code and README)",
+   "url": "https://api.github.com/repos/mapping-place/one7types/license",
+   "kind": "json",
+   "json_path": "license.spdx_id",
+   "stated": "MIT",
+   "quote": "\"spdx_id\": \"MIT\"",
+   "verdict": "ok",
+   "layers": [
+    "one_landcover_blocks"
+   ],
+   "sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7",
+   "seen_at": "2026-12-22"
   }
  ]
 }
