@@ -1,0 +1,146 @@
+{
+ "code": "bharatlas-urban_rail_lines-2026.12",
+ "dataset": "urban_rail_lines",
+ "title": "Metro and RRTS lines, OpenStreetMap",
+ "description": "Published under the Open Database License (ODbL 1.0): you may copy, change and share it if you credit © OpenStreetMap contributors and the sources named here and share changed versions of the data under ODbL. From a dated Geofabrik extract of OpenStreetMap: the ways of each operational route relation, both directions merged into one feature per line, with the relation's name, ref, colour, from and to. OpenStreetMap draws each track, so a double-track line's length is about twice its route length. Partly open lines (Mumbai Metro 2B and 9, Chennai Metro Yellow Line) are mapped over their operational stretch only. A direction mapped without a ref joins its same-named line. The colour column holds OpenStreetMap's colour tag as mapped (a name or a hex code).",
+ "released": "2026-12-21",
+ "sha256": "bdb0adb4a2c63abfdc312579615d1f78c0d5c525e104c47bc5acbde4a20f5791",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-urban_rail_lines-2026.12+sha256:bdb0adb4a2c63abfdc312579615d1f78c0d5c525e104c47bc5acbde4a20f5791",
+ "files": [
+  {
+   "name": "urban_rail_lines.geojson",
+   "sha256": "49f4f81f8bdcd49a415cd147bc70aacf4efe6fd4519d5a349bcfcf7b5b81e2a5",
+   "bytes": 866767,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Lines.56db6097.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/urban_rail_lines.geojson"
+  },
+  {
+   "name": "urban_rail_lines.kml",
+   "sha256": "6b2aa7a34f6d94cc65d605cee2ade368b4d2862212b9524202b2ddb6b7769a40",
+   "bytes": 717402,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Lines.a14420a0.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/urban_rail_lines.kml"
+  },
+  {
+   "name": "urban_rail_lines.parquet",
+   "sha256": "2891abc57bd4d56234f8e8f7cf67d41f3428af7d0d3725f40dd555f35b3bb32b",
+   "bytes": 389202,
+   "rows": 54,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Lines.01dae3a9.parquet",
+   "columns": [
+    {
+     "name": "name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ref",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "colour",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "system",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "mode",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "operator",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "from",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "to",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "osm_ids",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source_licence",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "as_of",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/urban_rail_lines.parquet"
+  },
+  {
+   "name": "urban_rail_lines.shp.zip",
+   "sha256": "4851c44de8c49ccab21f2ddc06e0fea2c6dec3a83a9b94cab2cf0ff15242c85f",
+   "bytes": 358646,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Lines.91e4652c.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/urban_rail_lines.shp.zip"
+  }
+ ],
+ "licence": "ODbL-1.0",
+ "attribution": {
+  "sources": [
+   {
+    "name": "© OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/copyright",
+    "fetched": "2026-12-20",
+    "version": "etag=\"6644da50-66081c688ccd3\" last-modified=Wed, 18 Nov 2026 00:05:58 GMT length=1715788368"
+   },
+   {
+    "name": "bharatlas",
+    "url": "https://bharatlas.com"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "© OpenStreetMap contributors; bharatlas. Metro and RRTS lines, OpenStreetMap, as released by bharatlas: bharatlas-urban_rail_lines-2026.12 (sha256:bdb0adb4a2c63abfdc312579615d1f78c0d5c525e104c47bc5acbde4a20f5791). https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/",
+ "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/",
+ "w3id_proposed": "https://w3id.org/bharatlas/urban_rail_lines/2026.12",
+ "previous": null,
+ "layer": {
+  "id": "urban_rail_lines",
+  "view": "https://bharatlas.com/view/urban_rail_lines"
+ }
+}

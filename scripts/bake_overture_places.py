@@ -428,12 +428,13 @@ def write_shapefile_zip(con, parquet: Path, place_states: Path, out: Path, tmp: 
 
 
 def upload(release: str, out: Path) -> None:
-    from pipeline import R2_PUBLIC, r2_client, r2_upload
+    from pipeline import R2_PUBLIC, r2_client, r2_upload_retrying
 
     summary = json.loads((out / 'summary.json').read_text())
     s3 = r2_client()
     for fmt, key in r2_keys(release).items():
-        r2_upload(s3, out / f'{LAYER_ID}.{FORMATS[fmt]}', key, new_only=True)  # never overwrite a live key
+        # never overwrite a live key; multi-GB files resume from the parts R2 holds and retry a dropped link
+        r2_upload_retrying(s3, out / f'{LAYER_ID}.{FORMATS[fmt]}', key, new_only=True)
 
     now = datetime.now(timezone.utc).isoformat()
 

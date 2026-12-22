@@ -74,7 +74,7 @@ RETIRED_IDS = ('ir_stations_merged',)
 BASENAME = 'IR_Stations_Merged'
 # Versioned: R2 objects are cached as immutable, so a re-bake gets a new
 # revision folder instead of overwriting (bump BAKE_REVISION).
-BAKE_REVISION = 'r2'
+BAKE_REVISION = 'r3'  # r3: 2026-12-21 monthly rebuild (Wikidata codes refreshed)
 R2_PREFIX = f'transport/ir-stations-merged/{BAKE_REVISION}'
 EXT = pipeline.ALL_FORMATS
 SUMMARY = ROOT / 'data' / f'{ARTEFACT}.summary.json'

@@ -1,0 +1,301 @@
+{
+ "code": "bharatlas-ir_stations-2026.12",
+ "dataset": "ir_stations",
+ "title": "Railway stations, bharatlas (CRIS, PM GatiShakti, Wikidata)",
+ "description": "Merged by bharatlas and published under CC BY 4.0 (credit: bharatlas, Indian Railways / CRIS, PM GatiShakti, Wikidata). Sources: (1) PM GatiShakti railway stations (BISAG-N), drawn from CRIS's Indian Railways station layer; (2) the Indian Railways GIS portal stations (irgeoportal.gov.in, CRIS), the ir_stations layer; both compiled by ramSeraph/indianopenmaps (DataMeet community, CC0 1.0) and republished with credit under bharatlas.com/about#sources-and-licensing; (3) Wikidata items with an Indian Railways station code (P5696), CC0 1.0. Every location comes from CRIS. CRIS records most stations as several points (start, centre, end, platforms); points sharing a station code become one row at their medoid, and uncoded points within 1 km fold into it (source_points counts them, source_spread_m is how far they spread). Points of one code more than 2 km apart are treated as different stations. GatiShakti is used first; the IR portal adds the 52 codes GatiShakti lacks. A Wikidata code missing from CRIS is placed on the nearest CRIS station within 1.5 km whose name or description agrees (match_method name+distance; this also links CRIS's older codes to the current ones, e.g. CSTM/CSMT, BCT/MMCT, HNZM/NZM, KEU/KIUL: stn_code keeps CRIS's code, code holds Wikidata's), or on an uncoded CRIS point within 500 m on distance alone (distance). match_confidence: high = CRIS code and Wikidata agree within 1 km; medium = CRIS code not in Wikidata or 1 to 2 km away, or a name-confirmed match; low = Wikidata more than 2 km away, a distance-only match, or an uncoded CRIS point (stn_code empty). Checked against OpenStreetMap: high rows sit a median 26 m from OSM's station with the same code (98% within 500 m), medium 90%, low 87%. OpenStreetMap is used only for that check and is not merged, because its ODbL licence would require the whole layer to stay under ODbL. Every source column is kept as published (sttncode, sttnname, fdetail ... from CRIS; item, code, coord, label from Wikidata; coord is Wikidata's point, kept for reference, never the location), except the CRIS GIS accounts that created and last edited each point (created_us, last_edite), left out because some are individuals' usernames. Known gaps: about 800 Wikidata codes have no CRIS point to sit on and are left out (e.g. Kalyan KYN, whose only CRIS point is coded THK, and Lokmanya Tilak Terminus LTT); Wikidata positions are mostly copied from the 2016 datameet/railways compilation and sit a median ~90 m and a 90th percentile ~1.2 km from CRIS, so they are not used as locations. About 300 rows are uncoded, unnamed CRIS points. CRIS state names are as published (mixed case, some blank).",
+ "released": "2026-12-21",
+ "sha256": "c77c51c0680ecf63297e54c6c15ec38f9492196787aefc4a0f06244b62f2c3ed",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-ir_stations-2026.12+sha256:c77c51c0680ecf63297e54c6c15ec38f9492196787aefc4a0f06244b62f2c3ed",
+ "files": [
+  {
+   "name": "ir_stations.geojson",
+   "sha256": "0796a9de8770d9a1510017a03af7a080c367872d6ac51e00b59225421a08135e",
+   "bytes": 14149816,
+   "rows": null,
+   "licence": "CC-BY-4.0",
+   "source_url": "https://data.bharatlas.com/transport/ir-stations-merged/r3/IR_Stations_Merged.b40a2d9c.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/ir_stations.geojson"
+  },
+  {
+   "name": "ir_stations.kml",
+   "sha256": "2ecf83804732b18e63fed09a26b4999fe5cee202e54b1eb9e5ad2e9d8656298a",
+   "bytes": 22332256,
+   "rows": null,
+   "licence": "CC-BY-4.0",
+   "source_url": "https://data.bharatlas.com/transport/ir-stations-merged/r3/IR_Stations_Merged.d24eb12e.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/ir_stations.kml"
+  },
+  {
+   "name": "ir_stations.parquet",
+   "sha256": "a781c8bf3b6617c1d8ce53e789d8bf1ebe29fe4ebda10fa46b68a1cb5e7c1b1f",
+   "bytes": 1258037,
+   "rows": 9483,
+   "licence": "CC-BY-4.0",
+   "source_url": "https://data.bharatlas.com/transport/ir-stations-merged/r3/IR_Stations_Merged.12738af2.parquet",
+   "columns": [
+    {
+     "name": "stn_code",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "gid",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "objectid",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "distkm",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "distm",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "latitude",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "longitude",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "fdetail",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "category",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sttntype",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sttncode",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sttnname",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "railway",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "division",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ersection",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "tmssection",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "state",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "district",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "xcoord",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ycoord",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "gisid",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "date",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "major_stn",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "remark",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "fname",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "div_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "tahsil",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "valid",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "created_da",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "last_edi_1",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "join_count",
+     "type": "INTEGER"
+    },
+    {
+     "name": "target_fid",
+     "type": "INTEGER"
+    },
+    {
+     "name": "assetid",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "village",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "tehsil",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "route_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "route_classification",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "centerline_of_stn",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "item",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "code",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "coord",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "label",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sources",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "code_source",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "match_method",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "match_confidence",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "wd_distance_m",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "source_points",
+     "type": "INTEGER"
+    },
+    {
+     "name": "source_spread_m",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/ir_stations.parquet"
+  },
+  {
+   "name": "ir_stations.shp.zip",
+   "sha256": "d13819a797d40a8441e75342083a4f7c2dfc14f5af0537b4baef434a52ff77c4",
+   "bytes": 1533868,
+   "rows": null,
+   "licence": "CC-BY-4.0",
+   "source_url": "https://data.bharatlas.com/transport/ir-stations-merged/r3/IR_Stations_Merged.c70fd766.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/ir_stations.shp.zip"
+  }
+ ],
+ "licence": "CC-BY-4.0",
+ "attribution": {
+  "sources": [
+   {
+    "name": "Indian Railways (CRIS), via PM GatiShakti and the IR GIS portal; Wikidata",
+    "url": "https://irgeoportal.gov.in/",
+    "fetched": "2026-12-21"
+   },
+   {
+    "name": "bharatlas",
+    "url": "https://bharatlas.com"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "Indian Railways (CRIS), via PM GatiShakti and the IR GIS portal; Wikidata; bharatlas. Railway stations, bharatlas (CRIS, PM GatiShakti, Wikidata), as released by bharatlas: bharatlas-ir_stations-2026.12 (sha256:c77c51c0680ecf63297e54c6c15ec38f9492196787aefc4a0f06244b62f2c3ed). https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/",
+ "url": "https://bharatlas.com/releases/bharatlas-ir_stations-2026.12/",
+ "w3id_proposed": "https://w3id.org/bharatlas/ir_stations/2026.12",
+ "previous": null,
+ "layer": {
+  "id": "ir_stations",
+  "view": "https://bharatlas.com/view/ir_stations"
+ }
+}

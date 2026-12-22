@@ -1,0 +1,186 @@
+{
+ "code": "bharatlas-airports-2026.12",
+ "dataset": "airports",
+ "title": "Airports, airfields and heliports, OurAirports",
+ "description": "OurAirports (ourairports.com), public domain, kept current by its contributors; every row for India as published, including small airfields, heliports and closed airports (the type column says which, and the source marks some duplicates in the name). bharatlas adds state, district, state_lgd and dist_lgd from LGD districts: the district containing the point, else the nearest within 25 km for islands the LGD outline leaves out (lgd_match says which; null when neither). Replaced the data.gov.in airports shapefile (151 airports, last changed September 2022) on 20 Nov 2026.",
+ "released": "2026-12-21",
+ "sha256": "35dd7241794cad2db8e469aaed92bacef05c96155d1ec1aee00b771ba0be3b08",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-airports-2026.12+sha256:35dd7241794cad2db8e469aaed92bacef05c96155d1ec1aee00b771ba0be3b08",
+ "files": [
+  {
+   "name": "airports.geojson",
+   "sha256": "55c9334b2ea90331cd5deb33fb644fecef9e0a6774553d334c28c598579a542c",
+   "bytes": 492730,
+   "rows": null,
+   "licence": "Unlicense",
+   "source_url": "https://data.bharatlas.com/transport/airports/Airports.f02c04a3.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-airports-2026.12/airports.geojson"
+  },
+  {
+   "name": "airports.kml",
+   "sha256": "e656cd3cdc6561d3de1e43c37c8295470b6f21f8b8c317fc3c462a26c6062201",
+   "bytes": 861574,
+   "rows": null,
+   "licence": "Unlicense",
+   "source_url": "https://data.bharatlas.com/transport/airports/Airports.d31ca080.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-airports-2026.12/airports.kml"
+  },
+  {
+   "name": "airports.parquet",
+   "sha256": "72088dadd849fb31a79c15b87e79445fe5c6bdf23618238e5836e8e82d376310",
+   "bytes": 69470,
+   "rows": 661,
+   "licence": "Unlicense",
+   "source_url": "https://data.bharatlas.com/transport/airports/Airports.ddcf0054.parquet",
+   "columns": [
+    {
+     "name": "id",
+     "type": "BIGINT"
+    },
+    {
+     "name": "ident",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "latitude_deg",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "longitude_deg",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "elevation_ft",
+     "type": "INTEGER"
+    },
+    {
+     "name": "continent",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "iso_country",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "iso_region",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "municipality",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "scheduled_service",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "icao_code",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "iata_code",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "gps_code",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "local_code",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "home_link",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "wikipedia_link",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "keywords",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "state",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "district",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "state_lgd",
+     "type": "INTEGER"
+    },
+    {
+     "name": "dist_lgd",
+     "type": "INTEGER"
+    },
+    {
+     "name": "lgd_match",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-airports-2026.12/airports.parquet"
+  },
+  {
+   "name": "airports.shp.zip",
+   "sha256": "cee87e4bb25fd5ac87feeeca7126e47e905feb402b73221f954dd130bf635866",
+   "bytes": 66776,
+   "rows": null,
+   "licence": "Unlicense",
+   "source_url": "https://data.bharatlas.com/transport/airports/Airports.6cb81365.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-airports-2026.12/airports.shp.zip"
+  }
+ ],
+ "licence": "Unlicense",
+ "attribution": {
+  "sources": [
+   {
+    "name": "OurAirports",
+    "url": "https://ourairports.com/data/",
+    "fetched": "2026-12-21T15:08:41+00:00",
+    "version": "commit=d32002aba4b648439ab082868681c7bd71e57f79"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "OurAirports. Airports, airfields and heliports, OurAirports, as released by bharatlas: bharatlas-airports-2026.12 (sha256:35dd7241794cad2db8e469aaed92bacef05c96155d1ec1aee00b771ba0be3b08). https://bharatlas.com/releases/bharatlas-airports-2026.12/",
+ "url": "https://bharatlas.com/releases/bharatlas-airports-2026.12/",
+ "w3id_proposed": "https://w3id.org/bharatlas/airports/2026.12",
+ "previous": "bharatlas-airports-2026.11",
+ "layer": {
+  "id": "airports",
+  "view": "https://bharatlas.com/view/airports"
+ }
+}

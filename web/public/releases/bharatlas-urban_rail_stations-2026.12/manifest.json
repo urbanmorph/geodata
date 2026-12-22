@@ -1,0 +1,146 @@
+{
+ "code": "bharatlas-urban_rail_stations-2026.12",
+ "dataset": "urban_rail_stations",
+ "title": "Metro and RRTS stations, OpenStreetMap",
+ "description": "Published under the Open Database License (ODbL 1.0): you may copy, change and share it if you credit © OpenStreetMap contributors and the sources named here and share changed versions of the data under ODbL. From a dated Geofabrik extract of OpenStreetMap. A station is a stop on a route relation of an operational line, placed at its station; stations of one name on one system within 1.5 km are one row, and lines lists every line stopping there. Delhi Metro comes from its station tags (its line relations were incomplete; both ways give the same stations in this extract). OpenStreetMap maps some lines and stations before they open; a hand-kept list of operational lines and stations (Mumbai Metro lines 2B and 9, Chennai Metro Yellow Line) leaves those out, and anything tagged as under construction, proposed or disused is never included. An interchange mapped as one station per line ('Kirti Nagar (Blue Line)') is one row named without the line. The Mumbai Monorail is left out while its operations are suspended (OpenStreetMap marks its route disused). Checked each build against the operational station counts on Wikipedia (Urban rail transit in India); suburban rail stations are in the Railway stations layer (ir_stations).",
+ "released": "2026-12-21",
+ "sha256": "ce78e858d591a3e266f3d390aac3adc480acf31b7095750ec89b9e7f830fbcf7",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-urban_rail_stations-2026.12+sha256:ce78e858d591a3e266f3d390aac3adc480acf31b7095750ec89b9e7f830fbcf7",
+ "files": [
+  {
+   "name": "urban_rail_stations.geojson",
+   "sha256": "6649891d1bb5c5c7747b0064dd2bf27e937fd906e9ba3ed29180d22c54b987ac",
+   "bytes": 472681,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Stations.51d26274.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/urban_rail_stations.geojson"
+  },
+  {
+   "name": "urban_rail_stations.kml",
+   "sha256": "dd77759f4e9d53e2707f952e05f5f8c3e712bd09833662265b4df8daae290d28",
+   "bytes": 886819,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Stations.48ce7768.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/urban_rail_stations.kml"
+  },
+  {
+   "name": "urban_rail_stations.parquet",
+   "sha256": "7253981781aed27b12f90b2194a02680084eea5edb0112f8b5aa22fb914e1237",
+   "bytes": 60897,
+   "rows": 884,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Stations.8f3a20f6.parquet",
+   "columns": [
+    {
+     "name": "name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "name_hi",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "system",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "mode",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "lines",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "operator",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "wikidata",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "osm_type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "osm_id",
+     "type": "BIGINT"
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source_licence",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "as_of",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/urban_rail_stations.parquet"
+  },
+  {
+   "name": "urban_rail_stations.shp.zip",
+   "sha256": "36303d819e3966845d9680476bbb5e8a9150ec285df177d94bbdc9830f0a849d",
+   "bytes": 65958,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Stations.df4a74a1.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/urban_rail_stations.shp.zip"
+  }
+ ],
+ "licence": "ODbL-1.0",
+ "attribution": {
+  "sources": [
+   {
+    "name": "© OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/copyright",
+    "fetched": "2026-12-20",
+    "version": "etag=\"6644da50-66081c688ccd3\" last-modified=Wed, 18 Nov 2026 00:05:58 GMT length=1715788368"
+   },
+   {
+    "name": "bharatlas",
+    "url": "https://bharatlas.com"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "© OpenStreetMap contributors; bharatlas. Metro and RRTS stations, OpenStreetMap, as released by bharatlas: bharatlas-urban_rail_stations-2026.12 (sha256:ce78e858d591a3e266f3d390aac3adc480acf31b7095750ec89b9e7f830fbcf7). https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/",
+ "url": "https://bharatlas.com/releases/bharatlas-urban_rail_stations-2026.12/",
+ "w3id_proposed": "https://w3id.org/bharatlas/urban_rail_stations/2026.12",
+ "previous": null,
+ "layer": {
+  "id": "urban_rail_stations",
+  "view": "https://bharatlas.com/view/urban_rail_stations"
+ }
+}

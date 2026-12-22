@@ -1,0 +1,122 @@
+{
+ "code": "bharatlas-bus_stops-2026.12",
+ "dataset": "bus_stops",
+ "title": "Bus stops, OpenStreetMap and city bus feeds",
+ "description": "Published under the Open Database License (ODbL 1.0): you may copy, change and share it if you credit © OpenStreetMap contributors and the sources named here and share changed versions of the data under ODbL. Stops only, no timetables. Bus feeds (GTFS): BMTC GTFS (Vonter/bmtc-gtfs), ODbL-1.0, https://github.com/Vonter/bmtc-gtfs; PMPML GTFS (croyla/pmpml-gtfs), MIT-0, https://github.com/croyla/pmpml-gtfs; Mumbai region GTFS (croyla/mumbai-gtfs), MIT-0, https://github.com/croyla/mumbai-gtfs; Ahmedabad GTFS (croyla/amd-gtfs), MIT, https://github.com/croyla/amd-gtfs; CUMTA MTC GTFS (cumta.org), none stated (government data, republished with credit), https://cumta.tn.gov.in/. The volunteer feeds are compiled from the operators' apps and websites; the CUMTA feed is government data with no licence stated, republished with credit (bharatlas.com/about#sources-and-licensing); takedown on request. OpenStreetMap (© OpenStreetMap contributors, ODbL 1.0) gives the stops of Delhi (NCT), Kolkata, Kochi and Hyderabad (highway=bus_stop, or a bus platform), inside the city's boundary layer (lgd_states, wards_kolkata, wards_kochi, wards_hyderabad). Every row names its source, source_licence and as_of (the feed's version or start date, or the OpenStreetMap extract date). Stop names and positions are as published.",
+ "released": "2026-12-21",
+ "sha256": "b43451dd1245bb10684673afcd63b112c1ba0be9ac1fcbf405e93774d8410777",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-bus_stops-2026.12+sha256:b43451dd1245bb10684673afcd63b112c1ba0be9ac1fcbf405e93774d8410777",
+ "files": [
+  {
+   "name": "bus_stops.geojson",
+   "sha256": "8605b2b0b58902eaa9a93c7dae26de65a1065bc27c467e788b95051e0351caad",
+   "bytes": 17045379,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Bus_Stops.ae1d7710.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/bus_stops.geojson"
+  },
+  {
+   "name": "bus_stops.kml",
+   "sha256": "2927846e72e38be102b9bfbd814cbe7f5e15d2ae503d92a63e6610e812e3e329",
+   "bytes": 30978855,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Bus_Stops.6eefb7a9.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/bus_stops.kml"
+  },
+  {
+   "name": "bus_stops.parquet",
+   "sha256": "93cda374677a749be290c01dbffa954c7dbaee9a03a46b54456ec2940fedc9e7",
+   "bytes": 1729176,
+   "rows": 41015,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Bus_Stops.0ae59b23.parquet",
+   "columns": [
+    {
+     "name": "stop_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "operator",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source_licence",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "as_of",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/bus_stops.parquet"
+  },
+  {
+   "name": "bus_stops.shp.zip",
+   "sha256": "b3c38829938f5efa8e04d0ad2ffdc0d34ba96d9fd813202bec240e9089bc131a",
+   "bytes": 2123027,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Bus_Stops.a27d2ac1.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/bus_stops.shp.zip"
+  }
+ ],
+ "licence": "ODbL-1.0",
+ "attribution": {
+  "sources": [
+   {
+    "name": "© OpenStreetMap contributors",
+    "url": "https://www.openstreetmap.org/copyright",
+    "fetched": "2026-12-20",
+    "version": "commit=4ced54ed79c7e33bb66fef87f1f1e79d21709a5c"
+   },
+   {
+    "name": "bharatlas",
+    "url": "https://bharatlas.com"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "© OpenStreetMap contributors; bharatlas. Bus stops, OpenStreetMap and city bus feeds, as released by bharatlas: bharatlas-bus_stops-2026.12 (sha256:b43451dd1245bb10684673afcd63b112c1ba0be9ac1fcbf405e93774d8410777). https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/",
+ "url": "https://bharatlas.com/releases/bharatlas-bus_stops-2026.12/",
+ "w3id_proposed": "https://w3id.org/bharatlas/bus_stops/2026.12",
+ "previous": null,
+ "layer": {
+  "id": "bus_stops",
+  "view": "https://bharatlas.com/view/bus_stops"
+ }
+}
