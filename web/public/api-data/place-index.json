@@ -1,5 +1,86 @@
 {
   "version": 3,
+  "made_of": {
+    "big": [
+      [
+        "lgd_states",
+        "State",
+        true
+      ],
+      [
+        "lgd_districts",
+        "District",
+        true
+      ],
+      [
+        "towns",
+        "Town",
+        true
+      ],
+      [
+        "lgd_subdistricts",
+        "Taluka or tehsil",
+        true
+      ],
+      [
+        "lgd_blocks",
+        "Block",
+        true
+      ],
+      [
+        "lgd_parliament",
+        "Lok Sabha seat",
+        false
+      ],
+      [
+        "lgd_assembly",
+        "Assembly seat",
+        false
+      ],
+      [
+        "gs_wildlife",
+        "Protected area",
+        false
+      ],
+      [
+        "wris_rivers",
+        "River",
+        false
+      ],
+      [
+        "wris_reservoirs",
+        "Reservoir",
+        false
+      ]
+    ],
+    "small": [
+      [
+        "lgd_villages",
+        "Village",
+        true
+      ],
+      [
+        "lgd_panchayats",
+        "Gram panchayat",
+        true
+      ],
+      [
+        "ir_stations",
+        "Railway station",
+        false
+      ],
+      [
+        "gs_highways",
+        "Highway",
+        false
+      ],
+      [
+        "wris_canals",
+        "Canal",
+        false
+      ]
+    ]
+  },
   "sources": {
     "gs_highways": {
       "url": "https://data.bharatlas.com/infra/national-highways/GatiShakti_MORTH_National_Highways.cd48e275.parquet",

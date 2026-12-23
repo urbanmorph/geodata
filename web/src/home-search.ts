@@ -122,6 +122,15 @@ export function respell(query: string, s: Spelling): string | null {
   return fixed.join() === ws.join() ? null : fixed.join(' ');
 }
 
+/** "Bandakpur, Damoh": the villages or talukas a comma search names, where the rest of it says they are. The town
+ *  after the comma is where, not what was asked. */
+export async function placeInAddress(raw: string, places: Places): Promise<PlaceHit[]> {
+  const [first, ...rest] = raw.split(',');
+  if (!rest.some((r) => r.trim())) return [];
+  const found = await places.find(raw, { only: (p) => p.where && !SETTLED.includes(p.layer) });
+  return found.filter((p) => p.exact && nameKey(p.name) === nameKey(first));
+}
+
 /** `layers`: how many layers the search found. */
 export async function homeAnswer(raw: string, d: HomeDeps, layers: number): Promise<HomeAnswer | null> {
   const indic = hasIndic(raw);
@@ -135,12 +144,13 @@ export async function homeAnswer(raw: string, d: HomeDeps, layers: number): Prom
     }).join(' ');
   }
   if (!/[a-z]{3}|\d{5}/i.test(q)) return null;
-  const places = await d.places.find(q);
   const key = nameKey(q);
+  // Beside layers, one word is answered only by a big place; more may say where a village is.
+  const places = await d.places.find(q, { bigOnly: layers > 0 && placeWords(q).length < 2 }).catch((e) => { if (layers) throw e; return [] as PlaceHit[]; });
   // found by its own name, not by a code or another column that happens to read the same
   const whole = places.filter((p) => p.exact && key.includes(nameKey(p.name)));
-  if (layers) { // beside layers, only a state, district or taluka of the very name
-    const more = whole.filter((p) => ADMIN.includes(p.layer));
+  if (layers) { // beside layers, only a state, district or taluka of the very name, or a place named with where it is
+    const more = whole.filter((p) => ADMIN.includes(p.layer) || (p.where && key !== nameKey(p.name)));
     return more.length ? { kind: 'places', read: q, places: more.slice(0, 3) } : null;
   }
   if (whole.length) return { kind: 'places', read: q, places: whole };
@@ -167,9 +177,11 @@ export async function homeAnswer(raw: string, d: HomeDeps, layers: number): Prom
   return (await nearest(raw, d, s)) ?? (fixed || indic ? nearest(fixed ?? q, d, s, ['lgd_states']) : null);
 }
 
+/** The ward map of a town of this name, or null: towns are on one of several (town-names.ts). */
+export type WardsOf = (p: PlaceHit) => string | null;
 /** The map of the place's own layer, opened on it. */
-const ownMap = (p: PlaceHit): string => p.label === 'Town'
-  ? `/view/${encodeURIComponent(p.layer)}?bbox=${p.bbox.join(',')}` // its wards, framed
+const ownMap = (p: PlaceHit, wardsOf: WardsOf): string => p.label === 'Town'
+  ? wardsOf(p) ?? `/view/${encodeURIComponent(p.layer)}?bbox=${p.bbox.join(',')}` // its wards, framed
   : findUrl(`${HOME}/view/${encodeURIComponent(p.layer)}`, p);
 /** A layer's map, taken to the place. */
 export const mapAt = (href: string, p: PlaceHit): string => findUrl(new URL(href, HOME).href, p, true);
@@ -177,7 +189,7 @@ const nameAnd = (p: PlaceHit): string => (p.context ? `${p.name}, ${p.context}` 
 
 /** The answer card, '' for none. `raw`: what was typed, to say when it was read as something else.
  *  `wardsOf`: the ward map of a town of this name, which says more than its district's outline. */
-export function homeAnswerHtml(a: HomeAnswer | null, raw: string, wardsOf: (p: PlaceHit) => string | null = () => null): string {
+export function homeAnswerHtml(a: HomeAnswer | null, raw: string, wardsOf: WardsOf = () => null): string {
   if (!a || a.kind === 'reads') return '';
   const typed = placeWords(toLatin(raw)).join(' ');
   const note = placeWords(a.read).join(' ') === typed && !hasIndic(raw) ? '' : `<p class="ward-answer__meta">Showing "${esc(a.read)}" for "${esc(raw.trim())}"</p>`;
@@ -189,14 +201,14 @@ export function homeAnswerHtml(a: HomeAnswer | null, raw: string, wardsOf: (p: P
     const wards = wardsOf(a.place);
     return `<p class="ward-answer__title">We know <strong>${esc(a.place.name)}</strong>, but not the exact place you typed</p>` +
       `<p class="ward-answer__meta">To see the ward or village you are in now, use <button type="button" class="ward-answer__find" data-find-ward>Find my ward</button></p>` +
-      `<a class="btn btn--fill ward-answer__go" href="${esc(wards ?? ownMap(a.place))}">${wards ? 'View wards' : 'View map'}</a>`;
+      `<a class="btn btn--fill ward-answer__go" href="${esc(wards ?? ownMap(a.place, wardsOf))}">${wards ? 'View wards' : 'View map'}</a>`;
   }
   if (a.places.length === 1) {
     const [p] = a.places;
     return note + `<p class="ward-answer__title"><strong>${esc(p.name)}</strong></p>` +
       `<p class="ward-answer__meta">${esc([p.label, p.context].filter(Boolean).join(', '))}</p>` +
-      `<a class="btn btn--fill ward-answer__go" href="${esc(ownMap(p))}">View map</a>`;
+      `<a class="btn btn--fill ward-answer__go" href="${esc(ownMap(p, wardsOf))}">View map</a>`;
   }
   return note + '<ul class="ward-answer__list">' + a.places.map((p) =>
-    `<li><a href="${esc(ownMap(p))}">${esc(nameAnd(p))}</a> <span class="ward-answer__kind">${esc(p.label)}</span></li>`).join('') + '</ul>';
+    `<li><a href="${esc(ownMap(p, wardsOf))}">${esc(nameAnd(p))}</a> <span class="ward-answer__kind">${esc(p.label)}</span></li>`).join('') + '</ul>';
 }

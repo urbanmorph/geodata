@@ -67,6 +67,17 @@ describe('a place from a link, and a map that closes', () => {
       unmountMapSearch();
     }
   });
+  it('Enter never opens the last search\'s result while the next is still being read', async () => {
+    mount('', null);
+    const input = document.querySelector('input')!;
+    const type = async (v: string) => { input.value = v; input.dispatchEvent(new Event('input')); await new Promise((r) => setTimeout(r, 200)); };
+    await type('12.97, 77.59');
+    expect(document.querySelectorAll('[role=option]')).toHaveLength(1);
+    await type('pune'); // its files never arrive
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await Promise.resolve();
+    expect(hooks.goToArea).not.toHaveBeenCalled();
+  });
   it('goes to a typed point, with or without names of its own', async () => {
     mount('?find=12.97,77.59', null);
     await new Promise((r) => setTimeout(r, 0));

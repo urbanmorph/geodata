@@ -5,7 +5,7 @@
 // "show all N" opens a long section; ?q= pre-fills the box.
 import { noMatchOffers } from '../../shared/requested-by.mjs';
 import { fetchLayerIndex, filterCards, layersPerGroup, matchLine, type CardLike } from './catalog-filter';
-import { noteSearch } from './search-log';
+import { noteOpened, noteSearch } from './search-log';
 import { escapeHtml } from './util';
 import { plural } from '../../shared/format.mjs';
 import { refreshLiveCounts } from './live-counts';
@@ -145,6 +145,8 @@ if (input && grid) {
   const warm = () => void loadIndex().catch(() => {});
   input.addEventListener('focus', warm, { once: true });
   input.addEventListener('input', apply);
+  // A layer opened from a search (search-log.ts): nothing when the box is empty.
+  for (const el of cardEls) el.addEventListener('click', (e) => { if ((e.target as Element).closest('a[href]')) noteOpened(input.value); });
   const q = new URLSearchParams(location.search).get('q');
   if (q) {
     input.value = q;

@@ -17,17 +17,22 @@ export type PlaceOptions = {
   /** Only these. */
   only?: (p: PlaceHit) => boolean;
   max?: number;
+  /** Read no villages, panchayats or stations: a second file. */
+  bigOnly?: boolean;
 };
 
 export const middle = ([w, s, e, n]: Bbox): [number, number] => [(w + e) / 2, (s + n) / 2];
 export const holds = (box: Bbox, [x, y]: [number, number]): boolean => x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
 
-/** One name in one place once: a block or panchayat named after its taluka or village adds nothing. */
+/** One name in one place once: a block or panchayat named after its taluka or village adds nothing. Two villages of
+ *  one name in a district are two places. */
 function once(hits: PlaceHit[]): PlaceHit[] {
-  const seen = new Set<string>();
+  const seen = new Map<string, PlaceHit>();
   return hits.filter((h) => {
     const id = `${placeWords(h.name).join(' ')}|${nameKey(h.context.split(',').slice(-2).join())}`;
-    return seen.has(id) ? false : (seen.add(id), true);
+    const had = seen.get(id);
+    if (!had) seen.set(id, h);
+    return !had || (had.layer === h.layer && had.context !== h.context);
   });
 }
 
@@ -59,14 +64,14 @@ export function openPlaces(index: PlaceIndex, read?: ReadRange) {
       const max = o.max ?? 6;
       const a = await big.find(query, o);
       const whole = a.filter((h) => h.exact);
-      if (whole.length) return once(whole).slice(0, max);
-      const b = await small.find(query, o);
+      if (whole.length || o.bigOnly) return once(whole.length ? whole : a).slice(0, max);
+      const b = await small.find(query, o).catch((e) => { if (a.length) return []; throw e; });
       return once([...b.filter((h) => h.exact), ...a, ...b.filter((h) => !h.exact)]).slice(0, max);
     },
     /** Only a big place, by its whole name. */
     bigNamed: async (query: string, o: PlaceOptions = {}): Promise<PlaceHit | null> => (await big.find(query, o)).find((h) => h.exact) ?? null,
     /** The place a long text names somewhere in it, or null. */
-    loose: async (query: string, o: PlaceOptions = {}): Promise<PlaceHit | null> => (await small.loose(query, o)) ?? big.loose(query, o),
+    loose: async (query: string, o: PlaceOptions = {}): Promise<PlaceHit | null> => (await small.loose(query, o).catch(() => null)) ?? big.loose(query, o),
   };
 }
 export type Places = ReturnType<typeof openPlaces>;

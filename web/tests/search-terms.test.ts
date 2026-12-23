@@ -24,10 +24,10 @@ describe('searchTerm: what is kept of a query', () => {
   });
   it('keeps no map link and no address with a house number', () => {
     for (const q of ['30.5294\u00b0 n, 79.0832\u00b0 e', 'https://maps.app.goo.gl/abc', '12/4 some street', 'b-204 rose apartments', '#45 temple road',
-      'flat 12 green towers pune', '8 main road near the park']) expect(searchTerm(q), q).toBeNull();
+      'flat 12 green towers pune', '8 main road near the park', '12 mg road', 'mg road 12', '204 rose apartments']) expect(searchTerm(q), q).toBeNull();
   });
   it('keeps the numbers a map search has: wards, sectors, pincodes, highways, years', () => {
-    for (const q of ['ward 50 hyderabad', 'ward no 12 navi mumbai maharashtra', 'sector 46 gurugram', 'nh 44', 'crz 2019 gujarat', 'census 2011 villages of kerala',
+    for (const q of ['ward 50 hyderabad', 'ward no 12 navi mumbai maharashtra', 'sector 46 gurugram', 'nh 44', 'nh 44 in karnataka state', 'nh 753l map', 'crz 2019 gujarat', 'census 2011 villages of kerala',
       'jaipur rajasthan pin 302020', 'lgd code 110218', 'padumpur-ii, west bengal']) expect(searchTerm(q), q).toBe(q);
   });
   it('keeps nothing empty, and cuts a long query to 80 characters', () => {

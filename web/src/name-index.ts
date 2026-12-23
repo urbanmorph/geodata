@@ -171,14 +171,16 @@ export function openNameIndex(index: NameIndex, read: ReadRange = readRange) {
      *  or state at least two of the other words also say. Null when nothing agrees. */
     async searchLoose(query: string, { accept }: SearchOptions = {}): Promise<Place | null> {
       let best: { r: Row; key: string; hits: number } | null = null;
-      for (const reading of looseReadings(query)) {
+      const tried = await Promise.all(looseReadings(query).map(async (reading) => {
         const hitsOf = (r: Row): number => {
           const where = placeWords(r[3]).map(nameKey);
           return reading.near.filter((w) => w.length >= 3 && where.includes(w)).length;
         };
         const rows = await find(reading, (r) => r[0] === reading.key && r[1] % 10 !== 1 && hitsOf(r) >= 2 && (!accept || accept(toPlace(r, reading.key))));
-        for (const r of rows) {
-          const hits = hitsOf(r);
+        return { reading, rows: rows.map((r) => ({ r, hits: hitsOf(r) })) };
+      }));
+      for (const { reading, rows } of tried) {
+        for (const { r, hits } of rows) {
           if (!best || hits > best.hits || (hits === best.hits && best.key === reading.key && r[1] < best.r[1])) best = { r, key: reading.key, hits };
         }
       }

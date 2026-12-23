@@ -11,6 +11,7 @@ describe('pointIn', () => {
     ['30.5294\u00b0 N, 79.0832\u00b0 E', 30.5294, 79.0832],
     ['14\u00b020\'10.3"N 76\u00b004\'30.5"E', 14.33619, 76.07514],
     ['https://www.google.com/maps/@19.076,72.8777,14z', 19.076, 72.8777],
+    ['https://www.google.com/maps/place/X/@12.9716,77.5000,14z/data=!3d12.9352!4d77.6245', 12.9352, 77.6245],
   ])('%s', (text, lat, lng) => {
     const p = pointIn(text)!;
     expect(p.lat).toBeCloseTo(lat, 4);

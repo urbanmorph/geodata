@@ -23,6 +23,7 @@ export type SearchSurface = 'site' | 'api' | 'mcp';
 type RunnableD1 = Pick<D1Database, 'prepare'>;
 
 const MAX_TERM = 80;
+const AGAIN_MS = 1500;
 const SEARCHES_PER_DAY = 300;
 const EMAIL = /\S+@\S+\.\S+/;
 // eight or more digits with any separators between them: a phone number, never a pincode or ward number
@@ -32,13 +33,13 @@ const COORDINATE = /\d+\.\d+\s*[,;\s]\s*-?\d+\.\d+/;
 
 const LINK = /https?:|\bwww\.|\bgoo\.gl\b/;
 
-/** An address someone may live at: a number written as houses are ("12/4", "b-204", "#45"), or any number in a text
- *  of four or more words, once what a map search has numbers for is set aside: a pincode, a ward or sector, a year. */
+/** An address someone may live at: a number written as houses are ("12/4", "b-204", "#45"), or any number beside two
+ *  or more words, once what a map search has numbers for is set aside: a pincode, a ward or sector, a highway, a year. */
 export function looksLikeHome(term: string): boolean {
   const rest = term.replace(/\b[1-9]\d{2}\s?\d{3}\b/g, ' ').replace(/\b(ward|sector)s?( no\.?| number)?[\s-]*\d+\b/g, ' $1 ')
-    .replace(/\b(19|20)\d\d(-\d\d)?\b/g, ' ');
+    .replace(/\b(nh|sh)[\s-]*\d+[a-z]?\b/g, ' $1 ').replace(/\b(19|20)\d\d(-\d\d)?\b/g, ' ');
   if (/#\s*\d|\d\s*\/\s*\d|\b[a-z]{1,2}[-/]\s?\d+\b|\b\d+[-/][a-z]\b/.test(rest) && /[a-z]{3}/.test(rest)) return true;
-  return /\d/.test(rest) && (term.match(/[\p{L}\p{M}\d]+/gu) ?? []).length >= 4;
+  return /\d/.test(rest) && (rest.match(/[\p{L}\p{M}\d]+/gu) ?? []).length >= 3;
 }
 
 /** The term kept for a query, or null when nothing should be kept. */
@@ -73,10 +74,15 @@ export function recordSearch(
     const [answered, opened] = [Number(!!said.answered), Number(!!said.opened)];
     if (said.again) { // never more than the searches there were
       if (answered || opened) {
-        await db.prepare(
+        const add = () => db.prepare(
           `UPDATE search_terms SET answered = min(searches, answered + ?4), opened = min(searches, opened + ?5)
            WHERE day = ?1 AND surface = ?2 AND term = ?3`,
         ).bind(day, surface, term, answered, opened).run();
+        // the search itself may still be on its way in: once more, a little later
+        if (!(await add()).meta?.changes) {
+          await new Promise((r) => setTimeout(r, AGAIN_MS));
+          await add();
+        }
       }
       return;
     }

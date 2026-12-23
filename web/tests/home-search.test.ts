@@ -1,6 +1,6 @@
 // What the home search says when no layer, ward or town answers (home-search.ts, place-search.ts).
 import { describe, it, expect } from 'vitest';
-import { homeAnswer, homeAnswerHtml, spellingOf, type HomeDeps, type LayerRow } from '../src/home-search';
+import { homeAnswer, homeAnswerHtml, placeInAddress, spellingOf, type HomeDeps, type LayerRow } from '../src/home-search';
 import { placesOf, type Spot } from './helpers/place-files';
 
 const spots: Spot[] = [
@@ -54,6 +54,29 @@ describe('a place by name', () => {
   it('beside layers, shows only a state, district or taluka of that very name', async () => {
     expect(await said('krishna', 3)).toEqual(['places', 'krishna', 'District Krishna']);
     expect(await ask('goa landslide', 2)).toBeNull();
+  });
+});
+
+describe('a village and where it is', () => {
+  const near = (q: string) => placeInAddress(q, places).then((ps) => ps.map((p) => p.context));
+  it('is the village before the comma, not the town after it', async () => {
+    expect(await near('Bandakpur, Gonda')).toEqual(['Gonda, Uttar Pradesh']);
+    for (const q of ['Bandakpur', 'Bandakpur,', 'Lucknow, Uttar Pradesh', 'Some Colony, Damoh']) expect(await near(q), q).not.toContain('Damoh, Damoh, Madhya Pradesh');
+  });
+  it('shows beside a layer that only mentions the words, and one word reads no villages', async () => {
+    expect(await said('bandakpur gonda', 1)).toEqual(['places', 'bandakpur gonda', 'Village Bandakpur']);
+    reads.length = 0;
+    expect(await ask('landslide', 4)).toBeNull();
+    expect(reads).not.toContain('small');
+  });
+  it('keeps two villages of one name in a district apart', async () => {
+    const two = placesOf([['lgd_villages', 'Abhirampur', 'Daspur - I, Medinipur West, West Bengal', [87, 22, 87, 22]],
+      ['lgd_villages', 'Abhirampur', 'Narayangarh, Medinipur West, West Bengal', [87.3, 22.1, 87.3, 22.1]]]);
+    expect(await two.places.find('abhirampur')).toHaveLength(2);
+  });
+  it('opens a town on the ward map that has it', () => {
+    const town = { name: 'Asansol', context: 'West Bengal', bbox: [86.7, 23.6, 87.1, 23.8] as [number, number, number, number], via: '', layer: 'sbm_wards', label: 'Town', where: true };
+    expect(homeAnswerHtml({ kind: 'places', read: 'asansol', places: [town] }, 'asansol', () => '/view/wb_amrut_wards?bbox=1')).toContain('/view/wb_amrut_wards?bbox=1');
   });
 });
 

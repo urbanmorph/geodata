@@ -147,7 +147,7 @@ def bake() -> int:
     catalog, specs = json.loads(CATALOG.read_text()), json.loads(names.SPEC.read_text())
     bake_extents(catalog)
     sources = sources_of(catalog)
-    stamp = {'version': VERSION, 'sources': sources,
+    stamp = {'version': VERSION, 'made_of': {g: [list(t) for t in ts] for g, ts in TIERS.items()}, 'sources': sources,
              'search': {i: specs[i] for i in sources if i != 'towns'}}
     try:
         old = json.loads(MANIFEST.read_text())

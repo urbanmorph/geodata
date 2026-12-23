@@ -178,7 +178,9 @@ export function mountMapSearch(container: HTMLElement, index: NameIndex | null, 
   };
 
   const looks = index ? looksIn(index.search) : 'Looks for districts, towns, talukas and villages.';
-  const showHits = (own: Place[], areas: PlaceHit[]): void => {
+  const showHits = (q: string, own: Place[], areas: PlaceHit[]): void => {
+    if (q !== shownFor) setActive(-1); // a row chosen in the last list is no row of this one
+    shownFor = q; // only now: until the list changes, Enter must not take the last search's result for this one
     hits = [...own.map((place) => ({ place, area: false })), ...areas.map((place) => ({ place, area: true }))];
     list.innerHTML = own.map((p, i) => resultHtml(p, i)).join('') +
       (areas.length && index ? '<li role="presentation" class="map-search__group">Places</li>' : '') +
@@ -187,11 +189,10 @@ export function mountMapSearch(container: HTMLElement, index: NameIndex | null, 
 
   async function run(q: string): Promise<Hit[]> {
     const mine = ++seq;
-    shownFor = q;
     const point = pointIn(q);
     if (point) {
       const place = { name: `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`, context: '', via: '', bbox: [point.lng, point.lat, point.lng, point.lat] as Bbox };
-      showHits([], [{ ...place, layer: '', label: 'Point', where: true }]);
+      showHits(q, [], [{ ...place, layer: '', label: 'Point', where: true }]);
       note.textContent = '';
       showPop(true);
       return hits;
@@ -201,13 +202,13 @@ export function mountMapSearch(container: HTMLElement, index: NameIndex | null, 
     if (mine !== seq) return [];
     let areas: PlaceHit[] = [];
     if (!own.some((p) => p.exact)) {
-      if (own.length) { showHits(own, []); note.textContent = looks; showPop(true); } // no wait for the rest
+      if (own.length) { showHits(q, own, []); note.textContent = looks; showPop(true); } // no wait for the rest
       areas = await fetchPlaces().then((ps) => ps.find(q, { within: scope.extent, only: suited, max: MAX_AREAS }))
         .catch(() => { failed = failed || !own.length; return []; });
       if (mine !== seq) return [];
     }
     const kept = active;
-    showHits(own, areas);
+    showHits(q, own, areas);
     note.textContent = failed && !hits.length ? 'Search could not load. Check your connection and type again.'
       : hits.length ? looks : `Nothing on this map matches "${q.trim()}". ${looks}`;
     showPop(true);
