@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/fsi_recorded_forest_area.b23fa306.idx",
+  "bytes": 1234376,
+  "dir": [
+    1233677,
+    1234376
+  ],
+  "entries": 52646,
+  "blocks": 74,
+  "places": 14023,
+  "search": {
+    "name": "name_of_rf",
+    "also": [
+      "name",
+      "beat_name"
+    ],
+    "context": [
+      "division",
+      "st_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/fsi-recorded-forest-area/Bharatmaps_RFA.parquet",
+    "bytes": 408433242
+  }
+}

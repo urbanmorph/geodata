@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/amrit_sarovar_ponds.db173900.idx",
+  "bytes": 16613357,
+  "dir": [
+    16602219,
+    16613357
+  ],
+  "entries": 404132,
+  "blocks": 796,
+  "places": 67389,
+  "search": {
+    "name": "Name_of_Sarovar",
+    "also": [
+      "Village",
+      "Sarovar_ID"
+    ],
+    "context": [
+      "Village",
+      "District",
+      "State"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/amrit-sarovar-ponds/Amrit_Sarovar_Water_Observatory_Ponds.parquet",
+    "bytes": 4820995
+  }
+}

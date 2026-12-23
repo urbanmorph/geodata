@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wards_bengaluru_bbmp_2022.7a363c5d.idx",
+  "bytes": 9008,
+  "dir": [
+    8962,
+    9008
+  ],
+  "entries": 625,
+  "blocks": 1,
+  "places": 243,
+  "search": {
+    "name": "KGISWardName",
+    "also": [
+      "KGISWardNo"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-bengaluru-bbmp-2022/wards_bengaluru_bbmp_2022.154fda6d.parquet",
+    "bytes": 582987
+  }
+}

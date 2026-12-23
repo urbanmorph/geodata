@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/zones_chennai.ab86b0bd.idx",
+  "bytes": 500,
+  "dir": [
+    454,
+    500
+  ],
+  "entries": 28,
+  "blocks": 1,
+  "places": 16,
+  "search": {
+    "name": "Zone Name",
+    "also": [
+      "Zone_No"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/zones-chennai/zones_chennai.parquet",
+    "bytes": 46594
+  }
+}

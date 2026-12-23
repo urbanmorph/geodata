@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/urban_rail_stations.1948f2ee.idx",
+  "bytes": 28428,
+  "dir": [
+    28366,
+    28428
+  ],
+  "entries": 1693,
+  "blocks": 2,
+  "places": 883,
+  "search": {
+    "name": "name",
+    "also": [
+      "name_hi"
+    ],
+    "context": [
+      "city"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Stations.8f3a20f6.parquet",
+    "bytes": 60897
+  }
+}

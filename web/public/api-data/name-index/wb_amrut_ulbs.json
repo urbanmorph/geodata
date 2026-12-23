@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wb_amrut_ulbs.3a7199bb.idx",
+  "bytes": 2198,
+  "dir": [
+    2146,
+    2198
+  ],
+  "entries": 129,
+  "blocks": 1,
+  "places": 57,
+  "search": {
+    "name": "Name",
+    "also": [
+      "ULB_Code"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/wb-amrut-ulbs/WB_AMRUT_ULBs.parquet",
+    "bytes": 1250778
+  }
+}

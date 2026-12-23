@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/cadastrals_delhi.11e3a50d.idx",
+  "bytes": 5612620,
+  "dir": [
+    5609114,
+    5612620
+  ],
+  "entries": 435435,
+  "blocks": 570,
+  "places": 155298,
+  "search": {
+    "name": "M_KHASRA_N",
+    "also": [
+      "VILL_NM"
+    ],
+    "context": [
+      "VILL_NM",
+      "DIST_NM"
+    ],
+    "label": "Khasra"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/cadastrals-delhi/GSDL_Cadastrals.parquet",
+    "bytes": 38767014
+  }
+}

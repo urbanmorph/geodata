@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/soi_states.0df7cb36.idx",
+  "bytes": 2032,
+  "dir": [
+    1986,
+    2032
+  ],
+  "entries": 116,
+  "blocks": 1,
+  "places": 40,
+  "search": {
+    "name": "STATE",
+    "also": [
+      "State_LGD"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/states/SOI_States.8d6d1ef2.parquet",
+    "bytes": 11899412
+  }
+}

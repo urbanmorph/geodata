@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/gsi_lithology_50k.ab48282a.idx",
+  "bytes": 191307,
+  "dir": [
+    191085,
+    191307
+  ],
+  "entries": 7475,
+  "blocks": 11,
+  "places": 2091,
+  "search": {
+    "name": "formation",
+    "also": [
+      "lithologic"
+    ],
+    "context": [
+      "group_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/gsi-lithology-50k/NGDR_Lithology_50k.34be2296.parquet",
+    "bytes": 491244280
+  }
+}

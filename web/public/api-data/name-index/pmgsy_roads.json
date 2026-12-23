@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/pmgsy_roads.8cdcbd68.idx",
+  "bytes": 146733670,
+  "dir": [
+    146661436,
+    146733670
+  ],
+  "entries": 3820351,
+  "blocks": 6785,
+  "places": 892975,
+  "search": {
+    "name": "RoadName",
+    "also": [
+      "DRRP_ROAD_"
+    ],
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/transport/pmgsy-roads/pmgsy_roads.parquet",
+    "bytes": 831269104
+  }
+}

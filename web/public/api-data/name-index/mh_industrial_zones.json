@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/mh_industrial_zones.f1248231.idx",
+  "bytes": 8545,
+  "dir": [
+    8491,
+    8545
+  ],
+  "entries": 357,
+  "blocks": 1,
+  "places": 339,
+  "search": {
+    "name": "taluka",
+    "context": [
+      "district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/mh_industrial_zones.e03cbe22.parquet",
+    "bytes": 8382250
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/bus_stops.9344a411.idx",
+  "bytes": 2429261,
+  "dir": [
+    2427894,
+    2429261
+  ],
+  "entries": 99075,
+  "blocks": 121,
+  "places": 23611,
+  "search": {
+    "name": "name",
+    "also": [
+      "stop_id"
+    ],
+    "context": [
+      "city"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/transport/transit/Bus_Stops.0ae59b23.parquet",
+    "bytes": 1729176
+  }
+}

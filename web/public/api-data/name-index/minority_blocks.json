@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/minority_blocks.33fff7a2.idx",
+  "bytes": 17191,
+  "dir": [
+    17138,
+    17191
+  ],
+  "entries": 663,
+  "blocks": 1,
+  "places": 597,
+  "search": {
+    "name": "block",
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/minority_blocks.8f883d82.parquet",
+    "bytes": 7495977
+  }
+}

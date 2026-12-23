@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/sbm_ulbs.a8026620.idx",
+  "bytes": 227692,
+  "dir": [
+    227534,
+    227692
+  ],
+  "entries": 7754,
+  "blocks": 10,
+  "places": 3294,
+  "search": {
+    "name": "ulbnm",
+    "also": [
+      "ulbcode"
+    ],
+    "context": [
+      "distnm",
+      "stnm"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/sbm-ulbs/SBM_ULBs.parquet",
+    "bytes": 14907624
+  }
+}

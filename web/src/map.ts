@@ -39,6 +39,8 @@ import {
   type MapContext, type SurfaceHandle,
 } from './map-toolbar';
 import { closeFilterUi, wireFilterButton } from './map-filter-ui';
+import { closeMapSearch, fetchNameIndex, mountMapSearch, unmountMapSearch, type MapSearchHooks } from './map-search';
+import type { NameIndex, Place } from './name-index';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -393,22 +395,7 @@ function clearLocateHighlight(): void {
 // (contains) or the feature's point (nearest).
 function highlightAndZoom(props: Record<string, unknown>, lng: number, lat: number): void {
   if (!map) return;
-  clearLocateHighlight();
-  const filter = buildFeatureFilter(props, tilePropertyKeys());
-  const common = currentSourceLayer ? { 'source-layer': currentSourceLayer } : {};
-  if (filter) {
-    map.addLayer({ id: 'locate-hl-fill', type: 'fill', source: 'layer', ...common,
-      filter: combineFilters(POLYGON_GEOM_FILTER, filter) as maplibregl.FilterSpecification,
-      paint: { 'fill-color': HL_ACCENT, 'fill-opacity': 0.3 } });
-    map.addLayer({ id: 'locate-hl-line', type: 'line', source: 'layer', ...common, filter,
-      paint: { 'line-color': HL_ACCENT, 'line-opacity': 1,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2, 12, 3.5] } });
-    // Circle only for point geometries — otherwise it beads every polygon vertex.
-    map.addLayer({ id: 'locate-hl-circle', type: 'circle', source: 'layer', ...common,
-      filter: combineFilters(POINT_GEOM_FILTER, filter) as maplibregl.FilterSpecification,
-      paint: { 'circle-color': HL_ACCENT, 'circle-stroke-width': 2, 'circle-stroke-color': '#fff',
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 6, 14, 11] } });
-  }
+  const filter = highlight(buildFeatureFilter(props, tilePropertyKeys()));
 
   const targetZoom = Math.max(map.getZoom(), arrivalZoom(currentLayerLevel));
   map.flyTo({ center: [lng, lat], zoom: targetZoom, duration: 700 });
@@ -440,6 +427,68 @@ function highlightAndZoom(props: Record<string, unknown>, lng: number, lat: numb
   map.once('idle', fit); // off() removes a once() listener too (MapLibre Evented)
 }
 
+// The accent layers over the features a filter picks.
+function highlight(filter: maplibregl.FilterSpecification | null): maplibregl.FilterSpecification | null {
+  if (!map) return null;
+  clearLocateHighlight();
+  const common = currentSourceLayer ? { 'source-layer': currentSourceLayer } : {};
+  if (filter) {
+    map.addLayer({ id: 'locate-hl-fill', type: 'fill', source: 'layer', ...common,
+      filter: combineFilters(POLYGON_GEOM_FILTER, filter) as maplibregl.FilterSpecification,
+      paint: { 'fill-color': HL_ACCENT, 'fill-opacity': 0.3 } });
+    map.addLayer({ id: 'locate-hl-line', type: 'line', source: 'layer', ...common, filter,
+      paint: { 'line-color': HL_ACCENT, 'line-opacity': 1,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2, 12, 3.5] } });
+    // Circle only for point geometries — otherwise it beads every polygon vertex.
+    map.addLayer({ id: 'locate-hl-circle', type: 'circle', source: 'layer', ...common,
+      filter: combineFilters(POINT_GEOM_FILTER, filter) as maplibregl.FilterSpecification,
+      paint: { 'circle-color': HL_ACCENT, 'circle-stroke-width': 2, 'circle-stroke-color': '#fff',
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 6, 14, 11] } });
+  }
+  return filter;
+}
+
+// The search box's "take me there": frames the place, then finds the feature itself among the tiles that loaded
+// (by the name the index carries, else what lies at the place's middle), highlights it and returns its properties.
+async function goToPlace(place: Place, index: NameIndex): Promise<Record<string, unknown> | null> {
+  const m = map;
+  if (!m) return null;
+  clearLocateHighlight();
+  const [w, s, e, n] = place.bbox;
+  if (isPointSized(place.bbox)) m.flyTo({ center: [(w + e) / 2, (s + n) / 2], zoom: Math.max(arrivalZoom(currentLayerLevel), 14), duration: 700 });
+  else m.fitBounds(asBounds(place.bbox), { padding: maxPadding(panelAwarePadding(), searchPadding()), maxZoom: 15, duration: 700 });
+  await new Promise<void>((r) => m.once('idle', () => r()));
+  if (map !== m) return null;
+  const layers = INTERACTIVE_LAYERS.filter((id) => m.getLayer(id));
+  const names = [index.search.name].flat();
+  const bare = (v: unknown): string => String(v ?? '').replace(/\s+/g, ' ').trim();
+  const named = (f: maplibregl.MapGeoJSONFeature): string | undefined => names.find((c) => {
+    const v = bare(f.properties[c]);
+    return v !== '' && (place.name.startsWith(v) || place.name === `${index.search.label} ${v}`) && place.name.endsWith(v);
+  });
+  const a = m.project([w, n]);
+  const b = m.project([e, s]);
+  const inView = m.queryRenderedFeatures([[a.x - 6, a.y - 6], [b.x + 6, b.y + 6]], { layers });
+  const hit = inView.find(named) ?? m.queryRenderedFeatures(m.project([(w + e) / 2, (s + n) / 2]), { layers })[0];
+  if (!hit) return null;
+  const col = named(hit);
+  highlight(col ? (['==', ['get', col], hit.properties[col]] as maplibregl.FilterSpecification)
+    : buildFeatureFilter(hit.properties, tilePropertyKeys()));
+  return hit.properties;
+}
+
+// Room for the search box above the place and, on a phone, its card below.
+function searchPadding(): Padding {
+  return isMobileViewport() ? { top: 90, bottom: 310, left: 50, right: 50 } : { top: 130, bottom: 110, left: 160, right: 160 };
+}
+
+const searchHooks: MapSearchHooks = {
+  goTo: goToPlace,
+  clear: () => { clearLocateHighlight(); flyTo(layerBounds, { padding: panelAwarePadding() }); },
+  rowsHtml: popupRowsHtml,
+  makeRoom: () => { if (isMobileViewport() || overlayState.active === 'about' || overlayState.active === 'findward') dispatchOverlay({ type: 'close' }); },
+};
+
 // The ward list's "fly to this ward": the ward's features on the map (matched
 // to its sidecar row the way locate reads them), highlighted and framed. Tiles
 // hold only what is near the view, so when none is loaded the map first shows
@@ -469,6 +518,13 @@ async function flyToWard(idx: WardIndexFile, row: number): Promise<boolean> {
 // The open ward map's sidecar, for the official ward name its pop-up adds (null until it loads, or none).
 let popupWards: WardIndexFile | null = null;
 
+function popupRowsHtml(props: Record<string, unknown> | null | undefined): string {
+  const rows = popupEntries(props, MAX_POPUP_PROPS);
+  return [...wardPopupRows(props, popupWards, rows), ...rows]
+    .map(([k, v]) => `<div class="geo-popup__row"><span class="geo-popup__k">${escapeHtml(k)}</span><span class="geo-popup__v">${popupValueHtml(v)}</span></div>`)
+    .join('');
+}
+
 function bindPopupToLayers() {
   if (!map) return;
   const popup = new maplibregl.Popup({
@@ -478,16 +534,6 @@ function bindPopupToLayers() {
     className: 'geo-popup',
   });
 
-  function buildRows(props: Record<string, unknown> | null | undefined): string {
-    const rows = popupEntries(props, MAX_POPUP_PROPS);
-    return [...wardPopupRows(props, popupWards, rows), ...rows]
-      .map(
-        ([k, v]) =>
-          `<div class="geo-popup__row"><span class="geo-popup__k">${escapeHtml(k)}</span><span class="geo-popup__v">${popupValueHtml(v)}</span></div>`,
-      )
-      .join('');
-  }
-
   let popupId: string | number | undefined;
   let builtWith: WardIndexFile | null = null;
   const showPopup = (e: maplibregl.MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
@@ -496,7 +542,7 @@ function bindPopupToLayers() {
     const fid = popupFeatureId(f);
     // rebuilt when the sidecar arrives too, so an open pop-up gains the name
     if (fid !== popupId || builtWith !== popupWards) {
-      popup.setHTML(buildRows(f.properties));
+      popup.setHTML(popupRowsHtml(f.properties));
       popupId = fid;
       builtWith = popupWards;
     }
@@ -694,6 +740,7 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
   const gen = opens.next();
   resetOverlays();
   closeReportForm();
+  unmountMapSearch();
   const container = document.getElementById('map')!;
   container.innerHTML = '';
   if (map) {
@@ -746,6 +793,7 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
       loader.dismiss();
       return;
     }
+    const names = fetchNameIndex(layerId);
     // The tile header is read alongside the style load (awaited in attachData).
     const tiles = layer.pmtiles?.url ? readPmtiles(layer.pmtiles.url) : null;
     tiles?.catch(() => {}); // a failure surfaces where attachData awaits it
@@ -778,6 +826,8 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
       addLgdOverlay(m, cat.layers ?? [], layer.id, live).catch((e) => console.warn('LGD overlay failed', e));
       if (layer.parquet?.url) whenIdle(() => void import('./filter'));
     });
+    // The box shows once the layer is known to have names to search; nothing waits for it.
+    void names.then((index) => { if (index && live()) mountMapSearch(container, index, searchHooks); });
     m.once('idle', () => {
       if (!live()) return;
       // ?at=lat,lng deep-link (from Share): reproduce the located result and
@@ -808,6 +858,7 @@ export function closeLayer() {
   resetOverlays();
   closeFilterUi();
   closeToolbar();
+  unmountMapSearch();
 }
 
 /** Escape: close what is open on the map (a popover, sheet, the filter panel or the
@@ -815,6 +866,7 @@ export function closeLayer() {
 export function closeTopSurface(): boolean {
   // The problem report form sits over the map, outside the overlay states.
   if (closeReportForm()) return true;
+  if (closeMapSearch()) return true;
   if (overlayState.active === 'filter') {
     // The panel's own close: hides it on desktop too, and keeps the filter.
     const close = document.querySelector<HTMLButtonElement>('.filter-panel__close');

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/marine_police_stations.93df5cb2.idx",
+  "bytes": 7307,
+  "dir": [
+    7252,
+    7307
+  ],
+  "entries": 468,
+  "blocks": 1,
+  "places": 166,
+  "search": {
+    "name": "name_mps",
+    "also": [
+      "village"
+    ],
+    "context": [
+      "village",
+      "taluka",
+      "district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/people/marine-police-stations/NCOG_Marine_Police_Boundaries.parquet",
+    "bytes": 841271
+  }
+}

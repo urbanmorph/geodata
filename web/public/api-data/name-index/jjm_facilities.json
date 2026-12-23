@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/jjm_facilities.be112dd0.idx",
+  "bytes": 135662699,
+  "dir": [
+    135581052,
+    135662699
+  ],
+  "entries": 5283379,
+  "blocks": 8877,
+  "places": 1401479,
+  "search": {
+    "name": "fac_name",
+    "also": [
+      "hab_name"
+    ],
+    "context": [
+      "hab_name",
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infrastructure/jjm-facilities/JJM_facilities.parquet",
+    "bytes": 84851130
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wbc1_water_bodies.773772c0.idx",
+  "bytes": 35045472,
+  "dir": [
+    35029191,
+    35045472
+  ],
+  "entries": 1430945,
+  "blocks": 1999,
+  "places": 562882,
+  "search": {
+    "name": "water_body_name",
+    "also": [
+      "Village Name"
+    ],
+    "context": [
+      "Village Name",
+      "District Name",
+      "State Name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/wbc1-water-bodies/WBC1_Water_Bodies_2017_18.parquet",
+    "bytes": 44792752
+  }
+}

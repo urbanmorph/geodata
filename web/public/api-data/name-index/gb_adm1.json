@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/gb_adm1.785777ee.idx",
+  "bytes": 1306,
+  "dir": [
+    1250,
+    1306
+  ],
+  "entries": 51,
+  "blocks": 1,
+  "places": 36,
+  "search": {
+    "name": "shapeName"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/geoboundaries/IND_ADM1.c94f35de.parquet",
+    "bytes": 14605066
+  }
+}

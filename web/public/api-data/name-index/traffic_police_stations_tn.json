@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/traffic_police_stations_tn.7bae8fdf.idx",
+  "bytes": 37788,
+  "dir": [
+    37713,
+    37788
+  ],
+  "entries": 1315,
+  "blocks": 2,
+  "places": 1108,
+  "search": {
+    "name": "police_station",
+    "context": [
+      "taluk_name",
+      "district_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/people/traffic-police-stations-tn/TNGIS_TN_Traffic_Police_Station_Boundaries.parquet",
+    "bytes": 7261655
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/soi_subdistricts.927092d0.idx",
+  "bytes": 170839,
+  "dir": [
+    170703,
+    170839
+  ],
+  "entries": 5537,
+  "blocks": 7,
+  "places": 4661,
+  "search": {
+    "name": "TEHSIL",
+    "context": [
+      "District",
+      "STATE"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/subdistricts/SOI_Subdistricts.60888025.parquet",
+    "bytes": 61110752
+  }
+}

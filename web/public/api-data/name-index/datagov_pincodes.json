@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/datagov_pincodes.4e719f9f.idx",
+  "bytes": 1258140,
+  "dir": [
+    1257518,
+    1258140
+  ],
+  "entries": 38624,
+  "blocks": 61,
+  "places": 19312,
+  "search": {
+    "name": "Pincode",
+    "also": [
+      "Office_Name"
+    ],
+    "context": [
+      "Office_Name",
+      "Division",
+      "Circle"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/postal/boundaries/Datagov_Pincode_Boundaries.4942f38c.parquet",
+    "bytes": 19479682
+  }
+}

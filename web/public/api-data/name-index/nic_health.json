@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/nic_health.340dc7a5.idx",
+  "bytes": 5035846,
+  "dir": [
+    5033874,
+    5035846
+  ],
+  "entries": 167644,
+  "blocks": 229,
+  "places": 136450,
+  "search": {
+    "name": "name",
+    "context": [
+      "place",
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/healthcare/facilities/INDIA_HEALTH_FACILITIES_NIC.450b43d8.parquet",
+    "bytes": 8143269
+  }
+}

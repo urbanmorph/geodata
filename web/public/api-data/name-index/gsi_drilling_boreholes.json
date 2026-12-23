@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/gsi_drilling_boreholes.f35b00a4.idx",
+  "bytes": 81174,
+  "dir": [
+    81051,
+    81174
+  ],
+  "entries": 6886,
+  "blocks": 8,
+  "places": 6789,
+  "search": {
+    "name": "borehole_name",
+    "context": [
+      "commodity_name",
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/gsi-drilling-boreholes/NGDR_Mining_Exploration_Drilling_Boreholes.parquet",
+    "bytes": 533329
+  }
+}

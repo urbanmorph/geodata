@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/high_courts.b8889183.idx",
+  "bytes": 1885,
+  "dir": [
+    1831,
+    1885
+  ],
+  "entries": 133,
+  "blocks": 1,
+  "places": 25,
+  "search": {
+    "name": "name",
+    "also": [
+      "short_name",
+      "seat"
+    ],
+    "context": [
+      "seat"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/judiciary/high_courts.f36b3c70.parquet",
+    "bytes": 7503807
+  }
+}

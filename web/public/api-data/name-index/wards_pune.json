@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wards_pune.4141947e.idx",
+  "bytes": 3784,
+  "dir": [
+    3717,
+    3784
+  ],
+  "entries": 285,
+  "blocks": 1,
+  "places": 58,
+  "search": {
+    "name": "Name1",
+    "also": [
+      "Name2",
+      "wardnum"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-pune/wards_pune.f55b90b0.parquet",
+    "bytes": 66852
+  }
+}

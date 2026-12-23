@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/bm_dams.4baab168.idx",
+  "bytes": 303058,
+  "dir": [
+    302829,
+    303058
+  ],
+  "entries": 12017,
+  "blocks": 17,
+  "places": 5603,
+  "search": {
+    "name": "dm_name",
+    "also": [
+      "nrld_no"
+    ],
+    "context": [
+      "dm_ncity",
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/irrigation/Bharatmaps_Dams.83be85d4.parquet",
+    "bytes": 607429
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/ir_stations.c6a53fd8.idx",
+  "bytes": 636463,
+  "dir": [
+    636065,
+    636463
+  ],
+  "entries": 28481,
+  "blocks": 37,
+  "places": 8876,
+  "search": {
+    "name": "sttnname",
+    "also": [
+      "stn_code",
+      "code",
+      "label"
+    ],
+    "context": [
+      "stn_code",
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/transport/ir-stations-merged/r3/IR_Stations_Merged.12738af2.parquet",
+    "bytes": 1258037
+  }
+}

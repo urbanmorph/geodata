@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/vedas_oil_wells.552c89ba.idx",
+  "bytes": 325133,
+  "dir": [
+    324868,
+    325133
+  ],
+  "entries": 27372,
+  "blocks": 27,
+  "places": 18943,
+  "search": {
+    "name": "well_name",
+    "context": [
+      "operator",
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/vedas-oil-wells/Vedas_Oil_Wells.parquet",
+    "bytes": 511735
+  }
+}

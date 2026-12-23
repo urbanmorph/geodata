@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/vedas_solar_plants.f6412682.idx",
+  "bytes": 6999,
+  "dir": [
+    6908,
+    6999
+  ],
+  "entries": 589,
+  "blocks": 2,
+  "places": 119,
+  "search": {
+    "name": "location",
+    "context": [
+      "state_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/vedas-solar-plants/Vedas_Solar_Power_Plants.parquet",
+    "bytes": 11699
+  }
+}

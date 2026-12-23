@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/biogeographic_zones.df879fd6.idx",
+  "bytes": 1669,
+  "dir": [
+    1621,
+    1669
+  ],
+  "entries": 109,
+  "blocks": 1,
+  "places": 26,
+  "search": {
+    "name": "biogeoprov",
+    "also": [
+      "prov_code"
+    ],
+    "context": [
+      "biogeozone"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/biogeographic/Biogeographic_Zones.parquet",
+    "bytes": 4002631
+  }
+}

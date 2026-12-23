@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/bm_eco_zones.a604d071.idx",
+  "bytes": 20532,
+  "dir": [
+    20451,
+    20532
+  ],
+  "entries": 804,
+  "blocks": 2,
+  "places": 249,
+  "search": {
+    "name": "Name",
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/forests/Bharatmaps_Parivesh_Eco_Sensitive_Zones.f430a732.parquet",
+    "bytes": 2295075
+  }
+}

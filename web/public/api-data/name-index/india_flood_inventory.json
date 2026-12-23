@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/india_flood_inventory.5b00eb7f.idx",
+  "bytes": 14609,
+  "dir": [
+    14540,
+    14609
+  ],
+  "entries": 1064,
+  "blocks": 2,
+  "places": 1005,
+  "search": {
+    "name": "Districts",
+    "context": [
+      "State",
+      "StartDate"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/flood-inventory/INDIA_FLOOD_INVENTORY_V3.parquet",
+    "bytes": 5526839
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/vibrant_village_blocks.0a02d643.idx",
+  "bytes": 1668,
+  "dir": [
+    1612,
+    1668
+  ],
+  "entries": 55,
+  "blocks": 1,
+  "places": 45,
+  "search": {
+    "name": "block",
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/vibrant_village_blocks.f0898a46.parquet",
+    "bytes": 548652
+  }
+}

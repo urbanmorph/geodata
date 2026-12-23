@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wards_hyderabad.de9f0017.idx",
+  "bytes": 6312,
+  "dir": [
+    6252,
+    6312
+  ],
+  "entries": 358,
+  "blocks": 1,
+  "places": 155,
+  "search": {
+    "name": "ward",
+    "context": [
+      "CIRCLE"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-hyderabad-ghmc-2022/wards_hyderabad.parquet",
+    "bytes": 400309
+  }
+}

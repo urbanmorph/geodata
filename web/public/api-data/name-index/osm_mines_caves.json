@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/osm_mines_caves.b2aa878a.idx",
+  "bytes": 7036,
+  "dir": [
+    6990,
+    7036
+  ],
+  "entries": 477,
+  "blocks": 1,
+  "places": 278,
+  "search": {
+    "name": "name",
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/below-ground/osm/OSM_Mines_Caves.485b4552.parquet",
+    "bytes": 60376
+  }
+}

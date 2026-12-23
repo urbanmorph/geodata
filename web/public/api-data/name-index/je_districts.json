@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/je_districts.2cb06939.idx",
+  "bytes": 5342,
+  "dir": [
+    5288,
+    5342
+  ],
+  "entries": 228,
+  "blocks": 1,
+  "places": 190,
+  "search": {
+    "name": "district",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/je_districts.de542ada.parquet",
+    "bytes": 7999836
+  }
+}

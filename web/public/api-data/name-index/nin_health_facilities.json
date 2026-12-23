@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/nin_health_facilities.7142bef6.idx",
+  "bytes": 8141538,
+  "dir": [
+    8137564,
+    8141538
+  ],
+  "entries": 395535,
+  "blocks": 508,
+  "places": 161286,
+  "search": {
+    "name": "health_facility_name",
+    "also": [
+      "pincode"
+    ],
+    "context": [
+      "taluka_name",
+      "district_name",
+      "state_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/healthcare/nin-health-facilities/Datagov_NIN_Health_Facilties_2025.parquet",
+    "bytes": 10738056
+  }
+}

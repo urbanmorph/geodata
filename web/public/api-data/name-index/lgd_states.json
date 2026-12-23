@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/lgd_states.1ef43704.idx",
+  "bytes": 1768,
+  "dir": [
+    1721,
+    1768
+  ],
+  "entries": 97,
+  "blocks": 1,
+  "places": 36,
+  "search": {
+    "name": "STNAME",
+    "also": [
+      "State_LGD",
+      "STCODE11"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/states/LGD_States.148c41d7.parquet",
+    "bytes": 7878522
+  }
+}

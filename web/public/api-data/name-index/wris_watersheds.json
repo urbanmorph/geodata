@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wris_watersheds.cd27bf39.idx",
+  "bytes": 89326,
+  "dir": [
+    89219,
+    89326
+  ],
+  "entries": 4563,
+  "blocks": 5,
+  "places": 4563,
+  "search": {
+    "name": "wsconc"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/wris-watersheds/WRIS_Watershed.parquet",
+    "bytes": 127347487
+  }
+}

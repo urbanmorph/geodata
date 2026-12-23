@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/sagy_panchayats.bc6fff0f.idx",
+  "bytes": 113517,
+  "dir": [
+    113404,
+    113517
+  ],
+  "entries": 3199,
+  "blocks": 5,
+  "places": 2729,
+  "search": {
+    "name": "panchayat",
+    "context": [
+      "block",
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/sagy_panchayats.c7f7a020.parquet",
+    "bytes": 6303317
+  }
+}

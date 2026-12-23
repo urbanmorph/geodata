@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/electoral_wards_mumbai_2017.5b542786.idx",
+  "bytes": 4718,
+  "dir": [
+    4670,
+    4718
+  ],
+  "entries": 355,
+  "blocks": 1,
+  "places": 227,
+  "search": {
+    "name": "PRABHAG_NO",
+    "context": [
+      "WARD"
+    ],
+    "label": "Prabhag"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/electoral/wards-mumbai-2017/electoral_wards_mumbai_2017.3f9daa61.parquet",
+    "bytes": 600336
+  }
+}

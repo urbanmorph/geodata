@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/gsi_critical_minerals.321bb522.idx",
+  "bytes": 17338,
+  "dir": [
+    17231,
+    17338
+  ],
+  "entries": 1001,
+  "blocks": 2,
+  "places": 341,
+  "search": {
+    "name": "locality",
+    "also": [
+      "commodity"
+    ],
+    "context": [
+      "commodity",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/gsi-critical-minerals/NGDR_Critical_Minerals.parquet",
+    "bytes": 49313
+  }
+}

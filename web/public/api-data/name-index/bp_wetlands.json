@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/bp_wetlands.bfa3b25e.idx",
+  "bytes": 327726,
+  "dir": [
+    327508,
+    327726
+  ],
+  "entries": 11903,
+  "blocks": 16,
+  "places": 7599,
+  "search": {
+    "name": "wetname",
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/wetlands/Bharatmaps_Parivesh_Wetland_Boundaries.parquet",
+    "bytes": 285534264
+  }
+}

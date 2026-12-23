@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/gsi_geothermal_springs.71d96316.idx",
+  "bytes": 5310,
+  "dir": [
+    5253,
+    5310
+  ],
+  "entries": 308,
+  "blocks": 1,
+  "places": 271,
+  "search": {
+    "name": "location",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/gsi-geothermal-springs/NGDR_Geothermal_Springs.parquet",
+    "bytes": 31218
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/vedas_power_plants.0ed75dc5.idx",
+  "bytes": 15859,
+  "dir": [
+    15801,
+    15859
+  ],
+  "entries": 944,
+  "blocks": 1,
+  "places": 501,
+  "search": {
+    "name": "plant_name",
+    "context": [
+      "district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/vedas-power-plants/Vedas_Power_Plants.parquet",
+    "bytes": 31559
+  }
+}

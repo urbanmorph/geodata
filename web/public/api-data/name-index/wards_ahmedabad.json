@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wards_ahmedabad.b83c48a4.idx",
+  "bytes": 1676,
+  "dir": [
+    1630,
+    1676
+  ],
+  "entries": 109,
+  "blocks": 1,
+  "places": 48,
+  "search": {
+    "name": "sourcewardname",
+    "also": [
+      "sourcewardcode"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-ahmedabad/wards_ahmedabad.7fd0eb49.parquet",
+    "bytes": 77995
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/soi_forests.de90f3b7.idx",
+  "bytes": 582683,
+  "dir": [
+    582344,
+    582683
+  ],
+  "entries": 19767,
+  "blocks": 28,
+  "places": 13775,
+  "search": {
+    "name": "name",
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/forests/SOI_Forests.parquet",
+    "bytes": 81409189
+  }
+}

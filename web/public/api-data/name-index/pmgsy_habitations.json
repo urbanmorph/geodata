@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/pmgsy_habitations.8e1a9471.idx",
+  "bytes": 43787233,
+  "dir": [
+    43769503,
+    43787233
+  ],
+  "entries": 2175487,
+  "blocks": 2464,
+  "places": 894967,
+  "search": {
+    "name": "HAB_NAME",
+    "also": [
+      "HAB_ID"
+    ],
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/pmgsy-habitations/PMGSY_Habitations.parquet",
+    "bytes": 55189632
+  }
+}

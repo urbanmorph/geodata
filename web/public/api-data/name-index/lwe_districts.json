@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/lwe_districts.be9b4e68.idx",
+  "bytes": 794,
+  "dir": [
+    734,
+    794
+  ],
+  "entries": 25,
+  "blocks": 1,
+  "places": 18,
+  "search": {
+    "name": "district",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/lwe_districts.cf76a249.parquet",
+    "bytes": 912557
+  }
+}

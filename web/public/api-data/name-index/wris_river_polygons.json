@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wris_river_polygons.c0f9cf50.idx",
+  "bytes": 226621,
+  "dir": [
+    226457,
+    226621
+  ],
+  "entries": 8545,
+  "blocks": 11,
+  "places": 6172,
+  "search": {
+    "name": "rivname",
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/wris-river-polygons/WRIS_River_Polygons.parquet",
+    "bytes": 205903876
+  }
+}

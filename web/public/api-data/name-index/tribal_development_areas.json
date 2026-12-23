@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/tribal_development_areas.afd976d6.idx",
+  "bytes": 372975,
+  "dir": [
+    372727,
+    372975
+  ],
+  "entries": 13944,
+  "blocks": 22,
+  "places": 6147,
+  "search": {
+    "name": "name",
+    "also": [
+      "lgd_code"
+    ],
+    "context": [
+      "unit",
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/tribal-development-areas/tribal_development_areas.6669e787.parquet",
+    "bytes": 16770640
+  }
+}

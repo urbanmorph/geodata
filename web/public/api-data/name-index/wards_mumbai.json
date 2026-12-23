@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wards_mumbai.c0ddc371.idx",
+  "bytes": 370,
+  "dir": [
+    324,
+    370
+  ],
+  "entries": 15,
+  "blocks": 1,
+  "places": 24,
+  "search": {
+    "name": "Name",
+    "also": [
+      "NAME2"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-mumbai/wards_mumbai.1318f1c2.parquet",
+    "bytes": 221162
+  }
+}

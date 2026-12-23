@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/fsi_divisions.a9901aa8.idx",
+  "bytes": 107984,
+  "dir": [
+    107854,
+    107984
+  ],
+  "entries": 4782,
+  "blocks": 7,
+  "places": 3070,
+  "search": {
+    "name": "Division",
+    "context": [
+      "Circle_Nam",
+      "ST_Name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/fsi-divisions/FSI_Divisions.parquet",
+    "bytes": 172459428
+  }
+}

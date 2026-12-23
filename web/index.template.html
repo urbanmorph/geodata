@@ -304,6 +304,40 @@
 
       /* Find-my-location result sheet. Hidden until JS opens it; a small fixed
          card on desktop, a bottom sheet on mobile (see the 640px block). */
+      /* Search on the map (map-search.ts): the box, its list, and the card of the place picked (a locate sheet). */
+      .map-search {
+        position: absolute; top: 12px; left: 12px; z-index: var(--z-map-ui); width: min(360px, calc(100% - 80px));
+        background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+      }
+      .map-search:focus-within { box-shadow: var(--shadow); }
+      #map:has(> .about-panel:not([hidden])) .map-search { left: calc(min(360px, 90vw) + 12px); width: min(360px, calc(100% - 450px)); }
+      #map:has(> .map-search) .maplibregl-ctrl-top-left { top: 64px; }
+      .map-search__bar { display: flex; align-items: center; gap: var(--sp-2); padding-left: var(--sp-3); min-height: 46px; color: var(--fg); }
+      .map-search__bar svg { flex: none; }
+      .map-search input {
+        flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--fg); outline: none;
+        font: 500 var(--fs-md) var(--font-sans); text-overflow: ellipsis;
+      }
+      .map-search input:focus-visible { outline: none; }
+      .map-search:has(input:focus-visible) { outline: var(--border-focus); outline-offset: 2px; }
+      .map-search input::placeholder { color: var(--muted); opacity: 1; }
+      .map-search__clear { flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); font-size: var(--fs-xl); cursor: pointer; }
+      .map-search__clear[hidden], .map-search__pop[hidden], .map-find[hidden] { display: none; }
+      .map-search__pop { border-top: var(--border-line); max-height: min(420px, 50vh); overflow-y: auto; }
+      .map-search__pop ul { list-style: none; margin: 0; padding: 0; }
+      .map-search__hit { display: flex; flex-direction: column; justify-content: center; min-height: 48px; padding: var(--sp-1-5) var(--sp-3-5); cursor: pointer; }
+      .map-search__hit + .map-search__hit { border-top: var(--border-line); }
+      .map-search__hit[aria-selected="true"] { background: var(--bg-card); }
+      @media (hover: hover) { .map-search__hit:hover { background: var(--bg-card); } }
+      .map-search__name { font-weight: 650; font-size: var(--fs-md); color: var(--fg); overflow-wrap: anywhere; }
+      .map-search__via { font-weight: 500; color: var(--muted); margin-left: var(--sp-2); }
+      .map-search__where { font-size: var(--fs-sm); color: var(--muted); }
+      .map-search__where:empty { display: none; }
+      .map-search__note { margin: 0; padding: var(--sp-2) var(--sp-3-5); font-size: var(--fs-sm); color: var(--muted); }
+      .map-search__pop ul:not(:empty) + .map-search__note { border-top: var(--border-line); }
+      .map-find { max-height: 50vh; overflow-y: auto; }
+      .map-find__rows { margin-top: var(--sp-2-5); font-size: var(--fs-sm); color: var(--fg); }
+
       .locate-sheet { display: none; }
       #map-overlay .locate-sheet.open {
         display: block; position: absolute; left: 16px; bottom: 16px; z-index: var(--z-sheet);
@@ -792,6 +826,7 @@
         @keyframes tb-ping { 0% { transform: scale(.35); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
 
         /* locate result sheet → bottom sheet above the toolbar */
+        #map-overlay .map-find.open { bottom: 0; } /* inside the map, which already ends above the toolbar */
         #map-overlay .locate-sheet.open {
           left: 0; right: 0; bottom: var(--map-toolbar-h); width: 100%;
           border: none; border-top: var(--border-line);

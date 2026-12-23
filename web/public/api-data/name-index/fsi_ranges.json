@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/fsi_ranges.a222540e.idx",
+  "bytes": 115631,
+  "dir": [
+    115510,
+    115631
+  ],
+  "entries": 4035,
+  "blocks": 6,
+  "places": 3344,
+  "search": {
+    "name": "Range",
+    "context": [
+      "Division",
+      "ST_Name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/fsi-ranges/FSI_Ranges.parquet",
+    "bytes": 144253317
+  }
+}

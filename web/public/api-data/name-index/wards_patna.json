@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wards_patna.36e07808.idx",
+  "bytes": 1231,
+  "dir": [
+    1183,
+    1231
+  ],
+  "entries": 78,
+  "blocks": 1,
+  "places": 75,
+  "search": {
+    "name": "wardname"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-patna/wards_patna.parquet",
+    "bytes": 250944
+  }
+}

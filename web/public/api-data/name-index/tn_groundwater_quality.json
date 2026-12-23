@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/tn_groundwater_quality.dda68af5.idx",
+  "bytes": 159331,
+  "dir": [
+    159179,
+    159331
+  ],
+  "entries": 7720,
+  "blocks": 9,
+  "places": 3488,
+  "search": {
+    "name": "Station Name",
+    "also": [
+      "Station Code"
+    ],
+    "context": [
+      "Block",
+      "District"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/tn-groundwater-quality/TN_Groundwater_Quality.a3e510f3.parquet",
+    "bytes": 354254
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/airports.88b6dbad.idx",
+  "bytes": 69274,
+  "dir": [
+    69135,
+    69274
+  ],
+  "entries": 3221,
+  "blocks": 5,
+  "places": 661,
+  "search": {
+    "name": "name",
+    "also": [
+      "iata_code",
+      "icao_code",
+      "ident",
+      "municipality"
+    ],
+    "context": [
+      "municipality",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/transport/airports/Airports.ddcf0054.parquet",
+    "bytes": 69470
+  }
+}

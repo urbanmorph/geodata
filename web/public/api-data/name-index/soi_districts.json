@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/soi_districts.851ebea8.idx",
+  "bytes": 27304,
+  "dir": [
+    27228,
+    27304
+  ],
+  "entries": 1046,
+  "blocks": 2,
+  "places": 742,
+  "search": {
+    "name": "District",
+    "context": [
+      "STATE"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/districts/SOI_Districts.458ef276.parquet",
+    "bytes": 31275005
+  }
+}

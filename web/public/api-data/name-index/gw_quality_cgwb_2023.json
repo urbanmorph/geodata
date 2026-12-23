@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/gw_quality_cgwb_2023.552c468d.idx",
+  "bytes": 445034,
+  "dir": [
+    444729,
+    445034
+  ],
+  "entries": 20079,
+  "blocks": 22,
+  "places": 16042,
+  "search": {
+    "name": "Location",
+    "context": [
+      "District",
+      "State"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/gw-quality-cgwb-2023/CGWB_GW_Quality_2023.024d6da6.parquet",
+    "bytes": 951746
+  }
+}

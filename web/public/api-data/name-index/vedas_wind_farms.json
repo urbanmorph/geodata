@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/vedas_wind_farms.6c0d60f2.idx",
+  "bytes": 911,
+  "dir": [
+    850,
+    911
+  ],
+  "entries": 43,
+  "blocks": 1,
+  "places": 20,
+  "search": {
+    "name": "plant_name",
+    "context": [
+      "village",
+      "district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/vedas-wind-farms/Vedas_Wind_Farms.parquet",
+    "bytes": 6341
+  }
+}

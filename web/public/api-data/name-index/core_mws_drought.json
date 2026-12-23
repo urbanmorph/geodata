@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/core_mws_drought.1a2c50ba.idx",
+  "bytes": 16608,
+  "dir": [
+    16554,
+    16608
+  ],
+  "entries": 621,
+  "blocks": 1,
+  "places": 593,
+  "search": {
+    "name": "stac_tehsil",
+    "context": [
+      "stac_district",
+      "stac_state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/agriculture/core-mws-drought/CoRE_MWS_Drought.3ad35821.parquet",
+    "bytes": 181513186
+  }
+}

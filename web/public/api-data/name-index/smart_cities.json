@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/smart_cities.f69c5d70.idx",
+  "bytes": 2349,
+  "dir": [
+    2295,
+    2349
+  ],
+  "entries": 110,
+  "blocks": 1,
+  "places": 101,
+  "search": {
+    "name": "city",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/smart_cities.66dafa66.parquet",
+    "bytes": 13234
+  }
+}

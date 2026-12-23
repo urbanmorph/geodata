@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/cgwb_aquifers.4cc69d8c.idx",
+  "bytes": 4734,
+  "dir": [
+    4664,
+    4734
+  ],
+  "entries": 406,
+  "blocks": 1,
+  "places": 162,
+  "search": {
+    "name": "aquifers",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/groundwater/CGWB_Aquifers.parquet",
+    "bytes": 28324146
+  }
+}

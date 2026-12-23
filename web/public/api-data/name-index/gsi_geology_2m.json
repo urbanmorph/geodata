@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/gsi_geology_2m.7287bc74.idx",
+  "bytes": 201060,
+  "dir": [
+    200742,
+    201060
+  ],
+  "entries": 8833,
+  "blocks": 17,
+  "places": 1635,
+  "search": {
+    "name": "stratigrap",
+    "also": [
+      "group_"
+    ],
+    "context": [
+      "supergroup"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/gsi-geology-2m/NGDR_Geology_2M.parquet",
+    "bytes": 24874481
+  }
+}

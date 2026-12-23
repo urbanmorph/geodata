@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/ncr_districts.a43e7603.idx",
+  "bytes": 861,
+  "dir": [
+    811,
+    861
+  ],
+  "entries": 30,
+  "blocks": 1,
+  "places": 25,
+  "search": {
+    "name": "district",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/ncr_districts.ef9170c2.parquet",
+    "bytes": 812175
+  }
+}

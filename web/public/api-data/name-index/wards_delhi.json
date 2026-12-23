@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wards_delhi.9fb358da.idx",
+  "bytes": 10422,
+  "dir": [
+    10375,
+    10422
+  ],
+  "entries": 679,
+  "blocks": 1,
+  "places": 250,
+  "search": {
+    "name": "WardName",
+    "also": [
+      "Ward_No"
+    ],
+    "context": [
+      "AC_Name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-delhi/wards_delhi.fc96ab80.parquet",
+    "bytes": 2884653
+  }
+}

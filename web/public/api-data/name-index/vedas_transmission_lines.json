@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/vedas_transmission_lines.ba468e0e.idx",
+  "bytes": 122373,
+  "dir": [
+    122235,
+    122373
+  ],
+  "entries": 4374,
+  "blocks": 6,
+  "places": 3257,
+  "search": {
+    "name": "name",
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/vedas-transmission-lines/Vedas_Power_Transmission_Lines.parquet",
+    "bytes": 8635596
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/zones_bengaluru_gba.631414ec.idx",
+  "bytes": 294,
+  "dir": [
+    244,
+    294
+  ],
+  "entries": 10,
+  "blocks": 1,
+  "places": 10,
+  "search": {
+    "name": "Zone",
+    "context": [
+      "Corporatio"
+    ],
+    "label": "Zone"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/zones-bengaluru-gba/zones_bengaluru_gba.parquet",
+    "bytes": 187992
+  }
+}

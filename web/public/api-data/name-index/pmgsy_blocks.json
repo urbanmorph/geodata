@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/pmgsy_blocks.71b77c7c.idx",
+  "bytes": 208362,
+  "dir": [
+    208224,
+    208362
+  ],
+  "entries": 7176,
+  "blocks": 9,
+  "places": 6592,
+  "search": {
+    "name": "BLOCK_NAME",
+    "context": [
+      "DISTRICT_NAME",
+      "STATE_NAME"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/blocks/PMGSY_Blocks.151c82fb.parquet",
+    "bytes": 136494915
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/gujarat_dp_seats_2026.e7643630.idx",
+  "bytes": 24860,
+  "dir": [
+    24787,
+    24860
+  ],
+  "entries": 989,
+  "blocks": 2,
+  "places": 948,
+  "search": {
+    "name": "dp_name_latin",
+    "also": [
+      "dp_name_gu"
+    ],
+    "context": [
+      "taluka",
+      "district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/electoral/gujarat-dp-seats-2026/Gujarat_DP_Seats_2026.5ca6081f.parquet",
+    "bytes": 50943535
+  }
+}

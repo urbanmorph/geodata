@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/cgwb_gw_extraction.325445f3.idx",
+  "bytes": 221137,
+  "dir": [
+    220992,
+    221137
+  ],
+  "entries": 7871,
+  "blocks": 9,
+  "places": 7181,
+  "search": {
+    "name": "block",
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/groundwater/CGWB_Groundwater_Extraction.parquet",
+    "bytes": 68510484
+  }
+}

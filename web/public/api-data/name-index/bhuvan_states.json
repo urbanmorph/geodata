@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/bhuvan_states.e8ac4a22.idx",
+  "bytes": 1357,
+  "dir": [
+    1298,
+    1357
+  ],
+  "entries": 54,
+  "blocks": 1,
+  "places": 37,
+  "search": {
+    "name": "s_name"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/states/bhuvan_states.610044bd.parquet",
+    "bytes": 2309005
+  }
+}

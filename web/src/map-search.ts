@@ -1,0 +1,223 @@
+// The search box on a map page: type a place's name or code, pick it from the list, and the map goes there and
+// shows a small card about it. The names come from the layer's name index (name-index.ts), so the box needs no
+// tile, parquet or server search. A layer whose features have no names has no index, and no box.
+import { escapeHtml } from './util';
+import { openNameIndex, placeText, type NameIndex, type Place } from './name-index';
+
+export type MapSearchHooks = {
+  /** Goes to the place; resolves with the feature's own properties once found on the map, or null. */
+  goTo(place: Place, index: NameIndex): Promise<Record<string, unknown> | null>;
+  /** The highlight goes and the map is whole again. */
+  clear(): void;
+  /** The rows of the feature's details, as the map's pop-up shows them. */
+  rowsHtml(props: Record<string, unknown>): string;
+  /** Another panel in the way of the card is closed. */
+  makeRoom(): void;
+};
+
+const WAIT_MS = 160;
+const cache = new Map<string, Promise<NameIndex | null>>();
+
+/** The layer's name index file, or null when it has none. A failed fetch is tried again next time. */
+export function fetchNameIndex(layerId: string): Promise<NameIndex | null> {
+  let p = cache.get(layerId);
+  if (!p) {
+    p = fetch(`/api-data/name-index/${encodeURIComponent(layerId)}.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<NameIndex>).catch(() => null) : null)) // a page in its place: none
+      .catch(() => { cache.delete(layerId); return null; });
+    cache.set(layerId, p);
+  }
+  return p;
+}
+
+const flat = (cols: (string | string[])[]): string[] => cols.map((c) => (typeof c === 'string' ? c : c[0]));
+const readable = (col: string): string => col.replace(/_+/g, ' ').trim();
+
+/** "Looks in Pincode and Office Name": the columns the search reads, as the data names them. */
+export function looksIn(search: NameIndex['search']): string {
+  const cols = flat([search.name, ...(search.also ?? [])]).map(readable);
+  const last = cols.pop()!;
+  return `Looks in ${cols.length ? `${cols.join(', ')} and ${last}` : last}.`;
+}
+
+export function resultHtml(p: Place, i: number): string {
+  const via = p.via && !p.context.includes(p.via) ? `<span class="map-search__via">${escapeHtml(p.via)}</span>` : '';
+  return `<li role="option" id="map-search-${i}" class="map-search__hit" aria-selected="false" data-i="${i}">` +
+    `<span class="map-search__name">${escapeHtml(p.name)}${via}</span>` +
+    `<span class="map-search__where">${escapeHtml(p.context)}</span></li>`;
+}
+
+/** The address of this map with the place in it (?find=), or without. */
+export function findUrl(href: string, place: Place | null): string {
+  const u = new URL(href);
+  for (const k of ['find', 'at', 'bbox']) u.searchParams.delete(k);
+  if (place) u.searchParams.set('find', placeText(place));
+  return u.pathname + u.search + u.hash;
+}
+
+let close: (() => boolean) | null = null;
+/** Escape: closes the open list or card; false when neither was open. */
+export const closeMapSearch = (): boolean => close?.() ?? false;
+
+export function mountMapSearch(container: HTMLElement, index: NameIndex, hooks: MapSearchHooks): void {
+  const ix = openNameIndex(index);
+  const codes = (index.search.also ?? []).length > 0;
+  const label = codes ? 'Search this map by name or code' : 'Search this map by name';
+  container.insertAdjacentHTML('beforeend', `
+    <div class="map-search" role="search">
+      <div class="map-search__bar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="map-search-input" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+          role="combobox" aria-expanded="false" aria-controls="map-search-list" aria-autocomplete="list" aria-label="${label}" placeholder="${label}">
+        <button type="button" class="map-search__clear" aria-label="Clear search" hidden>×</button>
+      </div>
+      <div class="map-search__pop" hidden>
+        <ul id="map-search-list" role="listbox" aria-label="Places found"></ul>
+        <p class="map-search__note" role="status"></p>
+      </div>
+    </div>
+    <section class="locate-sheet map-find" aria-label="The place you searched for" hidden></section>`);
+  const root = container.querySelector<HTMLElement>('.map-search')!;
+  const input = root.querySelector('input')!;
+  const pop = root.querySelector<HTMLElement>('.map-search__pop')!;
+  const list = root.querySelector('ul')!;
+  const note = root.querySelector('p')!;
+  const clearBtn = root.querySelector<HTMLButtonElement>('.map-search__clear')!;
+  const card = container.querySelector<HTMLElement>('.map-find')!;
+  // a tap in the box or the card is not a tap on the map under it
+  for (const el of [root, card]) {
+    for (const ev of ['dblclick', 'mousedown', 'touchstart', 'wheel']) el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+  }
+
+  let seq = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let hits: Place[] = [];
+  let active = -1;
+  let shownFor = ''; // the text the list answers
+
+  const showPop = (on: boolean): void => {
+    pop.hidden = !on;
+    input.setAttribute('aria-expanded', String(on && hits.length > 0));
+    if (!on) setActive(-1);
+  };
+  const setActive = (i: number): void => {
+    active = i;
+    list.querySelectorAll('li').forEach((li, n) => li.setAttribute('aria-selected', String(n === i)));
+    if (i >= 0) {
+      input.setAttribute('aria-activedescendant', `map-search-${i}`);
+      list.children[i]?.scrollIntoView({ block: 'nearest' });
+    } else input.removeAttribute('aria-activedescendant');
+  };
+  const closeCard = (): void => {
+    card.hidden = true;
+    card.classList.remove('open');
+    card.innerHTML = '';
+  };
+  const reset = (): void => {
+    seq++;
+    clearTimeout(timer);
+    input.value = '';
+    clearBtn.hidden = true;
+    hits = [];
+    showPop(false);
+    if (!card.hidden) {
+      closeCard();
+      hooks.clear();
+      history.replaceState(null, '', findUrl(location.href, null));
+    }
+  };
+
+  async function run(q: string): Promise<Place[]> {
+    const mine = ++seq;
+    let found: Place[] = [];
+    let failed = false;
+    try { found = await ix.search(q); } catch { failed = true; }
+    if (mine !== seq) return [];
+    hits = found;
+    shownFor = q;
+    list.innerHTML = found.map(resultHtml).join('');
+    note.textContent = failed ? 'Search could not load. Check your connection and type again.'
+      : found.length ? looksIn(index.search)
+      : `Nothing on this map matches "${q.trim()}". ${looksIn(index.search)}`;
+    showPop(true);
+    return found;
+  }
+
+  async function pick(p: Place): Promise<void> {
+    const mine = ++seq;
+    clearTimeout(timer);
+    input.value = p.name;
+    clearBtn.hidden = false;
+    showPop(false);
+    input.blur(); // a phone's keyboard goes, so the map is seen
+    hooks.makeRoom();
+    history.replaceState(null, '', findUrl(location.href, p));
+    card.innerHTML = `<button type="button" class="ls-close" aria-label="Close">×</button>` +
+      `<h2 class="ls-name">${escapeHtml(p.name)}</h2>${p.context ? `<p class="ls-sub">${escapeHtml(p.context)}</p>` : ''}` +
+      `<div class="map-find__rows"></div>` +
+      `<div class="ls-actions"><button type="button" class="primary" data-act="copy">Copy link</button><button type="button" data-act="back">Whole map</button></div>`;
+    card.hidden = false;
+    card.classList.add('open');
+    const props = await hooks.goTo(p, index);
+    if (mine === seq && props) card.querySelector('.map-find__rows')!.innerHTML = hooks.rowsHtml(props);
+  }
+
+  input.addEventListener('focus', () => { ix.warm(); if (hits.length && card.hidden) showPop(true); });
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    clearBtn.hidden = !input.value;
+    if (!input.value.trim()) { seq++; hits = []; showPop(false); return; }
+    timer = setTimeout(() => void run(input.value), WAIT_MS);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') {
+      if (!pop.hidden) { e.stopPropagation(); showPop(false); }
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!hits.length) return;
+      e.preventDefault();
+      if (pop.hidden) showPop(true);
+      const n = hits.length;
+      setActive(e.key === 'ArrowDown' ? (active + 1) % n : (active <= 0 ? n : active) - 1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const chosen = !pop.hidden && shownFor === input.value ? hits[Math.max(active, 0)] : undefined;
+      if (chosen) void pick(chosen);
+      else if (input.value.trim()) { clearTimeout(timer); void run(input.value).then((f) => { if (f.length === 1) void pick(f[0]); }); }
+    }
+  });
+  list.addEventListener('click', (e) => {
+    const li = (e.target as Element).closest<HTMLElement>('[data-i]');
+    if (li) void pick(hits[Number(li.dataset.i)]);
+  });
+  clearBtn.addEventListener('click', () => { reset(); input.focus(); });
+  card.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button');
+    if (!b) return;
+    if (b.dataset.act === 'copy') {
+      void navigator.clipboard.writeText(location.href).then(() => { b.textContent = 'Link copied'; }, () => { b.textContent = 'Copy failed'; });
+    } else reset();
+  });
+  root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node | null)) showPop(false); });
+  // keep the box focused while a result is pressed, or the list would close before the click lands
+  list.addEventListener('pointerdown', (e) => e.preventDefault());
+
+  close = () => {
+    if (!pop.hidden) { showPop(false); return true; }
+    if (!card.hidden) { reset(); return true; }
+    return false;
+  };
+
+  const asks = new URLSearchParams(location.search).get('find')?.slice(0, 200);
+  if (asks) {
+    input.value = asks;
+    clearBtn.hidden = false;
+    void run(asks).then((found) => {
+      const same = found.find((p) => placeText(p) === asks) ?? (found.length === 1 ? found[0] : undefined);
+      if (same) void pick(same);
+    });
+  }
+}
+
+/** Gone with the map. */
+export function unmountMapSearch(): void { close = null; }

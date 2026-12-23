@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wards_kanpur.bb7610dd.idx",
+  "bytes": 2209,
+  "dir": [
+    2163,
+    2209
+  ],
+  "entries": 163,
+  "blocks": 1,
+  "places": 56,
+  "search": {
+    "name": "Ward Name",
+    "also": [
+      "Ward No"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-kanpur/wards_kanpur.5dc81188.parquet",
+    "bytes": 68867
+  }
+}

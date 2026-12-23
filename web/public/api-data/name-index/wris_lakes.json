@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wris_lakes.bd330838.idx",
+  "bytes": 2420526,
+  "dir": [
+    2419544,
+    2420526
+  ],
+  "entries": 93490,
+  "blocks": 108,
+  "places": 73931,
+  "search": {
+    "name": "setname",
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/wris-lakes/WRIS_Lakes.parquet",
+    "bytes": 96701402
+  }
+}

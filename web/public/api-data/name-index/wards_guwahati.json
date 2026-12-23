@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/wards_guwahati.bc70f5b9.idx",
+  "bytes": 2261,
+  "dir": [
+    2215,
+    2261
+  ],
+  "entries": 240,
+  "blocks": 1,
+  "places": 60,
+  "search": {
+    "name": "ward_lgd_name",
+    "also": [
+      "sourcewardcode"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-guwahati/wards_guwahati.bc6dd324.parquet",
+    "bytes": 199803
+  }
+}

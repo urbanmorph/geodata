@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/cadastrals_puducherry_coastal.61523b9a.idx",
+  "bytes": 208841,
+  "dir": [
+    208598,
+    208841
+  ],
+  "entries": 16693,
+  "blocks": 23,
+  "places": 6713,
+  "search": {
+    "name": "Survey_No",
+    "also": [
+      "Village_Name"
+    ],
+    "context": [
+      "Village_Name",
+      "District"
+    ],
+    "label": "Survey"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/cadastrals-puducherry-coastal/NCSCM_PC_Cadastrals.parquet",
+    "bytes": 1332718
+  }
+}

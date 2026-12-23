@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/osm_tunnels.4f43cede.idx",
+  "bytes": 126013,
+  "dir": [
+    125866,
+    126013
+  ],
+  "entries": 4436,
+  "blocks": 7,
+  "places": 1678,
+  "search": {
+    "name": "name",
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/below-ground/osm/OSM_Tunnels.5e09813d.parquet",
+    "bytes": 1834052
+  }
+}

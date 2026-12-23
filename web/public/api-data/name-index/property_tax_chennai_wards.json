@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/property_tax_chennai_wards.9a540890.idx",
+  "bytes": 4193,
+  "dir": [
+    4145,
+    4193
+  ],
+  "entries": 301,
+  "blocks": 1,
+  "places": 200,
+  "search": {
+    "name": "ward_no",
+    "context": [
+      "Zone Name"
+    ],
+    "label": "Ward"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/economy/property-tax-chennai-wards/property_tax_chennai_wards.parquet",
+    "bytes": 702064
+  }
+}

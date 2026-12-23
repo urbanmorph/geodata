@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/landslide_districts.87c7db76.idx",
+  "bytes": 4609,
+  "dir": [
+    4553,
+    4609
+  ],
+  "entries": 195,
+  "blocks": 1,
+  "places": 147,
+  "search": {
+    "name": "district",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/landslide_districts.fdc891f5.parquet",
+    "bytes": 5830420
+  }
+}

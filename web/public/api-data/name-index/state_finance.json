@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "url": "https://data.bharatlas.com/name-index/state_finance.bab91563.idx",
+  "bytes": 1404,
+  "dir": [
+    1345,
+    1404
+  ],
+  "entries": 49,
+  "blocks": 1,
+  "places": 36,
+  "search": {
+    "name": "STNAME"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/economy/state-finance/State_Finance.parquet",
+    "bytes": 7879432
+  }
+}
