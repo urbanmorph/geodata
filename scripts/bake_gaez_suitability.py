@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """
-Bake gaez_crop_suitability_districts and gaez_crop_suitability_blocks: which of 20 main Indian crops the land of each
+Bake gaez_crop_suitability_districts and gaez_crop_suitability_blocks: which of 19 main Indian crops the land of each
 LGD district and block suits, rain-fed and irrigated, from FAO/IIASA GAEZ v5 (CC BY 4.0, climate 2001-2020, high
 inputs). See gaez_source.py for the files and what their values mean, grid_zones.py for the area weighting.
 
 Districts, from the ~9 km grid: per crop and water supply the share of land that is suitable (FAO's own share of very
-suitable, suitable and moderately suitable land, RES05-SX2) and the attainable yield on that land (RES05-YXX).
-Blocks, from the ~1 km grid: the share only. FAO publishes no attainable yield of the best land at 1 km, and no share
-either, so a 1 km cell counts as suitable when its suitability index is above 40 (FAO's classes 1 to 4). Added up to
-districts that share follows FAO's own closely (correlation 0.95 to 0.99 for each crop, 0 to 5 points higher).
+suitable, suitable and moderately suitable land, RES05-SX2).
+Blocks, from the ~1 km grid: FAO publishes no share of suitable land there, so a 1 km cell counts as suitable when its
+suitability index is above 40 (FAO's classes 1 to 4). Added up to districts that share follows FAO's own closely (correlation 0.95 to 0.99 for each crop, 0 to 5 points higher).
 
-The layer holds the shares (and yields), a count and two readable lists; the mean suitability index, which tells much
+Left out (owner, 23 December 2026), because they do not hold for India: chickpea, rapeseed without irrigation, and
+GAEZ's yields, which do not follow the yields of real districts (those are in crop_apy_districts).
+
+The layer holds the shares, a count and two readable lists; the mean suitability index, which tells much
 the same story (correlation 0.97 over districts), is in the `crops` table with one row per place, crop and water.
 
 Steps (each safe to run again; GAEZ_DATA points the data folder elsewhere, default data/):
@@ -55,8 +57,7 @@ SUITED_PCT = 50         # a crop suits a place when half its land or more is sui
 NOT_SUITED_PCT = 5      # and does not when under this share is
 BEST_MIN_PCT = 10       # the best crops listed must suit at least this share
 BEST_N = 5
-YIELD_MIN_PCT = 1       # no yield from under 1% of the land
-RATED_MIN_PCT = 1       # nor an irrigated share where FAO rates under 1% of the land
+RATED_MIN_PCT = 1       # no irrigated share where FAO rates under 1% of the land
 SUITABLE_INDEX = 4000   # 1 km: suitability index above 40 of 100
 FEW_CELLS = 10
 
@@ -66,20 +67,20 @@ class Crop:
     code: str               # GAEZ v5 Module V code
     label: str
     short: str              # shapefile prefix
-    yield_of: str = 'dry weight'
 
 
 CROPS: dict[str, Crop] = {
     'rice': Crop('RCW', 'Rice', 'rice'), 'wheat': Crop('WHE', 'Wheat', 'whea'), 'maize': Crop('MZE', 'Maize', 'maiz'),
     'jowar': Crop('SRG', 'Jowar', 'jowa'), 'bajra': Crop('PML', 'Bajra', 'bajr'), 'ragi': Crop('FIML', 'Ragi', 'ragi'),
-    'chickpea': Crop('CHK', 'Chickpea', 'chic'), 'tur': Crop('PIG', 'Tur', 'tur'),
+    'tur': Crop('PIG', 'Tur', 'tur'),
     'groundnut': Crop('GRD', 'Groundnut', 'grou'), 'soybean': Crop('SOY', 'Soybean', 'soyb'),
     'rapeseed': Crop('RSD', 'Rapeseed', 'rape'), 'sesame': Crop('SES', 'Sesame', 'sesa'),
-    'cotton': Crop('COT', 'Cotton', 'cott', 'lint'), 'sugarcane': Crop('SUC', 'Sugarcane', 'suga', 'sugar'),
+    'cotton': Crop('COT', 'Cotton', 'cott'), 'sugarcane': Crop('SUC', 'Sugarcane', 'suga'),
     'potato': Crop('WPO', 'Potato', 'pota'), 'onion': Crop('ONI', 'Onion', 'onio'),
     'banana': Crop('BAN', 'Banana', 'bana'), 'coconut': Crop('CON', 'Coconut', 'coco'),
     'tea': Crop('TEA', 'Tea', 'tea'), 'coffee': Crop('COF', 'Coffee', 'coff'),
 }
+RAINFED_LEFT_OUT = {'rapeseed'}
 WATER_SHORT = {'rainfed': 'rf', 'irrigated': 'ir'}
 
 SOURCE = 'FAO & IIASA (GAEZ v5)'
@@ -87,8 +88,12 @@ LICENCE = 'CC-BY-4.0'
 SOURCE_URL = 'https://data.apps.fao.org/gaez/'
 ATTRIBUTION = {'name': 'FAO & IIASA (2025), Global Agro-Ecological Zoning version 5', 'url': SOURCE_URL}
 COMMON_TAGS = ['GAEZ', 'crop suitability', 'suitable crops', 'which crop to grow', 'land suitability', 'agro-ecological',
-               'attainable yield', 'FAO', 'farming', 'kheti', 'rain-fed', 'irrigated', 'paddy', 'dhan', 'gehu', 'makka',
-               'jowar', 'bajra', 'ragi', 'millets', 'chana', 'arhar', 'mungfali', 'kapas', 'ganna', 'sarson']
+               'FAO', 'farming', 'kheti', 'rain-fed', 'irrigated', 'paddy', 'dhan', 'gehu', 'makka',
+               'jowar', 'bajra', 'ragi', 'millets', 'arhar', 'mungfali', 'kapas', 'ganna', 'sarson']
+
+
+def crops_for(water: str) -> list[str]:
+    return [c for c in CROPS if water == 'irrigated' or c not in RAINFED_LEFT_OUT]
 
 
 # ── the two layers ───────────────────────────────────────────────────────────
@@ -107,8 +112,8 @@ class Level:
     choropleth: dict
 
     @property
-    def has_yield(self) -> bool:
-        return gs.YIELD_5 in self.variables
+    def at_1km(self) -> bool:
+        return gs.INDEX_30 in self.variables
 
     @property
     def summary(self) -> Path:
@@ -118,12 +123,8 @@ class Level:
     def out_dir(self) -> Path:
         return DATA / 'baked' / self.spec.r2_prefix
 
-    def measures(self) -> dict[str, str]:
-        """{column suffix: shapefile suffix} per crop and water supply."""
-        return {'suitable_pct': 'pc', **({'yield_kg_ha': 'yd'} if self.has_yield else {})}
-
     def lead_types(self) -> dict[str, str]:
-        rated = {} if self.has_yield else {'irrigated_rated_pct': 'DOUBLE'}
+        rated = {'irrigated_rated_pct': 'DOUBLE'} if self.at_1km else {}
         return {**self.key_types, 'climate_years': 'VARCHAR', 'grid_cells': 'DOUBLE', 'few_cells': 'VARCHAR',
                 'modelled_pct': 'DOUBLE', **rated,
                 **{f'{c}_{w}': t for w in gs.WATER for c, t in (
@@ -131,8 +132,7 @@ class Level:
 
     def types(self) -> dict[str, str]:
         return {**self.lead_types(), **{
-            f'{crop}_{w}_{m}': 'INTEGER' if m == 'yield_kg_ha' else 'DOUBLE'
-            for m in self.measures() for w in gs.WATER for crop in CROPS}}
+            f'{crop}_{w}_suitable_pct': 'DOUBLE' for w in gs.WATER for crop in crops_for(w)}}
 
     def columns(self) -> list[str]:
         return list(self.types())
@@ -142,8 +142,8 @@ class Level:
                 'modelled_pct': 'model_pct', 'irrigated_rated_pct': 'irr_rated',
                 **{f'{c}_{w}': f'{s}_{WATER_SHORT[w]}' for w in gs.WATER for c, s in (
                     ('crops_suited', 'suited'), ('best', 'best'), ('not_suited', 'not_s'))}}
-        crops = {f'{crop}_{w}_{m}': f'{k.short}_{WATER_SHORT[w]}_{s}' for m, s in self.measures().items()
-                 for w in gs.WATER for crop, k in CROPS.items()}
+        crops = {f'{crop}_{w}_suitable_pct': f'{CROPS[crop].short}_{WATER_SHORT[w]}_pc'
+                 for w in gs.WATER for crop in crops_for(w)}
         return {c: {**lead, **crops}[c] for c in self.columns()}
 
     @property
@@ -162,21 +162,21 @@ def _spec(place: str, label: str, description: str, basename: str) -> pipeline.L
 
 def _choropleth() -> dict:
     return {'column': 'crops_suited_rainfed', 'label': 'Crops that suit the land without irrigation',
-            'unit': 'of 20 crops', 'breaks': [1, 6, 10, 14]}
+            'unit': f'of {len(crops_for("rainfed"))} crops', 'breaks': [1, 6, 10, 14]}
 
 
 DISTRICTS = Level(
-    'districts', 'district', (gs.INDEX_5, gs.SUITABLE_5, gs.YIELD_5), 'lgd_districts',
+    'districts', 'district', (gs.INDEX_5, gs.SUITABLE_5), 'lgd_districts',
     {'dist_lgd': 'dist_lgd', 'district': 'dtname', 'state_lgd': 'state_lgd', 'state': 'stname'},
     {'dist_lgd': 'INTEGER', 'district': 'VARCHAR', 'state_lgd': 'INTEGER', 'state': 'VARCHAR'},
     {'dist_lgd': 'dist_lgd', 'district': 'district', 'state_lgd': 'state_lgd', 'state': 'state'},
     _spec('district', 'Crop suitability by district (GAEZ v5)',
-          'Which of 20 main crops suit each district, with and without irrigation, and the yield the suitable land '
-          'could give. Worked out by a global FAO and IIASA model on a 9 km grid (climate 2001 to 2020). It shows '
-          'potential, not what is grown.', 'GAEZ_v5_Crop_Suitability_Districts'),
+          'Which of 19 main crops suit each district, with and without irrigation. Worked out by a global FAO and '
+          'IIASA model on a 9 km grid (climate 2001 to 2020). It shows potential, not what is grown.',
+          'GAEZ_v5_Crop_Suitability_Districts'),
     Table('crops', 'Each district, crop and water supply',
-          'One row for each district, crop and water supply: the suitability index (0 to 100), the share of land that '
-          'is suitable and the attainable yield on it', 'GAEZ_v5_District_Crops'),
+          'One row for each district, crop and water supply: the suitability index (0 to 100) and the share of land '
+          'that is suitable', 'GAEZ_v5_District_Crops'),
     _choropleth())
 
 BLOCKS = Level(
@@ -188,7 +188,7 @@ BLOCKS = Level(
     {'block_lgd': 'block_lgd', 'block_name': 'block_name', 'dist_lgd': 'dist_lgd', 'district': 'district',
      'state_lgd': 'state_lgd', 'state': 'state'},
     _spec('block', 'Crop suitability by block (GAEZ v5)',
-          'Which of 20 main crops suit each block, with and without irrigation. Worked out by a global FAO and IIASA '
+          'Which of 19 main crops suit each block, with and without irrigation. Worked out by a global FAO and IIASA '
           'model on a 1 km grid (climate 2001 to 2020). It shows potential, not what is grown.',
           'GAEZ_v5_Crop_Suitability_Blocks'),
     Table('crops', 'Each block, crop and water supply',
@@ -219,23 +219,17 @@ def rated_for_irrigation(irrigated: Mapping[str, np.ndarray]) -> tuple[np.ndarra
 
 def crop_values(level: Level, zones: Zones, rasters: Mapping[str, np.ndarray],
                 rated: np.ndarray | None = None) -> dict[str, np.ndarray]:
-    """Per place, for one crop and water supply: index (0-100), suitable_pct (0-100) and, for districts, yield_kg_ha
-    (each cell counted by its suitable land). `rated`: the only cells to count. NaN where there is nothing to say."""
+    """Per place, for one crop and water supply: index (0-100) and suitable_pct (0-100).
+    `rated`: the only cells to count. NaN where there is nothing to say."""
     index = rasters[level.variables[0]]
     land = index != gs.NODATA
     ok = land if rated is None else land & rated
-    if level.has_yield:
-        share = rasters[gs.SUITABLE_5] / 100
-    else:
-        share = 100.0 * (index > SUITABLE_INDEX)
+    share = 100.0 * (index > SUITABLE_INDEX) if level.at_1km else rasters[gs.SUITABLE_5] / 100
     out = {'index': zones.mean(index / 100, ok), 'suitable_pct': zones.mean(share, ok)}
     if rated is not None:
         with np.errstate(invalid='ignore', divide='ignore'):
             few = ~(100 * zones.area(ok) / zones.area(land) >= RATED_MIN_PCT)
         out = {k: np.where(few, np.nan, v) for k, v in out.items()}
-    if level.has_yield:
-        y = zones.mean(rasters[gs.YIELD_5], ok, weight=np.maximum(share, 0))
-        out['yield_kg_ha'] = np.where(out['suitable_pct'] >= YIELD_MIN_PCT, y, np.nan)
     return out
 
 
@@ -248,7 +242,7 @@ def place_summary(crops: Mapping[str, tuple[float | None, float | None]]) -> dic
     ranked = sorted(rated, key=lambda c: (-rated[c][0], -rated[c][1], list(CROPS).index(c)))
     best = [f'{CROPS[c].label} {rated[c][1]:.0f}%' for c in ranked if rated[c][1] >= BEST_MIN_PCT][:BEST_N]
     no = [c for c in rated if rated[c][1] < NOT_SUITED_PCT]
-    not_suited = f'All {len(CROPS)} crops' if len(no) == len(CROPS) else ', '.join(CROPS[c].label for c in no)
+    not_suited = f'All {len(no)} crops' if len(no) == len(rated) else ', '.join(CROPS[c].label for c in no)
     return {'suited': sum(p >= SUITED_PCT for _, p in rated.values()), 'best': ', '.join(best) or None,
             'not_suited': not_suited or None}
 
@@ -264,13 +258,13 @@ def assemble(level: Level, zones: Zones, read: Callable[[str, str, str], np.ndar
     land = first != gs.NODATA
     lead = {'grid_cells': zones.cells(), 'modelled_pct': 100 * zones.area(land) / zones.area(), 'unmasked': []}
     rated = None
-    if not level.has_yield:
+    if level.at_1km:
         rated, lead['unmasked'] = rated_for_irrigation({c: read(gs.INDEX_30, c, 'irrigated') for c in CROPS})
         with np.errstate(invalid='ignore', divide='ignore'):
             lead['irrigated_rated_pct'] = 100 * zones.area(land & rated) / zones.area(land)
     values = {}
     for w in gs.WATER:
-        for crop in CROPS:
+        for crop in crops_for(w):
             rasters = {v: read(v, crop, w) for v in level.variables}
             for v, a in rasters.items():
                 if not np.array_equal(a != gs.NODATA, land):
@@ -290,18 +284,13 @@ def place_rows(level: Level, values: dict, lead: dict, count: int) -> tuple[list
             row['irrigated_rated_pct'] = _num(lead['irrigated_rated_pct'][n], 1)
         for w in gs.WATER:
             got = {}
-            for crop in CROPS:
+            for crop in crops_for(w):
                 v = values[crop, w]
                 index, pct = _num(v['index'][n], 1), _num(v['suitable_pct'][n], 1)
                 got[crop] = (index, pct)
                 row[f'{crop}_{w}_suitable_pct'] = pct
-                item = {'n': n, 'crop': CROPS[crop].label, 'water': w, 'suitability_index': index,
-                        'suitable_pct': pct}
-                if level.has_yield:
-                    y = _num(v['yield_kg_ha'][n], 0)
-                    row[f'{crop}_{w}_yield_kg_ha'] = item['yield_kg_ha'] = None if y is None else int(y)
-                    item['yield_of'] = CROPS[crop].yield_of
-                long.append(item)
+                long.append({'n': n, 'crop': CROPS[crop].label, 'water': w, 'suitability_index': index,
+                             'suitable_pct': pct})
             row.update({f'{"crops_suited" if k == "suited" else k}_{w}': v for k, v in place_summary(got).items()})
         rows.append(row)
     return rows, long
@@ -311,22 +300,17 @@ def place_rows(level: Level, values: dict, lead: dict, count: int) -> tuple[list
 
 def notes(level: Level, summ: dict) -> str:
     place = level.place
-    if level.has_yield:
+    if not level.at_1km:
         shares = (f'The columns ending in suitable_pct give the share of all the land in the {place} that is suitable '
                   'for the crop. This is FAO\'s own measure: land that can give 40% or more of the highest yield the '
-                  'crop can reach, that is very suitable, suitable and moderately suitable land together. The columns '
-                  'ending in yield_kg_ha give the yield the model says good farming could reach on that land, in kg '
-                  'per hectare. It is the dry weight of the harvest, except for cotton (lint) and sugarcane (sugar), '
-                  'so do not compare it directly with the yields in crop statistics, which are at harvest weight. '
-                  f'Yield is left blank where under {YIELD_MIN_PCT}% of the land is suitable. ')
+                  'crop can reach, that is very suitable, suitable and moderately suitable land together. ')
         irrigated = 'The irrigated figures assume the water is there. They do not say that it is. '
     else:
         shares = (f'The columns ending in suitable_pct give the share of the land in the {place} that is suitable for '
                   'the crop: 1 km cells whose suitability index is above 40 out of 100, FAO\'s classes very high, '
                   'high, good and medium. This comes close to the measure in the district layer, land that can give 40% '
                   'or more of the highest yield the crop can reach, but runs up to 5 points higher on average. '
-                  'This layer has no yield, because FAO publishes the attainable yield of the best land only on the '
-                  '9 km grid. See the district layer for it. ')
+                  'The district layer is worked out on a 9 km grid. ')
         irrigated = ('The irrigated figures assume the water is there. They do not say that it is. At 1 km FAO rates '
                      'irrigation only on cells that already have some cropland, so the irrigated shares are of that '
                      'land, and the rain-fed shares are of all land. irrigated_rated_pct says how much of the block '
@@ -335,9 +319,9 @@ def notes(level: Level, summ: dict) -> str:
                         'bharatlas did, to make the crops compare. ' if summ['unmasked'] else ''))
     first, last = (_day(d) for d in summ['files_updated'])
     changed = f'on {first}' if first == last else f'between {first} and {last}'
-    grid = ('about 9 km (5 arc-minutes)' if level.has_yield else 'about 1 km (30 arc-seconds)')
+    grid = 'about 1 km (30 arc-seconds)' if level.at_1km else 'about 9 km (5 arc-minutes)'
     return (
-        f'Which of 20 main crops the land and climate of each {place} suit, from the Global Agro-Ecological Zoning '
+        f'Which of 19 main crops the land and climate of each {place} suit, from the Global Agro-Ecological Zoning '
         'model, version 5 (GAEZ v5), of FAO and IIASA. This is a model of what could grow. It is not a record of what '
         'is grown and not a forecast. It uses the climate of 2001 to 2020 and high inputs: improved seed, enough '
         f'fertiliser, and good control of pests and weeds. It works on a grid of {grid} with a world soil map (HWSD), '
@@ -349,14 +333,15 @@ def notes(level: Level, summ: dict) -> str:
         f'{BEST_MIN_PCT}%). The not_suited lists give the crops that suit under {NOT_SUITED_PCT}% of the land. '
         'We compared the district layer with the crops farmers grew in 2023-24. With irrigation, the main districts '
         'for rice, wheat, cotton, soybean, jowar and sugarcane nearly all come out as suitable. The model does badly for '
-        'chickpea, and for rapeseed without irrigation: 65 of the 90 districts that grow most of the chickpea have '
-        'under 10% suitable land without irrigation. Farmers sow both in winter on water left in the soil, which may '
-        'be why. The yields also do not follow the yields farmers got in those districts, so use them as a rough '
-        'guide only. '
+        'chickpea (gram, or chana), and for rapeseed without irrigation: it says 65 of the 90 districts that grow '
+        'most of the chickpea have under 10% suitable land without irrigation. Farmers sow both in winter on water '
+        'left in the soil, which may be why. So bharatlas left out chickpea, and gives rapeseed only with irrigation. '
+        'It also left out the yields the model gives, because they do not follow the yields farmers got. Those are '
+        'in the crop_apy_districts layer. '
         'All land counts, also forest, hills, protected areas and towns: suitable land may be under forest today, and '
         'this layer does not say it should be cleared. '
-        'Rice is wetland rice, tur is pigeon pea, jowar is sorghum, bajra is pearl millet, ragi is finger millet, and '
-        'chickpea is what farm statistics call gram, or chana. Rapeseed is the nearest crop GAEZ has to '
+        'Rice is wetland rice, tur is pigeon pea, jowar is sorghum, bajra is pearl millet and ragi is finger '
+        'millet. Rapeseed is the nearest crop GAEZ has to '
         'mustard. GAEZ has no jute, moong, urad, lentil, spices or arecanut that we could name with certainty, so they '
         'are missing here. (It has a crop called Gram, but '
         'does not say which one.) '
@@ -396,7 +381,7 @@ def catalog_entry(level: Level, summ: dict, prev: dict, r2_public: str) -> dict:
 # ── steps ────────────────────────────────────────────────────────────────────
 
 def step_fetch(a) -> dict:
-    wanted = [(v, c.code, w) for lv in LEVELS.values() for v in lv.variables for c in CROPS.values() for w in gs.WATER]
+    wanted = [(v, CROPS[c].code, w) for lv in LEVELS.values() for v in lv.variables for w in gs.WATER for c in crops_for(w)]
     files = gs.fetch_all(CLIPS, wanted, a.max_minutes)
     rec = pipeline.save_pull_record(RECORD, {'files': files},
                                     stable=lambda r: {n: f['md5'] for n, f in r['files'].items()})
@@ -449,8 +434,7 @@ def step_bake(a) -> dict:
     keys = ', '.join(f'b.{e} AS {c}' for c, e in level.keys.items())
     types = {'objectid': 'INTEGER', **{c: t for c, t in level.types().items() if c not in level.keys}}
     long_types = {'objectid': 'INTEGER', 'crop': 'VARCHAR', 'water': 'VARCHAR',
-                  'suitability_index': 'DOUBLE', 'suitable_pct': 'DOUBLE',
-                  **({'yield_kg_ha': 'INTEGER', 'yield_of': 'VARCHAR'} if level.has_yield else {})}
+                  'suitability_index': 'DOUBLE', 'suitable_pct': 'DOUBLE'}
     with tempfile.TemporaryDirectory(prefix='bake_', dir=WORK) as tmp:
         def ndjson(name: str, data: list[dict], cols: dict[str, str]) -> str:
             f = Path(tmp) / name

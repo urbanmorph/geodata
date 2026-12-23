@@ -118,9 +118,8 @@ class Zones:
     def _sum(self, w: np.ndarray) -> np.ndarray:
         return np.bincount(self.zone, weights=w, minlength=self.count)
 
-    def _weights(self, ok: np.ndarray | None, weight: np.ndarray | None) -> np.ndarray:
-        w = self.m2 if ok is None else self.m2 * ok.ravel()[self.cell]
-        return w if weight is None else w * weight.ravel()[self.cell]
+    def _weights(self, ok: np.ndarray | None) -> np.ndarray:
+        return self.m2 if ok is None else self.m2 * ok.ravel()[self.cell]
 
     def cells(self, ok: np.ndarray | None = None) -> np.ndarray:
         """Cells under each polygon, part cells counted by their share."""
@@ -128,12 +127,11 @@ class Zones:
 
     def area(self, ok: np.ndarray | None = None) -> np.ndarray:
         """Ground area (m2) of each polygon, or of its part where `ok`."""
-        return self._sum(self._weights(ok, None))
+        return self._sum(self._weights(ok))
 
-    def mean(self, values: np.ndarray, ok: np.ndarray | None = None, weight: np.ndarray | None = None) -> np.ndarray:
-        """Each polygon's area-weighted mean of `values` over the cells where `ok`, each also counted by `weight`
-        when given; NaN where nothing counts."""
-        w = self._weights(ok, weight)
+    def mean(self, values: np.ndarray, ok: np.ndarray | None = None) -> np.ndarray:
+        """Each polygon's area-weighted mean of `values` over the cells where `ok`; NaN where nothing counts."""
+        w = self._weights(ok)
         total = self._sum(w)
         with np.errstate(invalid='ignore', divide='ignore'):
             return np.where(total > 0, self._sum(w * values.ravel()[self.cell]) / total, np.nan)

@@ -25,46 +25,34 @@ def constant(v):
 
 
 class TestCrops:
-    def test_twenty_crops_and_gaez_gram_is_not_one(self):
+    def test_nineteen_crops_and_no_gram_of_either_kind(self):
+        # GAEZ's Chickpea calls India's gram districts unsuitable, and it does not say what its "Gram" is
         codes = [c.code for c in CROPS.values()]
-        assert len(codes) == len(set(codes)) == 20
-        assert CROPS['chickpea'].code == 'CHK' and 'GRM' not in codes     # GAEZ's "Gram" is not said to be chickpea
+        assert len(codes) == len(set(codes)) == 19 and not {'CHK', 'GRM'} & set(codes)
 
-    def test_yield_units_that_are_not_dry_weight(self):
-        assert CROPS['cotton'].yield_of == 'lint' and CROPS['sugarcane'].yield_of == 'sugar'
-        assert CROPS['rice'].yield_of == 'dry weight'
+    def test_rapeseed_is_only_given_with_irrigation(self):
+        assert set(gz.crops_for('irrigated')) == set(CROPS)
+        assert set(CROPS) - set(gz.crops_for('rainfed')) == {'rapeseed'}
 
 
 class TestCropValues:
     def test_district_values_are_decoded_from_faos_scale(self):
         z = zone_weights(WHOLE, G)
-        r = {gs.INDEX_5: constant(5000), gs.SUITABLE_5: constant(2500), gs.YIELD_5: constant(3000.0)}
+        r = {gs.INDEX_5: constant(5000), gs.SUITABLE_5: constant(2500)}
         got = gz.crop_values(DISTRICTS, z, r)
         assert got['index'][0] == pytest.approx(50) and got['suitable_pct'][0] == pytest.approx(25)
-        assert got['yield_kg_ha'][0] == pytest.approx(3000)
-
-    def test_yield_counts_each_cell_by_its_suitable_land(self):
-        z = zone_weights(WHOLE, G)
-        r = {gs.INDEX_5: constant(5000), gs.SUITABLE_5: np.array([[9000, 1000], [0, 0]]),
-             gs.YIELD_5: np.array([[4000.0, 2000.0], [9999.0, 0.0]])}
-        assert gz.crop_values(DISTRICTS, z, r)['yield_kg_ha'][0] == pytest.approx(3800)
-
-    def test_no_yield_where_under_one_percent_is_suitable(self):
-        z = zone_weights(WHOLE, G)
-        r = {gs.INDEX_5: constant(10), gs.SUITABLE_5: constant(50), gs.YIELD_5: constant(3000.0)}
-        assert np.isnan(gz.crop_values(DISTRICTS, z, r)['yield_kg_ha'][0])
 
     def test_sea_cells_do_not_count(self):
         z = zone_weights(WHOLE, G)
         half = np.array([[8000, -9], [8000, -9]])
-        r = {gs.INDEX_5: half, gs.SUITABLE_5: half, gs.YIELD_5: half.astype(float)}
+        r = {gs.INDEX_5: half, gs.SUITABLE_5: half}
         assert gz.crop_values(DISTRICTS, z, r)['suitable_pct'][0] == pytest.approx(80)
 
     def test_block_share_is_the_land_in_cells_above_index_40(self):
         z = zone_weights(WHOLE, G)
         r = {gs.INDEX_30: np.array([[4001, 4000], [4001, 4000]])}
         got = gz.crop_values(BLOCKS, z, r)
-        assert got['suitable_pct'][0] == pytest.approx(50) and 'yield_kg_ha' not in got
+        assert got['suitable_pct'][0] == pytest.approx(50)
 
     def test_irrigated_block_share_is_of_the_rated_land_only(self):
         z = zone_weights(WHOLE, G)
@@ -103,11 +91,11 @@ class TestPlaceSummary:
 
     def test_at_most_five(self):
         got = place_summary({c: (90 - i, 95) for i, c in enumerate(CROPS)})
-        assert got['best'].count(',') == 4 and got['suited'] == 20 and got['not_suited'] is None
+        assert got['best'].count(',') == 4 and got['suited'] == 19 and got['not_suited'] is None
 
     def test_nothing_grows(self):
         got = place_summary({c: (0, 0) for c in CROPS})
-        assert got == {'suited': 0, 'best': None, 'not_suited': 'All 20 crops'}
+        assert got == {'suited': 0, 'best': None, 'not_suited': 'All 19 crops'}
 
     def test_not_rated_is_null_not_unsuited(self):
         assert place_summary({c: (None, None) for c in CROPS}) == {'suited': None, 'best': None, 'not_suited': None}
@@ -131,9 +119,10 @@ class TestLayer:
         cols = level.columns()
         assert len(cols) == len(set(cols))
         assert set(level.tile_fields) <= set(cols) and len(level.tile_fields) <= 13
-        assert ('rice_rainfed_yield_kg_ha' in cols) == (level is DISTRICTS)
-        assert not any('yield' in c for c in BLOCKS.columns())
+        assert not any('yield' in c or 'chickpea' in c for c in cols)
+        assert 'rapeseed_irrigated_suitable_pct' in cols and 'rapeseed_rainfed_suitable_pct' not in cols
         assert level.choropleth['column'] in cols and level.choropleth['breaks'] == sorted(level.choropleth['breaks'])
+        assert level.choropleth['unit'] == f'of {len(gz.crops_for("rainfed"))} crops'
 
     def test_short_names_fit_and_are_unique(self, level):
         names = level.shp_names()
@@ -144,12 +133,10 @@ class TestLayer:
         n = gz.notes(level, SUMM)
         for must in ('2001 to 2020', 'model', 'not a forecast', 'field or village', 'not been checked', 'HWSD',
                      'high inputs', 'Rapeseed', 'moong', 'jute', 'water is there', '65 of the 90', 'chana',
-                     'forest', '40%', 'CC BY 4.0'):
+                     'left out', 'crop_apy_districts', 'forest', '40%', 'CC BY 4.0'):
             assert must in n, must
         if level is BLOCKS:
-            assert 'yield' in n and '9 km' in n and 'cropland' in n
-        else:
-            assert 'lint' in n and 'sugar' in n and 'dry weight' in n
+            assert '9 km' in n and 'cropland' in n
 
     def test_files_changed_on_one_day_say_so(self, level):
         same = {**SUMM, 'files_updated': ['2025-10-03T09:34:12Z', '2025-10-03T10:20:59Z']}

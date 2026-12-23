@@ -18,13 +18,13 @@ MD5 = base64.b64encode(bytes.fromhex('0123456789abcdef' * 2)).decode()
 def test_object_names_are_the_buckets():
     assert gs.object_name(gs.INDEX_30, 'RCW', 'irrigated') == (
         'DATA/GAEZ-V5/MAPSET/RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.RCW.HILM.tif')
-    assert gs.object_name(gs.YIELD_5, 'TEA', 'rainfed').endswith('GAEZ-V5.RES05-YXX.HP0120.AGERA5.HIST.TEA.HRLM.tif')
+    assert gs.object_name(gs.SUITABLE_5, 'TEA', 'rainfed').endswith('GAEZ-V5.RES05-SX2.HP0120.AGERA5.HIST.TEA.HRLM.tif')
 
 
 def test_grids_cover_india_and_nest():
     assert (gs.GRID_5.rows, gs.GRID_5.cols) == (384, 360)
     assert (gs.GRID_30.rows, gs.GRID_30.cols) == (3840, 3600)
-    assert gs.grid_of(gs.INDEX_30) is gs.GRID_30 and gs.grid_of(gs.YIELD_5) is gs.GRID_5
+    assert gs.grid_of(gs.INDEX_30) is gs.GRID_30 and gs.grid_of(gs.SUITABLE_5) is gs.GRID_5
 
 
 def test_clip_name_carries_the_source_md5():

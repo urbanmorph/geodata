@@ -10,8 +10,6 @@ Values (GAEZ v5 Model Documentation, Module V, and each dataset's record in FAO'
                                very suitable, suitable, moderately, marginally and very marginally suitable.
     RES05-SX2                  share 0..10000 of the cell that is very suitable, suitable or moderately suitable:
                                land that can give 40% or more of the crop's maximum attainable yield.
-    RES05-YXX                  average attainable yield of the best suitability class in the cell, kg/ha dry weight.
-                               5 arc-minutes only: FAO publishes no such file at 30 arc-seconds.
     -9                         no data (sea and foreign water).
     -1                         only in the 30 arc-second irrigated files, and not in FAO's documentation: the cells
                                without cropland in GAEZ's own land cover (checked against LR-LCC class 2: cropland is
@@ -39,12 +37,12 @@ PERIOD = 'HP0120'                # climate 2001-2020
 NODATA, NO_CROPLAND = -9, -1
 WATER = {'rainfed': 'HRLM', 'irrigated': 'HILM'}       # both with high inputs
 
-INDEX_5, SUITABLE_5, YIELD_5, INDEX_30 = 'RES05-SXX', 'RES05-SX2', 'RES05-YXX', 'RES05-SXX30AS'
+INDEX_5, SUITABLE_5, INDEX_30 = 'RES05-SXX', 'RES05-SX2', 'RES05-SXX30AS'
 # India and its islands, on the cell edges of both grids (68-98 E, 6-38 N)
 WEST, NORTH, EAST, SOUTH = 68, 38, 98, 6
 GRID_5 = Grid(WEST, NORTH, 1 / 12, (NORTH - SOUTH) * 12, (EAST - WEST) * 12)
 GRID_30 = Grid(WEST, NORTH, 1 / 120, (NORTH - SOUTH) * 120, (EAST - WEST) * 120)
-MAX_VALUE = {INDEX_5: 10000, SUITABLE_5: 10000, INDEX_30: 10000, YIELD_5: 40000}
+MAX_VALUE = 10000
 GDAL_ENV = {'GDAL_DISABLE_READDIR_ON_OPEN': 'EMPTY_DIR', 'GDAL_HTTP_TIMEOUT': '120', 'GDAL_HTTP_MAX_RETRY': '3',
             'GDAL_HTTP_RETRY_DELAY': '5', 'CPL_VSIL_CURL_ALLOWED_EXTENSIONS': '.tif'}
 
@@ -92,7 +90,7 @@ def check_clip(variable: str, a: np.ndarray, nodata: float | None) -> None:
         raise ValueError(f'{variable}: no-data value is {nodata}, expected {NODATA}')
     allowed = (NODATA, NO_CROPLAND) if variable == INDEX_30 else (NODATA,)
     odd = np.unique(a[(a < 0) & ~np.isin(a, allowed)])
-    if len(odd) or not np.isfinite(a).all() or a.max() > MAX_VALUE[variable]:
+    if len(odd) or not np.isfinite(a).all() or a.max() > MAX_VALUE:
         raise ValueError(f'{variable}: unexpected values {odd[:5].tolist()}, max {a.max()}')
     if (a == NODATA).mean() > 0.6:
         raise ValueError(f'{variable}: {100 * (a == NODATA).mean():.0f}% of the window has no data')

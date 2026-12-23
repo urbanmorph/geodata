@@ -95,12 +95,6 @@ class TestZones:
         zones = zone_weights([box(70, 29.5, 70.5, 30)], G)
         assert np.isnan(zones.mean(np.ones((G.rows, G.cols)), np.zeros((G.rows, G.cols), dtype=bool))[0])
 
-    def test_extra_weight(self):
-        zones = zone_weights([box(70, 29.5, 71, 30)], G)
-        v, w = np.zeros((G.rows, G.cols)), np.zeros((G.rows, G.cols))
-        v[0, :2], w[0, :2] = (10, 20), (3, 1)
-        assert zones.mean(v, weight=w)[0] == pytest.approx(12.5)
-
     def test_cells_counts_shares_of_cells(self):
         zones = zone_weights([box(70, 29.5, 70.75, 30), Polygon()], G)
         assert zones.cells().tolist() == pytest.approx([1.5, 0.0])
