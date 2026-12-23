@@ -305,17 +305,18 @@ async function showWardAnswer(raw: string, showLayersFor: (q: string) => void = 
       const qs = towns ? tw.wardQueries(towns, raw) : [];
       const shards = [...new Set(qs.map((q) => q.shard))];
       const files = Object.fromEntries(await Promise.all(shards.map(async (s) => [s, await fetchWardShard(s)] as const)));
+      const wards = names ? m.findWards(names, raw) : [];
       const found = towns ? t.findTowns(towns, raw) : [];
       const townWards = towns ? tw.findTownWardsIn(files, qs, towns) : [];
       // "bandakpur, damoh" asks for the village, not for Damoh's wards; a ward of the town it names comes first
-      if (raw.includes(',') && !townWards.length && !found.some((x) => x.exact)) {
+      if (a.wantsVillage(raw, wards, found, townWards)) {
         await new Promise((r) => setTimeout(r, HOME_WAIT_MS));
         if (seq !== wardSeq) return;
         const [h, p] = await Promise.all([import('./home-search'), import('./place-search')]);
         const places = await p.fetchPlaces().then((ps) => h.placeInAddress(raw, ps)).catch(() => []);
         if (places.length) html = h.homeAnswerHtml({ kind: 'places', read: raw, places }, raw);
       }
-      html ||= a.searchAnswerHtml(names ? m.findWards(names, raw) : [], found, townWards);
+      html ||= a.searchAnswerHtml(wards, found, townWards);
     }
     if (!html && !point && seq === wardSeq) {
       wardBox.hidden = true; // no older answer while this one is looked for
