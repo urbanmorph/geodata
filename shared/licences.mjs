@@ -12,6 +12,7 @@ export const LICENCE_URLS = Object.freeze({
   'CC-BY-NC-4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
   'CC-BY-NC-SA-4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
   'ODbL-1.0': 'https://opendatacommons.org/licenses/odbl/1-0/',
+  'ODC-BY-1.0': 'https://opendatacommons.org/licenses/by/1-0/',
   'ODC-PDDL-1.0': 'https://opendatacommons.org/licenses/pddl/1-0/',
   'GODL-India': 'https://data.gov.in/government-open-data-license-india',
   'CDLA-Permissive-2.0': 'https://cdla.dev/permissive-2-0/',

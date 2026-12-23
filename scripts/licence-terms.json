@@ -2123,6 +2123,68 @@
    ],
    "sha256": "e5dcffe836b6ec8a58e492419b550e65fb8cbdc308503979e5dacb33ac7ea3b7",
    "seen_at": "2026-12-22"
+  },
+  {
+   "id": "fao_gaez_v5_10km",
+   "publisher": "FAO and IIASA, GAEZ v5 (FAO data catalogue, share of suitable land, ~10 km)",
+   "url": "https://data.apps.fao.org/catalog/api/3/action/package_show?id=a092e14a-b053-49c8-a759-ce3e7d0ae5e2",
+   "kind": "json",
+   "json_path": "result.license_id",
+   "stated": "CC-BY-4.0",
+   "quote": "This work is made available under the Creative Commons Attribution 4.0 International licence (CC-BY-4.0)",
+   "verdict": "ok",
+   "layers": [
+    "gaez_crop_suitability_districts"
+   ],
+   "labels": {
+    "licence": "CC-BY-4.0",
+    "credit": {
+     "name": "FAO & IIASA (2025), Global Agro-Ecological Zoning version 5",
+     "url": "https://data.apps.fao.org/gaez/"
+    }
+   },
+   "sha256": "7d47300ad7583a7dad5c9f7cbfed040ccd6e960c2a7694cc692b2d831b90d9bc",
+   "seen_at": "2026-12-23"
+  },
+  {
+   "id": "fao_gaez_v5_1km",
+   "publisher": "FAO and IIASA, GAEZ v5 (FAO data catalogue, suitability index, ~1 km)",
+   "url": "https://data.apps.fao.org/catalog/api/3/action/package_show?id=66bfe451-c6da-4edd-940e-cb4b0b83725a",
+   "kind": "json",
+   "json_path": "result.license_id",
+   "stated": "CC-BY-4.0",
+   "quote": "This work is made available under the Creative Commons Attribution 4.0 International licence (CC-BY-4.0)",
+   "verdict": "ok",
+   "layers": [
+    "gaez_crop_suitability_blocks"
+   ],
+   "labels": {
+    "licence": "CC-BY-4.0",
+    "credit": {
+     "name": "FAO & IIASA (2025), Global Agro-Ecological Zoning version 5",
+     "url": "https://data.apps.fao.org/gaez/"
+    }
+   },
+   "sha256": "7d47300ad7583a7dad5c9f7cbfed040ccd6e960c2a7694cc692b2d831b90d9bc",
+   "seen_at": "2026-12-23"
+  },
+  {
+   "id": "idp_area_production_yield",
+   "publisher": "India Data Portal, Indian School of Business (Area, Production, Yield)",
+   "url": "https://ckan.indiadataportal.com/api/3/action/package_show?id=area-production-yield-apy",
+   "kind": "json",
+   "json_path": "result.license_title",
+   "stated": "ODC-BY-1.0",
+   "quote": "\"license_title\": \"Open Data Commons Attribution License\"",
+   "verdict": "ok",
+   "layers": [
+    "crop_apy_districts"
+   ],
+   "labels": {
+    "licence": "ODC-BY-1.0"
+   },
+   "sha256": "74496904bac51e6f1400510ff836b452309ca1eb51d8693c6cda268310a5e996",
+   "seen_at": "2026-12-23"
   }
  ]
 }

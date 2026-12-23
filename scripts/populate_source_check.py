@@ -128,6 +128,15 @@ OVERRIDES: dict[str, dict] = {
                                    'updateTime and size and stops when they change',
                                    'https://code.earthengine.google.com/?asset=projects/ee-open-natural-ecosystems/'
                                    'assets/publish/onesWith7Classes/landcover_hier'),
+    # scripts/bake_gaez_suitability.py reads 160 files and pins each by md5; FAO replaces them in batches, so one
+    # file (rain-fed rice) stands for the rest here
+    **{f'gaez_crop_suitability_{place}s': {
+        'method': 'http', 'url': 'https://storage.googleapis.com/fao-gismgr-gaez-v5-data/DATA/GAEZ-V5/MAPSET/'
+                                 f'{var}/GAEZ-V5.{var}.HP0120.AGERA5.HIST.RCW.HRLM.tif'}
+       for place, var in (('district', 'RES05-SXX'), ('block', 'RES05-SXX30AS'))},
+    # the India Data Portal's dataset record: its files' sizes and checksums (scripts/bake_crop_apy.py)
+    'crop_apy_districts': {'method': 'ckan', 'url': 'https://ckan.indiadataportal.com/api/3/action/package_show'
+                                                    '?id=area-production-yield-apy'},
     'core_mws_water_balance': manual(CORE_MWS, CORE_MWS_STAC),
     'core_mws_drought': manual(CORE_MWS, CORE_MWS_STAC),
     'wris_groundwater_levels': manual('a live API with no version, change date or row count; the readings are '

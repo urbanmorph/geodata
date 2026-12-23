@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/crop_apy_districts.30798a04.idx",
+  "bytes": 44817,
+  "dir": [
+    44751,
+    44817
+  ],
+  "entries": 1750,
+  "blocks": 2,
+  "places": 786,
+  "search": {
+    "name": "district",
+    "also": [
+      "dist_lgd"
+    ],
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/agriculture/crop-apy-districts/Crop_APY_Districts_2023_24.c2c06288.parquet",
+    "bytes": 56864889
+  }
+}

@@ -217,5 +217,8 @@
   "autonomous_councils": {"name": "name", "also": ["lgd_code"], "context": ["council", "state"]},
   "tribal_development_areas": {"name": "name", "also": ["lgd_code"], "context": ["unit", "district", "state"]},
   "livingatlas_wards": {"name": ["sourcewardname_1", "wardname", "ward_lgd_name_1", "wardlgdname", "Ward_LGD_Name"], "also": [["sourcewardcode_1", "wardcode", "SourceWardCode", "ward_code"]], "context": [["townname_1", "TownName", "town_name"], ["state_1", "State"]]},
-  "one_landcover_blocks": {"name": "block_name", "also": ["block_lgd"], "context": ["district", "state"]}
+  "one_landcover_blocks": {"name": "block_name", "also": ["block_lgd"], "context": ["district", "state"]},
+  "gaez_crop_suitability_districts": {"name": "district", "also": ["dist_lgd"], "context": ["state"]},
+  "gaez_crop_suitability_blocks": {"name": "block_name", "also": ["block_lgd"], "context": ["district", "state"]},
+  "crop_apy_districts": {"name": "district", "also": ["dist_lgd"], "context": ["state"]}
 }

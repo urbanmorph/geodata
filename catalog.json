@@ -1489,6 +1489,21 @@
       "label": "Open Natural Ecosystems by Block (2019-21)",
       "unit": "blocks",
       "description": "Open natural ecosystems (savannas, grassy and bare land, ravines, dunes and saline flats) and other land cover per LGD block, in hectares: block totals of the 30 m ONE map of Koulgi and Madhusudan (imagery 2019-2021) for 18 non-Himalayan states. Modelled data, not official statistics."
+    },
+    "gaez_crop_suitability_districts": {
+      "label": "Crop suitability by district (GAEZ v5)",
+      "unit": "districts",
+      "description": "Which of 19 main crops suit each district, with and without irrigation. Worked out by a global FAO and IIASA model on a 9 km grid (climate 2001 to 2020). It shows potential, not what is grown."
+    },
+    "gaez_crop_suitability_blocks": {
+      "label": "Crop suitability by block (GAEZ v5)",
+      "unit": "blocks",
+      "description": "Which of 19 main crops suit each block, with and without irrigation. Worked out by a global FAO and IIASA model on a 1 km grid (climate 2001 to 2020). It shows potential, not what is grown."
+    },
+    "crop_apy_districts": {
+      "label": "Crop area, production and yield by district (2023-24)",
+      "unit": "districts",
+      "description": "What each district grew in 2023-24: area, production and yield of 22 main crops, from the crop statistics of the Ministry of Agriculture. Tables beside the map hold every year from 1997-98 to 2024-25."
     }
   },
   "level_order": [
@@ -1696,7 +1711,10 @@
     "autonomous_councils",
     "tribal_development_areas",
     "livingatlas_wards",
-    "one_landcover_blocks"
+    "one_landcover_blocks",
+    "gaez_crop_suitability_districts",
+    "gaez_crop_suitability_blocks",
+    "crop_apy_districts"
   ],
   "layers": [
     {
@@ -16070,6 +16088,352 @@
         "audited_at": null,
         "next_due": null
       }
+    },
+    {
+      "id": "gaez_crop_suitability_districts",
+      "level": "gaez_crop_suitability_districts",
+      "source": "FAO & IIASA (GAEZ v5)",
+      "rows": 786,
+      "parquet": {
+        "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-districts/GAEZ_v5_Crop_Suitability_Districts.29de0072.parquet",
+        "bytes": 56816663
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-districts/GAEZ_v5_Crop_Suitability_Districts.ee03de31.pmtiles",
+        "bytes": 11048434
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-districts/GAEZ_v5_Crop_Suitability_Districts.521b3a03.geojson",
+        "bytes": 128935768
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-districts/GAEZ_v5_Crop_Suitability_Districts.ac7d9903.kml",
+        "bytes": 102849618
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-districts/GAEZ_v5_Crop_Suitability_Districts.b51b7415.shp.zip",
+        "bytes": 54061899
+      },
+      "licence": "CC-BY-4.0",
+      "attribution": {
+        "primary": {
+          "name": "FAO & IIASA (2025), Global Agro-Ecological Zoning version 5",
+          "url": "https://data.apps.fao.org/gaez/"
+        },
+        "publisher": null
+      },
+      "category": "agriculture",
+      "provenance": "modelled",
+      "fetched_at": "2026-12-23T03:41:24+00:00",
+      "notes": "Which of 19 main crops the land and climate of each district suit, from the Global Agro-Ecological Zoning model, version 5 (GAEZ v5), of FAO and IIASA. This is a model of what could grow. It is not a record of what is grown and not a forecast. It uses the climate of 2001 to 2020 and high inputs: improved seed, enough fertiliser, and good control of pests and weeds. It works on a grid of about 9 km (5 arc-minutes) with a world soil map (HWSD), not India's own soil surveys, so do not use it for a field or village. We found no published check of GAEZ v5 against farm results across India, and it has not been checked by bharatlas in the field. The columns ending in suitable_pct give the share of all the land in the district that is suitable for the crop. This is FAO's own measure: land that can give 40% or more of the highest yield the crop can reach, that is very suitable, suitable and moderately suitable land together. The irrigated figures assume the water is there. They do not say that it is. crops_suited counts the crops that suit 50% or more of the land. The best lists give up to 5 crops with the highest suitability index, with the share of land that suits each (at least 10%). The not_suited lists give the crops that suit under 5% of the land. We compared the district layer with the crops farmers grew in 2023-24. With irrigation, the main districts for rice, wheat, cotton, soybean, jowar and sugarcane nearly all come out as suitable. The model does badly for chickpea (gram, or chana), and for rapeseed without irrigation: it says 65 of the 90 districts that grow most of the chickpea have under 10% suitable land without irrigation. Farmers sow both in winter on water left in the soil, which may be why. So bharatlas left out chickpea, and gives rapeseed only with irrigation. It also left out the yields the model gives, because they do not follow the yields farmers got. Those are in the crop_apy_districts layer. All land counts, also forest, hills, protected areas and towns: suitable land may be under forest today, and this layer does not say it should be cleared. Rice is wetland rice, tur is pigeon pea, jowar is sorghum, bajra is pearl millet and ragi is finger millet. Rapeseed is the nearest crop GAEZ has to mustard. GAEZ has no jute, moong, urad, lentil, spices or arecanut that we could name with certainty, so they are missing here. (It has a crop called Gram, but does not say which one.) Cells are counted by the area that lies inside each district. grid_cells says how many cells that is, and few_cells is \"yes\" for the 55 districts with under 10 cells: read those with care. The table beside the map has a row for each crop with the suitability index too. Boundaries are from the lgd_districts layer. Source: FAO and IIASA, 2025, Global Agro-Ecological Zoning version 5, accessed 23 December 2026, https://data.apps.fao.org/gaez/, licence CC BY 4.0. bharatlas cut the files to India and averaged them by district. FAO last changed these files between 17 February 2025 and 12 December 2025.",
+      "tables": [
+        {
+          "id": "crops",
+          "title": "Each district, crop and water supply",
+          "description": "One row for each district, crop and water supply: the suitability index (0 to 100) and the share of land that is suitable",
+          "rows": 29082,
+          "csv": {
+            "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-districts/GAEZ_v5_District_Crops.1a1a2302.csv",
+            "bytes": 1523496
+          },
+          "parquet": {
+            "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-districts/GAEZ_v5_District_Crops.95b4aa48.parquet",
+            "bytes": 112625
+          }
+        }
+      ],
+      "tags": [
+        "GAEZ",
+        "crop suitability",
+        "suitable crops",
+        "which crop to grow",
+        "land suitability",
+        "agro-ecological",
+        "FAO",
+        "farming",
+        "kheti",
+        "rain-fed",
+        "irrigated",
+        "paddy",
+        "dhan",
+        "gehu",
+        "makka",
+        "jowar",
+        "bajra",
+        "ragi",
+        "millets",
+        "arhar",
+        "mungfali",
+        "kapas",
+        "ganna",
+        "sarson",
+        "district"
+      ],
+      "choropleth": {
+        "column": "crops_suited_rainfed",
+        "label": "Crops that suit the land without irrigation",
+        "unit": "of 18 crops",
+        "breaks": [
+          1,
+          7,
+          9,
+          12
+        ]
+      },
+      "source_check": {
+        "method": "http",
+        "url": "https://storage.googleapis.com/fao-gismgr-gaez-v5-data/DATA/GAEZ-V5/MAPSET/RES05-SXX/GAEZ-V5.RES05-SXX.HP0120.AGERA5.HIST.RCW.HRLM.tif",
+        "fingerprint": null,
+        "checked_at": "2026-12-23T03:41:24+00:00",
+        "changed_at": null
+      },
+      "refresh": {
+        "class": "slow",
+        "check": "weekly",
+        "rebuild": "on_change",
+        "release": "on_rebuild",
+        "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
+        "audited_at": null,
+        "next_due": null
+      }
+    },
+    {
+      "id": "gaez_crop_suitability_blocks",
+      "level": "gaez_crop_suitability_blocks",
+      "source": "FAO & IIASA (GAEZ v5)",
+      "rows": 7146,
+      "parquet": {
+        "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-blocks/GAEZ_v5_Crop_Suitability_Blocks.3df13266.parquet",
+        "bytes": 74324252
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-blocks/GAEZ_v5_Crop_Suitability_Blocks.c7131b69.pmtiles",
+        "bytes": 28993030
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-blocks/GAEZ_v5_Crop_Suitability_Blocks.89533df0.geojson",
+        "bytes": 310567969
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-blocks/GAEZ_v5_Crop_Suitability_Blocks.9ac8b366.kml",
+        "bytes": 259719848
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-blocks/GAEZ_v5_Crop_Suitability_Blocks.45d0ac55.shp.zip",
+        "bytes": 116803631
+      },
+      "licence": "CC-BY-4.0",
+      "attribution": {
+        "primary": {
+          "name": "FAO & IIASA (2025), Global Agro-Ecological Zoning version 5",
+          "url": "https://data.apps.fao.org/gaez/"
+        },
+        "publisher": null
+      },
+      "category": "agriculture",
+      "provenance": "modelled",
+      "fetched_at": "2026-12-23T03:41:24+00:00",
+      "notes": "Which of 19 main crops the land and climate of each block suit, from the Global Agro-Ecological Zoning model, version 5 (GAEZ v5), of FAO and IIASA. This is a model of what could grow. It is not a record of what is grown and not a forecast. It uses the climate of 2001 to 2020 and high inputs: improved seed, enough fertiliser, and good control of pests and weeds. It works on a grid of about 1 km (30 arc-seconds) with a world soil map (HWSD), not India's own soil surveys, so do not use it for a field or village. We found no published check of GAEZ v5 against farm results across India, and it has not been checked by bharatlas in the field. The columns ending in suitable_pct give the share of the land in the block that is suitable for the crop: 1 km cells whose suitability index is above 40 out of 100, FAO's classes very high, high, good and medium. This comes close to the measure in the district layer, land that can give 40% or more of the highest yield the crop can reach, but runs up to 5 points higher on average. The district layer is worked out on a 9 km grid. The irrigated figures assume the water is there. They do not say that it is. At 1 km FAO rates irrigation only on cells that already have some cropland, so the irrigated shares are of that land, and the rain-fed shares are of all land. irrigated_rated_pct says how much of the block that is. FAO did not leave out the other cells in its files for wheat, ragi, rapeseed and coffee, so bharatlas did, to make the crops compare. crops_suited counts the crops that suit 50% or more of the land. The best lists give up to 5 crops with the highest suitability index, with the share of land that suits each (at least 10%). The not_suited lists give the crops that suit under 5% of the land. We compared the district layer with the crops farmers grew in 2023-24. With irrigation, the main districts for rice, wheat, cotton, soybean, jowar and sugarcane nearly all come out as suitable. The model does badly for chickpea (gram, or chana), and for rapeseed without irrigation: it says 65 of the 90 districts that grow most of the chickpea have under 10% suitable land without irrigation. Farmers sow both in winter on water left in the soil, which may be why. So bharatlas left out chickpea, and gives rapeseed only with irrigation. It also left out the yields the model gives, because they do not follow the yields farmers got. Those are in the crop_apy_districts layer. All land counts, also forest, hills, protected areas and towns: suitable land may be under forest today, and this layer does not say it should be cleared. Rice is wetland rice, tur is pigeon pea, jowar is sorghum, bajra is pearl millet and ragi is finger millet. Rapeseed is the nearest crop GAEZ has to mustard. GAEZ has no jute, moong, urad, lentil, spices or arecanut that we could name with certainty, so they are missing here. (It has a crop called Gram, but does not say which one.) Cells are counted by the area that lies inside each block. grid_cells says how many cells that is, and few_cells is \"yes\" for the 27 blocks with under 10 cells: read those with care. The table beside the map has a row for each crop with the suitability index too. Boundaries are from the lgd_blocks layer. Source: FAO and IIASA, 2025, Global Agro-Ecological Zoning version 5, accessed 23 December 2026, https://data.apps.fao.org/gaez/, licence CC BY 4.0. bharatlas cut the files to India and averaged them by block. FAO last changed these files on 3 October 2025.",
+      "tables": [
+        {
+          "id": "crops",
+          "title": "Each block, crop and water supply",
+          "description": "One row for each block, crop and water supply: the suitability index (0 to 100) and the share of land that is suitable",
+          "rows": 264402,
+          "csv": {
+            "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-blocks/GAEZ_v5_Block_Crops.334ee2f1.csv",
+            "bytes": 17674955
+          },
+          "parquet": {
+            "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-blocks/GAEZ_v5_Block_Crops.0fb99f93.parquet",
+            "bytes": 1669148
+          }
+        }
+      ],
+      "tags": [
+        "GAEZ",
+        "crop suitability",
+        "suitable crops",
+        "which crop to grow",
+        "land suitability",
+        "agro-ecological",
+        "FAO",
+        "farming",
+        "kheti",
+        "rain-fed",
+        "irrigated",
+        "paddy",
+        "dhan",
+        "gehu",
+        "makka",
+        "jowar",
+        "bajra",
+        "ragi",
+        "millets",
+        "arhar",
+        "mungfali",
+        "kapas",
+        "ganna",
+        "sarson",
+        "block"
+      ],
+      "choropleth": {
+        "column": "crops_suited_rainfed",
+        "label": "Crops that suit the land without irrigation",
+        "unit": "of 18 crops",
+        "breaks": [
+          3,
+          8,
+          11,
+          13
+        ]
+      },
+      "source_check": {
+        "method": "http",
+        "url": "https://storage.googleapis.com/fao-gismgr-gaez-v5-data/DATA/GAEZ-V5/MAPSET/RES05-SXX30AS/GAEZ-V5.RES05-SXX30AS.HP0120.AGERA5.HIST.RCW.HRLM.tif",
+        "fingerprint": null,
+        "checked_at": "2026-12-23T03:41:24+00:00",
+        "changed_at": null
+      },
+      "refresh": {
+        "class": "slow",
+        "check": "weekly",
+        "rebuild": "on_change",
+        "release": "on_rebuild",
+        "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
+        "audited_at": null,
+        "next_due": null
+      }
+    },
+    {
+      "id": "crop_apy_districts",
+      "level": "crop_apy_districts",
+      "source": "India Data Portal (DES crop statistics)",
+      "rows": 786,
+      "parquet": {
+        "url": "https://data.bharatlas.com/agriculture/crop-apy-districts/Crop_APY_Districts_2023_24.c2c06288.parquet",
+        "bytes": 56864889
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/agriculture/crop-apy-districts/Crop_APY_Districts_2023_24.e51bbc85.pmtiles",
+        "bytes": 11306307
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/agriculture/crop-apy-districts/Crop_APY_Districts_2023_24.69157832.geojson",
+        "bytes": 129230707
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/agriculture/crop-apy-districts/Crop_APY_Districts_2023_24.6b9e250c.kml",
+        "bytes": 102306004
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/agriculture/crop-apy-districts/Crop_APY_Districts_2023_24.12a67041.shp.zip",
+        "bytes": 54156887
+      },
+      "licence": "ODC-BY-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Directorate of Economics and Statistics, Ministry of Agriculture and Farmers Welfare",
+          "url": "https://upag.gov.in/"
+        },
+        "publisher": {
+          "name": "India Data Portal, Indian School of Business (ODC-BY)",
+          "url": "https://ckan.indiadataportal.com/dataset/area-production-yield-apy"
+        }
+      },
+      "category": "agriculture",
+      "provenance": "curated",
+      "fetched_at": "2026-12-23T03:46:27+00:00",
+      "notes": "Area, production and yield of crops in each district in 2023-24, from the crop statistics of the Directorate of Economics and Statistics (DES), Ministry of Agriculture and Farmers Welfare, as the India Data Portal of the Indian School of Business publishes them. 2023-24 is the latest year with figures from every state that sends them: 2024-25 has none from Manipur, Meghalaya and Dadra and Nagar Haveli and Daman and Diu. 738 districts have figures. 48 have none, and read \"no\" under reported. Most are new districts, whose crops may still be counted under the district they were made from, or cities. The figures of such an older district still cover its old, larger area, so crop_area_pct_of_land is too high there (Hisar, Bharatpur and Alwar, for example). Blank means not reported. It is not zero. Area is in hectares, production in tonnes and yield in kg per hectare, at harvest weight. We added up the Kharif, Rabi and Summer rows, and worked out the yield from those sums. A field sown twice in the year counts twice in crop_area_ha, so crop_area_pct_of_land can be above 100. It covers 30 field crops. Fruit, vegetables, spices, tea, coffee and coconut are not in it. The 22 crops with 5 lakh hectares or more in the country have their own columns, and the by_year table has all 30. Yields worked out from a few hectares can be odd. Where the source has area but no production, production_missing names the crop. Cotton is lint. The states report cotton, jute and mesta in bales, and the India Data Portal turned them into tonnes (170 kg a bale for cotton, 180 kg for jute and mesta). The by_year table has every row from 2013-14 to 2024-25, as published. The source does not say whether the 2023-24 and 2024-25 figures are final or provisional. Added up for the country, they are within 1% of the ministry's Final Estimates for rice and wheat. For 2016-17 to 2022-23 the district figures add up to more than the ministry's Final Estimates, by 2% to 17% for rice and by 12% to 23% for wheat, so do not compare production in those years with later ones without care. The more_crops table is an older file from 1997-98 to 2022-23 with fruit, vegetables, spices and coconut too. It is as published, and has two traps. Rows with the season \"Total\" repeat the other seasons, so adding all rows counts them twice: they are marked yes under repeats_other_seasons. And its production column always says tonnes, but cotton is in bales of 170 kg, jute and mesta are in bales of 180 kg, and coconut is a number of nuts: true_production_unit gives the real unit. Boundaries are from the lgd_districts layer, matched by LGD code. Yanam and Mahe have no district of their own there, so their few hundred hectares are only in the table. Contains information from Area, Production, Yield (APY), India Data Portal, which is made available under the ODC Attribution License.",
+      "tables": [
+        {
+          "id": "by_year",
+          "title": "Every year, 2013-14 to 2024-25 (30 field crops)",
+          "description": "One row for each year, district, crop and season, as published: area in hectares, production in tonnes, yield in kg per hectare",
+          "rows": 156189,
+          "csv": {
+            "url": "https://data.bharatlas.com/agriculture/crop-apy-districts/Crop_APY_By_Year.b07980e7.csv",
+            "bytes": 14231542
+          },
+          "parquet": {
+            "url": "https://data.bharatlas.com/agriculture/crop-apy-districts/Crop_APY_By_Year.13aa8cdd.parquet",
+            "bytes": 2017637
+          }
+        },
+        {
+          "id": "more_crops",
+          "title": "More crops, 1997-98 to 2022-23",
+          "description": "An older and wider file, as published, with fruit, vegetables, spices and coconut. Leave out rows where repeats_other_seasons is yes when you add up, and read true_production_unit: some \"tonnes\" are bales or nuts",
+          "rows": 455359,
+          "csv": {
+            "url": "https://data.bharatlas.com/agriculture/crop-apy-districts/Crop_APY_More_Crops.378aa65b.csv",
+            "bytes": 60935298
+          },
+          "parquet": {
+            "url": "https://data.bharatlas.com/agriculture/crop-apy-districts/Crop_APY_More_Crops.aae2c4e6.parquet",
+            "bytes": 5784219
+          }
+        }
+      ],
+      "tags": [
+        "crop production",
+        "crop area",
+        "crop yield",
+        "APY",
+        "agriculture statistics",
+        "what grows here",
+        "kharif",
+        "rabi",
+        "foodgrain",
+        "paddy",
+        "dhan",
+        "gehu",
+        "makka",
+        "millets",
+        "pulses",
+        "dal",
+        "oilseeds",
+        "arhar",
+        "chana",
+        "sarson",
+        "mungfali",
+        "kapas",
+        "ganna",
+        "UPAg",
+        "DES",
+        "ISB",
+        "district",
+        "zilla",
+        "farming",
+        "kheti"
+      ],
+      "choropleth": {
+        "column": "crop_area_pct_of_land",
+        "label": "Crop area of all seasons, 2023-24",
+        "unit": "% of the district",
+        "breaks": [
+          15,
+          40,
+          70,
+          100
+        ]
+      },
+      "source_check": {
+        "method": "ckan",
+        "url": "https://ckan.indiadataportal.com/api/3/action/package_show?id=area-production-yield-apy",
+        "fingerprint": "resources=2 content=486456a255806c4a",
+        "checked_at": "2026-12-23T03:46:27+00:00",
+        "changed_at": null
+      },
+      "refresh": {
+        "class": "slow",
+        "check": "weekly",
+        "rebuild": "on_change",
+        "release": "on_rebuild",
+        "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
+        "audited_at": null,
+        "next_due": null
+      }
     }
   ],
   "state_extracts": [],
@@ -18682,6 +19046,14 @@
     "ONE (Koulgi and Madhusudan 2024)": {
       "name": "Pradeep Koulgi and M.D. Madhusudan (2024), India Open LandCover Network",
       "url": "https://github.com/mapping-place/one7types"
+    },
+    "FAO & IIASA (GAEZ v5)": {
+      "name": "FAO & IIASA (2025), Global Agro-Ecological Zoning version 5",
+      "url": "https://data.apps.fao.org/gaez/"
+    },
+    "India Data Portal (DES crop statistics)": {
+      "name": "Directorate of Economics and Statistics, Ministry of Agriculture and Farmers Welfare",
+      "url": "https://upag.gov.in/"
     }
   },
   "licence_summary": {

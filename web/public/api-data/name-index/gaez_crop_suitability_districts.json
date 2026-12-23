@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gaez_crop_suitability_districts.30798a04.idx",
+  "bytes": 44817,
+  "dir": [
+    44751,
+    44817
+  ],
+  "entries": 1750,
+  "blocks": 2,
+  "places": 786,
+  "search": {
+    "name": "district",
+    "also": [
+      "dist_lgd"
+    ],
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/agriculture/gaez-crop-suitability-districts/GAEZ_v5_Crop_Suitability_Districts.29de0072.parquet",
+    "bytes": 56816663
+  }
+}
