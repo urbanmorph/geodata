@@ -160,9 +160,10 @@ def _spec(place: str, label: str, description: str, basename: str) -> pipeline.L
                               source_org='FAO and IIASA', as_built=True)
 
 
-def _choropleth() -> dict:
+def _choropleth(breaks: list[int]) -> dict:
+    """The classes hold about a fifth of the places each; for districts, no crop at all is a class of its own."""
     return {'column': 'crops_suited_rainfed', 'label': 'Crops that suit the land without irrigation',
-            'unit': f'of {len(crops_for("rainfed"))} crops', 'breaks': [1, 6, 10, 14]}
+            'unit': f'of {len(crops_for("rainfed"))} crops', 'breaks': breaks}
 
 
 DISTRICTS = Level(
@@ -177,7 +178,7 @@ DISTRICTS = Level(
     Table('crops', 'Each district, crop and water supply',
           'One row for each district, crop and water supply: the suitability index (0 to 100) and the share of land '
           'that is suitable', 'GAEZ_v5_District_Crops'),
-    _choropleth())
+    _choropleth([1, 7, 9, 12]))
 
 BLOCKS = Level(
     'blocks', 'block', (gs.INDEX_30,), 'lgd_blocks',
@@ -194,7 +195,7 @@ BLOCKS = Level(
     Table('crops', 'Each block, crop and water supply',
           'One row for each block, crop and water supply: the suitability index (0 to 100) and the share of land that '
           'is suitable', 'GAEZ_v5_Block_Crops'),
-    _choropleth())
+    _choropleth([3, 8, 11, 13]))
 LEVELS = {lv.name: lv for lv in (DISTRICTS, BLOCKS)}
 
 
