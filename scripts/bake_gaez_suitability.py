@@ -7,7 +7,8 @@ inputs). See gaez_source.py for the files and what their values mean, grid_zones
 Districts, from the ~9 km grid: per crop and water supply the share of land that is suitable (FAO's own share of very
 suitable, suitable and moderately suitable land, RES05-SX2).
 Blocks, from the ~1 km grid: FAO publishes no share of suitable land there, so a 1 km cell counts as suitable when its
-suitability index is above 40 (FAO's classes 1 to 4). Added up to districts that share follows FAO's own closely (correlation 0.95 to 0.99 for each crop, 0 to 5 points higher).
+suitability index is above 40 (FAO's classes 1 to 4). Added up to districts that share follows FAO's own closely
+(correlation 0.95 to 0.99 for each crop, 0 to 5 points higher).
 
 Left out (owner, 23 December 2026), because they do not hold for India: chickpea, rapeseed without irrigation, and
 GAEZ's yields, which do not follow the yields of real districts (those are in crop_apy_districts).
