@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/gsi_hydrocarbon_blocks.432d9165.idx",
-  "bytes": 6050,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gsi_hydrocarbon_blocks.b7319c50.idx",
+  "bytes": 6830,
   "dir": [
-    5999,
-    6050
+    6784,
+    6830
   ],
-  "entries": 535,
+  "entries": 738,
   "blocks": 1,
-  "places": 178,
+  "places": 183,
   "search": {
     "name": "block_name",
     "also": [

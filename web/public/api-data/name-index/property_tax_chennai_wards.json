@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/property_tax_chennai_wards.9a540890.idx",
-  "bytes": 4193,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/property_tax_chennai_wards.365fb9cb.idx",
+  "bytes": 4832,
   "dir": [
-    4145,
-    4193
+    4786,
+    4832
   ],
-  "entries": 301,
+  "entries": 400,
   "blocks": 1,
   "places": 200,
   "search": {

@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/jjm_facilities.be112dd0.idx",
-  "bytes": 135662699,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/jjm_facilities.088aed1f.idx",
+  "bytes": 139406940,
   "dir": [
-    135581052,
-    135662699
+    139323464,
+    139406940
   ],
-  "entries": 5283379,
-  "blocks": 8877,
-  "places": 1401479,
+  "entries": 5462705,
+  "blocks": 9104,
+  "places": 1418739,
   "search": {
     "name": "fac_name",
     "also": [
@@ -22,5 +22,9 @@
   "parquet": {
     "url": "https://data.bharatlas.com/infrastructure/jjm-facilities/JJM_facilities.parquet",
     "bytes": 84851130
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
   }
 }

@@ -1,10 +1,10 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wards_gurugram.2e44b198.idx",
-  "bytes": 1279,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_gurugram.ee7a99a0.idx",
+  "bytes": 1179,
   "dir": [
-    1233,
-    1279
+    1133,
+    1179
   ],
   "entries": 105,
   "blocks": 1,

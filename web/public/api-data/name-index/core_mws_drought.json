@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "url": "https://data.bharatlas.com/name-index/core_mws_drought.1a2c50ba.idx",
   "bytes": 16608,
   "dir": [
@@ -14,7 +14,8 @@
     "context": [
       "stac_district",
       "stac_state"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/agriculture/core-mws-drought/CoRE_MWS_Drought.3ad35821.parquet",

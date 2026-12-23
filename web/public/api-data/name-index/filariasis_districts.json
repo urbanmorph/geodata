@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/filariasis_districts.fe0dedca.idx",
-  "bytes": 10017,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/filariasis_districts.be156a72.idx",
+  "bytes": 10027,
   "dir": [
-    9966,
-    10017
+    9971,
+    10027
   ],
-  "entries": 410,
+  "entries": 412,
   "blocks": 1,
   "places": 340,
   "search": {

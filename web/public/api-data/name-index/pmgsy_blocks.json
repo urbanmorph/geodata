@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/pmgsy_blocks.71b77c7c.idx",
-  "bytes": 208362,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/pmgsy_blocks.f2330979.idx",
+  "bytes": 208531,
   "dir": [
-    208224,
-    208362
+    208389,
+    208531
   ],
-  "entries": 7176,
+  "entries": 7185,
   "blocks": 9,
-  "places": 6592,
+  "places": 6598,
   "search": {
     "name": "BLOCK_NAME",
     "context": [

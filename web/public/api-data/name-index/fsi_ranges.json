@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/fsi_ranges.a222540e.idx",
-  "bytes": 115631,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/fsi_ranges.37a635d0.idx",
+  "bytes": 116066,
   "dir": [
-    115510,
-    115631
+    115944,
+    116066
   ],
-  "entries": 4035,
+  "entries": 4056,
   "blocks": 6,
   "places": 3344,
   "search": {
@@ -14,7 +14,8 @@
     "context": [
       "Division",
       "ST_Name"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/environment/fsi-ranges/FSI_Ranges.parquet",

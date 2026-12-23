@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/cadastrals_delhi.11e3a50d.idx",
-  "bytes": 5612620,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cadastrals_delhi.43dca849.idx",
+  "bytes": 7420543,
   "dir": [
-    5609114,
-    5612620
+    7416444,
+    7420543
   ],
-  "entries": 435435,
-  "blocks": 570,
-  "places": 155298,
+  "entries": 560867,
+  "blocks": 721,
+  "places": 177029,
   "search": {
     "name": "M_KHASRA_N",
     "also": [

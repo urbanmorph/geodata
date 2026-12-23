@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/cadastrals_andaman_coastal.e53f87b7.idx",
-  "bytes": 589952,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cadastrals_andaman_coastal.905c36e1.idx",
+  "bytes": 894075,
   "dir": [
-    589360,
-    589952
+    893344,
+    894075
   ],
-  "entries": 49678,
-  "blocks": 77,
-  "places": 19666,
+  "entries": 70880,
+  "blocks": 106,
+  "places": 22196,
   "search": {
     "name": "SY_NO",
     "also": [

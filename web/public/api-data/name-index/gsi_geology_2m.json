@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/gsi_geology_2m.7287bc74.idx",
-  "bytes": 201060,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gsi_geology_2m.952a3d65.idx",
+  "bytes": 159737,
   "dir": [
-    200742,
-    201060
+    159430,
+    159737
   ],
-  "entries": 8833,
-  "blocks": 17,
-  "places": 1635,
+  "entries": 6567,
+  "blocks": 13,
+  "places": 1221,
   "search": {
     "name": "stratigrap",
     "also": [
@@ -16,7 +16,8 @@
     ],
     "context": [
       "supergroup"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/environment/gsi-geology-2m/NGDR_Geology_2M.parquet",

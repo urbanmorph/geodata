@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wbc1_water_bodies.773772c0.idx",
-  "bytes": 35045472,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wbc1_water_bodies.2d6d0e4d.idx",
+  "bytes": 37393721,
   "dir": [
-    35029191,
-    35045472
+    37375622,
+    37393721
   ],
-  "entries": 1430945,
-  "blocks": 1999,
-  "places": 562882,
+  "entries": 1714334,
+  "blocks": 2324,
+  "places": 701398,
   "search": {
     "name": "water_body_name",
     "also": [

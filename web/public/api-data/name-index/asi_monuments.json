@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/asi_monuments.f9ad3bc4.idx",
-  "bytes": 349204,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/asi_monuments.8b84f31f.idx",
+  "bytes": 351659,
   "dir": [
-    348857,
-    349204
+    351341,
+    351659
   ],
-  "entries": 11792,
+  "entries": 11999,
   "blocks": 19,
-  "places": 2857,
+  "places": 2915,
   "search": {
     "name": "name",
     "also": [

@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/transit_stops.387233ec.idx",
-  "bytes": 2430323,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/transit_stops.db82badf.idx",
+  "bytes": 2465998,
   "dir": [
-    2428757,
-    2430323
+    2464315,
+    2465998
   ],
-  "entries": 106934,
-  "blocks": 143,
-  "places": 43150,
+  "entries": 110572,
+  "blocks": 147,
+  "places": 44612,
   "search": {
     "name": "name",
     "also": [

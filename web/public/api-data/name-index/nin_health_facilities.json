@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/nin_health_facilities.7142bef6.idx",
-  "bytes": 8141538,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/nin_health_facilities.431a7727.idx",
+  "bytes": 8203515,
   "dir": [
-    8137564,
-    8141538
+    8199538,
+    8203515
   ],
-  "entries": 395535,
-  "blocks": 508,
-  "places": 161286,
+  "entries": 400633,
+  "blocks": 513,
+  "places": 163111,
   "search": {
     "name": "health_facility_name",
     "also": [

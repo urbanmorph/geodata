@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/livingatlas_wards.a169f4d7.idx",
-  "bytes": 49738,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/livingatlas_wards.5fcba80b.idx",
+  "bytes": 50351,
   "dir": [
-    49647,
-    49738
+    50260,
+    50351
   ],
-  "entries": 2504,
+  "entries": 2535,
   "blocks": 4,
-  "places": 809,
+  "places": 819,
   "search": {
     "name": [
       "sourcewardname_1",

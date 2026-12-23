@@ -1,10 +1,10 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wards_jaipur.b1e3809c.idx",
-  "bytes": 6410,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_jaipur.4d553b6e.idx",
+  "bytes": 5864,
   "dir": [
-    6348,
-    6410
+    5802,
+    5864
   ],
   "entries": 750,
   "blocks": 2,

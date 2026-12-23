@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/tribal_development_areas.afd976d6.idx",
-  "bytes": 372975,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/tribal_development_areas.70ddc77c.idx",
+  "bytes": 375579,
   "dir": [
-    372727,
-    372975
+    375329,
+    375579
   ],
-  "entries": 13944,
+  "entries": 14046,
   "blocks": 22,
-  "places": 6147,
+  "places": 6221,
   "search": {
     "name": "name",
     "also": [

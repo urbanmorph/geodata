@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/gsi_coal_blocks.02aeea11.idx",
-  "bytes": 48653,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gsi_coal_blocks.2f9468c3.idx",
+  "bytes": 48989,
   "dir": [
-    48555,
-    48653
+    48899,
+    48989
   ],
-  "entries": 1884,
+  "entries": 1900,
   "blocks": 3,
-  "places": 1059,
+  "places": 1060,
   "search": {
     "name": "block_name",
     "context": [

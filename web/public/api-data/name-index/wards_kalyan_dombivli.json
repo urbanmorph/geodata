@@ -1,10 +1,10 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wards_kalyan_dombivli.e84ba937.idx",
-  "bytes": 4954,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_kalyan_dombivli.f253771e.idx",
+  "bytes": 4456,
   "dir": [
-    4908,
-    4954
+    4410,
+    4456
   ],
   "entries": 610,
   "blocks": 1,

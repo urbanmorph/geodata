@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/lgd_assembly.22f9acc1.idx",
-  "bytes": 258369,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/lgd_assembly.f8881259.idx",
+  "bytes": 258616,
   "dir": [
-    258219,
-    258369
+    258465,
+    258616
   ],
-  "entries": 8838,
+  "entries": 8844,
   "blocks": 12,
-  "places": 4101,
+  "places": 4102,
   "search": {
     "name": "ac_name",
     "also": [

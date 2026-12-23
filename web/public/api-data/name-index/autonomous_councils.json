@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/autonomous_councils.87b8a7cb.idx",
-  "bytes": 236666,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/autonomous_councils.06163e62.idx",
+  "bytes": 247677,
   "dir": [
-    236402,
-    236666
+    247437,
+    247677
   ],
-  "entries": 9557,
-  "blocks": 17,
-  "places": 3025,
+  "entries": 9972,
+  "blocks": 18,
+  "places": 3043,
   "search": {
     "name": "name",
     "also": [

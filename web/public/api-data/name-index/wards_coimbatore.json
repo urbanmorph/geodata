@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wards_coimbatore.4b71b63e.idx",
-  "bytes": 1738,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_coimbatore.6a076b0e.idx",
+  "bytes": 2354,
   "dir": [
-    1690,
-    1738
+    2308,
+    2354
   ],
-  "entries": 101,
+  "entries": 200,
   "blocks": 1,
   "places": 100,
   "search": {

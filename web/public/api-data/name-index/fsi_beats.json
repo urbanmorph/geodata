@@ -1,13 +1,13 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/fsi_beats.4f4d5cd9.idx",
-  "bytes": 1290916,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/fsi_beats.400d20f9.idx",
+  "bytes": 1308235,
   "dir": [
-    1290324,
-    1290916
+    1307617,
+    1308235
   ],
-  "entries": 42107,
-  "blocks": 64,
+  "entries": 42868,
+  "blocks": 65,
   "places": 29284,
   "search": {
     "name": "Beat_Name",
@@ -19,7 +19,8 @@
       "Range",
       "Division",
       "ST_Name"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/environment/fsi-beats/FSI_Beats.parquet",

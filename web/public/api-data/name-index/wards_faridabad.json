@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wards_faridabad.57d63878.idx",
-  "bytes": 714,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_faridabad.66975716.idx",
+  "bytes": 952,
   "dir": [
-    664,
-    714
+    907,
+    952
   ],
-  "entries": 40,
+  "entries": 80,
   "blocks": 1,
   "places": 40,
   "search": {

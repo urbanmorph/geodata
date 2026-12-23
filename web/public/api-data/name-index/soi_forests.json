@@ -1,22 +1,27 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/soi_forests.de90f3b7.idx",
-  "bytes": 582683,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/soi_forests.02bd2beb.idx",
+  "bytes": 584141,
   "dir": [
-    582344,
-    582683
+    583846,
+    584141
   ],
-  "entries": 19767,
+  "entries": 19812,
   "blocks": 28,
-  "places": 13775,
+  "places": 13774,
   "search": {
     "name": "name",
     "context": [
       "@district"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/environment/forests/SOI_Forests.parquet",
     "bytes": 81409189
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
   }
 }

@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/scheduled_areas_fifth.f6af610a.idx",
-  "bytes": 3894981,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/scheduled_areas_fifth.20ab116a.idx",
+  "bytes": 3952588,
   "dir": [
-    3893309,
-    3894981
+    3950935,
+    3952588
   ],
-  "entries": 152862,
-  "blocks": 221,
-  "places": 71276,
+  "entries": 155519,
+  "blocks": 225,
+  "places": 73148,
   "search": {
     "name": "name",
     "also": [

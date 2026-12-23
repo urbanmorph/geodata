@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/lgd_districts.2769e128.idx",
-  "bytes": 52878,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/lgd_districts.f849f741.idx",
+  "bytes": 52872,
   "dir": [
     52801,
-    52878
+    52872
   ],
-  "entries": 2534,
+  "entries": 2536,
   "blocks": 3,
   "places": 786,
   "search": {

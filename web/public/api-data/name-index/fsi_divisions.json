@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/fsi_divisions.a9901aa8.idx",
-  "bytes": 107984,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/fsi_divisions.aeca7726.idx",
+  "bytes": 108110,
   "dir": [
-    107854,
-    107984
+    107983,
+    108110
   ],
-  "entries": 4782,
+  "entries": 4792,
   "blocks": 7,
   "places": 3070,
   "search": {
@@ -14,7 +14,8 @@
     "context": [
       "Circle_Nam",
       "ST_Name"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/environment/fsi-divisions/FSI_Divisions.parquet",

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "url": "https://data.bharatlas.com/name-index/gb_adm2.5aa4ea2f.idx",
   "bytes": 24502,
   "dir": [
@@ -18,5 +18,9 @@
   "parquet": {
     "url": "https://data.bharatlas.com/geoboundaries/IND_ADM2.6d988e00.parquet",
     "bytes": 10827724
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
   }
 }

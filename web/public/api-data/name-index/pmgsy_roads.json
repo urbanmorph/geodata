@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/pmgsy_roads.8cdcbd68.idx",
-  "bytes": 146733670,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/pmgsy_roads.aac158f0.idx",
+  "bytes": 157188486,
   "dir": [
-    146661436,
-    146733670
+    157103665,
+    157188486
   ],
-  "entries": 3820351,
-  "blocks": 6785,
-  "places": 892975,
+  "entries": 4329530,
+  "blocks": 7739,
+  "places": 981366,
   "search": {
     "name": "RoadName",
     "also": [
@@ -21,5 +21,9 @@
   "parquet": {
     "url": "https://data.bharatlas.com/transport/pmgsy-roads/pmgsy_roads.parquet",
     "bytes": 831269104
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
   }
 }

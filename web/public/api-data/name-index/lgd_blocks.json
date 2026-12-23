@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/lgd_blocks.7a610de2.idx",
-  "bytes": 446829,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/lgd_blocks.edff9e40.idx",
+  "bytes": 447770,
   "dir": [
-    446607,
-    446829
+    447560,
+    447770
   ],
-  "entries": 14958,
+  "entries": 14981,
   "blocks": 19,
-  "places": 7135,
+  "places": 7141,
   "search": {
     "name": "block_name",
     "also": [

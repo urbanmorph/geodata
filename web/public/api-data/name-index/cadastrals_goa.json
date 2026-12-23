@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/cadastrals_goa.a4b059dd.idx",
-  "bytes": 1629735,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cadastrals_goa.0075d305.idx",
+  "bytes": 2527164,
   "dir": [
-    1628696,
-    1629735
+    2525789,
+    2527164
   ],
-  "entries": 118050,
-  "blocks": 149,
-  "places": 46239,
+  "entries": 180060,
+  "blocks": 222,
+  "places": 58722,
   "search": {
     "name": "Survey_No",
     "also": [

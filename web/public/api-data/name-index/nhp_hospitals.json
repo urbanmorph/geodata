@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/nhp_hospitals.656f4a45.idx",
-  "bytes": 1629630,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/nhp_hospitals.ad81724b.idx",
+  "bytes": 1630878,
   "dir": [
-    1628688,
-    1629630
+    1629975,
+    1630878
   ],
-  "entries": 42132,
+  "entries": 42191,
   "blocks": 80,
-  "places": 10818,
+  "places": 10839,
   "search": {
     "name": "Hospital_Name",
     "also": [

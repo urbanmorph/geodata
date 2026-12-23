@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/soi_village_points.84715d5e.idx",
-  "bytes": 11528400,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/soi_village_points.ea065155.idx",
+  "bytes": 12014594,
   "dir": [
-    11523818,
-    11528400
+    12009476,
+    12014594
   ],
-  "entries": 574905,
-  "blocks": 595,
-  "places": 456588,
+  "entries": 655185,
+  "blocks": 663,
+  "places": 523277,
   "search": {
     "name": "vill_name",
     "context": [

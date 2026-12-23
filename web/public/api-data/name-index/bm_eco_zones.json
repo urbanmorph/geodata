@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "url": "https://data.bharatlas.com/name-index/bm_eco_zones.a604d071.idx",
   "bytes": 20532,
   "dir": [
@@ -13,10 +13,15 @@
     "name": "Name",
     "context": [
       "@district"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/environment/forests/Bharatmaps_Parivesh_Eco_Sensitive_Zones.f430a732.parquet",
     "bytes": 2295075
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
   }
 }

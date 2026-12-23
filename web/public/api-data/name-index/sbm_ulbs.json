@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/sbm_ulbs.a8026620.idx",
-  "bytes": 227692,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/sbm_ulbs.7327f574.idx",
+  "bytes": 228022,
   "dir": [
-    227534,
-    227692
+    227868,
+    228022
   ],
-  "entries": 7754,
+  "entries": 7775,
   "blocks": 10,
-  "places": 3294,
+  "places": 3308,
   "search": {
     "name": "ulbnm",
     "also": [

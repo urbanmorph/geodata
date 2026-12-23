@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/cpcb_surface_water_quality.404900b8.idx",
-  "bytes": 622269,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cpcb_surface_water_quality.2adb91e1.idx",
+  "bytes": 627454,
   "dir": [
-    621725,
-    622269
+    626827,
+    627454
   ],
-  "entries": 15616,
+  "entries": 15755,
   "blocks": 28,
-  "places": 3816,
+  "places": 3822,
   "search": {
     "name": "Station",
     "context": [

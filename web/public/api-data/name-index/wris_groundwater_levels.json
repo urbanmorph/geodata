@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wris_groundwater_levels.b44366a0.idx",
-  "bytes": 5212498,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wris_groundwater_levels.15f5e0c5.idx",
+  "bytes": 5425678,
   "dir": [
-    5209380,
-    5212498
+    5422489,
+    5425678
   ],
-  "entries": 222005,
-  "blocks": 299,
-  "places": 91009,
+  "entries": 235393,
+  "blocks": 312,
+  "places": 92973,
   "search": {
     "name": "station_name",
     "also": [

@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/bus_stops.9344a411.idx",
-  "bytes": 2429261,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/bus_stops.c51ae6b3.idx",
+  "bytes": 2417414,
   "dir": [
-    2427894,
-    2429261
+    2415825,
+    2417414
   ],
-  "entries": 99075,
-  "blocks": 121,
-  "places": 23611,
+  "entries": 135471,
+  "blocks": 146,
+  "places": 40525,
   "search": {
     "name": "name",
     "also": [

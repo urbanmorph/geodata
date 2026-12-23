@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/gsi_mineral_deposits.894ce9f9.idx",
-  "bytes": 18284,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gsi_mineral_deposits.8b3d8e44.idx",
+  "bytes": 18339,
   "dir": [
-    18211,
-    18284
+    18269,
+    18339
   ],
-  "entries": 1101,
+  "entries": 1104,
   "blocks": 2,
   "places": 473,
   "search": {

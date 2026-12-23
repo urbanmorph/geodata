@@ -1,13 +1,13 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/fsi_recorded_forest_area.b23fa306.idx",
-  "bytes": 1234376,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/fsi_recorded_forest_area.377521fc.idx",
+  "bytes": 1309402,
   "dir": [
-    1233677,
-    1234376
+    1308671,
+    1309402
   ],
-  "entries": 52646,
-  "blocks": 74,
+  "entries": 55639,
+  "blocks": 78,
   "places": 14023,
   "search": {
     "name": "name_of_rf",
@@ -18,7 +18,8 @@
     "context": [
       "division",
       "st_name"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/environment/fsi-recorded-forest-area/Bharatmaps_RFA.parquet",

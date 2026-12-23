@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/gsi_geothermal_springs.71d96316.idx",
-  "bytes": 5310,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gsi_geothermal_springs.bc24aaa9.idx",
+  "bytes": 5574,
   "dir": [
-    5253,
-    5310
+    5517,
+    5574
   ],
-  "entries": 308,
+  "entries": 359,
   "blocks": 1,
-  "places": 271,
+  "places": 310,
   "search": {
     "name": "location",
     "context": [

@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/udise_schools.4918911f.idx",
-  "bytes": 96778205,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/udise_schools.dac1cc7f.idx",
+  "bytes": 97838465,
   "dir": [
-    96724050,
-    96778205
+    97783081,
+    97838465
   ],
-  "entries": 4057718,
-  "blocks": 5720,
-  "places": 989162,
+  "entries": 4141334,
+  "blocks": 5812,
+  "places": 1009630,
   "search": {
     "name": "school_nam",
     "also": [

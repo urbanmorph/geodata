@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/bhuvan_blocks.6ed222ee.idx",
-  "bytes": 204741,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/bhuvan_blocks.6dd7f4e5.idx",
+  "bytes": 207069,
   "dir": [
-    204596,
-    204741
+    206928,
+    207069
   ],
-  "entries": 7027,
+  "entries": 7176,
   "blocks": 9,
-  "places": 6385,
+  "places": 6393,
   "search": {
     "name": "b_name",
     "context": [

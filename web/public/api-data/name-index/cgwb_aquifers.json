@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "url": "https://data.bharatlas.com/name-index/cgwb_aquifers.4cc69d8c.idx",
   "bytes": 4734,
   "dir": [
@@ -13,7 +13,8 @@
     "name": "aquifers",
     "context": [
       "state"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/water/groundwater/CGWB_Aquifers.parquet",

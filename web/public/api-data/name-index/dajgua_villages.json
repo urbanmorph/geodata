@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/dajgua_villages.376a7a8c.idx",
-  "bytes": 2733760,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/dajgua_villages.ae736942.idx",
+  "bytes": 2742500,
   "dir": [
-    2732681,
-    2733760
+    2741411,
+    2742500
   ],
-  "entries": 90920,
-  "blocks": 133,
-  "places": 48703,
+  "entries": 91312,
+  "blocks": 134,
+  "places": 48830,
   "search": {
     "name": "village",
     "also": [

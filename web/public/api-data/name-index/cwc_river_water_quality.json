@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/cwc_river_water_quality.61686668.idx",
-  "bytes": 41916,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cwc_river_water_quality.4e56d905.idx",
+  "bytes": 42124,
   "dir": [
-    41825,
-    41916
+    42032,
+    42124
   ],
-  "entries": 1892,
+  "entries": 1904,
   "blocks": 3,
   "places": 849,
   "search": {

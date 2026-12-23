@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/vedas_solar_plants.f6412682.idx",
-  "bytes": 6999,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/vedas_solar_plants.ea524fc1.idx",
+  "bytes": 8706,
   "dir": [
-    6908,
-    6999
+    8590,
+    8706
   ],
-  "entries": 589,
+  "entries": 661,
   "blocks": 2,
-  "places": 119,
+  "places": 151,
   "search": {
     "name": "location",
     "context": [

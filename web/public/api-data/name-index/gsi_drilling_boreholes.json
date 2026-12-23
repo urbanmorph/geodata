@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/gsi_drilling_boreholes.f35b00a4.idx",
-  "bytes": 81174,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gsi_drilling_boreholes.4962d80b.idx",
+  "bytes": 167000,
   "dir": [
-    81051,
-    81174
+    166842,
+    167000
   ],
-  "entries": 6886,
-  "blocks": 8,
-  "places": 6789,
+  "entries": 13156,
+  "blocks": 15,
+  "places": 6814,
   "search": {
     "name": "borehole_name",
     "context": [
@@ -19,5 +19,9 @@
   "parquet": {
     "url": "https://data.bharatlas.com/environment/gsi-drilling-boreholes/NGDR_Mining_Exploration_Drilling_Boreholes.parquet",
     "bytes": 533329
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
   }
 }

@@ -1,10 +1,10 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wards_guwahati.bc70f5b9.idx",
-  "bytes": 2261,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_guwahati.092a5a5e.idx",
+  "bytes": 1999,
   "dir": [
-    2215,
-    2261
+    1953,
+    1999
   ],
   "entries": 240,
   "blocks": 1,

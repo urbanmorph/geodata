@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/sbm_wards.19e3cc3f.idx",
-  "bytes": 4704775,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/sbm_wards.0209a2e7.idx",
+  "bytes": 4784446,
   "dir": [
-    4702932,
-    4704775
+    4782624,
+    4784446
   ],
-  "entries": 159397,
-  "blocks": 223,
-  "places": 63162,
+  "entries": 163080,
+  "blocks": 226,
+  "places": 64394,
   "search": {
     "name": "wardname",
     "also": [

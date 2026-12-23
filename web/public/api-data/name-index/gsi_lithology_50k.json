@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/gsi_lithology_50k.ab48282a.idx",
-  "bytes": 191307,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gsi_lithology_50k.756ebb2f.idx",
+  "bytes": 171508,
   "dir": [
-    191085,
-    191307
+    171286,
+    171508
   ],
-  "entries": 7475,
-  "blocks": 11,
-  "places": 2091,
+  "entries": 6155,
+  "blocks": 10,
+  "places": 1589,
   "search": {
     "name": "formation",
     "also": [
@@ -16,7 +16,8 @@
     ],
     "context": [
       "group_name"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/environment/gsi-lithology-50k/NGDR_Lithology_50k.34be2296.parquet",

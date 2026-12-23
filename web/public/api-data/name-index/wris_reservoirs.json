@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wris_reservoirs.12b1c327.idx",
-  "bytes": 331284,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wris_reservoirs.d958d001.idx",
+  "bytes": 338338,
   "dir": [
-    331098,
-    331284
+    338107,
+    338338
   ],
-  "entries": 11686,
+  "entries": 12074,
   "blocks": 15,
-  "places": 5830,
+  "places": 6120,
   "search": {
     "name": "setname",
     "also": [

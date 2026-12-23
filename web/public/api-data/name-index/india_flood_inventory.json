@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "url": "https://data.bharatlas.com/name-index/india_flood_inventory.5b00eb7f.idx",
   "bytes": 14609,
   "dir": [
@@ -14,7 +14,8 @@
     "context": [
       "State",
       "StartDate"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/environment/flood-inventory/INDIA_FLOOD_INVENTORY_V3.parquet",

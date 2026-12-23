@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wildlife_corridors.c20822b1.idx",
-  "bytes": 33911,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wildlife_corridors.68903783.idx",
+  "bytes": 33880,
   "dir": [
-    33846,
-    33911
+    33811,
+    33880
   ],
-  "entries": 1252,
+  "entries": 1247,
   "blocks": 2,
-  "places": 806,
+  "places": 801,
   "search": {
     "name": "name",
     "also": [
@@ -16,10 +16,15 @@
     ],
     "context": [
       "@district"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/environment/wildlife-corridors/Bharatmaps_Parivesh_Wildlife_Reserves_and_Corridors.parquet",
     "bytes": 7578501
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
   }
 }

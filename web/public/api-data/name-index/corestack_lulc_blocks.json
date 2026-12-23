@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/corestack_lulc_blocks.b27e0ecc.idx",
-  "bytes": 444761,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/corestack_lulc_blocks.34a250aa.idx",
+  "bytes": 445447,
   "dir": [
-    444540,
-    444761
+    445231,
+    445447
   ],
-  "entries": 14894,
+  "entries": 14917,
   "blocks": 19,
-  "places": 7135,
+  "places": 7141,
   "search": {
     "name": "block_name",
     "also": [

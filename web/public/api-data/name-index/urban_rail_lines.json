@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/urban_rail_lines.ac40ffb6.idx",
-  "bytes": 2502,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/urban_rail_lines.1f81d9d0.idx",
+  "bytes": 2498,
   "dir": [
-    2456,
-    2502
+    2452,
+    2498
   ],
-  "entries": 205,
+  "entries": 206,
   "blocks": 1,
   "places": 53,
   "search": {
@@ -17,7 +17,8 @@
     ],
     "context": [
       "city"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/transport/transit/Urban_Rail_Lines.01dae3a9.parquet",

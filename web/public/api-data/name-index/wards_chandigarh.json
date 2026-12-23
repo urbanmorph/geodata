@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/wards_chandigarh.52ca0b06.idx",
-  "bytes": 502,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_chandigarh.84eb435d.idx",
+  "bytes": 515,
   "dir": [
-    457,
-    502
+    470,
+    515
   ],
-  "entries": 27,
+  "entries": 28,
   "blocks": 1,
-  "places": 27,
+  "places": 28,
   "search": {
     "name": "Ward_name"
   },

@@ -1,13 +1,13 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/cadastrals_puducherry_coastal.61523b9a.idx",
-  "bytes": 208841,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cadastrals_puducherry_coastal.cf468cf7.idx",
+  "bytes": 255496,
   "dir": [
-    208598,
-    208841
+    255229,
+    255496
   ],
-  "entries": 16693,
-  "blocks": 23,
+  "entries": 20144,
+  "blocks": 27,
   "places": 6713,
   "search": {
     "name": "Survey_No",

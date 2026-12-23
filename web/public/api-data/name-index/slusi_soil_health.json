@@ -1,19 +1,20 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/slusi_soil_health.5eb8c47a.idx",
-  "bytes": 8364093,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/slusi_soil_health.11b4d963.idx",
+  "bytes": 8486330,
   "dir": [
-    8360987,
-    8364093
+    8483220,
+    8486330
   ],
-  "entries": 475972,
-  "blocks": 378,
+  "entries": 483723,
+  "blocks": 384,
   "places": 401202,
   "search": {
     "name": "VILLAGE",
     "context": [
       "DISTRICT_L"
-    ]
+    ],
+    "pieces": true
   },
   "parquet": {
     "url": "https://data.bharatlas.com/agriculture/slusi-soil-health/SLUSI_SHC.0474b3f4.parquet",

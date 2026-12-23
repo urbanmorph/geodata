@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/overture_places_india.8ada2b5c.idx",
-  "bytes": 279300497,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/overture_places_india.2987cc2d.idx",
+  "bytes": 287335099,
   "dir": [
-    279142354,
-    279300497
+    287168999,
+    287335099
   ],
-  "entries": 10502317,
-  "blocks": 15501,
-  "places": 4323365,
+  "entries": 11503150,
+  "blocks": 16808,
+  "places": 4809179,
   "search": {
     "name": "name",
     "context": [
@@ -18,5 +18,9 @@
   "parquet": {
     "url": "https://data.bharatlas.com/pois/overture-places/2026-12-16.0-r3/overture_places_india.parquet",
     "bytes": 646815084
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
   }
 }

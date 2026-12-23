@@ -269,7 +269,8 @@ def add_bins(con, src: str, columns: list[dict]) -> None:
         if not todo:
             continue
         got = con.execute('SELECT ' + ', '.join(
-            f'[{", ".join(f"count(*) FILTER (isfinite({q}::DOUBLE) AND {q}::DOUBLE >= {v})" for v in e[:-1])}]' for _, q, e in todo)
+            f'[{", ".join(f"count(*) FILTER (isfinite({q}::DOUBLE) AND {q}::DOUBLE >= {v})" for v in e[:-1])}]'
+            for _, q, e in todo)
             + f" FROM '{src}'").fetchone()
         for (c, _, e), at_least in zip(todo, got):
             c['bins'] = {'edges': e, 'counts': [a - b for a, b in zip(at_least, [*at_least[1:], 0])]}

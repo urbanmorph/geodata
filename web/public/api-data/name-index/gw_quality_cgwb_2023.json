@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/gw_quality_cgwb_2023.552c468d.idx",
-  "bytes": 445034,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gw_quality_cgwb_2023.4dea29da.idx",
+  "bytes": 465262,
   "dir": [
-    444729,
-    445034
+    464954,
+    465262
   ],
-  "entries": 20079,
-  "blocks": 22,
-  "places": 16042,
+  "entries": 21687,
+  "blocks": 23,
+  "places": 16530,
   "search": {
     "name": "Location",
     "context": [

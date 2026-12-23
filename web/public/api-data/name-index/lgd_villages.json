@@ -1,14 +1,14 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/lgd_villages.57c84e38.idx",
-  "bytes": 41422935,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/lgd_villages.e710b388.idx",
+  "bytes": 42202059,
   "dir": [
-    41406917,
-    41422935
+    42185906,
+    42202059
   ],
-  "entries": 1506729,
-  "blocks": 2257,
-  "places": 523364,
+  "entries": 1539479,
+  "blocks": 2303,
+  "places": 537880,
   "search": {
     "name": "vilname11",
     "also": [

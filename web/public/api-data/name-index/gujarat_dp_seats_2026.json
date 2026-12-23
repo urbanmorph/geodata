@@ -1,12 +1,12 @@
 {
-  "version": 1,
-  "url": "https://data.bharatlas.com/name-index/gujarat_dp_seats_2026.e7643630.idx",
-  "bytes": 24860,
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gujarat_dp_seats_2026.80df1775.idx",
+  "bytes": 24983,
   "dir": [
-    24787,
-    24860
+    24923,
+    24983
   ],
-  "entries": 989,
+  "entries": 997,
   "blocks": 2,
   "places": 948,
   "search": {
