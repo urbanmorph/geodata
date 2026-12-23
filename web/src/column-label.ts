@@ -11,7 +11,7 @@ const KNOWN: Record<string, string> = {
   stcode11: 'State code (Census 2011)', dtcode11: 'District code (Census 2011)', sdtcode11: 'Sub-district code (Census 2011)', vilcode11: 'Village code (Census 2011)',
   ac_name: 'Assembly seat', pc_name: 'Lok Sabha seat', ac_no: 'Assembly seat number', pc_no: 'Lok Sabha seat number',
   ulbname: 'Town', ulbnm: 'Town', wardname: 'Ward', ward_lgd_name: 'Ward', sttnname: 'Station', stn_code: 'Station code', sttntype: 'Station type',
-  school_nam: 'School', sch_mgmt: 'Run by', sch_cate_1: 'School type', wdpa: 'WDPA', iso_region: 'ISO region', stac_state: 'State', stac_district: 'District', stac_tehsil: 'Tehsil',
+  createdate: 'Created', updateddate: 'Updated', school_nam: 'School', sch_mgmt: 'Run by', sch_cate_1: 'School type', wdpa: 'WDPA', iso_region: 'ISO region', stac_state: 'State', stac_district: 'District', stac_tehsil: 'Tehsil',
 };
 const UNITS: Record<string, string> = { ha: 'hectares', pct: '%', km: 'km', sqkm: 'sq km', sqm: 'sq m', mm: 'mm', ft: 'ft', kw: 'kW', mw: 'MW' };
 const UPPER = new Set(['lgd', 'id', 'iso', 'iata', 'icao', 'gps', 'sc', 'st', 'gp', 'ulb', 'tds', 'ph', 'lulc', 'mws', 'gst', 'goi', 'pmgsy', 'osm', 'url', 'nrld', 'crz', 'rf', 'ndvi']);

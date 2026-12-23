@@ -318,7 +318,7 @@
         flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--fg); outline: none;
         font: 500 var(--fs-md) var(--font-sans); text-overflow: ellipsis;
       }
-      .map-search input:focus-visible { outline: none; }
+      .map-search input:focus-visible { outline: none !important; } /* the box around it shows the focus */
       .map-search:has(input:focus-visible) { outline: var(--border-focus); outline-offset: 2px; }
       .map-search input::placeholder { color: var(--muted); opacity: 1; }
       .map-search__clear { flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); font-size: var(--fs-xl); cursor: pointer; }
