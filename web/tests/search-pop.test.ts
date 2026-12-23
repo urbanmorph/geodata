@@ -46,7 +46,7 @@ describe('hitsHtml', () => {
     // "Hussainabad is ward 59 in Lucknow" above, then "No layer matches" and "Request this layer"
     // under it, offered a map we already have (search review, 2026-12-11).
     const page = readFileSync(resolve(__dirname, '../index.template.html'), 'utf8');
-    expect(page).toContain('.ward-answer:not([hidden]) + .search-pop__results .search-pop__none { display: none; }');
+    expect(page).toContain('.ward-answer:not([hidden], [data-near]) + .search-pop__results .search-pop__none { display: none; }');
   });
 
   it('first offers to add the data, for someone who has it, with the search as its name', () => {

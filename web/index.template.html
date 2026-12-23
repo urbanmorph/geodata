@@ -100,7 +100,7 @@
       }
       .ward-answer[hidden] { display: none; }
       /* A ward answer is the answer: no "Request this layer" under it for a map we have. */
-      .ward-answer:not([hidden]) + .search-pop__results .search-pop__none { display: none; }
+      .ward-answer:not([hidden], [data-near]) + .search-pop__results .search-pop__none { display: none; }
       .ward-answer__title { grid-column: 1 / 3; margin: 0; font-size: var(--fs-xl); font-weight: 600; letter-spacing: -.02em; color: var(--fg); }
       .ward-answer__title strong { font-weight: 760; }
       .ward-answer__meta { grid-column: 1 / 3; margin: 0; font-size: var(--fs-base); color: var(--muted); }
@@ -108,6 +108,8 @@
       .ward-answer__list { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; }
       .ward-answer__list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); min-height: 44px; }
       .ward-answer__list a { font-weight: 600; font-size: var(--fs-md); color: var(--fg); }
+      .ward-answer__kind { font-size: var(--fs-sm); color: var(--muted); }
+      .ward-answer__find { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-weight: 650; color: var(--fg); text-decoration: underline; cursor: pointer; }
 
       /* One line of quick searches, whatever the width: the row is one pill
          tall (plus room for the focus ring) and the pills that wrap fall out
@@ -333,9 +335,11 @@
       .map-search__via { font-weight: 500; color: var(--muted); margin-left: var(--sp-2); }
       .map-search__where { font-size: var(--fs-sm); color: var(--muted); }
       .map-search__where:empty { display: none; }
+      .map-search__group { padding: var(--sp-2) var(--sp-3-5) var(--sp-1); border-top: var(--border-line); font-size: var(--fs-sm); font-weight: 650; color: var(--muted); }
       .map-search__note { margin: 0; padding: var(--sp-2) var(--sp-3-5); font-size: var(--fs-sm); color: var(--muted); }
       .map-search__pop ul:not(:empty) + .map-search__note { border-top: var(--border-line); }
       .map-find { max-height: 50vh; overflow-y: auto; }
+      .map-find__line { margin: 0 0 var(--sp-1-5); font-size: var(--fs-base); }
       .map-find__rows { margin-top: var(--sp-2-5); font-size: var(--fs-sm); color: var(--fg); }
 
       .locate-sheet { display: none; }

@@ -22,6 +22,14 @@ describe('searchTerm: what is kept of a query', () => {
     expect(searchTerm('12.97, 77.59')).toBeNull();
     expect(searchTerm('ward at 12.9716 77.5946')).toBeNull();
   });
+  it('keeps no map link and no address with a house number', () => {
+    for (const q of ['30.5294\u00b0 n, 79.0832\u00b0 e', 'https://maps.app.goo.gl/abc', '12/4 some street', 'b-204 rose apartments', '#45 temple road',
+      'flat 12 green towers pune', '8 main road near the park', '12 mg road', 'mg road 12', '204 rose apartments']) expect(searchTerm(q), q).toBeNull();
+  });
+  it('keeps the numbers a map search has: wards, sectors, pincodes, highways, years', () => {
+    for (const q of ['ward 50 hyderabad', 'ward no 12 navi mumbai maharashtra', 'sector 46 gurugram', 'nh 44', 'nh 44 in karnataka state', 'nh 753l map', 'crz 2019 gujarat', 'census 2011 villages of kerala',
+      'jaipur rajasthan pin 302020', 'lgd code 110218', 'padumpur-ii, west bengal']) expect(searchTerm(q), q).toBe(q);
+  });
   it('keeps nothing empty, and cuts a long query to 80 characters', () => {
     expect(searchTerm('   ')).toBeNull();
     expect(searchTerm('a'.repeat(200))).toHaveLength(80);
@@ -52,7 +60,7 @@ describe('recordSearch: one row per day, surface and term', () => {
     expect(calls[0].sql).toMatch(/INSERT INTO rate_limits/);   // each caller held to 300 a day
     expect(calls[1].sql).toMatch(/INSERT INTO search_terms/);
     expect(calls[1].sql).toMatch(/ON CONFLICT\(day, surface, term\)/);
-    expect(calls[1].args).toEqual(['2026-12-11', 'api', 'zilla panchayat', 1]);
+    expect(calls[1].args).toEqual(['2026-12-11', 'api', 'zilla panchayat', 1, 0, 0]);
   });
   it('writes nothing for a preview, a crawler or a term it would not keep', async () => {
     for (const [url, ua, q] of [
@@ -108,6 +116,19 @@ describe('POST /api/search-terms: the site search box reports a settled search',
     const r = await post('{"q":"Zilla","n":41}', 'https://bharatlas.com');
     expect(r.status).toBe(204);
     expect(r.terms).toEqual([{ surface: 'site', term: 'zilla', searches: 1, results: 3 }]);
+  });
+  it('counts an answer and an opened result, never more than the searches, and no search twice', async () => {
+    const db = sqliteD1();
+    const say = (b: object) => post(JSON.stringify({ q: 'Zilla', ...b }), 'https://bharatlas.com', { db });
+    const row = () => ({ ...(db.raw.prepare('SELECT searches, results, answered, opened FROM search_terms').get() as object) });
+    await say({ again: 1, opened: 1 });
+    expect(row()).toEqual({});
+    await say({ answered: 1 });
+    expect(row()).toEqual({ searches: 1, results: 3, answered: 1, opened: 0 });
+    await say({ again: 1, opened: 1 });
+    await say({ again: 1, opened: 1, answered: 1 });
+    await say({ again: 1, opened: 'yes' });
+    expect(row()).toEqual({ searches: 1, results: 3, answered: 1, opened: 1 });
   });
   it('a forged n:0 for a term that matches stores the real count (the page\'s n is ignored)', async () => {
     expect((await post('{"q":"ward","n":0}', 'https://bharatlas.com')).terms)

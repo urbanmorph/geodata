@@ -1350,6 +1350,92 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > nearby > 
 ]
 `;
 
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > nearby > nearby@v4 1`] = `
+[
+  {
+    "body": {
+      "_distance_to": "shape",
+      "_source": "parquet-shape",
+      "_truncated": false,
+      "center": {
+        "lat": 28.5,
+        "lng": 77.012,
+      },
+      "features": [
+        {
+          "_distance_km": 0.78,
+          "_lat": 28.5,
+          "_lng": 77.02,
+          "properties": {
+            "kind": "tunnel",
+            "name": "short_near",
+          },
+        },
+        {
+          "_distance_km": 1.17,
+          "_lat": 28.5,
+          "_lng": 77,
+          "properties": {
+            "kind": "river",
+            "name": "long",
+          },
+        },
+      ],
+      "radius_km": 5,
+      "total": 2,
+    },
+    "lookups": true,
+    "path": "/api/v1/nearby?lat=28.5&lng=77.012&radius_km=5&layer=lines&limit=5",
+    "status": 200,
+  },
+  {
+    "body": {
+      "_distance_to": "point",
+      "_source": "parquet-bbox",
+      "_truncated": true,
+      "center": {
+        "lat": 20,
+        "lng": 80.0104,
+      },
+      "features": [
+        {
+          "_distance_km": 0,
+          "_lat": 20,
+          "_lng": 80.01,
+          "properties": {
+            "kind": "point",
+            "name": "pt10",
+          },
+        },
+        {
+          "_distance_km": 0.1,
+          "_lat": 20,
+          "_lng": 80.011,
+          "properties": {
+            "kind": "point",
+            "name": "pt11",
+          },
+        },
+        {
+          "_distance_km": 0.1,
+          "_lat": 20,
+          "_lng": 80.009,
+          "properties": {
+            "kind": "point",
+            "name": "pt9",
+          },
+        },
+      ],
+      "radius_km": 1,
+      "total": 19,
+    },
+    "lookups": true,
+    "path": "/api/v1/nearby?lat=20&lng=80.0104&radius_km=0.5&layer=lines&limit=3",
+    "status": 200,
+  },
+]
+`;
+
 exports[`golden answers (a changed answer needs its ANSWER_V bumped) > query > query@v3 1`] = `
 [
   {
@@ -4964,6 +5050,93 @@ exports[`golden answers (a changed answer needs its ANSWER_V bumped) > the tile 
 `;
 
 exports[`golden answers (a changed answer needs its ANSWER_V bumped) > the tile path > nearby: a line layer answered from its tiles > nearby:tiles@v3 1`] = `
+[
+  {
+    "_distance_to": "shape",
+    "_source": "tiles-shape",
+    "_truncated": false,
+    "center": {
+      "lat": 28.5,
+      "lng": 77.012,
+    },
+    "features": [
+      {
+        "_distance_km": 0.31,
+        "_lat": 28.50281,
+        "_lng": 77.01191,
+        "properties": {
+          "name": "line5",
+        },
+      },
+      {
+        "_distance_km": 1.91,
+        "_lat": 28.48284,
+        "_lng": 77.01255,
+        "properties": {
+          "name": "line4",
+        },
+      },
+      {
+        "_distance_km": 2.54,
+        "_lat": 28.5228,
+        "_lng": 77.01127,
+        "properties": {
+          "name": "line6",
+        },
+      },
+      {
+        "_distance_km": 4.13,
+        "_lat": 28.46284,
+        "_lng": 77.0132,
+        "properties": {
+          "name": "line3",
+        },
+      },
+      {
+        "_distance_km": 4.76,
+        "_lat": 28.54278,
+        "_lng": 77.01062,
+        "properties": {
+          "name": "line7",
+        },
+      },
+    ],
+    "radius_km": 5,
+    "total": 5,
+  },
+  {
+    "_distance_to": "shape",
+    "_source": "tiles-shape",
+    "_truncated": false,
+    "center": {
+      "lat": 28.45,
+      "lng": 77,
+    },
+    "features": [
+      {
+        "_distance_km": 0.83,
+        "_lat": 28.44252,
+        "_lng": 77.00024,
+        "properties": {
+          "name": "line2",
+        },
+      },
+      {
+        "_distance_km": 1.39,
+        "_lat": 28.4625,
+        "_lng": 76.9996,
+        "properties": {
+          "name": "line3",
+        },
+      },
+    ],
+    "radius_km": 3,
+    "total": 2,
+  },
+]
+`;
+
+exports[`golden answers (a changed answer needs its ANSWER_V bumped) > the tile path > nearby: a line layer answered from its tiles > nearby:tiles@v4 1`] = `
 [
   {
     "_distance_to": "shape",

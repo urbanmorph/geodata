@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { searchAnswerHtml } from '../src/search-answer';
+import { searchAnswerHtml, wantsVillage } from '../src/search-answer';
 import type { WardHit } from '../src/ward-names';
 import type { TownHit } from '../src/town-names';
 import type { TownWard } from '../src/town-wards';
@@ -42,5 +42,19 @@ describe('searchAnswerHtml: the answer above the home search results', () => {
   it('falls back to the start of a town name, and to nothing', () => {
     expect(searchAnswerHtml([], [town('Panaji', false)])).toContain('Panaji, Jharkhand');
     expect(searchAnswerHtml([], [])).toBe('');
+  });
+});
+
+describe('a comma search left open to a village', () => {
+  const ward = (city: string) => [{ city }] as never[];
+  const town = (exact: boolean) => [{ name: 'Muzaffarpur', exact }] as never[];
+  it('is, when the wards found are in towns it does not name', () => {
+    expect(wantsVillage('madhopur, muzaffarpur', ward('Lucknow'), town(false), [{ town: 'Gorakhpur' }] as never[])).toBe(true);
+  });
+  it('is not, with a ward of the town it names, a whole town, or no comma', () => {
+    expect(wantsVillage('chamunda vihar, kashipur', [], [], [{ town: 'Kashipur' }] as never[])).toBe(false);
+    expect(wantsVillage('madhopur, lucknow', ward('Lucknow'), [], [])).toBe(false);
+    expect(wantsVillage('panaji, goa', [], town(true), [])).toBe(false);
+    expect(wantsVillage('madhopur muzaffarpur', [], [], [])).toBe(false);
   });
 });

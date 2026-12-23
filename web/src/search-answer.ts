@@ -24,6 +24,14 @@ export function pincodeHtml(pin: string, places: Place[]): string {
     `<a class="btn btn--fill ward-answer__go" href="${esc(findUrl(`https://bharatlas.com/view/${PINCODE_LAYER}`, p))}">View map</a>`;
 }
 
+/** Whether a comma search ("madhopur, muzaffarpur") is still open to a village: no whole town answers it, and no
+ *  ward found is in a town or city it names. A ward of the name in some other town is not what was asked. */
+export function wantsVillage(raw: string, wards: WardHit[], towns: TownHit[], townWards: TownWard[]): boolean {
+  const asked = nameKey(raw);
+  return raw.includes(',') && !towns.some((t) => t.exact)
+    && ![...wards.map((w) => w.city), ...townWards.map((w) => w.town)].some((t) => nameKey(t) && asked.includes(nameKey(t)));
+}
+
 export function searchAnswerHtml(wards: WardHit[], towns: TownHit[], townWards: TownWard[] = []): string {
   const exact = towns.filter((t) => t.exact);
   if (!exact.length) return wardNamesHtml(wards) || townWardsHtml(townWards) || townsHtml(towns);

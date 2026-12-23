@@ -1,0 +1,391 @@
+{
+  "version": 3,
+  "made_of": {
+    "big": [
+      [
+        "lgd_states",
+        "State",
+        true
+      ],
+      [
+        "lgd_districts",
+        "District",
+        true
+      ],
+      [
+        "towns",
+        "Town",
+        true
+      ],
+      [
+        "lgd_subdistricts",
+        "Taluka or tehsil",
+        true
+      ],
+      [
+        "lgd_blocks",
+        "Block",
+        true
+      ],
+      [
+        "lgd_parliament",
+        "Lok Sabha seat",
+        false
+      ],
+      [
+        "lgd_assembly",
+        "Assembly seat",
+        false
+      ],
+      [
+        "gs_wildlife",
+        "Protected area",
+        false
+      ],
+      [
+        "wris_rivers",
+        "River",
+        false
+      ],
+      [
+        "wris_reservoirs",
+        "Reservoir",
+        false
+      ]
+    ],
+    "small": [
+      [
+        "lgd_villages",
+        "Village",
+        true
+      ],
+      [
+        "lgd_panchayats",
+        "Gram panchayat",
+        true
+      ],
+      [
+        "ir_stations",
+        "Railway station",
+        false
+      ],
+      [
+        "gs_highways",
+        "Highway",
+        false
+      ],
+      [
+        "wris_canals",
+        "Canal",
+        false
+      ]
+    ]
+  },
+  "sources": {
+    "gs_highways": {
+      "url": "https://data.bharatlas.com/infra/national-highways/GatiShakti_MORTH_National_Highways.cd48e275.parquet",
+      "bytes": 57724374
+    },
+    "gs_wildlife": {
+      "url": "https://data.bharatlas.com/environment/forests/GatiShakti_Wildlife_Sanctuaries_and_National_Parks.parquet",
+      "bytes": 21547108
+    },
+    "ir_stations": {
+      "url": "https://data.bharatlas.com/transport/ir-stations-merged/r3/IR_Stations_Merged.12738af2.parquet",
+      "bytes": 1258037
+    },
+    "lgd_assembly": {
+      "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.a8609081.parquet",
+      "bytes": 45294784
+    },
+    "lgd_blocks": {
+      "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.7689a0e3.parquet",
+      "bytes": 74080219
+    },
+    "lgd_districts": {
+      "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+      "bytes": 56919727
+    },
+    "lgd_panchayats": {
+      "url": "https://data.bharatlas.com/admin/panchayats/LGD_panchayats.4d19ab39.parquet",
+      "bytes": 346328226
+    },
+    "lgd_parliament": {
+      "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.d813855d.parquet",
+      "bytes": 22744342
+    },
+    "lgd_states": {
+      "url": "https://data.bharatlas.com/admin/states/LGD_States.148c41d7.parquet",
+      "bytes": 7878522
+    },
+    "lgd_subdistricts": {
+      "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.1beccd3c.parquet",
+      "bytes": 70408660
+    },
+    "lgd_villages": {
+      "url": "https://data.bharatlas.com/admin/villages/LGD_Villages.487fa00b.parquet",
+      "bytes": 441020404
+    },
+    "wris_canals": {
+      "url": "https://data.bharatlas.com/water/canals/WRIS_Canals.parquet",
+      "bytes": 18049171
+    },
+    "wris_reservoirs": {
+      "url": "https://data.bharatlas.com/water/waterbodies/WRIS_Reservoirs.parquet",
+      "bytes": 36330489
+    },
+    "wris_rivers": {
+      "url": "https://data.bharatlas.com/water/rivers/WRIS_Rivers.parquet",
+      "bytes": 156660468
+    },
+    "towns": {
+      "md5": "e9c30147dd9b735d16f3ca1691ae2a37"
+    }
+  },
+  "search": {
+    "gs_highways": {
+      "name": "road_name",
+      "context": [
+        "state_ut"
+      ],
+      "pieces": true
+    },
+    "gs_wildlife": {
+      "name": "name",
+      "also": [
+        "pa_name"
+      ],
+      "context": [
+        "district",
+        "state"
+      ],
+      "pieces": true
+    },
+    "ir_stations": {
+      "name": "sttnname",
+      "also": [
+        "stn_code",
+        "code",
+        "label"
+      ],
+      "context": [
+        "stn_code",
+        "district",
+        "state"
+      ]
+    },
+    "lgd_assembly": {
+      "name": "ac_name",
+      "also": [
+        "ac_no"
+      ],
+      "context": [
+        "dist_name",
+        "st_name"
+      ]
+    },
+    "lgd_blocks": {
+      "name": "block_name",
+      "also": [
+        "lgd_name",
+        "block_lgd"
+      ],
+      "context": [
+        "district",
+        "state"
+      ]
+    },
+    "lgd_districts": {
+      "name": "dtname",
+      "also": [
+        "New_Name",
+        "dist_lgd",
+        "dtcode11"
+      ],
+      "context": [
+        "stname"
+      ]
+    },
+    "lgd_panchayats": {
+      "name": "gpname",
+      "also": [
+        "gpcode"
+      ],
+      "context": [
+        "blkname",
+        "dtname",
+        "stname"
+      ]
+    },
+    "lgd_parliament": {
+      "name": "pc_name",
+      "also": [
+        "pc_no"
+      ],
+      "context": [
+        "st_name"
+      ]
+    },
+    "lgd_states": {
+      "name": "STNAME",
+      "also": [
+        "State_LGD",
+        "STCODE11"
+      ]
+    },
+    "lgd_subdistricts": {
+      "name": "sdtname",
+      "also": [
+        "lgd_name",
+        "subdt_lgd"
+      ],
+      "context": [
+        "dtname",
+        "stname"
+      ]
+    },
+    "lgd_villages": {
+      "name": "vilname11",
+      "also": [
+        "vilnam_soi",
+        "lgd_name",
+        "vil_lgd",
+        "vilcode11"
+      ],
+      "context": [
+        "sdtname",
+        "dtname",
+        "stname"
+      ]
+    },
+    "wris_canals": {
+      "name": "canname",
+      "also": [
+        "prjname"
+      ],
+      "context": [
+        "prjname",
+        "state"
+      ],
+      "pieces": true
+    },
+    "wris_reservoirs": {
+      "name": "setname",
+      "also": [
+        "wbname"
+      ],
+      "context": [
+        "district",
+        "state"
+      ]
+    },
+    "wris_rivers": {
+      "name": "rivname",
+      "context": [
+        "ba_name"
+      ],
+      "pieces": true
+    }
+  },
+  "big": {
+    "url": "https://data.bharatlas.com/name-index/places-big.4637e848.idx",
+    "bytes": 2697484,
+    "dir": [
+      2696453,
+      2697484
+    ],
+    "entries": 100228,
+    "blocks": 124,
+    "places": 57621,
+    "tiers": [
+      {
+        "layer": "lgd_states",
+        "label": "State",
+        "place": true
+      },
+      {
+        "layer": "lgd_districts",
+        "label": "District",
+        "place": true
+      },
+      {
+        "layer": "sbm_wards",
+        "label": "Town",
+        "place": true
+      },
+      {
+        "layer": "lgd_subdistricts",
+        "label": "Taluka or tehsil",
+        "place": true
+      },
+      {
+        "layer": "lgd_blocks",
+        "label": "Block",
+        "place": true
+      },
+      {
+        "layer": "lgd_parliament",
+        "label": "Lok Sabha seat",
+        "place": false
+      },
+      {
+        "layer": "lgd_assembly",
+        "label": "Assembly seat",
+        "place": false
+      },
+      {
+        "layer": "gs_wildlife",
+        "label": "Protected area",
+        "place": false
+      },
+      {
+        "layer": "wris_rivers",
+        "label": "River",
+        "place": false
+      },
+      {
+        "layer": "wris_reservoirs",
+        "label": "Reservoir",
+        "place": false
+      }
+    ]
+  },
+  "small": {
+    "url": "https://data.bharatlas.com/name-index/places-small.d8fe54ba.idx",
+    "bytes": 57458179,
+    "dir": [
+      57435897,
+      57458179
+    ],
+    "entries": 2162271,
+    "blocks": 3218,
+    "places": 815566,
+    "tiers": [
+      {
+        "layer": "lgd_villages",
+        "label": "Village",
+        "place": true
+      },
+      {
+        "layer": "lgd_panchayats",
+        "label": "Gram panchayat",
+        "place": true
+      },
+      {
+        "layer": "ir_stations",
+        "label": "Railway station",
+        "place": false
+      },
+      {
+        "layer": "gs_highways",
+        "label": "Highway",
+        "place": false
+      },
+      {
+        "layer": "wris_canals",
+        "label": "Canal",
+        "place": false
+      }
+    ]
+  }
+}

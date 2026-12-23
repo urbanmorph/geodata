@@ -61,6 +61,11 @@ function candidatesOf(spans: RowSpan[], boxes: GroupBoxes[], lat: number, lng: n
   return out;
 }
 
+/** Rows certain to lie within the radius: their whole box does. */
+const surelyWithin = (cands: Candidate[], lat: number, lng: number, radiusKm: number): number =>
+  cands.filter(({ box: b }) => [b.xmin, b.xmax].every((x) => [b.ymin, b.ymax].every((y) =>
+    bboxDistanceKm(lat, lng, { xmin: x, ymin: y, xmax: x, ymax: y }) <= radiusKm))).length;
+
 /** A bbox at most this wide and tall (degrees, about 11 m) is a point. Overture keeps
  *  float32 bboxes rounded outward, so each of its 4.8M points spans about 1.5e-5 degrees;
  *  taken for shapes they sent nearby down the shape path, which capped the answer at
@@ -167,5 +172,7 @@ export async function nearbyTrueDistance(
     const row = matchRow(h, perHit[i], rows);
     return toHit(row ? cleanProps(row, skip) : h.properties, h);
   });
-  return done('tiles-shape', features, t.total, t.capped, cands.length);
+  // Tiles read features with the same details as one (a feature cut across tiles is), and leave some out at a coarse
+  // zoom: a layer of unnamed shapes came out many times short.
+  return done('tiles-shape', features, Math.max(t.total, surelyWithin(cands, lat, lng, radiusKm)), t.capped, cands.length);
 }

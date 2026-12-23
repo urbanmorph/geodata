@@ -41,6 +41,8 @@ import {
 import { closeFilterUi, wireFilterButton } from './map-filter-ui';
 import { closeMapSearch, fetchNameIndex, mountMapSearch, unmountMapSearch, type MapSearchHooks } from './map-search';
 import type { NameIndex, Place } from './name-index';
+import { middle } from './place-search';
+import { countAround } from './count-around';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -66,6 +68,7 @@ let layerBounds: Bounds = INDIA_BBOX;
 // highlight (filter the same source; pick a sensible arrival zoom by level).
 let currentSourceLayer: string | undefined;
 let currentLayerLevel: string | null = null;
+let currentLayerId = '';
 // Coords from a shared ?at=lat,lng link, consumed by the next locate show()
 // so the deep-link reproduces the result without the visitor's own GPS.
 let pendingLocateCoords: { lat: number; lng: number } | null = null;
@@ -480,6 +483,29 @@ async function goToPlace(place: Place, index: NameIndex): Promise<Record<string,
   return hit.properties;
 }
 
+// The search box's other kind of pick, a place this layer does not name: frames it, and says what the layer has
+// there: the feature at its middle, else how many lie around it (the API counts them: tiles leave features out).
+async function goToArea(place: Place): Promise<{ line: string; props: Record<string, unknown> | null } | null> {
+  const m = map;
+  const layerId = currentLayerId;
+  if (!m) return null;
+  const mine = ++placeSeq;
+  clearLocateHighlight();
+  const [lng, lat] = middle(place.bbox);
+  if (isPointSized(place.bbox)) m.flyTo({ center: [lng, lat], zoom: 13, duration: 700 });
+  else m.fitBounds(asBounds(place.bbox), { padding: maxPadding(panelAwarePadding(), searchPadding()), maxZoom: 14, duration: 700 });
+  await new Promise<void>((r) => m.once('idle', () => r()));
+  const current = () => map === m && mine === placeSeq;
+  if (!current()) return null;
+  const hit = m.queryRenderedFeatures(m.project([lng, lat]), { layers: INTERACTIVE_LAYERS.filter((id) => m.getLayer(id)) })[0];
+  if (hit) {
+    highlight(buildFeatureFilter(hit.properties, tilePropertyKeys()));
+    return { line: isPointSized(place.bbox) ? 'On this map, here:' : `On this map, at the middle of ${place.name}:`, props: hit.properties };
+  }
+  const line = await countAround(layerId, place).catch(() => null);
+  return current() ? { line: line ?? `The map shows what lies in ${place.name}.`, props: null } : null;
+}
+
 // Room for the search box above the place and, on a phone, its card below.
 function searchPadding(): Padding {
   return isMobileViewport() ? { top: 90, bottom: 310, left: 50, right: 50 } : { top: 130, bottom: 110, left: 160, right: 160 };
@@ -487,6 +513,7 @@ function searchPadding(): Padding {
 
 const searchHooks: MapSearchHooks = {
   goTo: goToPlace,
+  goToArea,
   clear: () => { placeSeq++; clearLocateHighlight(); flyTo(layerBounds, { padding: panelAwarePadding() }); },
   rowsHtml: popupRowsHtml,
   makeRoom: () => { if (isMobileViewport() || overlayState.active === 'about' || overlayState.active === 'findward') dispatchOverlay({ type: 'close' }); },
@@ -813,6 +840,7 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
     wireDownloadButton(ctx, layer, heading);
     wireBasemapButton(ctx);
     currentLayerLevel = layer.level;
+    currentLayerId = layer.id;
     wireLocateButton(ctx, layer, levelMeta);
     wireAboutButton(ctx, layer, levelMeta, heading, container);
 
@@ -829,8 +857,8 @@ export async function openLayer(layerId: string, opts: { titleEl: HTMLElement })
       addLgdOverlay(m, cat.layers ?? [], layer.id, live).catch((e) => console.warn('LGD overlay failed', e));
       if (layer.parquet?.url) whenIdle(() => void import('./filter'));
     });
-    // The box shows once the layer is known to have names to search; nothing waits for it.
-    void names.then((index) => { if (index && live()) mountMapSearch(container, index, searchHooks); });
+    // A layer with no names of its own still has a box: it goes to places. Nothing waits for it.
+    void names.then((index) => { if (live()) mountMapSearch(container, index, { layerId, extent: layerBounds }, searchHooks); });
     m.once('idle', () => {
       if (!live()) return;
       // ?at=lat,lng deep-link (from Share): reproduce the located result and
