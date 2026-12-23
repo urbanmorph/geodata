@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_kochi.41efad7d.idx",
+  "bytes": 2542,
+  "dir": [
+    2496,
+    2542
+  ],
+  "entries": 168,
+  "blocks": 1,
+  "places": 74,
+  "search": {
+    "name": "ward_lgd_name",
+    "also": [
+      "sourcewardcode"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-kochi/wards_kochi.76f11a1d.parquet",
+    "bytes": 135362
+  }
+}

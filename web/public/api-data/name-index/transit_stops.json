@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/transit_stops.db82badf.idx",
+  "bytes": 2465998,
+  "dir": [
+    2464315,
+    2465998
+  ],
+  "entries": 110572,
+  "blocks": 147,
+  "places": 44612,
+  "search": {
+    "name": "name",
+    "also": [
+      "station_code"
+    ],
+    "context": [
+      "mode",
+      "city",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/transport/transit/Transit_Stops.e263e0b5.parquet",
+    "bytes": 2859977
+  }
+}

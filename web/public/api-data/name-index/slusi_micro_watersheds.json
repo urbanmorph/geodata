@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/slusi_micro_watersheds.c2d39ab0.idx",
+  "bytes": 7164440,
+  "dir": [
+    7161057,
+    7164440
+  ],
+  "entries": 642522,
+  "blocks": 614,
+  "places": 321263,
+  "search": {
+    "name": "MWS",
+    "also": [
+      "WATERSHED"
+    ],
+    "context": [
+      "BASIN"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/slusi-micro-watersheds/SLUSI_MicroWatersheds.parquet",
+    "bytes": 474854958
+  }
+}

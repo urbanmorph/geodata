@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wgesa_villages.600cd044.idx",
+  "bytes": 94983,
+  "dir": [
+    94874,
+    94983
+  ],
+  "entries": 3792,
+  "blocks": 6,
+  "places": 3431,
+  "search": {
+    "name": "village",
+    "context": [
+      "taluk",
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/wgesa_villages.a69ce827.parquet",
+    "bytes": 6332250
+  }
+}

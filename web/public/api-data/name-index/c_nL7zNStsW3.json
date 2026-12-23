@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/c_nL7zNStsW3.f3a60428.idx",
+  "bytes": 22876,
+  "dir": [
+    22804,
+    22876
+  ],
+  "entries": 1641,
+  "blocks": 2,
+  "places": 491,
+  "search": {
+    "name": "survey",
+    "also": [
+      "village"
+    ],
+    "context": [
+      "village",
+      "Taluka"
+    ],
+    "label": "Survey"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/community/nL7zNStsW3/nL7zNStsW3.parquet",
+    "bytes": 251476
+  }
+}

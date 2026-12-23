@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_kolkata.6249610c.idx",
+  "bytes": 2077,
+  "dir": [
+    2031,
+    2077
+  ],
+  "entries": 141,
+  "blocks": 1,
+  "places": 141,
+  "search": {
+    "name": "Name"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-kolkata/wards_kolkata.8255116f.parquet",
+    "bytes": 525677
+  }
+}

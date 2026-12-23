@@ -25,6 +25,9 @@ const paramsOf = (path: string): Param[] =>
   ((OPENAPI.paths as any)[path].get.parameters ?? []).map((p: any) =>
     p.$ref ? (OPENAPI.components.parameters as any)[p.$ref.split('/').pop()] : p);
 
+/** Retired endpoints: a file that only answers 410, so the description leaves them out. */
+const GONE = ['layers/[id]/counts.ts'];
+
 describe('specPathForRouteFile', () => {
   it('maps file-system routes to OpenAPI paths', () => {
     expect(specPathForRouteFile('locate.ts')).toBe('/locate');
@@ -64,7 +67,7 @@ describe('the OpenAPI description', () => {
   it('describes every route file under functions/api/v1 (a new route without a spec entry fails here)', () => {
     const files = routeFiles();
     expect(files.length).toBeGreaterThan(10);
-    for (const f of files) {
+    for (const f of files.filter((x) => !GONE.includes(x))) {
       expect(Object.keys(OPENAPI.paths), f).toContain(specPathForRouteFile(f));
     }
   });
@@ -75,7 +78,7 @@ describe('the OpenAPI description', () => {
   });
 
   it('lists every query parameter each handler reads', () => {
-    for (const f of routeFiles()) {
+    for (const f of routeFiles().filter((x) => !GONE.includes(x))) {
       const src = readFileSync(join(V1, f), 'utf8');
       const read = [...src.matchAll(/searchParams\.get\('([a-z_]+)'\)/g)].map((m) => m[1]);
       const declared = paramsOf(specPathForRouteFile(f)).filter((p) => p.in === 'query').map((p) => p.name);

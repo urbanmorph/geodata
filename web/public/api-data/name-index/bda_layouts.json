@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/bda_layouts.91b2156d.idx",
+  "bytes": 3744,
+  "dir": [
+    3690,
+    3744
+  ],
+  "entries": 331,
+  "blocks": 1,
+  "places": 93,
+  "search": {
+    "name": "LAYOUT_NAME"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/bda-layouts/bda_layouts.f5f8484f.parquet",
+    "bytes": 150313
+  }
+}

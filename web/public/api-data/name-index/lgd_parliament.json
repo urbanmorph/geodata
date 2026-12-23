@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/lgd_parliament.4f7a72f1.idx",
+  "bytes": 29020,
+  "dir": [
+    28956,
+    29020
+  ],
+  "entries": 1175,
+  "blocks": 2,
+  "places": 543,
+  "search": {
+    "name": "pc_name",
+    "also": [
+      "pc_no"
+    ],
+    "context": [
+      "st_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Parliament_Constituencies.d813855d.parquet",
+    "bytes": 22744342
+  }
+}

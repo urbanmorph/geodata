@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_mysuru.3c21def7.idx",
+  "bytes": 2571,
+  "dir": [
+    2525,
+    2571
+  ],
+  "entries": 168,
+  "blocks": 1,
+  "places": 65,
+  "search": {
+    "name": "KGISWardName",
+    "also": [
+      "KGISWardNo"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-mysuru/wards_mysuru.5d79ca69.parquet",
+    "bytes": 126013
+  }
+}

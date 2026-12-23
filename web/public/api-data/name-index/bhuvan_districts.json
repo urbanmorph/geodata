@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/bhuvan_districts.2d1e32ff.idx",
+  "bytes": 18707,
+  "dir": [
+    18655,
+    18707
+  ],
+  "entries": 768,
+  "blocks": 1,
+  "places": 663,
+  "search": {
+    "name": "d_name",
+    "context": [
+      "s_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/districts/bhuvan_districts.77c1fe6e.parquet",
+    "bytes": 40458643
+  }
+}

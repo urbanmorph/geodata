@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/agro_climatic_zones.91b80b6d.idx",
+  "bytes": 846,
+  "dir": [
+    788,
+    846
+  ],
+  "entries": 64,
+  "blocks": 1,
+  "places": 15,
+  "search": {
+    "name": "regionname"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/agriculture/agro-climatic-zones/Agro_Climatic_Zones.parquet",
+    "bytes": 4227967
+  }
+}

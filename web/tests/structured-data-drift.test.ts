@@ -60,9 +60,9 @@ describe('/docs WebAPI', () => {
     }
   });
 
-  it('documents every query parameter of query, export, counts and one-layer locate', () => {
+  it('documents every query parameter of query, export and one-layer locate', () => {
     const html = read('docs.html');
-    for (const name of ['order_by', 'filter', 'format', 'estimate', 'mode', 'filter_col', 'filter_val', 'unknown_layers']) {
+    for (const name of ['order_by', 'filter', 'format', 'estimate', 'mode', 'unknown_layers']) {
       expect(html, name).toContain(`<code>${name}</code>`);
     }
     expect(html).not.toMatch(/badge--soon">coming<\/span>\s*Crosswalks/);

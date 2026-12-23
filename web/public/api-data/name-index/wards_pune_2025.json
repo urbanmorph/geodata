@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_pune_2025.123bf006.idx",
+  "bytes": 803,
+  "dir": [
+    758,
+    803
+  ],
+  "entries": 47,
+  "blocks": 1,
+  "places": 15,
+  "search": {
+    "name": "Field",
+    "also": [
+      "AdminNo"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-pune-2025/wards_pune_2025.parquet",
+    "bytes": 43879
+  }
+}

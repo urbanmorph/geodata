@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/mi6_wells_districts.351734a3.idx",
+  "bytes": 44470,
+  "dir": [
+    44405,
+    44470
+  ],
+  "entries": 1734,
+  "blocks": 2,
+  "places": 785,
+  "search": {
+    "name": "district",
+    "also": [
+      "dist_lgd"
+    ],
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/mi6-wells-districts/MI6_Wells_Districts_2017_18.parquet",
+    "bytes": 24200442
+  }
+}

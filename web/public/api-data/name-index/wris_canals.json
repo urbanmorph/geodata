@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wris_canals.b7e553bc.idx",
+  "bytes": 336287,
+  "dir": [
+    335947,
+    336287
+  ],
+  "entries": 11987,
+  "blocks": 22,
+  "places": 3776,
+  "search": {
+    "name": "canname",
+    "also": [
+      "prjname"
+    ],
+    "context": [
+      "prjname",
+      "state"
+    ],
+    "pieces": true
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/canals/WRIS_Canals.parquet",
+    "bytes": 18049171
+  }
+}

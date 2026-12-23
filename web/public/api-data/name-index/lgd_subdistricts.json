@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/lgd_subdistricts.b04f2cc9.idx",
+  "bytes": 398305,
+  "dir": [
+    398107,
+    398305
+  ],
+  "entries": 13927,
+  "blocks": 18,
+  "places": 6465,
+  "search": {
+    "name": "sdtname",
+    "also": [
+      "lgd_name",
+      "subdt_lgd"
+    ],
+    "context": [
+      "dtname",
+      "stname"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/subdistricts/LGD_Subdistricts.1beccd3c.parquet",
+    "bytes": 70408660
+  }
+}

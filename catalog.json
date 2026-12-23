@@ -16047,10 +16047,10 @@
         "label": "Open natural ecosystems, 2019-2021",
         "unit": "% of mapped land",
         "breaks": [
-          2,
-          5,
-          15,
-          30
+          0.52,
+          4.6,
+          16,
+          33
         ]
       },
       "source_check": {

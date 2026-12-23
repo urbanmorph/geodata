@@ -183,7 +183,7 @@ describe('a point lookup records its reads, colo hits and partial layers', () =>
 
 describe('every counted /api/v1 call is timed', () => {
   it('each handler that counts its calls is wrapped in timedCall', () => {
-    for (const f of ['nearby.ts', 'layers/[id].ts', 'layers/[id]/query.ts', 'layers/[id]/schema.ts', 'layers/[id]/counts.ts', 'layers/[id]/export.ts']) {
+    for (const f of ['nearby.ts', 'layers/[id].ts', 'layers/[id]/query.ts', 'layers/[id]/schema.ts', 'layers/[id]/export.ts']) {
       const src = read(`functions/api/v1/${f}`);
       expect(src, f).toMatch(/countApiUse\(/);
       expect(src, f).toMatch(/export const onRequestGet(: PagesFunction<Env>)? = timedCall\(/);

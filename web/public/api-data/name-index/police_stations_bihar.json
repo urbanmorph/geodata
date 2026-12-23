@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/police_stations_bihar.1bdb7a60.idx",
+  "bytes": 24558,
+  "dir": [
+    24489,
+    24558
+  ],
+  "entries": 1007,
+  "blocks": 2,
+  "places": 896,
+  "search": {
+    "name": "PS_NAME",
+    "context": [
+      "DIST_NAME"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/people/police-stations-bihar/Bhugoal_BH_Police_Thana_Boundaries.parquet",
+    "bytes": 3214457
+  }
+}

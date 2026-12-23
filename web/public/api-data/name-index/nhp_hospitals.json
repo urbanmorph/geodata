@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/nhp_hospitals.ad81724b.idx",
+  "bytes": 1630878,
+  "dir": [
+    1629975,
+    1630878
+  ],
+  "entries": 42191,
+  "blocks": 80,
+  "places": 10839,
+  "search": {
+    "name": "Hospital_Name",
+    "also": [
+      "Pincode"
+    ],
+    "context": [
+      "Location",
+      "State"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/healthcare/nhp-hospitals/NHP_Hospital_Directory_2025.7e9d4d56.parquet",
+    "bytes": 833592
+  }
+}

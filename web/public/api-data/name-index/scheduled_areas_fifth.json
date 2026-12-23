@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/scheduled_areas_fifth.20ab116a.idx",
+  "bytes": 3952588,
+  "dir": [
+    3950935,
+    3952588
+  ],
+  "entries": 155519,
+  "blocks": 225,
+  "places": 73148,
+  "search": {
+    "name": "name",
+    "also": [
+      "lgd_code"
+    ],
+    "context": [
+      "subdistrict",
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/scheduled-areas/scheduled_areas_fifth.ac8c2b5d.parquet",
+    "bytes": 61263641
+  }
+}

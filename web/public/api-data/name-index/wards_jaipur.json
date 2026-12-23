@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_jaipur.4d553b6e.idx",
+  "bytes": 5864,
+  "dir": [
+    5802,
+    5864
+  ],
+  "entries": 750,
+  "blocks": 2,
+  "places": 150,
+  "search": {
+    "name": "ward_lgd_name",
+    "also": [
+      "wardcode"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-jaipur/wards_jaipur.12128f32.parquet",
+    "bytes": 76986
+  }
+}

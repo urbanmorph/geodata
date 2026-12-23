@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/police_stations_ap.8d19e55b.idx",
+  "bytes": 27247,
+  "dir": [
+    27180,
+    27247
+  ],
+  "entries": 968,
+  "blocks": 2,
+  "places": 779,
+  "search": {
+    "name": "police_station_name",
+    "context": [
+      "police_station_mandal_name",
+      "d_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/people/police-stations-ap/APSAC_Police_station_boundaries.parquet",
+    "bytes": 6179269
+  }
+}

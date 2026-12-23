@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/filariasis_districts.be156a72.idx",
+  "bytes": 10027,
+  "dir": [
+    9971,
+    10027
+  ],
+  "entries": 412,
+  "blocks": 1,
+  "places": 340,
+  "search": {
+    "name": "district",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/filariasis_districts.52daa5a7.parquet",
+    "bytes": 16020411
+  }
+}

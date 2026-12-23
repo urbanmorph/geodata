@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_bhubaneshwar.55aaa6ef.idx",
+  "bytes": 1586,
+  "dir": [
+    1538,
+    1586
+  ],
+  "entries": 125,
+  "blocks": 1,
+  "places": 67,
+  "search": {
+    "name": "wardno",
+    "context": [
+      "municipalzone"
+    ],
+    "label": "Ward"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-bhubaneshwar/wards_bhubaneshwar.683bfdf9.parquet",
+    "bytes": 207013
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/osm_mines_caves.4e81a0fe.idx",
+  "bytes": 7737,
+  "dir": [
+    7691,
+    7737
+  ],
+  "entries": 604,
+  "blocks": 1,
+  "places": 298,
+  "search": {
+    "name": "name",
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/below-ground/osm/OSM_Mines_Caves.485b4552.parquet",
+    "bytes": 60376
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
+  }
+}

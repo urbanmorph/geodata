@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/fsi_circles.5498957a.idx",
+  "bytes": 56651,
+  "dir": [
+    56574,
+    56651
+  ],
+  "entries": 2476,
+  "blocks": 3,
+  "places": 2273,
+  "search": {
+    "name": "Circle_Nam",
+    "context": [
+      "ST_Name"
+    ],
+    "pieces": true
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/fsi-circles/FSI_Circles.parquet",
+    "bytes": 71062441
+  }
+}

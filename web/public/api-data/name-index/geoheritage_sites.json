@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/geoheritage_sites.d1e934e9.idx",
+  "bytes": 2109,
+  "dir": [
+    2047,
+    2109
+  ],
+  "entries": 136,
+  "blocks": 1,
+  "places": 37,
+  "search": {
+    "name": "name",
+    "context": [
+      "place"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/geoheritage-sites/Geoheritage_Sites.7103c5a7.parquet",
+    "bytes": 16940
+  }
+}

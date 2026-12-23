@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/atal_bhujal_wells.3a9a026f.idx",
+  "bytes": 258518,
+  "dir": [
+    258296,
+    258518
+  ],
+  "entries": 9860,
+  "blocks": 15,
+  "places": 5394,
+  "search": {
+    "name": "Site_Name",
+    "also": [
+      "Village"
+    ],
+    "context": [
+      "Village",
+      "Block_Name_With_LGD_Code",
+      "State_Name_With_LGD_Code"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/atal-bhujal-wells/Atal_Bhujal_Wells.50cac699.parquet",
+    "bytes": 440394
+  }
+}

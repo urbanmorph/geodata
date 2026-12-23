@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_bhopal.e710b54f.idx",
+  "bytes": 2634,
+  "dir": [
+    2587,
+    2634
+  ],
+  "entries": 86,
+  "blocks": 1,
+  "places": 86,
+  "search": {
+    "name": "Name",
+    "also": [
+      "Ward_Number"
+    ],
+    "context": [
+      "zone"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-bhopal/wards_bhopal.785888c7.parquet",
+    "bytes": 114563
+  }
+}

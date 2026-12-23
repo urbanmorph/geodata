@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gsi_hydrocarbon_blocks.b7319c50.idx",
+  "bytes": 6830,
+  "dir": [
+    6784,
+    6830
+  ],
+  "entries": 738,
+  "blocks": 1,
+  "places": 183,
+  "search": {
+    "name": "block_name",
+    "also": [
+      "blk_name",
+      "dsf_name"
+    ],
+    "context": [
+      "basin_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/gsi-hydrocarbon-blocks/NGDR_Hydrocarbon_Blocks.parquet",
+    "bytes": 299064
+  }
+}

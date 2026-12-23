@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/one_landcover_blocks.b39da821.idx",
+  "bytes": 348532,
+  "dir": [
+    348358,
+    348532
+  ],
+  "entries": 11889,
+  "blocks": 15,
+  "places": 5718,
+  "search": {
+    "name": "block_name",
+    "also": [
+      "block_lgd"
+    ],
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/agriculture/one-landcover-blocks/ONE_Landcover_Blocks_2019_21.d98536c1.parquet",
+    "bytes": 59377970
+  }
+}

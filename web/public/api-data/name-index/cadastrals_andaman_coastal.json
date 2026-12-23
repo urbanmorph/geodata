@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cadastrals_andaman_coastal.905c36e1.idx",
+  "bytes": 894075,
+  "dir": [
+    893344,
+    894075
+  ],
+  "entries": 70880,
+  "blocks": 106,
+  "places": 22196,
+  "search": {
+    "name": "SY_NO",
+    "also": [
+      "Name"
+    ],
+    "context": [
+      "Name",
+      "island"
+    ],
+    "label": "Survey"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/cadastrals-andaman-coastal/NCSCM_AN_Cadastrals.parquet",
+    "bytes": 5493486
+  }
+}

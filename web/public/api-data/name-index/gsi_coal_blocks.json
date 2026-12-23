@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gsi_coal_blocks.2f9468c3.idx",
+  "bytes": 48989,
+  "dir": [
+    48899,
+    48989
+  ],
+  "entries": 1900,
+  "blocks": 3,
+  "places": 1060,
+  "search": {
+    "name": "block_name",
+    "context": [
+      "cf_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/gsi-coal-blocks/NGDR_Coal_Blocks.parquet",
+    "bytes": 2580446
+  }
+}

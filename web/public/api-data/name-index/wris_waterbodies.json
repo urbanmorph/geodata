@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wris_waterbodies.109881b9.idx",
+  "bytes": 10450760,
+  "dir": [
+    10446286,
+    10450760
+  ],
+  "entries": 498181,
+  "blocks": 572,
+  "places": 421646,
+  "search": {
+    "name": "setname",
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/wris-waterbodies/WRIS_Waterbodies.parquet",
+    "bytes": 304155180
+  }
+}

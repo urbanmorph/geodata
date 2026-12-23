@@ -304,6 +304,40 @@
 
       /* Find-my-location result sheet. Hidden until JS opens it; a small fixed
          card on desktop, a bottom sheet on mobile (see the 640px block). */
+      /* Search on the map (map-search.ts): the box, its list, and the card of the place picked (a locate sheet). */
+      .map-search {
+        position: absolute; top: 12px; left: 12px; z-index: var(--z-map-ui); width: min(360px, calc(100% - 80px));
+        background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+      }
+      .map-search:focus-within { box-shadow: var(--shadow); }
+      #map:has(> .about-panel:not([hidden])) .map-search { left: calc(min(360px, 90vw) + 12px); width: min(360px, calc(100% - 450px)); }
+      #map:has(> .map-search) .maplibregl-ctrl-top-left { top: 64px; }
+      .map-search__bar { display: flex; align-items: center; gap: var(--sp-2); padding-left: var(--sp-3); min-height: 46px; color: var(--fg); }
+      .map-search__bar svg { flex: none; }
+      .map-search input {
+        flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--fg); outline: none;
+        font: 500 var(--fs-md) var(--font-sans); text-overflow: ellipsis;
+      }
+      .map-search input:focus-visible { outline: none !important; } /* the box around it shows the focus */
+      .map-search:has(input:focus-visible) { outline: var(--border-focus); outline-offset: 2px; }
+      .map-search input::placeholder { color: var(--muted); opacity: 1; }
+      .map-search__clear { flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); font-size: var(--fs-xl); cursor: pointer; }
+      .map-search__clear[hidden], .map-search__pop[hidden], .map-find[hidden] { display: none; }
+      .map-search__pop { border-top: var(--border-line); max-height: min(420px, 50vh); overflow-y: auto; }
+      .map-search__pop ul { list-style: none; margin: 0; padding: 0; }
+      .map-search__hit { display: flex; flex-direction: column; justify-content: center; min-height: 48px; padding: var(--sp-1-5) var(--sp-3-5); cursor: pointer; }
+      .map-search__hit + .map-search__hit { border-top: var(--border-line); }
+      .map-search__hit[aria-selected="true"] { background: var(--bg-card); }
+      @media (hover: hover) { .map-search__hit:hover { background: var(--bg-card); } }
+      .map-search__name { font-weight: 650; font-size: var(--fs-md); color: var(--fg); overflow-wrap: anywhere; }
+      .map-search__via { font-weight: 500; color: var(--muted); margin-left: var(--sp-2); }
+      .map-search__where { font-size: var(--fs-sm); color: var(--muted); }
+      .map-search__where:empty { display: none; }
+      .map-search__note { margin: 0; padding: var(--sp-2) var(--sp-3-5); font-size: var(--fs-sm); color: var(--muted); }
+      .map-search__pop ul:not(:empty) + .map-search__note { border-top: var(--border-line); }
+      .map-find { max-height: 50vh; overflow-y: auto; }
+      .map-find__rows { margin-top: var(--sp-2-5); font-size: var(--fs-sm); color: var(--fg); }
+
       .locate-sheet { display: none; }
       #map-overlay .locate-sheet.open {
         display: block; position: absolute; left: 16px; bottom: 16px; z-index: var(--z-sheet);
@@ -534,7 +568,25 @@
         margin: 0 calc(var(--sp-4-5) * -1); padding: var(--sp-2-5) var(--sp-4-5); background: var(--bg); border-top: var(--border-line);
       }
       .filter-panel__field { display: flex; flex-direction: column; gap: var(--sp-1-5); }
-      .filter-panel__label { font-size: var(--fs-xs); color: var(--muted); }
+      .filter-panel__label { font-size: var(--fs-sm); font-weight: 650; color: var(--fg); }
+      .filter-section { display: flex; flex-direction: column; gap: var(--sp-4); }
+      .filter-section__title { margin: 0 0 calc(var(--sp-2) * -1); font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+      .filter-panel__cols > * + * { padding-top: var(--sp-4); border-top: var(--border-line); }
+      .filter-panel__field[hidden], .filter-chip[hidden] { display: none; }
+      .filter-more__summary { min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); font-weight: 650; font-size: var(--fs-base); cursor: pointer; list-style: none; }
+      .filter-more__summary::-webkit-details-marker { display: none; }
+      .filter-more__summary::before { content: "+"; width: 1ch; font-weight: 700; }
+      .filter-more[open] .filter-more__summary::before { content: "−"; }
+      .filter-more__body { display: flex; flex-direction: column; gap: var(--sp-4); }
+      .filter-more__note { margin: 0; font-size: var(--fs-sm); }
+      .filter-more__note:empty { display: none; }
+      /* An amount: the shape of the data, a slider along it, and from and to boxes. */
+      .filter-amount__say { margin: 0; font-size: var(--fs-sm); color: var(--fg); }
+      .filter-amount__bars { display: flex; align-items: flex-end; gap: 1px; height: 44px; margin-top: var(--sp-1-5); }
+      .filter-amount__bars i { flex: 1; background: var(--brand-green); }
+      .filter-amount__bars i.is-off { background: var(--line); }
+      .filter-amount__slider { width: 100%; height: 32px; margin: 0; accent-color: var(--fg); cursor: pointer; }
+      .filter-amount__picks { display: flex; flex-wrap: wrap; gap: var(--sp-1-5); margin-bottom: var(--sp-2); }
       .filter-panel__row { font-size: var(--fs-sm); padding: var(--sp-2-5) var(--sp-3); background: var(--card-bg); border-radius: var(--radius-md); }
       .filter-panel__muted { color: var(--muted); }
       .filter-panel__err { color: #b91c1c; }
@@ -581,6 +633,7 @@
         cursor: pointer;
         transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
       }
+      .filter-chip--more { border-style: dashed; font-weight: 650; }
       .filter-chip:hover { border-color: var(--accent); color: var(--accent); }
       .filter-chip__n { font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
       .filter-chip.is-active {
@@ -792,6 +845,7 @@
         @keyframes tb-ping { 0% { transform: scale(.35); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
 
         /* locate result sheet → bottom sheet above the toolbar */
+        #map-overlay .map-find.open { bottom: 0; } /* inside the map, which already ends above the toolbar */
         #map-overlay .locate-sheet.open {
           left: 0; right: 0; bottom: var(--map-toolbar-h); width: 100%;
           border: none; border-top: var(--border-line);

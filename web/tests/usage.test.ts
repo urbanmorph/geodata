@@ -171,7 +171,7 @@ describe('usageLine', () => {
 
 describe('the API counts calls that name a layer', () => {
   const route = (f: string) => read(`functions/api/v1/${f}`);
-  for (const f of ['layers/[id].ts', 'layers/[id]/query.ts', 'layers/[id]/schema.ts', 'layers/[id]/counts.ts', 'nearby.ts']) {
+  for (const f of ['layers/[id].ts', 'layers/[id]/query.ts', 'layers/[id]/schema.ts', 'nearby.ts']) {
     it(f, () => expect(route(f)).toMatch(/countApiUse\(ctx, /));
   }
   it('/api/v1/usage serves the counts', () => {

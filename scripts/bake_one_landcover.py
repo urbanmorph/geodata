@@ -137,8 +137,6 @@ TAGS = ['open natural ecosystems', 'ONE', 'grassland', 'grasslands', 'savanna', 
         'shrubland', 'wasteland', 'grazing land', 'pasture', 'commons', 'ravine', 'sand dune', 'saline',
         'Rann of Kutch', 'land cover', 'LULC', 'semi-arid', 'habitat', 'India Open LandCover Network', 'IOLN',
         'block']
-CHOROPLETH = {'column': 'one_pct', 'label': 'Open natural ecosystems, 2019-2021', 'unit': '% of mapped land',
-              'breaks': [2, 5, 15, 30]}
 
 
 # ── pure: rows ───────────────────────────────────────────────────────────────
@@ -320,7 +318,7 @@ def catalog_entry(summ: dict, prev: dict, r2_public: str) -> dict:
              **pipeline.format_blocks(EXT, summ['names'], summ['sizes'], f'{r2_public}/{R2_PREFIX}')}
     entry.update({'licence': LICENCE, 'attribution': {'primary': dict(ATTRIBUTION), 'publisher': None},
                   'category': CATEGORY, 'provenance': 'modelled', 'fetched_at': summ['pulled_at'],
-                  'notes': notes(summ['states'], summ['edge_states']), 'tags': list(TAGS), 'choropleth': dict(CHOROPLETH),
+                  'notes': notes(summ['states'], summ['edge_states']), 'tags': list(TAGS),
                   'source_check': source_check(summ['pulled_at'])})
     entry['refresh'] = refresh_block(entry, prev, summ['pulled_at'])
     return entry

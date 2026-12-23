@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/district_geology.802d2644.idx",
+  "bytes": 350848,
+  "dir": [
+    350271,
+    350848
+  ],
+  "entries": 10580,
+  "blocks": 20,
+  "places": 4578,
+  "search": {
+    "name": "dtname",
+    "also": [
+      "main_units"
+    ],
+    "context": [
+      "rock_class",
+      "stname"
+    ],
+    "pieces": true
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/district-geology/District_Geology.1c4c5477.parquet",
+    "bytes": 288484683
+  }
+}

@@ -244,6 +244,11 @@ async function showWardAnswer(raw: string): Promise<void> {
           html = tw.townWardsHtml(found.filter((w) => w !== null));
         }
       }
+    } else if (/[1-9]\d{5}/.test(raw)) {
+      const [a, n, s] = await Promise.all([import('./search-answer'), import('./name-index'), import('./map-search')]);
+      const pin = a.pincodeIn(raw);
+      const index = pin && await s.fetchNameIndex(a.PINCODE_LAYER);
+      if (index) html = a.pincodeHtml(pin, await n.openNameIndex(index).search(pin));
     } else if ((raw.match(/[a-z]/gi) || []).length >= 4) {
       const [m, t, tw, a, names, towns] = await Promise.all([import('./ward-names'), import('./town-names'),
         import('./town-wards'), import('./search-answer'), fetchWardNames(), fetchTowns()]);

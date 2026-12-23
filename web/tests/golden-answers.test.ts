@@ -21,7 +21,6 @@ import { onRequestGet as levels } from '../functions/api/v1/levels';
 import { onRequestGet as layerDetail } from '../functions/api/v1/layers/[id]';
 import { onRequestGet as schemaRoute } from '../functions/api/v1/layers/[id]/schema';
 import { onRequestGet as queryRoute } from '../functions/api/v1/layers/[id]/query';
-import { onRequestGet as countsRoute } from '../functions/api/v1/layers/[id]/counts';
 import { onRequestGet as exportRoute } from '../functions/api/v1/layers/[id]/export';
 import { onRequestGet as nearbyRoute } from '../functions/api/v1/nearby';
 import { surfaceAt, SURFACE_LAYERS } from '../functions/lib/surface';
@@ -43,7 +42,6 @@ const LINES = fixture('nearby-lines.parquet');
 const TYPES = fixture('schema-types.parquet');
 const VILLAGES = fixture('table-villages.parquet');
 const TYPES_STATS = JSON.parse(fixture('schema-types.stats.json').toString());
-const DIST_COUNTS = { row_count: 6, columns: { state: { type: 'VARCHAR', distinct: 2, row_count: 6, values: { S1: 3, S2: 3 } } } };
 
 const CATALOG = {
   categories: { boundaries: 'Boundaries', water: 'Water', health: 'Health' },
@@ -76,7 +74,6 @@ const R2 = fakeR2({ 't/villages.parquet': VILLAGES, 't/dist.parquet': DIST, 't/l
 const ASSETS: Record<string, unknown> = {
   '/catalog.json': CATALOG,
   '/api-data/filter-stats/types.json': TYPES_STATS,
-  '/api-data/layers/dist.json': DIST_COUNTS,
 };
 const assets = {
   fetch: vi.fn(async (url: string) => {
@@ -160,12 +157,6 @@ describe('golden answers (a changed answer needs its ANSWER_V bumped)', () => {
       await call(queryRoute, '/api/v1/layers/dist/query?state=S1&limit=2', { id: 'dist' }),
       await call(queryRoute, '/api/v1/layers/dist/query?state=nowhere', { id: 'dist' }),
       await call(queryRoute, '/api/v1/layers/types/query?limit=2', { id: 'types' }),
-    ]);
-  });
-  it('counts: from the baked counts, and filtered from the parquet', async () => {
-    expectGolden('counts', [
-      await call(countsRoute, '/api/v1/layers/dist/counts?group_by=state', { id: 'dist' }),
-      await call(countsRoute, '/api/v1/layers/dist/counts?state=S1', { id: 'dist' }),
     ]);
   });
   it('export estimate', async () => {

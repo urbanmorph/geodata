@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cwc_river_water_quality.4e56d905.idx",
+  "bytes": 42124,
+  "dir": [
+    42032,
+    42124
+  ],
+  "entries": 1904,
+  "blocks": 3,
+  "places": 849,
+  "search": {
+    "name": "Station",
+    "also": [
+      "River"
+    ],
+    "context": [
+      "River",
+      "District",
+      "State"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/cwc-river-water-quality/CWC_River_Water_Quality.7c27baea.parquet",
+    "bytes": 112516
+  }
+}

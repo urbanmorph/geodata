@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_faridabad.66975716.idx",
+  "bytes": 952,
+  "dir": [
+    907,
+    952
+  ],
+  "entries": 80,
+  "blocks": 1,
+  "places": 40,
+  "search": {
+    "name": "Ward_No",
+    "label": "Ward"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-faridabad/wards_faridabad.15ef4060.parquet",
+    "bytes": 20994
+  }
+}

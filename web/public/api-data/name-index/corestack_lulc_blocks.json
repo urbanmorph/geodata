@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/corestack_lulc_blocks.34a250aa.idx",
+  "bytes": 445447,
+  "dir": [
+    445231,
+    445447
+  ],
+  "entries": 14917,
+  "blocks": 19,
+  "places": 7141,
+  "search": {
+    "name": "block_name",
+    "also": [
+      "block_lgd"
+    ],
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/agriculture/corestack-lulc-blocks/CoREStack_LULC_Blocks_2023_24.parquet",
+    "bytes": 74448598
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wb_amrut_wards.40dacdeb.idx",
+  "bytes": 44083,
+  "dir": [
+    43971,
+    44083
+  ],
+  "entries": 2938,
+  "blocks": 5,
+  "places": 1223,
+  "search": {
+    "name": "Name",
+    "also": [
+      "MUN_ID"
+    ],
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/wb-amrut-wards/WB_AMRUT_Wards.parquet",
+    "bytes": 5390936
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
+  }
+}

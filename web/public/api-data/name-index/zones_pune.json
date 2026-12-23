@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/zones_pune.58b9267a.idx",
+  "bytes": 273,
+  "dir": [
+    228,
+    273
+  ],
+  "entries": 15,
+  "blocks": 1,
+  "places": 5,
+  "search": {
+    "name": "Zone_Name",
+    "also": [
+      "area_name"
+    ],
+    "context": [
+      "area_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/zones-pune/zones_pune.parquet",
+    "bytes": 80719
+  }
+}

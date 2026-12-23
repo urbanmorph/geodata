@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/autonomous_councils.06163e62.idx",
+  "bytes": 247677,
+  "dir": [
+    247437,
+    247677
+  ],
+  "entries": 9972,
+  "blocks": 18,
+  "places": 3043,
+  "search": {
+    "name": "name",
+    "also": [
+      "lgd_code"
+    ],
+    "context": [
+      "council",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/autonomous-councils/autonomous_councils.72745e67.parquet",
+    "bytes": 1971951
+  }
+}

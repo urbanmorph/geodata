@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/livingatlas_wards.5fcba80b.idx",
+  "bytes": 50351,
+  "dir": [
+    50260,
+    50351
+  ],
+  "entries": 2535,
+  "blocks": 4,
+  "places": 819,
+  "search": {
+    "name": [
+      "sourcewardname_1",
+      "wardname",
+      "ward_lgd_name_1",
+      "wardlgdname",
+      "Ward_LGD_Name"
+    ],
+    "also": [
+      [
+        "sourcewardcode_1",
+        "wardcode",
+        "SourceWardCode",
+        "ward_code"
+      ]
+    ],
+    "context": [
+      [
+        "townname_1",
+        "TownName",
+        "town_name"
+      ],
+      [
+        "state_1",
+        "State"
+      ]
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/livingatlas-wards/LivingAtlas_Wards.9a0aa297.parquet",
+    "bytes": 1555552
+  }
+}

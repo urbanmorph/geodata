@@ -41,6 +41,8 @@ CHOROPLETH_LAYERS: dict[str, dict[str, str]] = {
     'corestack_lulc_blocks': {
         'column': 'cropping_intensity_index', 'label': 'Cropping intensity, 2023-24',
         'unit': 'crops a year'},
+    'one_landcover_blocks': {
+        'column': 'one_pct', 'label': 'Open natural ecosystems, 2019-2021', 'unit': '% of mapped land'},
     'property_tax_chennai_wards': {
         'column': '2017-18 - Property Tax Collection (in crores) - Residential',
         'label': 'Residential property tax collected, 2017-18', 'unit': 'INR crore'},

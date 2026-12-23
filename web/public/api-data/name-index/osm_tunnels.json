@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/osm_tunnels.56ebead4.idx",
+  "bytes": 131306,
+  "dir": [
+    131159,
+    131306
+  ],
+  "entries": 4566,
+  "blocks": 8,
+  "places": 1678,
+  "search": {
+    "name": "name",
+    "context": [
+      "@district"
+    ],
+    "pieces": true
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/below-ground/osm/OSM_Tunnels.5e09813d.parquet",
+    "bytes": 1834052
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
+  }
+}

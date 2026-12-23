@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_chennai.aaa04ffe.idx",
+  "bytes": 4384,
+  "dir": [
+    4338,
+    4384
+  ],
+  "entries": 400,
+  "blocks": 1,
+  "places": 200,
+  "search": {
+    "name": "Name",
+    "also": [
+      "name2"
+    ],
+    "label": "Ward"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-chennai/wards_chennai.4d3df51c.parquet",
+    "bytes": 666657
+  }
+}

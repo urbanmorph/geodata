@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/asi_monuments.8b84f31f.idx",
+  "bytes": 351659,
+  "dir": [
+    351341,
+    351659
+  ],
+  "entries": 11999,
+  "blocks": 19,
+  "places": 2915,
+  "search": {
+    "name": "name",
+    "also": [
+      "asi_id"
+    ],
+    "context": [
+      "location",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/asi_monuments.06d7f24e.parquet",
+    "bytes": 201905
+  }
+}

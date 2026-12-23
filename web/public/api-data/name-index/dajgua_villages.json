@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/dajgua_villages.ae736942.idx",
+  "bytes": 2742500,
+  "dir": [
+    2741411,
+    2742500
+  ],
+  "entries": 91312,
+  "blocks": 134,
+  "places": 48830,
+  "search": {
+    "name": "village",
+    "also": [
+      "gp"
+    ],
+    "context": [
+      "block",
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/dajgua_villages.5bfc58da.parquet",
+    "bytes": 52833686
+  }
+}

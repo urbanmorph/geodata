@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/nclt_benches.f9ae7b5a.idx",
+  "bytes": 1014,
+  "dir": [
+    960,
+    1014
+  ],
+  "entries": 75,
+  "blocks": 1,
+  "places": 15,
+  "search": {
+    "name": "name",
+    "also": [
+      "short_name",
+      "seat"
+    ],
+    "context": [
+      "seat"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/judiciary/nclt_benches.c8d1a25d.parquet",
+    "bytes": 6284752
+  }
+}

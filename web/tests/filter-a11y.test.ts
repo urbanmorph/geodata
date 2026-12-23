@@ -13,6 +13,7 @@ vi.mock('../src/db', () => ({
 vi.mock('../src/catalog', () => ({ getCatalog: vi.fn(async () => ({ layers: [] })) }));
 
 import { mountFilterPanel } from '../src/filter';
+import { arrangeColumns } from '../src/filter-schema';
 import type { ColumnStats } from '../src/filter-schema';
 
 const cols: ColumnStats[] = [
@@ -32,7 +33,7 @@ beforeEach(() => {
   onActive = vi.fn();
   mountFilterPanel(
     { id: 'x', level: 'x', source: 'S', parquet: { url: 'https://r2.example/x.parquet', bytes: 1000 } },
-    document.getElementById('c')!, cols, 1000, { onClose: () => {}, onActiveFiltersChange: onActive },
+    document.getElementById('c')!, arrangeColumns(cols, 1000, ['city']), 1000, { onClose: () => {}, onActiveFiltersChange: onActive },
   );
 });
 afterEach(() => {
@@ -70,7 +71,7 @@ describe('Filter panel accessibility', () => {
     for (const i of document.querySelectorAll<HTMLInputElement>('.filter-panel input')) {
       expect(i.getAttribute('aria-label'), i.outerHTML).toBeTruthy();
     }
-    expect(field('pop').querySelectorAll('input')[0].getAttribute('aria-label')).toBe('pop, minimum');
+    expect(field('pop').querySelectorAll('input')[0].getAttribute('aria-label')).toBe('Pop, from');
   });
   it('search suggestions are a listbox the arrow keys and Enter can pick from', async () => {
     const input = field('city').querySelector<HTMLInputElement>('input')!;

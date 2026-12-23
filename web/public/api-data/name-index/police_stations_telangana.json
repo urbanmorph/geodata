@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/police_stations_telangana.0a08b001.idx",
+  "bytes": 18472,
+  "dir": [
+    18423,
+    18472
+  ],
+  "entries": 794,
+  "blocks": 1,
+  "places": 712,
+  "search": {
+    "name": "PS_Name",
+    "context": [
+      "TS_PS_Dist"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/people/police-stations-telangana/TRACGIS_TG_Police_Station_Boundaries.parquet",
+    "bytes": 3930018
+  }
+}

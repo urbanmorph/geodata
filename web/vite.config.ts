@@ -94,7 +94,7 @@ export default defineConfig({
   // use a regex if needed.
   server: {
     proxy: {
-      '/api': 'http://localhost:8788',
+      '^/api/': 'http://localhost:8788',
       '^/c/.+': 'http://localhost:8788',
       '^/og/.+': 'http://localhost:8788',
       '^/view/.+': 'http://localhost:8788',

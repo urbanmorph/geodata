@@ -8,7 +8,6 @@ import { schemaPath, toApiLayer, type CatalogData, type CatalogLayer } from '../
 import { __resetCatalogForTest } from '../functions/lib/catalog-loader';
 import { clearMetadataCache, clearHeadCache } from '../functions/lib/parquet-r2';
 import { onRequestGet as queryRoute } from '../functions/api/v1/layers/[id]/query';
-import { onRequestGet as countsRoute } from '../functions/api/v1/layers/[id]/counts';
 
 const PARQUET = readFileSync(new URL('./fixtures/schema-types.parquet', import.meta.url));
 const file = {
@@ -55,7 +54,7 @@ describe('layer listings and detail carry the schema address', () => {
   });
 });
 
-describe('/query and /counts: bad where, and a where that matches nothing', () => {
+describe('/query: bad where, and a where that matches nothing', () => {
   const CATALOG = { categories: {}, level_meta: {}, levels: {}, layers: [
     { id: 'states', level: 'state', category: 'boundaries', source: 'x', rows: 30, parquet: { url: 'https://r2/schema-types.parquet', bytes: PARQUET.byteLength } },
   ] };
@@ -120,12 +119,4 @@ describe('/query and /counts: bad where, and a where that matches nothing', () =
     expect(r.body.hint).toBeUndefined();
   });
 
-  it('/counts: a filter that matches nothing carries the hint too', async () => {
-    const r = await call(countsRoute, '/api/v1/layers/states/counts?filter_col=state&filter_val=Kerla');
-    expect(r.body.data.total).toBe(0);
-    expect((r.body.data as unknown as { hint: string }).hint).toContain(SCHEMA);
-    const bad = await call(countsRoute, '/api/v1/layers/states/counts?filter_col=statename&filter_val=Kerala');
-    expect(bad.status).toBe(400);
-    expect(bad.body.error).toContain(SCHEMA);
-  });
 });

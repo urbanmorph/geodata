@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/lgd_panchayats.32ea595c.idx",
+  "bytes": 16186951,
+  "dir": [
+    16180965,
+    16186951
+  ],
+  "entries": 579615,
+  "blocks": 845,
+  "places": 263808,
+  "search": {
+    "name": "gpname",
+    "also": [
+      "gpcode"
+    ],
+    "context": [
+      "blkname",
+      "dtname",
+      "stname"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/panchayats/LGD_panchayats.4d19ab39.parquet",
+    "bytes": 346328226
+  }
+}

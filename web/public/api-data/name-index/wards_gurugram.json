@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_gurugram.ee7a99a0.idx",
+  "bytes": 1179,
+  "dir": [
+    1133,
+    1179
+  ],
+  "entries": 105,
+  "blocks": 1,
+  "places": 35,
+  "search": {
+    "name": "ward_lgd_name",
+    "also": [
+      "sourcewardcode"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-gurugram/wards_gurugram.44c3cbf1.parquet",
+    "bytes": 60049
+  }
+}
