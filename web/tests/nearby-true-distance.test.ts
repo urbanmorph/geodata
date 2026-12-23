@@ -79,6 +79,18 @@ describe('nearbyTrueDistance', () => {
     expect(r.features.map((f) => f.properties)).toEqual([{ name: 'short_near', kind: 'tunnel' }, { name: 'long', kind: 'river' }]);
   });
 
+  it('counts every shape within the radius when the tiles cannot tell them apart', async () => {
+    // Six squares with no name: the tiles read same details as one feature. NDEM's landslides, nearly all blank,
+    // counted 28 within 30 km of Madikeri, where the file has 615.
+    const twins = readFileSync(new URL('./fixtures/nearby-twins.parquet', import.meta.url));
+    const cat = { layers: [{ ...catalog.layers[0], parquet: { url: 'https://pub-x.r2.dev/t/twins.parquet', bytes: twins.byteLength } }] } as unknown as CatalogData;
+    const near = (km: number) => nearbyTrueDistance(28.5005, 77.0005, km, 'lines', cat, fakeR2({ 't/twins.parquet': twins, 't/lines.pmtiles': tiles }), 2, { parquetShapeBytes: 0 });
+    const r = await near(10);
+    expect(r._source).toBe('tiles-shape');
+    expect(r.total).toBe(6);
+    expect(r._truncated).toBe(true);
+  });
+
   it('answers nothing, not an error, far from every feature', async () => {
     const r = await nearbyTrueDistance(10, 90, 5, 'lines', catalog, r2(), 3);
     expect(r).toMatchObject({ total: 0, features: [] });

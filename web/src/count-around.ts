@@ -14,9 +14,9 @@ export function reach([w, s, e, n]: Place['bbox']): number | null {
   return km > MAX_KM ? null : Math.max(MIN_KM, Math.ceil(km));
 }
 
-export const countLine = (total: number, km: number, name: string, point: boolean): string => {
+export const countLine = (total: number, km: number, name: string, point: boolean, short = false): string => {
   const where = `within ${km} km of ${point ? name : `the middle of ${name}`}`;
-  return total ? `This map has ${total.toLocaleString('en-IN')} ${where}.` : `This map has nothing ${where}.`;
+  return total ? `This map has ${short ? 'at least ' : ''}${total.toLocaleString('en-IN')} ${where}.` : `This map has nothing ${where}.`;
 };
 
 /** The line for a place, or null when it is too large to count. */
@@ -27,6 +27,7 @@ export async function countAround(layerId: string, place: Place): Promise<string
   const q = new URLSearchParams({ layer: layerId, lat: String(lat), lng: String(lng), radius_km: String(km), limit: '1' });
   const r = await fetchWithTimeout(`/api/v1/nearby?${q}`);
   if (!r.ok) return null;
-  const { total } = (await r.json()) as { total?: number };
-  return typeof total === 'number' ? countLine(total, km, place.name, place.bbox[0] === place.bbox[2]) : null;
+  const { total, _approximate: short } = (await r.json()) as { total?: number; _approximate?: boolean };
+  if (short && !total) return null; // a short count of none says nothing
+  return typeof total === 'number' ? countLine(total, km, place.name, place.bbox[0] === place.bbox[2], short) : null;
 }

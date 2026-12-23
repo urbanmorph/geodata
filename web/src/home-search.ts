@@ -175,19 +175,21 @@ const ownMap = (p: PlaceHit): string => p.label === 'Town'
 export const mapAt = (href: string, p: PlaceHit): string => findUrl(new URL(href, HOME).href, p, true);
 const nameAnd = (p: PlaceHit): string => (p.context ? `${p.name}, ${p.context}` : p.name);
 
-/** The answer card, '' for none. `raw`: what was typed, to say when it was read as something else. */
-export function homeAnswerHtml(a: HomeAnswer | null, raw: string): string {
+/** The answer card, '' for none. `raw`: what was typed, to say when it was read as something else.
+ *  `wardsOf`: the ward map of a town of this name, which says more than its district's outline. */
+export function homeAnswerHtml(a: HomeAnswer | null, raw: string, wardsOf: (p: PlaceHit) => string | null = () => null): string {
   if (!a || a.kind === 'reads') return '';
   const typed = placeWords(toLatin(raw)).join(' ');
   const note = placeWords(a.read).join(' ') === typed && !hasIndic(raw) ? '' : `<p class="ward-answer__meta">Showing "${esc(a.read)}" for "${esc(raw.trim())}"</p>`;
   if (a.kind === 'layers') {
-    return note + `<p class="ward-answer__title">${esc(a.topic)} in <strong>${esc(a.place.name)}</strong></p><ul class="ward-answer__list">` +
+    return note + `<p class="ward-answer__title">${esc(a.topic[0].toUpperCase() + a.topic.slice(1))} in <strong>${esc(a.place.name)}</strong></p><ul class="ward-answer__list">` +
       a.rows.map((r) => `<li><a href="${esc(mapAt(r.href, a.place))}">${esc(r.title)}</a></li>`).join('') + '</ul>';
   }
   if (a.kind === 'near') {
+    const wards = wardsOf(a.place);
     return `<p class="ward-answer__title">We know <strong>${esc(a.place.name)}</strong>, but not the exact place you typed</p>` +
       `<p class="ward-answer__meta">To see the ward or village you are in now, use <button type="button" class="ward-answer__find" data-find-ward>Find my ward</button></p>` +
-      `<a class="btn btn--fill ward-answer__go" href="${esc(ownMap(a.place))}">View map</a>`;
+      `<a class="btn btn--fill ward-answer__go" href="${esc(wards ?? ownMap(a.place))}">${wards ? 'View wards' : 'View map'}</a>`;
   }
   if (a.places.length === 1) {
     const [p] = a.places;

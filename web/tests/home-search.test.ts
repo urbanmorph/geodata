@@ -91,6 +91,7 @@ describe('the nearest thing known', () => {
     const a = await ask('some colony lucknow');
     expect(a).toMatchObject({ kind: 'near', place: { name: 'Lucknow' } });
     expect(homeAnswerHtml(a, 'some colony lucknow')).toContain('data-find-ward');
+    expect(homeAnswerHtml(a, 'x', () => '/view/wards_lucknow')).toContain('href="/view/wards_lucknow">View wards');
   });
   it('is never a name many places share', async () => {
     expect(await ask('some unknown nagar')).toBeNull();

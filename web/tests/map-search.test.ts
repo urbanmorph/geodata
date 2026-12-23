@@ -122,6 +122,7 @@ describe('how many lie around a place', () => {
   });
   it('says it plainly, none too', () => {
     expect(countLine(123456, 70, 'Kodagu', false)).toBe('This map has 1,23,456 within 70 km of the middle of Kodagu.');
+    expect(countLine(615, 30, 'Kodagu', false, true)).toBe('This map has at least 615 within 30 km of the middle of Kodagu.');
     expect(countLine(0, 5, 'Agumbe', true)).toBe('This map has nothing within 5 km of Agumbe.');
   });
 });

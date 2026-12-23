@@ -243,7 +243,14 @@ async function placeAnswer(raw: string, live: () => boolean, showLayersFor: (q: 
   }, totalLayers);
   if (!live()) return none;
   if (a?.kind === 'reads') showLayersFor(a.read);
-  return { html: h.homeAnswerHtml(a, raw), near: a?.kind === 'near' };
+  const near = a?.kind === 'near';
+  const [t, towns] = near ? await Promise.all([import('./town-names'), fetchTowns()]) : [];
+  if (!live()) return none;
+  const wardsOf = (p: { name: string; context: string }): string | null => {
+    const town = t && towns && t.findTowns(towns, p.name).find((x) => x.exact && (!p.context || p.context.endsWith(x.state)));
+    return town ? t.townHref(town) : null;
+  };
+  return { html: h.homeAnswerHtml(a, raw, wardsOf), near };
 }
 
 async function showWardAnswer(raw: string, showLayersFor: (q: string) => void = () => {}): Promise<void> {
@@ -302,7 +309,7 @@ async function showWardAnswer(raw: string, showLayersFor: (q: string) => void = 
   wardBox.innerHTML = html;
   wardBox.toggleAttribute('data-near', near); // not the place asked for: the offer to request a layer stays
   wardBox.hidden = !html;
-  if (html) noteAnswer(raw);
+  if (html && !near) noteAnswer(raw);
 }
 
 // Home search: the results popover over /layer-index.json, one entry per

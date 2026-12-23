@@ -9,7 +9,7 @@ export const ANSWER_V = {
   query: 3,    // v3: one filter spec with the browser (shared/filter-spec.ts): bool matches true/false and the text 'true'/'false' in any case; 'false' no longer counts as true (12 Dec 2026). v2: the __mlocate fields of a converted file left out of the default columns (25 Nov 2026)
   counts: 2,   // v2: filtered counts use the shared filter spec (bool: 'false' no longer counts as true) (12 Dec 2026)
   export: 2,   // the estimate (export rows themselves are never cached). v2: the shared filter spec (12 Dec 2026)
-  nearby: 3,   // v3: __mlocate fields dropped (25 Nov 2026); v2: Mercator latitudes (24 Nov 2026)
+  nearby: 4,   // v4: total counts shapes whose details are the same (23 Dec 2026). v3: __mlocate fields dropped (25 Nov 2026); v2: Mercator latitudes (24 Nov 2026)
   ground: 7,   // v7: geo-heritage sites in the geology section (8 Dec 2026); v6: a zone within 2 km of a coarse coast answers (Great Nicobar); v5: water is no rock (25 Nov 2026)
   surface: 9,  // v9: `air` is a note and mugilu's page for the point, no longer another server's tool to call (11 Dec 2026); v8: India's outline measured on a copy simplified to 100 m that ships with the code, not the 5 MB parquet (6 Dec 2026); v7: outside India or at sea, the outline distance said once and no Indian services abroad; v6: airports with a code (25 Nov 2026)
 } as const;
