@@ -2,6 +2,7 @@
 // shows a small card about it. The names come from the layer's name index (name-index.ts), so the box needs no
 // tile, parquet or server search. A layer whose features have no names has no index, and no box.
 import { escapeHtml } from './util';
+import { columnLabel } from './column-label';
 import { openNameIndex, placeText, type NameIndex, type Place } from './name-index';
 
 export type MapSearchHooks = {
@@ -31,11 +32,10 @@ export function fetchNameIndex(layerId: string): Promise<NameIndex | null> {
 }
 
 const flat = (cols: (string | string[])[]): string[] => cols.map((c) => (typeof c === 'string' ? c : c[0]));
-const readable = (col: string): string => col.replace(/_+/g, ' ').trim();
 
-/** "Looks in Pincode and Office Name": the columns the search reads, as the data names them. */
+/** "Looks in Pincode and Office name": the columns the search reads. */
 export function looksIn(search: NameIndex['search']): string {
-  const cols = flat([search.name, ...(search.also ?? [])]).map(readable);
+  const cols = [...new Set(flat([search.name, ...(search.also ?? [])]).map(columnLabel))];
   const last = cols.pop()!;
   return `Looks in ${cols.length ? `${cols.join(', ')} and ${last}` : last}.`;
 }

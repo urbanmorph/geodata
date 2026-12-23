@@ -117,6 +117,15 @@ def is_fresh(path: Path, layer: dict) -> bool:
     return 'schema' in baked and baked.get('parquet') == source_of(layer) and not incomplete(baked)
 
 
+def needs_work(path: Path, layer: dict) -> bool:
+    return not is_fresh(path, layer) or lacks_bins(json.loads(path.read_text()))
+
+
+def lacks_bins(stats: dict) -> bool:
+    """A file from before the panel's sliders (December 2026): every other number in it is still right."""
+    return 'binned' not in stats
+
+
 def _json_safe(v):
     """NaN and infinities as the text Python prints them ('NaN', 'Infinity'):
     bare, they are not JSON, and the API and the viewer could not read the file."""
@@ -153,7 +162,7 @@ def bake(catalog_path: Path = CATALOG, stats_dir: Path = STATS_DIR, threshold: i
 
     end = time.monotonic() + minutes * 60
     done = []
-    todo = [layer for layer in stats_targets(catalog) if not is_fresh(stats_dir / f"{layer['id']}.json", layer)]
+    todo = [layer for layer in stats_targets(catalog) if needs_work(stats_dir / f"{layer['id']}.json", layer)]
     log(f'{len(todo)} layer(s) to bake ({sum(layer["parquet"].get("bytes") or 0 for layer in todo) / 1e9:,.2f} GB of parquet)')
     for i, layer in enumerate(todo, 1):
         if time.monotonic() >= end:
@@ -175,12 +184,19 @@ def bake_layer(layer: dict, stats_dir: Path = STATS_DIR, read: Path | None = Non
         raise ValueError(f"{lid}: {read} has {read.stat().st_size:,} bytes, the catalog's parquet "
                          f"{layer['parquet'].get('bytes')}: not the same file")
     t0 = time.monotonic()
+    path = stats_dir / f'{lid}.json'
+    if is_fresh(path, layer) and lacks_bins(old := json.loads(path.read_text())):
+        fs.add_bins(fs.connect(src), src, old['columns'])
+        write_stats(path, {**old, 'binned': True})
+        log(f'  {lid}: bins added in {time.monotonic() - t0:,.0f} s')
+        return True
     stats = fs.build_all([(lid, src)]).get(lid)
     if stats is None:
         log(f'  {lid}: no stats (parquet unreadable); skipped')
         return False
     stats['schema'] = fs.parquet_columns(fs.connect(src), src)
     stats['parquet'] = source_of(layer)
+    stats['binned'] = True
     missing = incomplete(stats)
     if missing:
         log(f'  {lid}: NOT saved, incomplete ({"; ".join(missing)}); re-run to retry')

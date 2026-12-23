@@ -17,6 +17,7 @@ vi.mock('../src/catalog', () => ({ getCatalog: vi.fn(async () => ({ layers: [] }
 
 import * as db from '../src/db';
 import { mountFilterPanel } from '../src/filter';
+import { arrangeColumns } from '../src/filter-schema';
 import type { ColumnStats } from '../src/filter-schema';
 
 const MB = 1024 * 1024;
@@ -37,7 +38,7 @@ function layer(bytes: number) {
 function mount(bytes: number) {
   document.body.innerHTML = '<div id="c"></div>';
   const onCount = vi.fn();
-  mountFilterPanel(layer(bytes), document.getElementById('c')!, cols, 20, { onClose: () => {}, onCount });
+  mountFilterPanel(layer(bytes), document.getElementById('c')!, arrangeColumns(cols, 20), 20, { onClose: () => {}, onCount });
   return { onCount };
 }
 

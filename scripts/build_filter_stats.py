@@ -18,6 +18,7 @@ Run standalone (the build_catalog.py rebuild that called it is retired):
 """
 from __future__ import annotations
 import json
+import math
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -218,6 +219,54 @@ def value_counts(con, src: str, cols: list[str], limit: int) -> dict[str, list[t
     return out
 
 
+BIN_COUNT = 20
+# Codes and row keys are matched, not measured, but a bin costs little and the panel decides which it shows.
+UNBINNED_RX = re.compile(r'^(objectid|ogc_fid|fid|gid|id)(_?\d+)?$|_id$|^[xy](min|max)$', re.I)
+
+
+def nice(v: float) -> float:
+    """v to two significant figures, whole when it is."""
+    if not v or not math.isfinite(v):
+        return 0
+    r = round(v, 1 - math.floor(math.log10(abs(v))))
+    return int(r) if r == int(r) else r
+
+
+def bin_edges(lo: float, hi: float, q25: float, q50: float, q75: float, q95: float) -> list[float]:
+    """Edges a slider can step on: even steps, or (when most rows sit in a small part of a range of 0 or more)
+    steps that grow, so the crowded end is not one bar. The first is lo and the last hi, exactly."""
+    if not hi > lo:
+        return []
+    if lo >= 0 and hi - lo > 8 * max(q95 - lo, 0) / 2 and hi > 4 * q75 and q50 > 0:
+        start = max(min(q25, q50) / 4, hi / 1e7)
+        steps = [start * (hi / start) ** (i / (BIN_COUNT - 1)) for i in range(BIN_COUNT - 1)]
+    else:
+        steps = [lo + (hi - lo) * i / BIN_COUNT for i in range(1, BIN_COUNT)]
+    inner = sorted({v for v in map(nice, steps) if lo < v < hi})
+    return [lo, *inner, hi]
+
+
+def add_bins(con, src: str, columns: list[dict]) -> None:
+    """bins {edges, counts} on every number column of more than 20 values: counts[i] rows are at edges[i] or
+    more and under edges[i + 1] (the last bin holds hi too). Two scans, whatever the number of columns."""
+    cols = [c for c in columns if c['type'] in ('int', 'float') and c['distinct'] > 20 and not UNBINNED_RX.search(c['name'])
+            and isinstance(c.get('min'), (int, float)) and isinstance(c.get('max'), (int, float))
+            and math.isfinite(c['min']) and math.isfinite(c['max'])]
+    for i in range(0, len(cols), 60):
+        batch = cols[i:i + 60]
+        quoted = ['"' + c['name'].replace('"', '""') + '"' for c in batch]
+        qs = con.execute('SELECT ' + ', '.join(f'approx_quantile({q}::DOUBLE, [.25, .5, .75, .95])' for q in quoted)
+                         + f" FROM '{src}'").fetchone()
+        todo = [(c, q, e) for c, q, v in zip(batch, quoted, qs) if v and (e := bin_edges(c['min'], c['max'], *v))]
+        if not todo:
+            continue
+        got = con.execute('SELECT ' + ', '.join(
+            f'[{", ".join(f"count(*) FILTER ({q}::DOUBLE >= {v})" for v in e[:-1])}]' for _, q, e in todo)
+            + f" FROM '{src}'").fetchone()
+        for (c, _, e), at_least in zip(todo, got):
+            c['bins'] = {'edges': e, 'counts': [a - b for a, b in zip(at_least, [*at_least[1:], 0])]}
+
+
 def is_url(path: Path | str) -> bool:
     return str(path).startswith(('http://', 'https://'))
 
@@ -277,6 +326,7 @@ def stats_for_parquet(path: Path | str, con: duckdb.DuckDBPyConnection, probe: b
         if c['name'] in top:
             c['top_values'] = [{'v': _coerce(v, c['type']), 'n': n} for v, n in top[c['name']]]
 
+    add_bins(con, src, columns)
     return {'row_count': int(row_count), 'columns': columns}
 
 

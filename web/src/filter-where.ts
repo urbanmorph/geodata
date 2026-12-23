@@ -9,6 +9,8 @@
 
 import type { FilterSpecification } from 'maplibre-gl';
 import type { FilterSpec } from '../../shared/filter-spec';
+import type { ColumnStats } from './filter-schema';
+import { columnLabel } from './column-label';
 
 export type ActiveFilter = FilterSpec;
 
@@ -82,6 +84,26 @@ export function filterColumnsInTiles(filters: ActiveFilter[], tileKeys: Set<stri
   return !tileKeys || filters.every((f) => tileKeys.has(f.col));
 }
 
+/** Tile columns that tell the layer's features apart, to draw a filter's matches by when the tiles leave out the
+ *  column it is on: one that is nearly unique (`sure`), else the most varied few together (a block's name, district
+ *  and state), which the caller checks. Null when the tiles have none. */
+export function drawKeyOf(cols: ColumnStats[], rows: number, tileKeys: Set<string> | null): { cols: string[]; sure: boolean } | null {
+  const usable = cols.filter((c) => tileKeys?.has(c.name) && (c.type === 'int' || c.type === 'string') && c.distinct > 1)
+    .sort((a, b) => b.distinct - a.distinct);
+  const one = usable.find((c) => c.nullFrac < 0.01 && c.distinct > UNIQUE * rows);
+  if (one) return { cols: [one.name], sure: true };
+  return usable.length > 1 ? { cols: usable.slice(0, 3).map((c) => c.name), sure: false } : null;
+}
+/** Nearly every value on one row only. */
+export const UNIQUE = 0.97;
+
+/** Those columns as one text, in SQL and in a MapLibre expression alike. */
+export const keySQL = (cols: string[]): string => cols.map((c) => `coalesce(CAST(${escIdent(c)} AS VARCHAR), '')`).join(" || '|' || ");
+export const keysFilter = (cols: string[], values: string[]): FilterSpecification => {
+  const text = cols.flatMap((c, i) => [...(i ? ['|'] : []), ['to-string', ['get', c]]]);
+  return ['in', cols.length > 1 ? ['concat', ...text] : text[0], ['literal', values]] as unknown as FilterSpecification;
+};
+
 // Resolve an ActiveFilter to the LGD state codes it selects, when (and only
 // when) the user picked exactly one IN filter on a known state column. Used
 // by the R2 pre-baked-extract fast path (filter.ts). Returns [] when the
@@ -140,16 +162,24 @@ export function buildMaplibreFilter(filters: ActiveFilter[]): MaplibreFilter {
   return (exprs.length === 1 ? exprs[0] : ['all', ...exprs]) as FilterSpecification;
 }
 
+/** A number as people here read it: lakh commas, and no more than two decimals (or two figures of a tiny one). */
+export function amount(v: number): string {
+  if (v !== 0 && Math.abs(v) < 0.1) return String(Number(v.toPrecision(2)));
+  return v.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
 // The active filter in a few words, for the "Filtered: ..." pill over the map
 // once the panel closes: the first filter, then how many more.
 function describeFilter(f: ActiveFilter): string {
-  if (f.kind === 'in') return f.values.length <= 2 ? `${f.col} = ${f.values.join(', ')}` : `${f.col}: ${f.values.length} values`;
+  const col = columnLabel(f.col);
+  if (f.kind === 'in') return f.values.length <= 2 ? `${col} = ${f.values.join(', ')}` : `${col}: ${f.values.length} values`;
   if (f.kind === 'range') {
-    if (f.min != null && f.max != null) return `${f.col} ${f.min} to ${f.max}`;
-    return f.min != null ? `${f.col} ≥ ${f.min}` : `${f.col} ≤ ${f.max}`;
+    const say = (v: number) => (v > 1e11 && v < 1e13 ? new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : amount(v));
+    if (f.min != null && f.max != null) return `${col} ${say(f.min)} to ${say(f.max)}`;
+    return f.min != null ? `${col} ${say(f.min)} or more` : `${col} ${say(f.max!)} or less`;
   }
-  if (f.kind === 'search') return `${f.col} contains "${f.q.trim()}"`;
-  return `${f.col} = ${f.v ? 'yes' : 'no'}`;
+  if (f.kind === 'search') return `${col} contains "${f.q.trim()}"`;
+  return `${col} = ${f.v ? 'yes' : 'no'}`;
 }
 
 export function filterSummary(filters: ActiveFilter[]): string {

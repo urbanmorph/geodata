@@ -13,25 +13,25 @@ import {
 // The "Filtered: ..." pill over the map says what is filtered once the panel closes.
 describe('filterSummary: the active filter in a few words', () => {
   it('one value reads as column = value', () => {
-    expect(filterSummary([{ col: 'source', kind: 'in', values: ['GatiShakti'] }])).toBe('source = GatiShakti');
+    expect(filterSummary([{ col: 'source', kind: 'in', values: ['GatiShakti'] }])).toBe('Source = GatiShakti');
   });
   it('two values are listed, more are counted', () => {
-    expect(filterSummary([{ col: 'zone', kind: 'in', values: ['Adyar', 'Anna Nagar'] }])).toBe('zone = Adyar, Anna Nagar');
-    expect(filterSummary([{ col: 'zone', kind: 'in', values: ['A', 'B', 'C'] }])).toBe('zone: 3 values');
+    expect(filterSummary([{ col: 'zone', kind: 'in', values: ['Adyar', 'Anna Nagar'] }])).toBe('Zone = Adyar, Anna Nagar');
+    expect(filterSummary([{ col: 'zone', kind: 'in', values: ['A', 'B', 'C'] }])).toBe('Zone: 3 values');
   });
   it('ranges, searches and yes/no', () => {
-    expect(filterSummary([{ col: 'pop', kind: 'range', min: 10, max: 20 }])).toBe('pop 10 to 20');
-    expect(filterSummary([{ col: 'pop', kind: 'range', min: 10 }])).toBe('pop ≥ 10');
-    expect(filterSummary([{ col: 'pop', kind: 'range', max: 20 }])).toBe('pop ≤ 20');
-    expect(filterSummary([{ col: 'name', kind: 'search', q: ' ganga ' }])).toBe('name contains "ganga"');
-    expect(filterSummary([{ col: 'active', kind: 'bool', v: false }])).toBe('active = no');
+    expect(filterSummary([{ col: 'pop', kind: 'range', min: 10, max: 20 }])).toBe('Pop 10 to 20');
+    expect(filterSummary([{ col: 'pop', kind: 'range', min: 10 }])).toBe('Pop 10 or more');
+    expect(filterSummary([{ col: 'pop', kind: 'range', max: 20 }])).toBe('Pop 20 or less');
+    expect(filterSummary([{ col: 'name', kind: 'search', q: ' ganga ' }])).toBe('Name contains "ganga"');
+    expect(filterSummary([{ col: 'active', kind: 'bool', v: false }])).toBe('Active = no');
   });
   it('several filters: the first, then how many more', () => {
     expect(filterSummary([
       { col: 'source', kind: 'in', values: ['GatiShakti'] },
       { col: 'state', kind: 'in', values: ['Goa'] },
       { col: 'pop', kind: 'range', min: 1 },
-    ])).toBe('source = GatiShakti + 2 more');
+    ])).toBe('Source = GatiShakti + 2 more');
   });
   it('nothing active is empty', () => {
     expect(filterSummary([])).toBe('');

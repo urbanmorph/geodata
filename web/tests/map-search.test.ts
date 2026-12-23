@@ -7,9 +7,9 @@ import { pincodeHtml, pincodeIn } from '../src/search-answer';
 const agara = { name: '560034', context: 'Agara, Bangalore South, Karnataka', bbox: [77.6, 12.9, 77.7, 13] as [number, number, number, number], via: 'Agara' };
 
 describe('the search box', () => {
-  it('says which columns it looks in, as the data names them', () => {
-    expect(looksIn({ name: 'Pincode', also: ['Office_Name'] })).toBe('Looks in Pincode and Office Name.');
-    expect(looksIn({ name: ['a_name', 'b'], also: ['iata_code', ['c', 'd']] })).toBe('Looks in a name, iata code and c.');
+  it('says which columns it looks in, in plain words', () => {
+    expect(looksIn({ name: 'Pincode', also: ['Office_Name'] })).toBe('Looks in Pincode and Office name.');
+    expect(looksIn({ name: ['a_name', 'b'], also: ['iata_code', ['c', 'd']] })).toBe('Looks in A name, IATA code and C.');
     expect(looksIn({ name: 'Name' })).toBe('Looks in Name.');
   });
   it('lists a place with where it is and the code it was found by, escaped', () => {

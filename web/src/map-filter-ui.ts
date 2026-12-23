@@ -2,17 +2,20 @@
 // stats or a DuckDB probe of the parquet), the "Filtered" pill and count badge,
 // and drawing the user's filter on the map. The panel itself is filter.ts,
 // loaded on first open; the map comes in through map.ts's MapContext.
-import { getCatalog, type Layer } from './catalog';
+import type { Layer } from './catalog';
 import { VERBS_ENGINE } from './loading';
-import { filterColumnsInTiles, filterSummary, matchCountText, type ActiveFilter, type MaplibreFilter } from './filter-where';
+import { drawKeyOf, filterColumnsInTiles, filterSummary, keysFilter, matchCountText, type ActiveFilter, type MaplibreFilter } from './filter-where';
 import { featureCollectionBounds, type FC } from './validate';
 import { asBounds } from './map-bounds';
 import { INTERACTIVE_LAYERS } from './map-paint';
 import { memoFound } from './memo-retry';
 import { usesServerFilter } from '../../shared/large-load.mjs';
 import { setToolLabel, type MapContext } from './map-toolbar';
+import { fetchNameIndex } from './map-search';
 
-type FilterColumns = { columns: import('./filter-schema').ColumnStats[]; rowCount: number };
+type FilterColumns = {
+  columns: import('./filter-schema').Arranged; all: import('./filter-schema').ColumnStats[]; rowCount: number;
+};
 
 let filterAbort: AbortController | null = null;
 // The fit waiting for the map to settle after the latest filter change: one at a
@@ -25,13 +28,13 @@ let pendingFit: (() => void) | null = null;
 
 /** The panel's columns, ranked; null when there are none to offer (no stats
  *  file for a large layer, a failed probe, nothing rankable) or the open was replaced. */
-async function loadFilterColumns(layer: Layer, signal: AbortSignal): Promise<FilterColumns | null> {
+async function loadFilterColumns(layer: Layer, signal: AbortSignal, tileKeys: Set<string> | null): Promise<FilterColumns | null> {
   if (!layer.parquet?.url) return null;
 
-  const { rankColumns, columnStatsSource, columnsFromBaked } = await import('./filter-schema');
+  const { arrangeColumns, columnStatsSource, columnsFromBaked } = await import('./filter-schema');
   const { loadBakedStats } = await import('./filter-stats');
   const large = usesServerFilter(layer);
-  const baked = await loadBakedStats(layer.id, await getCatalog(), large);
+  const [baked, names] = await Promise.all([loadBakedStats(layer.id), fetchNameIndex(layer.id)]);
   const source = columnStatsSource(!!baked, large);
   if (source === 'none') {
     console.warn('no filter stats file for large layer', layer.id); // scripts/bake_filter_stats.py
@@ -57,9 +60,11 @@ async function loadFilterColumns(layer: Layer, signal: AbortSignal): Promise<Fil
   }
   if (signal.aborted) return null;
 
-  const ranked = rankColumns(columns, rowCount);
-  if (!ranked.length) return null;
-  return { columns: ranked, rowCount };
+  const s = names?.search;
+  const arranged = arrangeColumns(columns, rowCount, s ? [s.name, ...(s.context ?? []), ...(s.also ?? [])].flat() : [],
+    [layer.choropleth?.column ?? '', ...(tileKeys ?? [])]);
+  if (!Object.values(arranged).some((list) => list.length)) return null;
+  return { columns: arranged, all: columns, rowCount };
 }
 
 // ---------------------------------------------------------------------------
@@ -70,6 +75,7 @@ export function applyActiveFilters(
   ctx: MapContext,
   filters: ActiveFilter[],
   mapFilter: MaplibreFilter,
+  byKeys = false,
 ): void {
   const m = ctx.map();
   if (!m) return;
@@ -79,7 +85,7 @@ export function applyActiveFilters(
   // No filter, or a column the tiles don't carry (it can't be drawn): show the
   // whole layer rather than a blank map (the DuckDB count and export still
   // apply the filter).
-  if (!filters.length || !filterColumnsInTiles(filters, ctx.tilePropertyKeys())) {
+  if (!filters.length || (!byKeys && !filterColumnsInTiles(filters, ctx.tilePropertyKeys()))) {
     ctx.setDataFilters(null);
     ctx.flyTo(ctx.layerBounds(), { padding, duration: 600 });
     return;
@@ -152,6 +158,7 @@ export async function wireFilterButton(ctx: MapContext, layer: Layer) {
   // the pill's × clears it.
   let active: ActiveFilter[] = [];
   let activeMapFilter: MaplibreFilter = null;
+  let drawnByKeys = false; // the filter's columns are not in the tiles: its matches are drawn by their own code or name
   let matched: number | null = null;
   let total = 0;
   const pill = document.createElement('div');
@@ -182,7 +189,7 @@ export async function wireFilterButton(ctx: MapContext, layer: Layer) {
     panel.hidden = true;
     showFilterState();
     // Re-frame the matches for the map without the panel beside or over it.
-    if (active.length) applyActiveFilters(ctx, active, activeMapFilter);
+    if (active.length) applyActiveFilters(ctx, active, activeMapFilter, drawnByKeys);
   };
   pillText.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -197,7 +204,7 @@ export async function wireFilterButton(ctx: MapContext, layer: Layer) {
   // layer without baked stats that means DuckDB-WASM and a scan of the parquet.
   // A load that failed or found nothing is not kept: the next press tries again (audit B3).
   const filterColumns = memoFound(
-    () => loadFilterColumns(layer, signal),
+    () => loadFilterColumns(layer, signal, ctx.tilePropertyKeys()),
     (e) => console.warn('filter columns failed for', layer.id, e),
   );
 
@@ -245,7 +252,7 @@ export async function wireFilterButton(ctx: MapContext, layer: Layer) {
       return;
     }
 
-    const { columns: ranked, rowCount } = result;
+    const { columns, all, rowCount } = result;
     btn.disabled = true;
     setToolLabel(btn, 'Loading…');
     try {
@@ -255,7 +262,7 @@ export async function wireFilterButton(ctx: MapContext, layer: Layer) {
         return;
       }
       total = rowCount;
-      mountFilterPanel(layer, container, ranked, rowCount, {
+      mountFilterPanel(layer, container, columns, rowCount, {
         onClose: () => {
           hideFilterPanel();
           ctx.notifyOverlayClosed('filter');
@@ -263,8 +270,16 @@ export async function wireFilterButton(ctx: MapContext, layer: Layer) {
         onActiveFiltersChange: (filters, mapFilter) => {
           active = filters;
           activeMapFilter = mapFilter;
+          drawnByKeys = false;
           applyActiveFilters(ctx, filters, mapFilter);
           showFilterState();
+        },
+        drawable: (filters) => filterColumnsInTiles(filters, ctx.tilePropertyKeys()),
+        drawKey: () => drawKeyOf(all, rowCount, ctx.tilePropertyKeys()),
+        onKeys: (filters, key, values) => {
+          activeMapFilter = keysFilter(key, values);
+          drawnByKeys = true;
+          applyActiveFilters(ctx, filters, activeMapFilter, true);
         },
         onCount: (n) => {
           matched = n;
