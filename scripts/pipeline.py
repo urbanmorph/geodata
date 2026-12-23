@@ -453,6 +453,11 @@ def slug(value: str) -> str:
 
 # ── DuckDB ───────────────────────────────────────────────────────────────────
 
+def and_list(names: Sequence[str]) -> str:
+    """'A', 'A and B', 'A, B and C': names as a sentence reads them."""
+    return names[0] if len(names) == 1 else f'{", ".join(names[:-1])} and {names[-1]}'
+
+
 def make_con(temp_dir: Path | None = None, memory_limit: str | None = None, threads: int | None = None,
              ordered: bool = True, database: Path | None = None):
     """A DuckDB connection with spatial loaded and GDAL kept in lon,lat order;

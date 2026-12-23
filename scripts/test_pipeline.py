@@ -1134,3 +1134,7 @@ def test_upload_versioned_never_uploads_a_file_over_its_format_limit(tmp_path, m
 def test_format_blocks_leave_out_a_format_that_was_not_uploaded():
     blocks = pipeline.format_blocks(['parquet', 'kml'], {'parquet': 'x.1.parquet'}, {'parquet': 3, 'kml': 9}, 'https://r2/e')
     assert blocks == {'parquet': {'url': 'https://r2/e/x.1.parquet', 'bytes': 3}}
+
+
+def test_and_list_reads_like_a_sentence():
+    assert [pipeline.and_list(x) for x in (['A'], ['A', 'B'], ['A', 'B', 'C'])] == ['A', 'A and B', 'A, B and C']
