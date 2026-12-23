@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/ndem_cyclone_tracks.38ffe976.idx",
+  "bytes": 14138,
+  "dir": [
+    14068,
+    14138
+  ],
+  "entries": 1624,
+  "blocks": 2,
+  "places": 1623,
+  "search": {
+    "name": "name",
+    "pieces": true
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/ndem-cyclone-tracks/NDEM_Cyclones_ctl.parquet",
+    "bytes": 103894
+  }
+}

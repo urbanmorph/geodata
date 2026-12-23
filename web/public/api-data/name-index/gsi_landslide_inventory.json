@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gsi_landslide_inventory.9fb0961f.idx",
+  "bytes": 549543,
+  "dir": [
+    548926,
+    549543
+  ],
+  "entries": 32138,
+  "blocks": 45,
+  "places": 9630,
+  "search": {
+    "name": "SLIDE_NAME",
+    "also": [
+      "SLIDE_NO"
+    ],
+    "context": [
+      "DISTRICT",
+      "STATE"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/gsi-landslide-inventory/GSI_Landslide_Inventory.parquet",
+    "bytes": 2930628
+  }
+}

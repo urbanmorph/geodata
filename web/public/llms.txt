@@ -38,7 +38,6 @@ Endpoints:
 - GET /api/v1/layers/:id/query: select any column; filter (where for exact, case-insensitive matches; filter as a JSON list for in, range, search and bool) and group_by with sum on flat columns. An unknown column, or a where pair without "=", is a 400 that says what to fix; a filter that matches nothing adds a hint naming the layer's schema.
 - Tables: a layer may ship tables without geometry, listed under tables in its detail with CSV and Parquet downloads (e.g. gujarat_dp_seats_2026.villages, each village with its District Panchayat seat). Use the table id <layer>.<table> with /layers/:id/schema and /query (MCP: get_layer_schema, query_layer); /nearby, /locate and /export answer 400 for it.
 - GET /api/v1/layers/:id/export: the rows matching a filter, with their shapes, as GeoJSON, KML or CSV (format=; estimate=1 for the count and size only; at most 50,000 rows)
-- GET /api/v1/layers/:id/counts: feature counts with optional grouping (deprecated: use /query with group_by)
 - GET /api/v1/locate: point-in-polygon across admin layers and zones, with LGD codes (and the city ward where covered); ids in layers= that are not layers come back in unknown_layers
 - GET /api/v1/layers/:id/locate: the feature of one layer containing, or nearest to, a point (mode=auto, contains or nearest)
 - GET /api/v1/nearby: find features within a radius (points, polygons, lines)

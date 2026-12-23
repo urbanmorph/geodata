@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/vedas_transmission_lines.e1b90077.idx",
+  "bytes": 123356,
+  "dir": [
+    123230,
+    123356
+  ],
+  "entries": 4425,
+  "blocks": 6,
+  "places": 3257,
+  "search": {
+    "name": "name",
+    "context": [
+      "@district"
+    ],
+    "pieces": true
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/vedas-transmission-lines/Vedas_Power_Transmission_Lines.parquet",
+    "bytes": 8635596
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
+  }
+}

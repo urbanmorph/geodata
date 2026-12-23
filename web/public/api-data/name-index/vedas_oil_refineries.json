@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/vedas_oil_refineries.a6904650.idx",
+  "bytes": 1045,
+  "dir": [
+    993,
+    1045
+  ],
+  "entries": 46,
+  "blocks": 1,
+  "places": 22,
+  "search": {
+    "name": "location",
+    "also": [
+      "ppaccompan"
+    ],
+    "context": [
+      "ppaccompan"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/vedas-oil-refineries/Vedas_Oil_Refineries.parquet",
+    "bytes": 3769
+  }
+}

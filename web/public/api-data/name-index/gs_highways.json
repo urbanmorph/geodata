@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gs_highways.b8bdc67b.idx",
+  "bytes": 60538,
+  "dir": [
+    60421,
+    60538
+  ],
+  "entries": 2709,
+  "blocks": 4,
+  "places": 1226,
+  "search": {
+    "name": "road_name",
+    "context": [
+      "state_ut"
+    ],
+    "pieces": true
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/national-highways/GatiShakti_MORTH_National_Highways.cd48e275.parquet",
+    "bytes": 57724374
+  }
+}

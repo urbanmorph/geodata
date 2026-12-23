@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/lgd_villages.e710b388.idx",
+  "bytes": 42202059,
+  "dir": [
+    42185906,
+    42202059
+  ],
+  "entries": 1539479,
+  "blocks": 2303,
+  "places": 537880,
+  "search": {
+    "name": "vilname11",
+    "also": [
+      "vilnam_soi",
+      "lgd_name",
+      "vil_lgd",
+      "vilcode11"
+    ],
+    "context": [
+      "sdtname",
+      "dtname",
+      "stname"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/villages/LGD_Villages.487fa00b.parquet",
+    "bytes": 441020404
+  }
+}

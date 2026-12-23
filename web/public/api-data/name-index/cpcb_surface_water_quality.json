@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cpcb_surface_water_quality.2adb91e1.idx",
+  "bytes": 627454,
+  "dir": [
+    626827,
+    627454
+  ],
+  "entries": 15755,
+  "blocks": 28,
+  "places": 3822,
+  "search": {
+    "name": "Station",
+    "context": [
+      "District",
+      "State"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/cpcb-surface-water-quality/CPCB_Surface_Water_Quality.6c0fa15d.parquet",
+    "bytes": 359263
+  }
+}

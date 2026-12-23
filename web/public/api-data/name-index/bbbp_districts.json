@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/bbbp_districts.e07e1b0d.idx",
+  "bytes": 11402,
+  "dir": [
+    11347,
+    11402
+  ],
+  "entries": 452,
+  "blocks": 1,
+  "places": 405,
+  "search": {
+    "name": "district",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/bbbp_districts.a6f4ecb8.parquet",
+    "bytes": 17503319
+  }
+}

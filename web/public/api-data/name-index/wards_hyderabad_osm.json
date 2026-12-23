@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_hyderabad_osm.2dfd005b.idx",
+  "bytes": 5836,
+  "dir": [
+    5776,
+    5836
+  ],
+  "entries": 485,
+  "blocks": 1,
+  "places": 145,
+  "search": {
+    "name": "Name"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-hyderabad/wards_hyderabad.96248f7d.parquet",
+    "bytes": 64172
+  }
+}

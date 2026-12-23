@@ -1,15 +1,13 @@
-import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import {
   pickAffordance,
-  rankColumns,
-  DISPLAY_CAP,
+  arrangeColumns,
   type ColumnStats,
 } from '../src/filter-schema';
 
 function col(overrides: Partial<ColumnStats> = {}): ColumnStats {
   return {
-    name: 'x',
+    name: 'col',
     type: 'string',
     distinct: 10,
     nullFrac: 0,
@@ -90,10 +88,8 @@ describe('pickAffordance — drops', () => {
     }
   });
 
-  it('drops high-uniqueness int columns on large tables (looks like a row key)', () => {
-    expect(
-      pickAffordance(col({ name: 'row_no', type: 'int', distinct: 1000 }), 1000),
-    ).toMatchObject({ kind: 'drop', reason: 'all-unique' });
+  it('drops a row number, 1 to the last row', () => {
+    expect(pickAffordance(col({ name: 'row', type: 'int', distinct: 1000, min: 1, max: 1000 }), 1000).kind).toBe('drop');
   });
 
   it('keeps high-uniqueness STRING columns — they are the search target', () => {
@@ -222,47 +218,49 @@ describe('pickAffordance — numeric range', () => {
   });
 });
 
-describe('rankColumns', () => {
-  it('filters out drop affordances', () => {
-    const cols = [
-      col({ name: 'id', type: 'int', distinct: 1000 }),
-      col({ name: 'zone', type: 'string', distinct: 6 }),
-    ];
-    const out = rankColumns(cols, 1000);
-    expect(out.map((c) => c.name)).toEqual(['zone']);
+describe('pickAffordance — codes, dates, amounts (owner\'s audit, 2026-12-22)', () => {
+  const num = (name: string, over: Partial<ColumnStats> = {}) => pickAffordance(col({ name, type: 'int', distinct: 700, min: 1, max: 9000, ...over }), 7000).kind;
+  it('a code is matched, never a range', () => {
+    for (const n of ['dist_lgd', 'dist_lgd_now', 'vil_lgd', 'gp_code', 'ac_no', 'dtcode11', 'LGD_st', 'District LGD Code', 'b_pan_code', 'KGISWardNo', 'Ward No.', 'census_2011']) expect(num(n), n).toBe('code');
   });
-
-  it('ranks facets above range above a browsable search above a near-unique one', () => {
-    const cols = [
-      col({ name: 'searchcol', type: 'string', distinct: 5000 }),
-      col({ name: 'facetcol', type: 'string', distinct: 8 }),
-      col({ name: 'rangecol', type: 'float', distinct: 500, min: 0, max: 100 }),
-      col({ name: 'searchablecol', type: 'string', distinct: 200 }),
-    ];
-    expect(rankColumns(cols, 10000).map((c) => c.name)).toEqual([
-      'facetcol',
-      'rangecol',
-      'searchablecol',
-      'searchcol',
-    ]);
+  it('a word that only looks like one is not', () => {
+    for (const n of ['lgd_status', 'lgd_name', 'barcoded_area', 'volcano', 'total']) expect(num(n), n).not.toBe('code');
   });
-
-  it('prefers lower-null columns within the same affordance kind', () => {
-    const out = rankColumns(
-      [
-        col({ name: 'sparse', distinct: 10, nullFrac: 0.5 }),
-        col({ name: 'dense', distinct: 10, nullFrac: 0.05 }),
-      ],
-      1000,
-    );
-    expect(out.map((c) => c.name)).toEqual(['dense', 'sparse']);
+  it('a position or a phone number gets no control', () => {
+    for (const n of ['latitude', 'longitude_dd', 'lat', 'xcoord', 'police_station_phone_no', 'Mobile_Number']) expect(num(n), n).toBe('drop');
   });
+  it('a time in milliseconds is a date', () => {
+    expect(num('createdate', { min: 1633290093000, max: 1738242582000 })).toBe('date');
+    expect(num('budget_rs', { min: 1633290093000, max: 1738242582000 })).toBe('range');
+  });
+  it('an amount that differs on every row is still an amount', () => {
+    expect(pickAffordance(col({ name: 'barren_ha', type: 'float', distinct: 7100, min: 0, max: 3839479 }), 7146).kind).toBe('range');
+    expect(pickAffordance(col({ name: 'TotalPop', type: 'int', distinct: 250, min: 9000, max: 88000 }), 250).kind).toBe('range');
+  });
+});
 
-  it(`caps to ${DISPLAY_CAP} columns`, () => {
-    const cols = Array.from({ length: 12 }, (_, i) =>
-      col({ name: `c${i}`, distinct: 10 }),
-    );
-    expect(rankColumns(cols, 100)).toHaveLength(DISPLAY_CAP);
+describe('arrangeColumns: names, groups, amounts, then the rest', () => {
+  const cols = [
+    col({ name: 'sr', type: 'int', distinct: 7146, min: 1, max: 7146 }), col({ name: 'dist_lgd', type: 'int', distinct: 767, min: 1, max: 800 }),
+    col({ name: 'state', distinct: 36 }), col({ name: 'district', distinct: 779 }), col({ name: 'block_name', distinct: 6826 }),
+    col({ name: 'source', distinct: 2 }), ...['a_ha', 'b_ha', 'c_ha', 'd_ha'].map((name) => col({ name, type: 'float', distinct: 7000, min: 0, max: 9 })),
+  ];
+  const names = (l: ColumnStats[]) => l.map((c) => c.name);
+  it('puts each in its place and drops nothing it has a control for', () => {
+    const p = arrangeColumns(cols, 7146, ['block_name', 'district', 'state']);
+    expect(names(p.find)).toEqual(['block_name', 'district']);
+    expect(names(p.groups)).toEqual(['state']);
+    expect(names(p.amounts)).toEqual(['a_ha', 'b_ha', 'c_ha']);
+    expect(names(p.more)).toEqual(['dist_lgd', 'source', 'd_ha']);
+  });
+  it('shows first the amount the map is coloured by, then others it can draw', () => {
+    expect(names(arrangeColumns(cols, 7146, [], ['d_ha', 'state', 'c_ha']).amounts)).toEqual(['d_ha', 'c_ha', 'a_ha']);
+  });
+  it('shows a code first when the layer is known by it', () => {
+    expect(names(arrangeColumns(cols, 7146, ['dist_lgd']).find)).toEqual(['dist_lgd']);
+  });
+  it('never opens empty when there is something to filter by', () => {
+    expect(names(arrangeColumns([col({ name: 'descr', distinct: 94 })], 400).find)).toEqual(['descr']);
   });
 });
 
@@ -273,34 +271,5 @@ describe('pickAffordance — bake bbox columns', () => {
   it.each(['xmin', 'ymin', 'xmax', 'ymax'])('drops %s', (name) => {
     const col = { name, type: 'float' as const, distinct: 1000, nullFrac: 0, min: 68, max: 97 };
     expect(pickAffordance(col, 1_000_000)).toEqual({ kind: 'drop', reason: 'bbox column' });
-  });
-
-  it('keeps a real filter once the bbox columns are gone', () => {
-    const cols = [
-      ...['xmin', 'ymin', 'xmax', 'ymax'].map((name) => ({ name, type: 'float' as const, distinct: 1000, nullFrac: 0, min: 1, max: 2 })),
-      { name: 'confidence', type: 'float' as const, distinct: 1000, nullFrac: 0, min: 0, max: 1 },
-      { name: 'basic_category', type: 'string' as const, distinct: 280, nullFrac: 0.04 },
-    ];
-    expect(rankColumns(cols, 1_000_000).map((c) => c.name)).toContain('basic_category');
-  });
-});
-
-// The same cases drive scripts/test_build_filter_stats.py: the tile bake picks
-// the columns this ranking offers, so the map can draw every filter.
-describe('rankColumns: shared cases with the tile bake', () => {
-  type Baked = { name: string; type: ColumnStats['type']; distinct: number; null_frac: number;
-    min?: number | string; max?: number | string; top_values?: ColumnStats['topValues'] };
-  type Case = { name: string; row_count: number; columns: Baked[]; ranked: string[];
-    column_groups?: { canonical: string; members: string[] }[] };
-  const { cases } = JSON.parse(
-    readFileSync(new URL('./fixtures/filter-columns.json', import.meta.url), 'utf8'),
-  ) as { cases: Case[] };
-  it.each(cases.map((c) => [c.name, c] as const))('%s', (_, c) => {
-    const grouped = new Set((c.column_groups ?? []).flatMap((g) => g.members.filter((m) => m !== g.canonical)));
-    const cols: ColumnStats[] = c.columns.filter((x) => !grouped.has(x.name)).map((x) => ({
-      name: x.name, type: x.type, distinct: x.distinct, nullFrac: x.null_frac,
-      min: x.min, max: x.max, topValues: x.top_values,
-    }));
-    expect(rankColumns(cols, c.row_count).map((x) => x.name)).toEqual(c.ranked);
   });
 });

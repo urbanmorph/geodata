@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/vedas_ethanol_plants.57b8ae98.idx",
+  "bytes": 32456,
+  "dir": [
+    32352,
+    32456
+  ],
+  "entries": 1531,
+  "blocks": 3,
+  "places": 314,
+  "search": {
+    "name": "utilname",
+    "context": [
+      "statename"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/vedas-ethanol-plants/Vedas_Ethanol_Plants.parquet",
+    "bytes": 27701
+  }
+}

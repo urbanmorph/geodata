@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/udise_schools.dac1cc7f.idx",
+  "bytes": 97838465,
+  "dir": [
+    97783081,
+    97838465
+  ],
+  "entries": 4141334,
+  "blocks": 5812,
+  "places": 1009630,
+  "search": {
+    "name": "school_nam",
+    "also": [
+      "udise_sch_"
+    ],
+    "context": [
+      "district_n",
+      "state_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/education/udise-schools/NCOG_UDISE_Schools.parquet",
+    "bytes": 93231250
+  }
+}

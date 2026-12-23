@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wris_rivers.0701682e.idx",
+  "bytes": 972385,
+  "dir": [
+    971894,
+    972385
+  ],
+  "entries": 40372,
+  "blocks": 48,
+  "places": 28456,
+  "search": {
+    "name": "rivname",
+    "context": [
+      "ba_name"
+    ],
+    "pieces": true
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/rivers/WRIS_Rivers.parquet",
+    "bytes": 156660468
+  }
+}

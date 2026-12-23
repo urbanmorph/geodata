@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/corporation_bengaluru.aa700031.idx",
+  "bytes": 361,
+  "dir": [
+    285,
+    361
+  ],
+  "entries": 20,
+  "blocks": 1,
+  "places": 5,
+  "search": {
+    "name": "namecol"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/corporation-bengaluru/corporation_bengaluru.a08982ca.parquet",
+    "bytes": 112268
+  }
+}

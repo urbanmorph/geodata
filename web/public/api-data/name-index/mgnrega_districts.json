@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/mgnrega_districts.ffc825ef.idx",
+  "bytes": 45889,
+  "dir": [
+    45826,
+    45889
+  ],
+  "entries": 1794,
+  "blocks": 2,
+  "places": 785,
+  "search": {
+    "name": "dtname",
+    "also": [
+      "district_name",
+      "dist_lgd"
+    ],
+    "context": [
+      "stname"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/economy/mgnrega-districts/MGNREGA_Districts_2025_26.parquet",
+    "bytes": 24229000
+  }
+}

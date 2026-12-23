@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_indore.180a56e6.idx",
+  "bytes": 3546,
+  "dir": [
+    3500,
+    3546
+  ],
+  "entries": 244,
+  "blocks": 1,
+  "places": 85,
+  "search": {
+    "name": "ward_lgd_name",
+    "also": [
+      "sourcewardcode"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-indore/wards_indore.44e0c87a.parquet",
+    "bytes": 88115
+  }
+}

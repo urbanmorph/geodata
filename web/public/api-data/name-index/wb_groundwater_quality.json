@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wb_groundwater_quality.a65c7e5a.idx",
+  "bytes": 250007,
+  "dir": [
+    249716,
+    250007
+  ],
+  "entries": 11194,
+  "blocks": 17,
+  "places": 2968,
+  "search": {
+    "name": "Site Name",
+    "also": [
+      "Village (as per LGD, if available)"
+    ],
+    "context": [
+      "Block Name (as per LGD)",
+      "District Name (as per LGD)"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/wb-groundwater-quality/WB_Groundwater_Quality.71ef11a1.parquet",
+    "bytes": 262709
+  }
+}

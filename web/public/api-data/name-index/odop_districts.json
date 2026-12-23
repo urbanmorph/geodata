@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/odop_districts.5a1453fa.idx",
+  "bytes": 24412,
+  "dir": [
+    24343,
+    24412
+  ],
+  "entries": 968,
+  "blocks": 2,
+  "places": 773,
+  "search": {
+    "name": "district",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/odop_districts.60e6fa15.parquet",
+    "bytes": 23815956
+  }
+}

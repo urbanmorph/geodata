@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/intercity_bus_stands.115a751e.idx",
+  "bytes": 283447,
+  "dir": [
+    283206,
+    283447
+  ],
+  "entries": 13530,
+  "blocks": 16,
+  "places": 5294,
+  "search": {
+    "name": "name",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.8597f5fa.parquet",
+    "bytes": 353836
+  }
+}

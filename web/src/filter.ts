@@ -13,11 +13,16 @@ import {
 } from '../../shared/large-load.mjs';
 import { fmtBytes } from './format-hints';
 import { dlProxyUrl } from '../../shared/downloads.mjs';
-import { pickAffordance, type Affordance, type ColumnStats } from './filter-schema';
+import { pickAffordance, type Affordance, type Arranged, type ColumnStats } from './filter-schema';
+import { columnLabel } from './column-label';
+import { atLeast, quickPicks } from './filter-bins';
 import { moveActive } from './search-pop';
 import {
+  amount,
   buildMaplibreFilter,
   escString,
+  keySQL,
+  UNIQUE,
   whereClause,
   resolveStateCodes,
   typeaheadSQL,
@@ -30,12 +35,21 @@ import {
 // exports: the map prefetches this module, and a layer filtered on the server never needs it.
 const loadDb = () => import('./db');
 
+/** Past this many matches, a list of them is too much for the map to draw by. */
+const MAX_DRAWN = 20_000;
+
 type FilterLayer = Pick<Layer, 'id' | 'parquet' | 'geojson' | 'kml' | 'level' | 'source'>;
 
 export type FilterCallbacks = {
   /** The panel's × : the map hides the panel and keeps the filter. */
   onClose: () => void;
   onActiveFiltersChange?: (filters: ActiveFilter[], mapFilter: MaplibreFilter) => void;
+  /** Whether the map's tiles carry every column of the filter. */
+  drawable?: (filters: ActiveFilter[]) => boolean;
+  /** The tile columns that tell the features apart, to draw the matches by when they do not. */
+  drawKey?: () => { cols: string[]; sure: boolean } | null;
+  /** The matches' values of those columns. */
+  onKeys?: (filters: ActiveFilter[], key: string[], values: string[]) => void;
   /** How many features match the filter, once counted (null while counting or unknown). */
   onCount?: (matched: number | null) => void;
 };
@@ -43,7 +57,7 @@ export type FilterCallbacks = {
 export function mountFilterPanel(
   layer: FilterLayer,
   container: HTMLElement,
-  ranked: ColumnStats[],
+  columns: Arranged,
   rowCount: number,
   callbacks: FilterCallbacks,
 ): void {
@@ -117,6 +131,7 @@ export function mountFilterPanel(
   let engineWarm = false;
 
   function notifyChange() {
+    countSeq++; // a count or a drawing still under way belongs to the filter before this one
     const active = getActiveFilters();
     const mapFilter = buildMaplibreFilter(active);
     callbacks.onActiveFiltersChange?.(active, mapFilter);
@@ -174,6 +189,7 @@ export function mountFilterPanel(
       engineWarm = true;
       summary.innerHTML = `<span><strong>${matchCountText(n, rowCount)}</strong> match.</span>`;
       callbacks.onCount?.(n);
+      if (n > 0 && callbacks.drawable && !callbacks.drawable(active)) await drawMatches(active, n, () => mySeq === countSeq);
     } catch (e) {
       window.clearTimeout(warmTimer);
       if (mySeq !== countSeq) return;
@@ -183,15 +199,44 @@ export function mountFilterPanel(
     }
   }
 
-  for (const col of ranked) {
+  // A column the map's tiles leave out: find which features match, and draw them by a column the tiles do have.
+  let keyTells: boolean | undefined; // whether the key columns together tell the features apart, asked once
+  async function drawMatches(active: ActiveFilter[], n: number, current: () => boolean): Promise<void> {
+    const key = server || n > MAX_DRAWN ? null : callbacks.drawKey?.() ?? null;
+    if (key) {
+      try {
+        const { query } = await loadDb();
+        const from = `FROM ${escString(layer.parquet!.url)}`;
+        const k = keySQL(key.cols);
+        keyTells ??= key.sure || (await query<{ s: number }>(`SELECT count(DISTINCT ${k}) / count(*) AS s ${from}`))[0].s > UNIQUE;
+        if (keyTells) {
+          const rows = await query<{ k: string }>(`SELECT DISTINCT ${k} AS k ${from} WHERE ${whereClause(active)}`);
+          if (current() && rows.length) callbacks.onKeys?.(active, key.cols, rows.map((r) => String(r.k)));
+          return;
+        }
+      } catch { /* said below: the map shows the whole layer */ }
+    }
+    if (current()) summary.insertAdjacentHTML('beforeend', '<p class="filter-panel__muted">The map cannot show this filter, so it shows the whole layer. The count and the download do use it.</p>');
+  }
+
+  const addField = (into: HTMLElement, col: ColumnStats): void => {
     const aff = pickAffordance(col, rowCount);
-    if (aff.kind === 'drop') continue;
+    if (aff.kind === 'drop') return;
     const field = renderField(col, aff, (filter) => {
       filterState.set(col.name, filter);
       notifyChange();
     }, server ? undefined : layer.parquet?.url); // no typeahead scan for a large layer
-    colsEl.appendChild(field);
+    into.appendChild(field);
+  };
+  for (const [title, cols] of [['Find by name', columns.find], ['Narrow by group', columns.groups], ['Narrow by amount', columns.amounts]] as const) {
+    if (!cols.length) continue;
+    const section = document.createElement('section');
+    section.className = 'filter-section';
+    section.innerHTML = `<h3 class="filter-section__title">${title}</h3>`;
+    cols.forEach((c) => addField(section, c));
+    colsEl.appendChild(section);
   }
+  if (columns.more.length) colsEl.appendChild(moreFilters(columns.more, addField));
 
   closeBtn.addEventListener('click', () => callbacks.onClose());
 
@@ -369,15 +414,21 @@ function renderField(
 
   const label = document.createElement('span');
   label.className = 'filter-panel__label';
-  label.textContent = col.name;
+  label.textContent = columnLabel(col.name);
+  label.title = `${col.name} in the data`;
   field.appendChild(label);
 
   if (aff.kind === 'facet') field.appendChild(renderFacet(col, aff, onChange));
   else if (aff.kind === 'range') field.appendChild(renderRange(col, aff, onChange));
   else if (aff.kind === 'search') field.appendChild(renderSearch(col, onChange, parquetUrl));
   else if (aff.kind === 'boolean') field.appendChild(renderBoolean(col, onChange));
+  else if (aff.kind === 'code') field.appendChild(renderCode(col, onChange));
+  else if (aff.kind === 'date') field.appendChild(renderDate(col, aff, onChange));
   return field;
 }
+
+/** Chips shown before "N more": the commonest values. */
+const CHIPS_SHOWN = 8;
 
 function renderFacet(
   col: ColumnStats,
@@ -406,6 +457,40 @@ function renderFacet(
     });
     wrap.appendChild(chip);
   }
+  if (aff.values.length > CHIPS_SHOWN + 2) { // a short list is shown whole
+    const rest = [...wrap.children].slice(CHIPS_SHOWN) as HTMLElement[];
+    rest.forEach((el) => { el.hidden = true; });
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'filter-chip filter-chip--more';
+    more.textContent = `${rest.length} more`;
+    more.addEventListener('click', () => {
+      rest.forEach((el) => { el.hidden = false; });
+      more.remove();
+      rest[0].focus();
+    });
+    wrap.appendChild(more);
+  }
+  return wrap;
+}
+
+/** A number box or a date box. */
+function box(label: string, type: 'number' | 'date' | 'text', placeholder: string): HTMLInputElement {
+  const i = document.createElement('input');
+  i.type = type;
+  if (type === 'number') i.step = 'any';
+  i.placeholder = placeholder;
+  i.className = 'filter-range__input';
+  i.setAttribute('aria-label', label);
+  return i;
+}
+
+/** "From [ ] to [ ]". */
+function fromTo(from: HTMLInputElement, to: HTMLInputElement): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'filter-range';
+  const word = (t: string) => Object.assign(document.createElement('span'), { className: 'filter-range__sep', textContent: t });
+  wrap.replaceChildren(word('From'), from, word('to'), to);
   return wrap;
 }
 
@@ -414,33 +499,141 @@ function renderRange(
   aff: Extract<Affordance, { kind: 'range' }>,
   onChange: (filter: ActiveFilter | null) => void,
 ): HTMLElement {
+  const name = columnLabel(col.name);
   const wrap = document.createElement('div');
-  wrap.className = 'filter-range';
-  const make = (placeholder: string, bound: string): HTMLInputElement => {
-    const i = document.createElement('input');
-    i.type = 'number';
-    i.placeholder = placeholder;
-    i.className = 'filter-range__input';
-    i.setAttribute('aria-label', `${col.name}, ${bound}`);
-    return i;
-  };
-  const minI = make(`≥ ${aff.min}`, 'minimum');
-  const maxI = make(`≤ ${aff.max}`, 'maximum');
-  const sep = document.createElement('span');
-  sep.className = 'filter-range__sep';
-  sep.textContent = ' – ';
+  const minI = box(`${name}, from`, 'number', amount(aff.min));
+  const maxI = box(`${name}, to`, 'number', amount(aff.max));
+  const { bins } = aff;
+  let paint = (): void => {};
   const update = () => {
     const min = minI.value === '' ? undefined : Number(minI.value);
     const max = maxI.value === '' ? undefined : Number(maxI.value);
-    if (min == null && max == null) onChange(null);
-    else onChange({ col: col.name, kind: 'range', min, max });
+    paint();
+    onChange(min == null && max == null ? null : { col: col.name, kind: 'range', min, max });
   };
+  if (bins && bins.counts.length > 1) {
+    // The shape of the data, and a slider that steps along it: "this much or more".
+    const top = Math.max(...bins.counts);
+    const say = document.createElement('p');
+    say.className = 'filter-amount__say';
+    const bars = document.createElement('div');
+    bars.className = 'filter-amount__bars';
+    bars.setAttribute('aria-hidden', 'true');
+    bars.innerHTML = bins.counts.map((n) => `<i style="height:${n ? Math.max(4, Math.round((n / top) * 100)) : 0}%"></i>`).join('');
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = '0';
+    slider.max = String(bins.counts.length - 1);
+    slider.value = '0';
+    slider.className = 'filter-amount__slider';
+    slider.setAttribute('aria-label', `${name}, at least`);
+    const picks = document.createElement('div');
+    picks.className = 'filter-amount__picks';
+    const set = (i: number): void => {
+      slider.value = String(i);
+      minI.value = i ? String(bins.edges[i]) : '';
+      update();
+    };
+    const buttons = quickPicks(bins).map(({ label, i }) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'filter-bool__btn';
+      b.textContent = label;
+      b.addEventListener('click', () => set(i));
+      picks.appendChild(b);
+      return { b, i };
+    });
+    paint = () => {
+      const from = minI.value === '' ? 0 : Number(minI.value);
+      const at = Math.max(0, bins.edges.slice(0, -1).filter((e) => e <= from).length - 1);
+      const on = minI.value !== '';
+      slider.value = String(on ? at : 0);
+      const text = on ? `${amount(from)} or more` : 'Any amount';
+      slider.setAttribute('aria-valuetext', text);
+      say.textContent = on && from === bins.edges[at] ? `${text}: ${atLeast(bins, at).toLocaleString('en-IN')} in the whole layer` : text;
+      [...bars.children].forEach((el, k) => el.classList.toggle('is-off', on && k < at));
+      buttons.forEach(({ b, i }) => setPressed(b, i === 0 ? !on : on && from === bins.edges[i]));
+    };
+    slider.addEventListener('input', () => set(Number(slider.value)));
+    wrap.replaceChildren(say, bars, slider, picks);
+    paint();
+  }
   minI.addEventListener('input', update);
   maxI.addEventListener('input', update);
-  wrap.appendChild(minI);
-  wrap.appendChild(sep);
-  wrap.appendChild(maxI);
+  wrap.appendChild(fromTo(minI, maxI));
   return wrap;
+}
+
+function renderDate(
+  col: ColumnStats,
+  aff: Extract<Affordance, { kind: 'date' }>,
+  onChange: (filter: ActiveFilter | null) => void,
+): HTMLElement {
+  const name = columnLabel(col.name);
+  const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+  const [from, to] = [box(`${name}, from`, 'date', ''), box(`${name}, to`, 'date', '')];
+  for (const i of [from, to]) { i.min = day(aff.min); i.max = day(aff.max); }
+  const update = () => {
+    const min = Number.isFinite(from.valueAsNumber) ? from.valueAsNumber : undefined;
+    const max = Number.isFinite(to.valueAsNumber) ? to.valueAsNumber + 86_399_999 : undefined; // the whole of that day
+    onChange(min == null && max == null ? null : { col: col.name, kind: 'range', min, max });
+  };
+  from.addEventListener('input', update);
+  to.addEventListener('input', update);
+  return fromTo(from, to);
+}
+
+/** A code people know: the exact code, or a few with commas between. */
+function renderCode(col: ColumnStats, onChange: (filter: ActiveFilter | null) => void): HTMLElement {
+  const i = box(`${columnLabel(col.name)}, exact`, 'text', col.min != null ? `Exact code, such as ${col.min || col.max}` : 'Exact code');
+  i.autocomplete = 'off';
+  i.addEventListener('input', () => {
+    const typed = i.value.split(',').map((v) => v.trim()).filter(Boolean);
+    const values = typed.map((v) => (col.type !== 'string' && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v));
+    onChange(values.length ? { col: col.name, kind: 'in', values } : null);
+  });
+  return i;
+}
+
+/** Every other column with a control, drawn when asked for: a layer can have hundreds. */
+const MORE_SHOWN = 30;
+function moreFilters(cols: ColumnStats[], addField: (into: HTMLElement, col: ColumnStats) => void): HTMLElement {
+  const box = document.createElement('details');
+  box.className = 'filter-more';
+  box.innerHTML = `<summary class="filter-more__summary">More filters (${cols.length.toLocaleString('en-IN')})</summary><div class="filter-more__body"></div>`;
+  const body = box.lastElementChild as HTMLElement;
+  const fields = new Map<ColumnStats, HTMLElement>();
+  const list = document.createElement('div');
+  list.className = 'filter-section';
+  const note = document.createElement('p');
+  note.className = 'filter-panel__muted filter-more__note';
+  const show = (typed: string): void => {
+    const q = typed.trim().toLowerCase();
+    const match = cols.filter((c) => !q || c.name.toLowerCase().includes(q) || columnLabel(c.name).toLowerCase().includes(q));
+    for (const c of match.slice(0, MORE_SHOWN)) {
+      if (!fields.has(c)) { addField(list, c); fields.set(c, list.lastElementChild as HTMLElement); }
+    }
+    const on = new Set(match.slice(0, MORE_SHOWN));
+    fields.forEach((el, c) => { el.hidden = !on.has(c); });
+    note.textContent = !match.length ? 'No column has that name.'
+      : match.length > MORE_SHOWN ? `${(match.length - MORE_SHOWN).toLocaleString('en-IN')} more. Type part of a name to find one.` : '';
+  };
+  box.addEventListener('toggle', () => {
+    if (!box.open || body.childElementCount) return;
+    if (cols.length > 10) {
+      const find = document.createElement('input');
+      find.type = 'search';
+      find.className = 'filter-search';
+      find.placeholder = 'Find a column';
+      find.setAttribute('aria-label', 'Find a column');
+      find.addEventListener('input', () => show(find.value));
+      body.appendChild(find);
+    }
+    body.appendChild(list);
+    body.appendChild(note);
+    show('');
+  });
+  return box;
 }
 
 let typeaheadIds = 0;
@@ -457,10 +650,10 @@ function renderSearch(
 
   const input = document.createElement('input');
   input.type = 'search';
-  input.placeholder = `Search ${col.distinct.toLocaleString('en-IN')} ${col.name}…`;
+  input.placeholder = `Type to search ${col.distinct.toLocaleString('en-IN')}`;
   input.className = 'filter-search';
   input.autocomplete = 'off';
-  input.setAttribute('aria-label', `${col.name}, search`);
+  input.setAttribute('aria-label', `${columnLabel(col.name)}, search`);
   input.setAttribute('role', 'combobox');
   input.setAttribute('aria-autocomplete', 'list');
   input.setAttribute('aria-controls', listId);
@@ -471,7 +664,7 @@ function renderSearch(
   list.className = 'filter-typeahead__list';
   list.id = listId;
   list.setAttribute('role', 'listbox');
-  list.setAttribute('aria-label', `${col.name} suggestions`);
+  list.setAttribute('aria-label', `${columnLabel(col.name)} suggestions`);
   wrap.appendChild(list);
 
   // The highlighted suggestion (arrow keys), -1 for none.
@@ -508,7 +701,7 @@ function renderSearch(
   clearBtn.type = 'button';
   clearBtn.className = 'filter-typeahead__clear';
   clearBtn.textContent = '×';
-  clearBtn.setAttribute('aria-label', `Clear ${col.name} search`);
+  clearBtn.setAttribute('aria-label', `Clear ${columnLabel(col.name)} search`);
   clearBtn.style.display = 'none';
   clearBtn.addEventListener('click', () => {
     cancelSuggestions();
@@ -580,6 +773,13 @@ function renderSearch(
   return wrap;
 }
 
+/** Yes or No on a column that says it its own way (1, yes, Y): matched by the data's own word. */
+export function yesNoFilter(col: ColumnStats, yes: boolean): ActiveFilter {
+  const own = col.type === 'bool' ? undefined
+    : col.topValues?.find(({ v }) => /^(1|true|yes|y)$/i.test(String(v).trim()) === yes)?.v;
+  return own === undefined ? { col: col.name, kind: 'bool', v: yes } : { col: col.name, kind: 'in', values: [own] };
+}
+
 function renderBoolean(
   col: ColumnStats,
   onChange: (filter: ActiveFilter | null) => void,
@@ -597,7 +797,7 @@ function renderBoolean(
     btn.addEventListener('click', () => {
       current = current === v ? null : v;
       buttons.forEach((b, i) => setPressed(b, current === (i === 0)));
-      onChange(current == null ? null : { col: col.name, kind: 'bool', v: current });
+      onChange(current == null ? null : yesNoFilter(col, current));
     });
     buttons.push(btn);
     wrap.appendChild(btn);

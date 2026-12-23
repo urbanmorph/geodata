@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gs_wildlife.092e0640.idx",
+  "bytes": 71776,
+  "dir": [
+    71651,
+    71776
+  ],
+  "entries": 2562,
+  "blocks": 5,
+  "places": 654,
+  "search": {
+    "name": "name",
+    "also": [
+      "pa_name"
+    ],
+    "context": [
+      "district",
+      "state"
+    ],
+    "pieces": true
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/forests/GatiShakti_Wildlife_Sanctuaries_and_National_Parks.parquet",
+    "bytes": 21547108
+  }
+}

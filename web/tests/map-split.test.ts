@@ -41,7 +41,7 @@ describe('B3: memoFound (the Filter panel columns)', () => {
     expect(load).toHaveBeenCalledTimes(1);
   });
   it('the Filter button reads its columns through memoFound', () => {
-    expect(src('src/map-filter-ui.ts')).toMatch(/memoFound\(\s*\(\) => loadFilterColumns\(layer, signal\)/);
+    expect(src('src/map-filter-ui.ts')).toMatch(/memoFound\(\s*\(\) => loadFilterColumns\(layer, signal, /);
     expect(src('src/map-filter-ui.ts')).not.toMatch(/columnsPromise \?\?=/);
   });
 });

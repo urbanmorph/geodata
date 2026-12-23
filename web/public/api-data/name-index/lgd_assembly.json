@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/lgd_assembly.f8881259.idx",
+  "bytes": 258616,
+  "dir": [
+    258465,
+    258616
+  ],
+  "entries": 8844,
+  "blocks": 12,
+  "places": 4102,
+  "search": {
+    "name": "ac_name",
+    "also": [
+      "ac_no"
+    ],
+    "context": [
+      "dist_name",
+      "st_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/electoral/constituencies/LGD_Assembly_Constituencies.a8609081.parquet",
+    "bytes": 45294784
+  }
+}

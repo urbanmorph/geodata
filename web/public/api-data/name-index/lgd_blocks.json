@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/lgd_blocks.edff9e40.idx",
+  "bytes": 447770,
+  "dir": [
+    447560,
+    447770
+  ],
+  "entries": 14981,
+  "blocks": 19,
+  "places": 7141,
+  "search": {
+    "name": "block_name",
+    "also": [
+      "lgd_name",
+      "block_lgd"
+    ],
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/blocks/LGD_Blocks.7689a0e3.parquet",
+    "bytes": 74080219
+  }
+}

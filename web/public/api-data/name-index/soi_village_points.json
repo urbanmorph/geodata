@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/soi_village_points.ea065155.idx",
+  "bytes": 12014594,
+  "dir": [
+    12009476,
+    12014594
+  ],
+  "entries": 655185,
+  "blocks": 663,
+  "places": 523277,
+  "search": {
+    "name": "vill_name",
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/villages/SOI_VILLAGE_POINT.8c7ee46d.parquet",
+    "bytes": 36949256
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/ngt_zones.79574880.idx",
+  "bytes": 475,
+  "dir": [
+    425,
+    475
+  ],
+  "entries": 29,
+  "blocks": 1,
+  "places": 5,
+  "search": {
+    "name": "name",
+    "also": [
+      "short_name",
+      "seat"
+    ],
+    "context": [
+      "seat"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/judiciary/ngt_zones.3cb9a176.parquet",
+    "bytes": 4993424
+  }
+}

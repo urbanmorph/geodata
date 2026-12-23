@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/slusi_priority_micro_watersheds.3ae6b415.idx",
+  "bytes": 7842276,
+  "dir": [
+    7839070,
+    7842276
+  ],
+  "entries": 391110,
+  "blocks": 420,
+  "places": 195894,
+  "search": {
+    "name": "HU_CODE",
+    "context": [
+      "HYDRO_UNIT"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/slusi-priority-micro-watersheds/SLUSI_Priority_MicroWatersheds.parquet",
+    "bytes": 315643938
+  }
+}

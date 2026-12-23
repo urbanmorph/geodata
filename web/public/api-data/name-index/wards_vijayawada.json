@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_vijayawada.dca32327.idx",
+  "bytes": 1657,
+  "dir": [
+    1611,
+    1657
+  ],
+  "entries": 154,
+  "blocks": 1,
+  "places": 77,
+  "search": {
+    "name": "WARD_NO",
+    "label": "Ward"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-vijayawada/wards_vijayawada.d147bcd7.parquet",
+    "bytes": 27721
+  }
+}

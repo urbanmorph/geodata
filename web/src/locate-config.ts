@@ -43,6 +43,7 @@ const LEVEL_LOCATE: Record<string, LocateConfig> = {
   block: { label: 'My block', mode: 'contains' },
   panchayat: { label: 'My panchayat', mode: 'contains' },
   village: { label: 'My village', mode: 'contains' },
+  pincode: { label: 'My pincode', mode: 'contains' },
   assembly_constituency: { label: 'My MLA', mode: 'contains' },
   parliament_constituency: { label: 'My MP', mode: 'contains' },
   seismic_zone: { label: 'Seismic zone', mode: 'contains' },

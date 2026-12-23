@@ -5,6 +5,24 @@
 import { type WardHit, nameKey, wardItemHtml, wardNamesHtml } from './ward-names';
 import { type TownHit, answerListHtml, townItemHtml, townsHtml } from './town-names';
 import { type TownWard, townWardItemHtml, townWardsHtml } from './town-wards';
+import type { Place } from './name-index';
+import { findUrl } from './map-search';
+import { escapeHtml as esc } from '../../shared/format.mjs';
+
+/** The map a pincode opens on, and is looked up in. */
+export const PINCODE_LAYER = 'datagov_pincodes';
+
+/** The pincode in a search ("560034", "agara 560034"), or null: six digits that stand alone, none starts with 0. */
+export const pincodeIn = (raw: string): string | null => /(?:^|\D)([1-9]\d{5})(?!\d)/.exec(raw)?.[1] ?? null;
+
+/** "560034: Agara, Bangalore South, Karnataka", with a link that opens the pincode map on it; '' when the map has none. */
+export function pincodeHtml(pin: string, places: Place[]): string {
+  const p = places.find((x) => x.name === pin);
+  if (!p) return '';
+  return `<p class="ward-answer__title">Pincode <strong>${esc(pin)}</strong></p>` +
+    `<p class="ward-answer__meta">${esc(p.context)}</p>` +
+    `<a class="btn btn--fill ward-answer__go" href="${esc(findUrl(`https://bharatlas.com/view/${PINCODE_LAYER}`, p))}">View map</a>`;
+}
 
 export function searchAnswerHtml(wards: WardHit[], towns: TownHit[], townWards: TownWard[] = []): string {
   const exact = towns.filter((t) => t.exact);

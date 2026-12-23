@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wris_basin.acf6d77b.idx",
+  "bytes": 1167,
+  "dir": [
+    1110,
+    1167
+  ],
+  "entries": 63,
+  "blocks": 1,
+  "places": 22,
+  "search": {
+    "name": "ba_name"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/hydro-boundaries/WRIS_Basin.cbfdfe38.parquet",
+    "bytes": 3137376
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wris_groundwater_levels.15f5e0c5.idx",
+  "bytes": 5425678,
+  "dir": [
+    5422489,
+    5425678
+  ],
+  "entries": 235393,
+  "blocks": 312,
+  "places": 92973,
+  "search": {
+    "name": "station_name",
+    "also": [
+      "station_code"
+    ],
+    "context": [
+      "block_name",
+      "district_name",
+      "state_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/wris-groundwater-levels/WRIS_Groundwater_Levels.2728c74b.parquet",
+    "bytes": 6142383
+  }
+}

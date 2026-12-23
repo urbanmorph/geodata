@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_lucknow.56e21a9e.idx",
+  "bytes": 4923,
+  "dir": [
+    4877,
+    4923
+  ],
+  "entries": 386,
+  "blocks": 1,
+  "places": 112,
+  "search": {
+    "name": "Ward Name",
+    "also": [
+      "Ward Num"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-lucknow/wards_lucknow.a8990615.parquet",
+    "bytes": 101675
+  }
+}

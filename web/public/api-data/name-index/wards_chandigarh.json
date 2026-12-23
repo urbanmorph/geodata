@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_chandigarh.84eb435d.idx",
+  "bytes": 515,
+  "dir": [
+    470,
+    515
+  ],
+  "entries": 28,
+  "blocks": 1,
+  "places": 28,
+  "search": {
+    "name": "Ward_name"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-chandigarh/wards_chandigarh.e8064682.parquet",
+    "bytes": 14755
+  }
+}

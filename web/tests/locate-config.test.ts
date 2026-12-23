@@ -40,7 +40,13 @@ describe('resolveLocateConfig', () => {
   });
 
   it('returns null for a layer with no config and no ward match', () => {
-    expect(resolveLocateConfig({ id: 'datagov_pincodes', level: 'pincode' })).toBeNull();
+    expect(resolveLocateConfig({ id: 'soi_forests', level: 'forest' })).toBeNull();
+  });
+
+  it('finds my pincode on both pincode maps (asked for on the map page, 2026-12-22)', () => {
+    for (const id of ['datagov_pincodes', 'bharatviz_pincodes']) {
+      expect(resolveLocateConfig({ id, level: 'pincode' })).toEqual({ label: 'My pincode', mode: 'contains' });
+    }
   });
 
   it('uses an explicit level_meta.locate_label (contains by default)', () => {

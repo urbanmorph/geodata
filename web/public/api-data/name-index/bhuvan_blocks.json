@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/bhuvan_blocks.6dd7f4e5.idx",
+  "bytes": 207069,
+  "dir": [
+    206928,
+    207069
+  ],
+  "entries": 7176,
+  "blocks": 9,
+  "places": 6393,
+  "search": {
+    "name": "b_name",
+    "context": [
+      "d_name",
+      "s_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/blocks/bhuvan_blocks.1c53d297.parquet",
+    "bytes": 105467567
+  }
+}

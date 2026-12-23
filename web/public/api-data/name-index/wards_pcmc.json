@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_pcmc.073580b3.idx",
+  "bytes": 2066,
+  "dir": [
+    2013,
+    2066
+  ],
+  "entries": 202,
+  "blocks": 1,
+  "places": 66,
+  "search": {
+    "name": "name",
+    "also": [
+      "wardnum"
+    ],
+    "context": [
+      "zone"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-pcmc/wards_pcmc.330ff54d.parquet",
+    "bytes": 71885
+  }
+}

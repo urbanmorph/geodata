@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/bp_ramsar.046d68a7.idx",
+  "bytes": 3951,
+  "dir": [
+    3894,
+    3951
+  ],
+  "entries": 156,
+  "blocks": 1,
+  "places": 98,
+  "search": {
+    "name": "name",
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/wetlands/Bharatmaps_Parivesh_Ramsar_Wetlands.9b40d041.parquet",
+    "bytes": 1757461
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/aspirational_districts.e5940a70.idx",
+  "bytes": 3435,
+  "dir": [
+    3373,
+    3435
+  ],
+  "entries": 120,
+  "blocks": 1,
+  "places": 112,
+  "search": {
+    "name": "district",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/aspirational_districts.1e97d285.parquet",
+    "bytes": 4410340
+  }
+}

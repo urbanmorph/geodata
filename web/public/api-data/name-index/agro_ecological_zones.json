@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/agro_ecological_zones.af43f925.idx",
+  "bytes": 2036,
+  "dir": [
+    1990,
+    2036
+  ],
+  "entries": 147,
+  "blocks": 1,
+  "places": 20,
+  "search": {
+    "name": "physio_reg",
+    "also": [
+      "ae_regcode"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/agriculture/agro-ecological-zones/Agro_Ecological_Zones.parquet",
+    "bytes": 3873774
+  }
+}

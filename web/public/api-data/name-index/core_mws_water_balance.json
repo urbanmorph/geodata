@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/core_mws_water_balance.9fdc24f7.idx",
+  "bytes": 5108466,
+  "dir": [
+    5105481,
+    5108466
+  ],
+  "entries": 254812,
+  "blocks": 426,
+  "places": 63703,
+  "search": {
+    "name": "uid",
+    "context": [
+      "stac_tehsil",
+      "stac_district",
+      "stac_state"
+    ],
+    "label": "Micro-watershed"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/core-mws-water-balance/CoRE_MWS_Water_Balance.a7f8b559.parquet",
+    "bytes": 149346275
+  }
+}

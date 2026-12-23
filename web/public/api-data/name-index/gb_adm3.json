@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/gb_adm3.e3d5813f.idx",
+  "bytes": 225571,
+  "dir": [
+    225416,
+    225571
+  ],
+  "entries": 7620,
+  "blocks": 10,
+  "places": 6820,
+  "search": {
+    "name": "shapeName",
+    "context": [
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/geoboundaries/IND_ADM3.a754178f.parquet",
+    "bytes": 21086169
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
+  }
+}

@@ -23,25 +23,40 @@ export type ColumnStats = {
   // numeric state codes as their state names, etc. The filter still keys on
   // `v` (the actual data value); `label` only affects the chip text.
   topValues?: Array<{ v: string | number; n: number; label?: string }>;
+  bins?: Bins;
 };
 
+/** A measure's shape (scripts/build_filter_stats.py): counts between edges, on steps chosen from the data. */
+export type Bins = { edges: number[]; counts: number[] };
+
+/** The control a column gets, or why it gets none. */
 export type Affordance =
   | { kind: 'facet'; values: Array<{ v: string | number; n: number; label?: string }> }
   | { kind: 'search' }
-  | { kind: 'range'; min: number; max: number }
+  | { kind: 'code' }
+  | { kind: 'range'; min: number; max: number; bins?: Bins }
+  | { kind: 'date'; min: number; max: number }
   | { kind: 'boolean' }
   | { kind: 'drop'; reason: string };
-
-export const DISPLAY_CAP = 6;
-
-// Below this row count, all-unique drops are skipped — small tables
-// trivially have unique values even in genuinely useful columns.
-export const ALL_UNIQUE_MIN_ROWS = 50;
 
 const GEOM_NAME_RX = /^(geom|geometry|shape|wkb|wkt)$/i;
 // Flat per-row bbox the bake adds for /api/v1/nearby row-group pruning.
 const BBOX_NAME_RX = /^[xy](min|max)$/;
 const ID_NAME_RX = /^(id|fid|objectid|gid|uuid|hash|geohash)$|_id$|^ogc_fid$|^orig_fid$|^InPoly_FID$/i;
+/** What a drawing program wrote about the shape, not about the place. */
+const SHAPE_STAT_RX = /^(shape_?_?(leng?|length|area)(_?\d+)?|st_(area|length|perimeter)\b.*|cent_[xy]|objectid_?\d+|fid_\d+|gid_\d+|tessellate|extrude|visibility|draworder|altitudemode|new_geom_i|gmrotation|globalid|gisglobalid)$|^st_(area|length)_|st(area|length)\(\)$|\.(area|len)$|^shape_?le(n|_)/i;
+/** The map itself is the control for where a place is. */
+const POSITION_RX = /^(lat|lng|lon|long_?|latitude|longitude|x|y|xcoord|ycoord|x_coord|y_coord)$|^(latitude|longitude)_|_?(latitude|longitude)(_deg|_dd|i)?$|^(lat|long?)_(deg|dd)$/i;
+/** A code or number people know a place by: matched exactly, never a range ("districts 100 to 400" is no question). */
+const CODE_RX = /(^|[_\s])(code|lgd|pincode)$|code_?\d*$|(^|[_\s])(no|num)\.?$|wardnum|^lgd_(st|dt|state_?|distri(ct)?)$|census_?(code)?_?20\d\d$|_lgd(_now|_?code)?$/i;
+const CAMEL_CODE_RX = /[a-z](No|Num|Number|Code)$/;
+const isCode = (name: string): boolean => (CODE_RX.test(name) || CAMEL_CODE_RX.test(name)) && !/pincode$/i.test(name);
+/** A person's phone: in the data as published, but not a thing to search people by. */
+const PHONE_RX = /mobile|phone|telephone/i;
+const YEAR_RX = /(^|[_\s])(year|yr)$|year$/i;
+const DATE_RX = /date|_at$/i;
+/** How a row was made, not what it says: reachable under More filters only. */
+const BOOKKEEPING_RX = /^(sources?|source_.*|remarks?|notes?|.*_ver|versions?|test|layer|match_.*|matched_in|lgd_match|lgd_layer|lgd_status|mached|drawn_as|listed_as|why_unmapped|wikidata|osm_type|as_of|join_key|status_?ver|layer_\d+|scale|supplement|.*_timestamp|remark\d*|year_stat|cf_population_source)$/i;
 
 /** Columns the panel never offers by name; the probe skips aggregating them. */
 export function isUnofferedName(name: string): boolean {
@@ -63,92 +78,73 @@ function isBooleanByValues(top: Array<{ v: string | number; n: number }>): boole
   );
 }
 
+const isNumber = (t: ColumnType): boolean => t === 'int' || t === 'float';
+/** Milliseconds since 1970, between 1973 and 2286. */
+const isEpochMs = (col: ColumnStats): boolean => col.type === 'int' && DATE_RX.test(col.name)
+  && typeof col.min === 'number' && typeof col.max === 'number' && col.min > 1e11 && col.max < 1e13;
+/** 1, 2, 3 ... down the table: a row key, where a population of every ward is not. */
+const countsRows = (col: ColumnStats, rows: number): boolean => col.type === 'int' && rows >= 50
+  && typeof col.min === 'number' && typeof col.max === 'number'
+  && col.distinct > 0.97 * rows * (1 - col.nullFrac) && col.max - col.min < 1.3 * rows;
+
 export function pickAffordance(col: ColumnStats, rowCount: number): Affordance {
-  if (col.type === 'geometry' || col.type === 'blob') {
-    return { kind: 'drop', reason: 'geometry/blob' };
-  }
-  if (GEOM_NAME_RX.test(col.name)) {
-    return { kind: 'drop', reason: 'geometry-like name' };
-  }
-  if (BBOX_NAME_RX.test(col.name)) return { kind: 'drop', reason: 'bbox column' };
-  if (col.distinct <= 1) return { kind: 'drop', reason: 'all-same' };
-  if (col.nullFrac > 0.95) return { kind: 'drop', reason: 'mostly null' };
-  if (ID_NAME_RX.test(col.name)) return { kind: 'drop', reason: 'id-like name' };
-  if (col.name.startsWith('_')) return { kind: 'drop', reason: 'underscore-prefixed internal' };
+  const drop = (reason: string): Affordance => ({ kind: 'drop', reason });
+  const { name, type, distinct } = col;
+  if (type === 'geometry' || type === 'blob') return drop('geometry/blob');
+  if (GEOM_NAME_RX.test(name)) return drop('geometry-like name');
+  if (BBOX_NAME_RX.test(name)) return drop('bbox column');
+  if (distinct <= 1) return drop('all-same');
+  if (col.nullFrac > 0.95) return drop('mostly null');
+  if (ID_NAME_RX.test(name)) return drop('id-like name');
+  if (name.startsWith('_')) return drop('underscore-prefixed internal');
+  if (SHAPE_STAT_RX.test(name)) return drop('about the shape, not the place');
+  if (POSITION_RX.test(name)) return drop('a position: the map is the control');
 
-  // Boolean check must come before near-constant so {0,1} and {yes,no}
-  // aren't swallowed by the numeric-constant heuristic.
-  if (col.type === 'bool') return { kind: 'boolean' };
-  if (col.distinct === 2 && col.topValues && isBooleanByValues(col.topValues)) {
-    return { kind: 'boolean' };
-  }
+  if (PHONE_RX.test(name)) return drop('a phone number');
+  if (/[a-z]ID$/.test(name)) return drop('id-like name');
 
-  // Near-constant: if distinct <= 3 and all values are numeric-looking
-  // (e.g., tessellate=-1, extrude=0, visibility=-1), it's technical metadata.
-  if (col.distinct <= 3 && col.topValues?.length) {
-    const allNumeric = col.topValues.every((v) => /^-?\d+(\.\d+)?$/.test(String(v.v).trim()));
-    if (allNumeric) return { kind: 'drop', reason: 'near-constant numeric' };
-  }
+  if (type === 'bool') return { kind: 'boolean' };
+  if (distinct === 2 && col.topValues && isBooleanByValues(col.topValues)) return { kind: 'boolean' };
+  const { min, max } = col;
+  if (isEpochMs(col)) return { kind: 'date', min: min as number, max: max as number };
+  if (isCode(name)) return { kind: 'code' };
+  if (countsRows(col, rowCount)) return drop('row number');
 
-  // High-precision floats that are unique per row are computed geometry
-  // stats (area, length, perimeter) regardless of column name.
-  if (col.type === 'float' && rowCount >= 10) {
-    const nonNull = rowCount * (1 - col.nullFrac);
-    if (nonNull > 0 && col.distinct / nonNull > 0.9) {
-      return { kind: 'drop', reason: 'per-row float (likely computed stat)' };
-    }
+  if (isNumber(type)) {
+    if (distinct <= (YEAR_RX.test(name) ? 50 : 20)) return { kind: 'facet', values: col.topValues ?? [] };
+    if (typeof min === 'number' && typeof max === 'number') return { kind: 'range', min, max, ...(col.bins ? { bins: col.bins } : {}) };
+    // Numeric without a min and max: fall through to string-style handling.
   }
-
-  // High-uniqueness INT columns are almost always OBJECTID-style row keys
-  // with no filter value. Floats with high uniqueness, by contrast, are
-  // typically measurements (area_sqkm, shape_length) — keep them as a range
-  // slider. High-uniqueness strings (village_name etc.) are search targets.
-  if (rowCount >= ALL_UNIQUE_MIN_ROWS && col.distinct > 50 && col.type === 'int') {
-    const nonNull = rowCount * (1 - col.nullFrac);
-    if (nonNull > 0 && col.distinct / nonNull > 0.97) {
-      return { kind: 'drop', reason: 'all-unique' };
-    }
-  }
-
-  if (col.type === 'int' || col.type === 'float' || col.type === 'date') {
-    if (col.distinct <= 20) return { kind: 'facet', values: col.topValues ?? [] };
-    if (typeof col.min === 'number' && typeof col.max === 'number') {
-      return { kind: 'range', min: col.min, max: col.max };
-    }
-    // Numeric without baked min/max: fall through to string-style handling.
-  }
-
-  if (col.distinct <= 50) return { kind: 'facet', values: col.topValues ?? [] };
+  if (distinct <= 50) return { kind: 'facet', values: col.topValues ?? [] };
   return { kind: 'search' };
 }
 
-const KIND_PRIORITY: Record<Affordance['kind'], number> = {
-  facet: 5,
-  boolean: 4,
-  range: 3,
-  search: 1,
-  drop: 0,
-};
+export type Arranged = { find: ColumnStats[]; groups: ColumnStats[]; amounts: ColumnStats[]; more: ColumnStats[] };
+const SHOWN = { find: 3, groups: 4, amounts: 3 };
 
-// A search box over up to this many values ranks above one over more: a column
-// you can browse (ward names) is a better filter than one of near-unique strings.
-const BROWSABLE_SEARCH_MAX = 2000;
-
-function priority(kind: Affordance['kind'], col: ColumnStats): number {
-  return kind === 'search' && col.distinct <= BROWSABLE_SEARCH_MAX ? 2 : KIND_PRIORITY[kind];
-}
-
-export function rankColumns(cols: ColumnStats[], rowCount: number): ColumnStats[] {
-  return cols
-    .map((c) => ({ c, aff: pickAffordance(c, rowCount) }))
-    .filter((x) => x.aff.kind !== 'drop')
-    .map((x) => ({
-      c: x.c,
-      score: priority(x.aff.kind, x.c) * 10 + (1 - x.c.nullFrac),
-    }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, DISPLAY_CAP)
-    .map((x) => x.c);
+/** The panel, in the order people narrow a map: a place by its name, then a group, then an amount; every other
+ *  column with a control is under More filters, so none is out of reach. `names`: the columns that name a place
+ *  and say where it is, best first (the layer's line in scripts/layer_search.json); `onMap`: those the map itself
+ *  carries, the one it is coloured by first, so the amounts shown first are ones it can draw. */
+export function arrangeColumns(cols: ColumnStats[], rowCount: number, names: string[] = [], onMap: string[] = []): Arranged {
+  const out: Arranged = { find: [], groups: [], amounts: [], more: [] };
+  const place = (c: ColumnStats): number => { const i = names.indexOf(c.name); return i < 0 ? names.length : i; };
+  const drawn = (c: ColumnStats): number => { const i = onMap.indexOf(c.name); return i === 0 ? 0 : i > 0 ? 1 : 2; };
+  const put = (list: keyof typeof SHOWN, c: ColumnStats): void => { (out[list].length < SHOWN[list] ? out[list] : out.more).push(c); };
+  const order = new Map(cols.map((c, i) => [c, i]));
+  const usable = cols.map((c) => ({ c, kind: pickAffordance(c, rowCount).kind })).filter((x) => x.kind !== 'drop')
+    // named columns first, then the fuller ones; otherwise as the data lists them
+    .sort((a, b) => place(a.c) - place(b.c) || drawn(a.c) - drawn(b.c) || Math.round(a.c.nullFrac * 4) - Math.round(b.c.nullFrac * 4));
+  for (const { c, kind } of usable) {
+    const named = names.includes(c.name);
+    if (BOOKKEEPING_RX.test(c.name) || (kind === 'code' && !named)) out.more.push(c);
+    else if (kind === 'search' || kind === 'code') (named ? put('find', c) : out.more.push(c));
+    else if (kind === 'range' || kind === 'date') put('amounts', c);
+    else put('groups', c);
+  }
+  if (!out.find.length && !out.groups.length && !out.amounts.length) out.find = out.more.splice(0, SHOWN.find);
+  out.more.sort((a, b) => order.get(a)! - order.get(b)!);
+  return out;
 }
 
 /** Where the Filter panel's columns come from: the catalog's baked stats when
@@ -177,5 +173,6 @@ export function columnsFromBaked(baked: import('./catalog').LayerFilterStats): C
       min: c.min,
       max: c.max,
       topValues: c.top_values,
+      ...(c.bins ? { bins: c.bins } : {}),
     }));
 }

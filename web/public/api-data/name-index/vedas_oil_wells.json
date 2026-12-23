@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/vedas_oil_wells.f0c63765.idx",
+  "bytes": 496571,
+  "dir": [
+    496245,
+    496571
+  ],
+  "entries": 40193,
+  "blocks": 38,
+  "places": 18949,
+  "search": {
+    "name": "well_name",
+    "context": [
+      "operator",
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/vedas-oil-wells/Vedas_Oil_Wells.parquet",
+    "bytes": 511735
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
+  }
+}

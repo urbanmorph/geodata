@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/hriday_cities.761f4f69.idx",
+  "bytes": 417,
+  "dir": [
+    367,
+    417
+  ],
+  "entries": 12,
+  "blocks": 1,
+  "places": 12,
+  "search": {
+    "name": "city",
+    "context": [
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/hriday_cities.db1a3851.parquet",
+    "bytes": 3649
+  }
+}

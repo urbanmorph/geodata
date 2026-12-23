@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/sbm_wards.0209a2e7.idx",
+  "bytes": 4784446,
+  "dir": [
+    4782624,
+    4784446
+  ],
+  "entries": 163080,
+  "blocks": 226,
+  "places": 64394,
+  "search": {
+    "name": "wardname",
+    "also": [
+      "wardcode"
+    ],
+    "context": [
+      "ulbname",
+      "statename"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/sbm-wards/SBM_Wards.parquet",
+    "bytes": 66680769
+  }
+}

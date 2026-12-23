@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/fsi_beats.400d20f9.idx",
+  "bytes": 1308235,
+  "dir": [
+    1307617,
+    1308235
+  ],
+  "entries": 42868,
+  "blocks": 65,
+  "places": 29284,
+  "search": {
+    "name": "Beat_Name",
+    "also": [
+      "Name",
+      "Name_of_RF"
+    ],
+    "context": [
+      "Range",
+      "Division",
+      "ST_Name"
+    ],
+    "pieces": true
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/environment/fsi-beats/FSI_Beats.parquet",
+    "bytes": 328028526
+  }
+}

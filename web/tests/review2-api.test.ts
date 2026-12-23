@@ -10,7 +10,6 @@ import { clearHeadCache, clearMetadataCache } from '../functions/lib/parquet-r2'
 import { query, QueryInputError, type QueryResult } from '../functions/lib/parquet-query';
 import { queryCacheUrl } from '../functions/lib/query-params';
 import { onRequestGet as queryRoute } from '../functions/api/v1/layers/[id]/query';
-import { onRequestGet as countsRoute } from '../functions/api/v1/layers/[id]/counts';
 import { onRequestGet as layerLocateRoute } from '../functions/api/v1/layers/[id]/locate';
 import { onRequestGet as locateRoute } from '../functions/api/v1/locate';
 import { onRequestGet as usageRoute } from '../functions/api/v1/usage';
@@ -98,25 +97,6 @@ describe('query: the default select leaves the bounding-box columns out', () => 
     expect(r.rows[0]).not.toHaveProperty('ymax');
     const asked = (await query(asFile(rg), { select: ['id', 'xmin'], limit: 1 })) as QueryResult;
     expect(asked.columns).toEqual(['id', 'xmin']);
-  });
-});
-
-describe('counts (deprecated): filter_col/filter_val', () => {
-  it('narrow the total when there is no group_by', async () => {
-    const b = await body(await countsRoute(ctx('/api/v1/layers/ir_stations/counts?filter_col=state&filter_val=s2', 'ir_stations')));
-    expect(b.data.total).toBe(3);
-  });
-
-  it('an unknown filter column is a 400', async () => {
-    const a = await countsRoute(ctx('/api/v1/layers/ir_stations/counts?group_by=district&filter_col=nope&filter_val=x', 'ir_stations'));
-    expect(a.status).toBe(400);
-    const b = await countsRoute(ctx('/api/v1/layers/ir_stations/counts?filter_col=nope&filter_val=x', 'ir_stations'));
-    expect(b.status).toBe(400);
-  });
-
-  it('one of the pair without the other is a 400', async () => {
-    const r = await countsRoute(ctx('/api/v1/layers/ir_stations/counts?filter_col=state', 'ir_stations'));
-    expect(r.status).toBe(400);
   });
 });
 

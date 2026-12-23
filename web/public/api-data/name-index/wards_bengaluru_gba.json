@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_bengaluru_gba.d7872d7a.idx",
+  "bytes": 16283,
+  "dir": [
+    16214,
+    16283
+  ],
+  "entries": 978,
+  "blocks": 2,
+  "places": 369,
+  "search": {
+    "name": "ward_name",
+    "also": [
+      "ward_name_kn",
+      "ward_id"
+    ],
+    "context": [
+      "Corporation"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-bengaluru-gba/wards_bengaluru_gba.61db3a4a.parquet",
+    "bytes": 846137
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/minority_towns.9ec6bc1e.idx",
+  "bytes": 1594,
+  "dir": [
+    1540,
+    1594
+  ],
+  "entries": 69,
+  "blocks": 1,
+  "places": 65,
+  "search": {
+    "name": "city",
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/designations/minority_towns.a3dd9bf5.parquet",
+    "bytes": 7870
+  }
+}

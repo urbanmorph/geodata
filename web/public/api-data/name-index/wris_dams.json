@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wris_dams.f4ea56f0.idx",
+  "bytes": 302200,
+  "dir": [
+    301963,
+    302200
+  ],
+  "entries": 12008,
+  "blocks": 17,
+  "places": 5600,
+  "search": {
+    "name": "dm_name",
+    "also": [
+      "nrld_no"
+    ],
+    "context": [
+      "dm_ncity",
+      "@district"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/irrigation/WRIS_Dams.22f94826.parquet",
+    "bytes": 610345
+  },
+  "districts": {
+    "url": "https://data.bharatlas.com/admin/districts/LGD_Districts.cca2669d.parquet",
+    "bytes": 56919727
+  }
+}

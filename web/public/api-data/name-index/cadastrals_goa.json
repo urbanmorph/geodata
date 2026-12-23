@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cadastrals_goa.0075d305.idx",
+  "bytes": 2527164,
+  "dir": [
+    2525789,
+    2527164
+  ],
+  "entries": 180060,
+  "blocks": 222,
+  "places": 58722,
+  "search": {
+    "name": "Survey_No",
+    "also": [
+      "Panchayath"
+    ],
+    "context": [
+      "Panchayath",
+      "Taluka"
+    ],
+    "label": "Survey"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/cadastrals-goa/NBSS_Goa_Cadastrals.parquet",
+    "bytes": 29699606
+  }
+}

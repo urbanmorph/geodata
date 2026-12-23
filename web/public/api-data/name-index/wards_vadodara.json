@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/wards_vadodara.337f3321.idx",
+  "bytes": 502,
+  "dir": [
+    457,
+    502
+  ],
+  "entries": 27,
+  "blocks": 1,
+  "places": 12,
+  "search": {
+    "name": "ward_name",
+    "also": [
+      "ward_no"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.3c1d74b2.parquet",
+    "bytes": 22428
+  }
+}

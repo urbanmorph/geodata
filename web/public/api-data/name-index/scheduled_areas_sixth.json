@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/scheduled_areas_sixth.e2675865.idx",
+  "bytes": 28055,
+  "dir": [
+    27971,
+    28055
+  ],
+  "entries": 1217,
+  "blocks": 3,
+  "places": 503,
+  "search": {
+    "name": "name",
+    "also": [
+      "lgd_code"
+    ],
+    "context": [
+      "council",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/boundaries/scheduled-areas/scheduled_areas_sixth.cba1f61d.parquet",
+    "bytes": 1932805
+  }
+}

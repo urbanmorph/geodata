@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/police_stations_delhi.fac3bc4e.idx",
+  "bytes": 7063,
+  "dir": [
+    7016,
+    7063
+  ],
+  "entries": 524,
+  "blocks": 1,
+  "places": 180,
+  "search": {
+    "name": "POL_STN_NM",
+    "context": [
+      "DIST_NM"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/people/police-stations-delhi/GSDL_DL_Police_Station_Boundaries.parquet",
+    "bytes": 1121137
+  }
+}

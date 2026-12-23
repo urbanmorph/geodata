@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/cityfinance_ulbs.8725cfa6.idx",
+  "bytes": 189142,
+  "dir": [
+    188946,
+    189142
+  ],
+  "entries": 7547,
+  "blocks": 11,
+  "places": 3308,
+  "search": {
+    "name": "ulbnm",
+    "also": [
+      "cf_ulb_name"
+    ],
+    "context": [
+      "distnm",
+      "stnm"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/economy/cityfinance-ulbs/CityFinance_ULBs.parquet",
+    "bytes": 15265584
+  }
+}

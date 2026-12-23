@@ -10,7 +10,6 @@ import { locate, tileAt, clearTileCache } from '../functions/lib/locate';
 import { onRequestGet as schemaRoute } from '../functions/api/v1/layers/[id]/schema';
 import { onRequestGet as queryRoute } from '../functions/api/v1/layers/[id]/query';
 import { onRequestGet as exportRoute } from '../functions/api/v1/layers/[id]/export';
-import { onRequestGet as countsRoute } from '../functions/api/v1/layers/[id]/counts';
 import { onRequestGet as layerLocateRoute } from '../functions/api/v1/layers/[id]/locate';
 import { onRequestGet as nearbyRoute } from '../functions/api/v1/nearby';
 
@@ -47,7 +46,6 @@ describe('a retired layer id answers 301 on every layer route', () => {
     ['schema', schemaRoute, `/api/v1/layers/${OLD}/schema`],
     ['query', queryRoute, `/api/v1/layers/${OLD}/query?group_by=state`],
     ['export', exportRoute, `/api/v1/layers/${OLD}/export?format=csv&state=S1`],
-    ['counts', countsRoute, `/api/v1/layers/${OLD}/counts`],
     ['locate', layerLocateRoute, `/api/v1/layers/${OLD}/locate?lat=12&lng=77`],
   ])('%s', async (_n, route, path) => {
     const r = await route(ctx(path, OLD));
@@ -120,15 +118,6 @@ describe('locate keeps recently read tiles', () => {
   });
 });
 
-describe('counts (deprecated) answers group_by from the parquet', () => {
-  it('counts any column without precomputed stats, honouring filter_col', async () => {
-    const all = await (await countsRoute(ctx('/api/v1/layers/ir_stations/counts?group_by=state', 'ir_stations'))).json() as { data: { counts: Record<string, number>; total: number } };
-    expect(all.data.counts).toEqual({ S1: 3, S2: 3 });
-    const one = await (await countsRoute(ctx('/api/v1/layers/ir_stations/counts?group_by=district&filter_col=state&filter_val=s2', 'ir_stations'))).json() as { data: { counts: Record<string, number>; total: number } };
-    expect(one.data).toMatchObject({ total: 3, counts: { C: 2, B: 1 } });
-    expect(JSON.stringify(one)).not.toMatch(/build_api_indexes|filter_note/);
-  });
-});
 
 describe('export estimate is kept in the edge cache', () => {
   it('a second identical estimate is a cache hit', async () => {

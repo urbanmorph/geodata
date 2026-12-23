@@ -24,6 +24,7 @@ export type FilterStatsColumn = {
   min?: string | number;
   max?: string | number;
   top_values?: Array<{ v: string | number; n: number }>;
+  bins?: import('./filter-schema').Bins;
 };
 
 export type LayerFilterStats = {
