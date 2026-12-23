@@ -6,8 +6,8 @@
 // Privacy: one row per (UTC day, surface, term) with a count and the layers
 // the latest of that day's searches found, as the server counted them (never a
 // number the caller sends, which a forged request could set to 0). No IP, no time of day, nothing that tells
-// searchers apart. A term that looks like an email, a phone number or a
-// coordinate is not kept; others are cut to 80 characters. Rows are deleted 90
+// searchers apart. A term that looks like an email, a phone number, a
+// coordinate, a map link or an address with a house number is not kept; others are cut to 80 characters. Rows are deleted 90
 // days after their day by the hourly CI housekeeping (SEARCH_TERMS_RETENTION_SQL),
 // as /privacy says. Each caller (a daily hash of the IP, never stored with the
 // term) is held to SEARCHES_PER_DAY, so a script can't fill the table.
@@ -30,10 +30,21 @@ const LONG_NUMBER = /(?:\d[\s().+/-]*){8,}/;
 // two decimal numbers side by side: "12.97, 77.59", a point someone is at
 const COORDINATE = /\d+\.\d+\s*[,;\s]\s*-?\d+\.\d+/;
 
+const LINK = /https?:|\bwww\.|\bgoo\.gl\b/;
+
+/** An address someone may live at: a number written as houses are ("12/4", "b-204", "#45"), or any number in a text
+ *  of four or more words, once what a map search has numbers for is set aside: a pincode, a ward or sector, a year. */
+export function looksLikeHome(term: string): boolean {
+  const rest = term.replace(/\b[1-9]\d{2}\s?\d{3}\b/g, ' ').replace(/\b(ward|sector)s?( no\.?| number)?[\s-]*\d+\b/g, ' $1 ')
+    .replace(/\b(19|20)\d\d(-\d\d)?\b/g, ' ');
+  if (/#\s*\d|\d\s*\/\s*\d|\b[a-z]{1,2}[-/]\s?\d+\b|\b\d+[-/][a-z]\b/.test(rest) && /[a-z]{3}/.test(rest)) return true;
+  return /\d/.test(rest) && (term.match(/[\p{L}\p{M}\d]+/gu) ?? []).length >= 4;
+}
+
 /** The term kept for a query, or null when nothing should be kept. */
 export function searchTerm(query: string): string | null {
   const term = String(query ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
-  if (!term || EMAIL.test(term) || COORDINATE.test(term) || LONG_NUMBER.test(term.replace(/\./g, ''))) return null;
+  if (!term || EMAIL.test(term) || COORDINATE.test(term) || term.includes('°') || LINK.test(term) || looksLikeHome(term) || LONG_NUMBER.test(term.replace(/\./g, ''))) return null;
   return term.slice(0, MAX_TERM);
 }
 
@@ -41,12 +52,16 @@ export const SEARCH_TERMS_RETENTION_SQL = "DELETE FROM search_terms WHERE day < 
 
 type Ctx = { request: Request; env: { DB?: RunnableD1; IP_SALT?: string }; waitUntil(p: Promise<unknown>): void };
 
+/** What the page says of a search: the box answered it, a result was opened. `again`: the search itself is already
+ *  counted, and only one of these is new. */
+export type Outcome = { answered?: boolean; opened?: boolean; again?: boolean };
+
 /** Count a search on the live site (not a preview, crawler or our smoke test),
  *  without delaying the answer (waitUntil; a failure is logged and nothing is
  *  kept). `results`: the layers found, or a function that counts them, called
  *  only once the caller is inside its allowance. */
 export function recordSearch(
-  ctx: Ctx, query: string, results: number | (() => Promise<number>), surface: SearchSurface, now = new Date(),
+  ctx: Ctx, query: string, results: number | (() => Promise<number>), surface: SearchSurface, now = new Date(), said: Outcome = {},
 ): void {
   const term = searchTerm(query);
   const db = ctx.env.DB;
@@ -54,13 +69,24 @@ export function recordSearch(
   ctx.waitUntil((async () => {
     const caller = `search:${await ipHashFor(ctx.request, submitterSalt(ctx.env), () => now)}`;
     if (!(await bumpWindow(db, caller, 'day', SEARCHES_PER_DAY, now.getTime()))) return;
+    const day = now.toISOString().slice(0, 10);
+    const [answered, opened] = [Number(!!said.answered), Number(!!said.opened)];
+    if (said.again) { // never more than the searches there were
+      if (answered || opened) {
+        await db.prepare(
+          `UPDATE search_terms SET answered = min(searches, answered + ?4), opened = min(searches, opened + ?5)
+           WHERE day = ?1 AND surface = ?2 AND term = ?3`,
+        ).bind(day, surface, term, answered, opened).run();
+      }
+      return;
+    }
     const found = typeof results === 'number' ? results : await results();
     await db.prepare(
-      `INSERT INTO search_terms (day, surface, term, searches, results)
-       VALUES (?, ?, ?, 1, ?4)
+      `INSERT INTO search_terms (day, surface, term, searches, results, answered, opened)
+       VALUES (?1, ?2, ?3, 1, ?4, ?5, ?6)
        ON CONFLICT(day, surface, term)
-       DO UPDATE SET searches = searches + 1, results = ?4`,
-    ).bind(now.toISOString().slice(0, 10), surface, term, Math.max(0, Math.floor(found))).run();
+       DO UPDATE SET searches = searches + 1, results = ?4, answered = answered + ?5, opened = opened + ?6`,
+    ).bind(day, surface, term, Math.max(0, Math.floor(found)), answered, opened).run();
   })().catch(logFailure('search count')));
 }
 

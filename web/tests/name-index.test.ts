@@ -49,7 +49,7 @@ describe('what a search can mean', () => {
 describe('searching an index', () => {
   it('finds a code and an area by its first letters', async () => {
     const { open } = pack(villages, 4);
-    expect(await open().search('5600')).toEqual([{ name: '560034', context: 'Agara, Karnataka', bbox: [77.6, 12.9, 77.7, 13], via: '' }]);
+    expect(await open().search('5600')).toEqual([{ name: '560034', context: 'Agara, Karnataka', bbox: [77.6, 12.9, 77.7, 13], via: '', tier: 0, exact: false }]);
     expect((await open().search('AGARA'))[0]).toMatchObject({ name: '560034', via: 'Agara' });
   });
   it('puts whole names before names that only start with the search, and gives at most eight', async () => {

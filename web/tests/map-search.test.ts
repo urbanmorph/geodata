@@ -1,7 +1,8 @@
 // The search box on a map page (map-search.ts) and the home search's pincode answer.
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
-import { closeMapSearch, findUrl, looksIn, mountMapSearch, placeInUrl, resultHtml, unmountMapSearch } from '../src/map-search';
+import { closeMapSearch, findUrl, looksIn, mountMapSearch, placeInUrl, resultHtml, suits, unmountMapSearch } from '../src/map-search';
+import { countLine, reach } from '../src/count-around';
 import { pincodeHtml, pincodeIn } from '../src/search-answer';
 
 const agara = { name: '560034', context: 'Agara, Bangalore South, Karnataka', bbox: [77.6, 12.9, 77.7, 13] as [number, number, number, number], via: 'Agara' };
@@ -35,11 +36,12 @@ describe('the search box', () => {
 
 describe('a place from a link, and a map that closes', () => {
   const index = { version: 2, url: 'https://d/x.idx', bytes: 9, dir: [0, 9] as [number, number], places: 1, search: { name: 'n' } };
-  const hooks = { goTo: vi.fn(async () => ({ n: 'x' })), clear: vi.fn(), rowsHtml: () => 'rows', makeRoom: vi.fn() };
-  const mount = (search: string) => {
+  const hooks = { goTo: vi.fn(async () => ({ n: 'x' })), goToArea: vi.fn(async () => ({ line: 'This map has 28 here.', props: null })), clear: vi.fn(), rowsHtml: () => 'rows', makeRoom: vi.fn() };
+  const scope = { layerId: 'x', extent: [68, 6, 98, 38] as [number, number, number, number] };
+  const mount = (search: string, ix: typeof index | null = index) => {
     history.replaceState(null, '', `/view/x${search}`);
     document.body.innerHTML = '<div id="map"></div>';
-    mountMapSearch(document.getElementById('map')!, index, hooks);
+    mountMapSearch(document.getElementById('map')!, ix, scope, hooks);
   };
   beforeEach(() => { vi.clearAllMocks(); vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {}))); });
   afterEach(() => { unmountMapSearch(); vi.unstubAllGlobals(); });
@@ -53,6 +55,23 @@ describe('a place from a link, and a map that closes', () => {
     expect(closeMapSearch()).toBe(true);
     expect(location.search).toBe('');
     expect(closeMapSearch()).toBe(false);
+  });
+  it('takes a map to a place it does not name, and says what is there', async () => {
+    for (const ix of [index, null]) {
+      vi.clearAllMocks();
+      mount('?find=Kodagu&in=Karnataka&bbox=75.3,11.9,76.2,12.8&area=1', ix);
+      await new Promise((r) => setTimeout(r, 0));
+      expect(hooks.goTo).not.toHaveBeenCalled();
+      expect(document.querySelector('.map-find')!.textContent).toContain('This map has 28 here.');
+      expect(location.search).toContain('area=1');
+      unmountMapSearch();
+    }
+  });
+  it('goes to a typed point, with or without names of its own', async () => {
+    mount('?find=12.97,77.59', null);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(hooks.goToArea).toHaveBeenCalledWith(expect.objectContaining({ bbox: [77.59, 12.97, 77.59, 12.97] }));
+    expect(document.querySelector('input')!.placeholder).toBe('Go to a place on this map');
   });
   it('does nothing more once the map has closed', async () => {
     let answer!: (r: Response) => void;
@@ -77,5 +96,32 @@ describe("the home search's pincode answer", () => {
     expect(html).toContain('Pincode <strong>560034</strong>');
     expect(html).toContain('href="/view/datagov_pincodes?find=560034&amp;in=Agara%2C+Bangalore+South%2C+Karnataka&amp;bbox=77.6%2C12.9%2C77.7%2C13"');
     expect(pincodeHtml('999999', [agara])).toBe('');
+  });
+});
+
+describe('which places suit a map', () => {
+  const p = (layer: string, where = true) => ({ layer, where, label: '', name: '', context: '', bbox: [0, 0, 0, 0] as [number, number, number, number], via: '' });
+  const ALL = ['lgd_states', 'lgd_districts', 'sbm_wards', 'lgd_subdistricts', 'lgd_villages'];
+  const ix = (pieces?: boolean) => ({ version: 2, url: '', bytes: 0, dir: [0, 0] as [number, number], places: 1, search: { name: 'n', pieces } });
+  it('offers what is inside: talukas and villages on a map of districts', () => {
+    expect(ALL.filter((l) => suits('lgd_districts', ix())(p(l)))).toEqual(['sbm_wards', 'lgd_subdistricts', 'lgd_villages']);
+    expect(ALL.filter((l) => suits('hospitals', ix())(p(l)))).toEqual(ALL);
+    expect(ALL.filter((l) => suits('landslides', null)(p(l)))).toEqual(ALL);
+  });
+  it('offers no villages on rivers and roads, and nowhere a river or station', () => {
+    expect(ALL.filter((l) => suits('wris_rivers', ix(true))(p(l)))).not.toContain('lgd_villages');
+    expect(suits('hospitals', ix())(p('wris_rivers', false))).toBe(false);
+  });
+});
+
+describe('how many lie around a place', () => {
+  it('reaches from the middle to the corner, at least 5 km, and gives up past 200', () => {
+    expect(reach([75.3, 11.9, 76.2, 12.8])).toBe(70);
+    expect(reach([77, 12, 77, 12])).toBe(5);
+    expect(reach([68, 8, 97, 37])).toBeNull();
+  });
+  it('says it plainly, none too', () => {
+    expect(countLine(123456, 70, 'Kodagu', false)).toBe('This map has 1,23,456 within 70 km of the middle of Kodagu.');
+    expect(countLine(0, 5, 'Agumbe', true)).toBe('This map has nothing within 5 km of Agumbe.');
   });
 });

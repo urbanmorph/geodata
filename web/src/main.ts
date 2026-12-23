@@ -2,12 +2,13 @@
 // Map code is in a separate chunk; only loaded when the user opens a map.
 import { isEmbedPath, isViewPath, nextStateOnClose, catalogVisibleOnLoad, closeGoesBack } from './embed-snippet';
 import { fetchLayerIndex, filterCards, type CardLike } from './catalog-filter';
-import { noteSearch } from './search-log';
+import { noteAnswer, noteOpened, noteSearch } from './search-log';
+import { pointIn } from './point-query';
 import { openDialog, closeDialog } from '../../shared/modal';
 import { refreshLiveCounts } from './live-counts';
 import { showLayerError } from './layer-errors';
 import { wireFindMyWard } from './find-my-ward';
-import { fetchWithTimeout } from './util';
+import { escapeHtml, fetchWithTimeout } from './util';
 import { fitQuickSearch, wireOpenFile, rotateFullExamples } from './home-hero';
 import { handOffFile, wireDropAnywhere } from './file-handoff';
 import { fetchWardIndex } from './ward-index';
@@ -220,12 +221,44 @@ function fetchEach<T>(dir: string): (name: string) => Promise<T | null> {
 const fetchWardShard = fetchEach<import('./town-names').WardEntry[]>('ward-search');
 const fetchTownWards = fetchEach<[string, string, number, number, number, number][]>('town-wards');
 
-async function showWardAnswer(raw: string): Promise<void> {
+const fetchExtents = fetchOnce<{ extents: Record<string, [number, number, number, number]> }>('/api-data/layer-extents.json');
+const fetchPlaceNames = fetchOnce<{ major: number; names: string[] }>('/api-data/place-names.json');
+let spelling: import('./home-search').Spelling | null = null;
+const HOME_WAIT_MS = 250; // past a pause in typing: the place files are read by range request
+
+/** A place anywhere in India, a layer at a place, or the closest spelling (home-search.ts), when no ward, town or
+ *  pincode answers; '' for none. `showLayersFor`: the layer list, for a search whose spelling was put right. */
+async function placeAnswer(raw: string, live: () => boolean, showLayersFor: (q: string) => void): Promise<{ html: string; near: boolean }> {
+  const none = { html: '', near: false };
+  await new Promise((r) => setTimeout(r, HOME_WAIT_MS));
+  if (!live()) return none;
+  const [h, p, index, extents] = await Promise.all([import('./home-search'), import('./place-search'), fetchLayerIndex(), fetchExtents()]);
+  const places = await p.fetchPlaces();
+  if (!live()) return none;
+  const rows = index.map((r) => ({ id: /^\/view\/([^?#]+)/.exec(r.h)?.[1] ?? '', title: r.t, href: r.h, primary: r.p, body: r.b }));
+  const { totalLayers } = filterCards(index.map((r) => ({ primary: r.p, body: r.b, layers: r.n })), raw.trim().toLowerCase());
+  const a = await h.homeAnswer(raw, {
+    places, rows, extents: extents?.extents ?? {},
+    spelling: async () => (spelling ??= h.spellingOf((await fetchPlaceNames()) ?? { major: 0, names: [] }, rows)),
+  }, totalLayers);
+  if (!live()) return none;
+  if (a?.kind === 'reads') showLayersFor(a.read);
+  return { html: h.homeAnswerHtml(a, raw), near: a?.kind === 'near' };
+}
+
+async function showWardAnswer(raw: string, showLayersFor: (q: string) => void = () => {}): Promise<void> {
   if (!wardBox) return;
   const seq = ++wardSeq;
   let html = '';
+  let near = false;
+  const point = pointIn(raw);
   try {
-    if (/ward/i.test(raw) && /\d/.test(raw)) {
+    if (point) {
+      const m = await import('./point-answer');
+      await new Promise((r) => setTimeout(r, HOME_WAIT_MS));
+      if (seq !== wardSeq) return;
+      html = m.pointHtml(point, await m.lookUpPoint(point));
+    } else if (/ward/i.test(raw) && /\d/.test(raw)) {
       const m = await import('./ward-answer');
       const q = m.parseWardQuery(raw, m.wardCities());
       if (q) {
@@ -258,12 +291,18 @@ async function showWardAnswer(raw: string): Promise<void> {
       html = a.searchAnswerHtml(names ? m.findWards(names, raw) : [], towns ? t.findTowns(towns, raw) : [],
         towns ? tw.findTownWardsIn(files, qs, towns) : []);
     }
+    if (!html && !point && seq === wardSeq) {
+      wardBox.hidden = true; // no older answer while this one is looked for
+      ({ html, near } = await placeAnswer(raw, () => seq === wardSeq, showLayersFor));
+    }
   } catch {
     html = ''; // a chunk or index that failed to load: no answer, and no stale one left showing
   }
   if (seq !== wardSeq) return; // a newer keystroke owns the box
   wardBox.innerHTML = html;
+  wardBox.toggleAttribute('data-near', near); // not the place asked for: the offer to request a layer stays
   wardBox.hidden = !html;
+  if (html) noteAnswer(raw);
 }
 
 // Home search: the results popover over /layer-index.json, one entry per
@@ -330,12 +369,30 @@ if (searchInput) {
     setPop(true);
     if (searchMatch) searchMatch.innerHTML = matchSummaryHtml(totalLayers, searchInput.value.trim());
     showMatchLine(true);
-    noteSearch(query, totalLayers);
+    noteSearch(query);
   };
+
+  /** The layers for a search whose spelling was put right, with what it was read as. */
+  const showLayersFor = (fixed: string): void => {
+    const { matches, totalMatches, totalLayers } = filterCards(cards, fixed.toLowerCase());
+    if (!resultsBox || !totalLayers) return;
+    resultsBox.innerHTML = `<p class="search-pop__head">Showing "${escapeHtml(fixed)}" for "${escapeHtml(searchInput.value.trim())}"</p>` +
+      hitsHtml(rankHits(hits, matches, fixed, 6), { rows: totalMatches, layers: totalLayers }, fixed);
+    if (searchMatch) searchMatch.innerHTML = matchSummaryHtml(totalLayers, fixed);
+    activeHit = -1;
+    noteAnswer(searchInput.value);
+  };
+  // Which searches led somewhere: a result opened, by any route (search-log.ts).
+  pop?.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    // in the tap itself, or iOS gives no location: the page's own button does the rest
+    if (t.closest('[data-find-ward]')) { setPop(false); findWardBtn?.click(); }
+    if (t.closest('a[href], [data-find-ward]')) noteOpened(searchInput.value);
+  });
 
   searchInput.addEventListener('input', () => {
     void run();
-    void showWardAnswer(searchInput.value);
+    void showWardAnswer(searchInput.value, showLayersFor);
   });
 
   // ?q=… support: required for the WebSite SearchAction in JSON-LD (Google's
@@ -344,7 +401,7 @@ if (searchInput) {
   if (qParam) {
     searchInput.value = qParam;
     void run();
-    void showWardAnswer(qParam);
+    void showWardAnswer(qParam, showLayersFor);
     searchInput.focus();
   }
 
@@ -364,7 +421,7 @@ if (searchInput) {
       opts[activeHit].scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (activeHit >= 0 && opts[activeHit]) location.assign(opts[activeHit].href);
+      if (activeHit >= 0 && opts[activeHit]) { noteOpened(searchInput.value); location.assign(opts[activeHit].href); }
       else if (query) location.assign(allLayersUrl(searchInput.value.trim()));
     } else if (e.key === 'Escape') {
       setPop(false);

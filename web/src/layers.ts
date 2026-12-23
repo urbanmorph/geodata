@@ -123,7 +123,7 @@ if (input && grid) {
     // here the filter owns that state, so clearing it collapses them again.
     document.documentElement.classList.remove('has-query');
     const result = query && cards ? filterCards(cards, query) : null;
-    if (result && query !== arrivedQuery) noteSearch(query, result.totalLayers);
+    if (result && query !== arrivedQuery) noteSearch(query);
     const matches = result ? result.matches : cardEls.map(() => true);
     cardEls.forEach((el, i) => el.classList.toggle('hidden', !matches[i]));
     // Layers per section: a row counts its layers (a level's alternates too).

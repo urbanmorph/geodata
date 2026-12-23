@@ -7,11 +7,19 @@ import { nameKey, placeKey, placeWords } from '../../shared/place-names.mjs';
 /** web/public/api-data/name-index/<id>.json */
 export type NameIndex = {
   version: number; url: string; bytes: number; dir: [number, number]; places: number;
-  search: { name: string | string[]; also?: (string | string[])[]; context?: (string | string[])[]; label?: string };
+  search: { name: string | string[]; also?: (string | string[])[]; context?: (string | string[])[]; label?: string; pieces?: boolean };
 };
-/** [key, kind, name, context, x, y] or [..., w, s, e, n], then the other name or code it was found by. */
-type Row = [string, 0 | 1 | 2, string, string, ...(number | string)[]];
-export type Place = { name: string; context: string; bbox: [number, number, number, number]; via: string };
+/** [key, kind, name, context, x, y] or [..., w, s, e, n], then the other name or code it was found by. In a file
+ *  made of many layers (place-search.ts) the kind is 10 times the layer's position plus the usual 0, 1 or 2. */
+type Row = [string, number, string, string, ...(number | string)[]];
+export type Place = {
+  name: string; context: string; bbox: [number, number, number, number]; via: string;
+  /** The position of the layer it is from, in a file made of many. */
+  tier?: number;
+  /** The search is this place's whole name (or code), not the start or a later word of it. */
+  exact?: boolean;
+};
+export type SearchOptions = { accept?: (p: Place) => boolean; max?: number };
 export type ReadRange = (url: string, start: number, end: number) => Promise<ArrayBuffer>;
 
 const MAX_HITS = 8;
@@ -22,6 +30,7 @@ const MAX_BLOCKS = 6;
 const MAX_BLOCKS_NEAR = 48;
 const AT_ONCE = 8;
 const MAX_READINGS = 6;
+const MAX_LOOSE = 18;
 
 const gunzip = async <T>(data: ArrayBuffer): Promise<T> =>
   new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).json() as Promise<T>;
@@ -66,15 +75,30 @@ const nearby = (r: Row, near: string[]): boolean => {
   return near.every((w) => where.some((x) => x.startsWith(w)) || (w.length >= 5 && all.includes(w)));
 };
 
-/** A whole name first, then a code or other name, then a later word, then what only starts with the search. */
-const rank = (r: Row, key: string): number => (r[0] === key ? [0, 2, 1] : [3, 5, 4])[r[1]];
+/** A whole name first, then a code or other name, then a later word, then what only starts with the search; the
+ *  layer listed first wins between equals. */
+const rank = (r: Row, key: string): number => (r[0] === key ? [0, 200, 100] : [300, 500, 400])[r[1] % 10] + Math.floor(r[1] / 10);
 
-function toPlace(r: Row): Place {
+/** What a long search can mean when no reading of it holds: each word and pair of words as a place's whole
+ *  name, the pairs first, with every other word as a hint of where it is. */
+function looseReadings(query: string): Reading[] {
+  const ws = placeWords(query);
+  const out: Reading[] = [];
+  for (let n = Math.min(2, ws.length - 1); n >= 1; n--) {
+    for (let i = 0; i + n <= ws.length; i++) {
+      const key = placeKey(ws.slice(i, i + n));
+      if (key.length >= 4 && !out.some((x) => x.key === key)) out.push({ key, near: [...ws.slice(0, i), ...ws.slice(i + n)].map(nameKey) });
+    }
+  }
+  return out.slice(0, MAX_LOOSE);
+}
+
+function toPlace(r: Row, key: string): Place {
   const rest = r.slice(4);
   const nums = rest.filter((v): v is number => typeof v === 'number');
   const via = rest.find((v): v is string => typeof v === 'string') ?? '';
   const [w, s, e = w, n = s] = nums;
-  return { name: r[2], context: r[3], bbox: [w, s, e, n], via };
+  return { name: r[2], context: r[3], bbox: [w, s, e, n], via, tier: Math.floor(r[1] / 10), exact: r[0] === key && r[1] % 10 !== 1 };
 }
 
 export function openNameIndex(index: NameIndex, read: ReadRange = readRange) {
@@ -99,7 +123,7 @@ export function openNameIndex(index: NameIndex, read: ReadRange = readRange) {
     return p;
   };
 
-  async function find({ key, near }: Reading): Promise<Row[]> {
+  async function find({ key, near }: Reading, accept: (r: Row) => boolean): Promise<Row[]> {
     const d = await directory();
     // the last block that starts before the key: its end may hold the key's first entries
     let lo = 0;
@@ -116,7 +140,7 @@ export function openNameIndex(index: NameIndex, read: ReadRange = readRange) {
     const step = near.length ? AT_ONCE : 1;
     for (let i = from; i < to; i += step) {
       const read = await Promise.all(Array.from({ length: Math.min(step, to - i) }, (_, k) => block(d, i + k)));
-      for (const r of read.flat()) if (r[0].startsWith(key) && nearby(r, near)) got.push(r);
+      for (const r of read.flat()) if (r[0].startsWith(key) && accept(r)) got.push(r);
       if (got.length >= MAX_HITS && (near.length || got.some((r) => r[0] !== key))) break; // past every whole match
     }
     return got;
@@ -125,22 +149,40 @@ export function openNameIndex(index: NameIndex, read: ReadRange = readRange) {
   return {
     /** Reads the directory ahead of the first search. */
     warm: () => void directory().catch(() => {}),
-    async search(query: string): Promise<Place[]> {
+    async search(query: string, { accept, max = MAX_HITS }: SearchOptions = {}): Promise<Place[]> {
       for (const reading of readings(query)) {
-        const rows = await find(reading);
+        const { key, near } = reading;
+        const rows = await find(reading, (r) => nearby(r, near) && (!accept || accept(toPlace(r, key))));
         if (!rows.length) continue;
         const seen = new Set<string>();
         const out: Place[] = [];
-        for (const r of rows.sort((a, b) => rank(a, reading.key) - rank(b, reading.key))) {
+        for (const r of rows.sort((a, b) => rank(a, key) - rank(b, key))) {
           const id = JSON.stringify(r.slice(2, 6));
           if (seen.has(id)) continue;
           seen.add(id);
-          out.push(toPlace(r));
-          if (out.length === MAX_HITS) break;
+          out.push(toPlace(r, key));
+          if (out.length === max) break;
         }
         return out;
       }
       return [];
+    },
+    /** The place a long text names somewhere in it ("village bandakpur, tehsil damoh"): a whole name whose district
+     *  or state at least two of the other words also say. Null when nothing agrees. */
+    async searchLoose(query: string, { accept }: SearchOptions = {}): Promise<Place | null> {
+      let best: { r: Row; key: string; hits: number } | null = null;
+      for (const reading of looseReadings(query)) {
+        const hitsOf = (r: Row): number => {
+          const where = placeWords(r[3]).map(nameKey);
+          return reading.near.filter((w) => w.length >= 3 && where.includes(w)).length;
+        };
+        const rows = await find(reading, (r) => r[0] === reading.key && r[1] % 10 !== 1 && hitsOf(r) >= 2 && (!accept || accept(toPlace(r, reading.key))));
+        for (const r of rows) {
+          const hits = hitsOf(r);
+          if (!best || hits > best.hits || (hits === best.hits && best.key === reading.key && r[1] < best.r[1])) best = { r, key: reading.key, hits };
+        }
+      }
+      return best && toPlace(best.r, best.key);
     },
   };
 }

@@ -1,0 +1,1553 @@
+{
+  "tiles": {
+    "agro_climatic_zones": "Agro_Climatic_Zones.pmtiles",
+    "agro_ecological_zones": "Agro_Ecological_Zones.pmtiles",
+    "airports": "Airports.a1ca9a4d.pmtiles",
+    "amrit_sarovar_ponds": "Amrit_Sarovar_Water_Observatory_Ponds.71ee556f.pmtiles",
+    "asi_monuments": "asi_monuments.579f5dcb.pmtiles",
+    "aspirational_districts": "aspirational_districts.cbb3753d.pmtiles",
+    "atal_bhujal_wells": "Atal_Bhujal_Wells.f0c624c2.pmtiles",
+    "autonomous_councils": "autonomous_councils.3b1f0e05.pmtiles",
+    "bbbp_districts": "bbbp_districts.238db1b7.pmtiles",
+    "bda_jurisdiction": "bda_jurisdiction.z12.pmtiles",
+    "bda_layouts": "bda_layouts.pmtiles",
+    "bharatviz_pincodes": "bharatviz_pincodes.z12.pmtiles",
+    "bhuvan_blocks": "bhuvan_blocks.pmtiles",
+    "bhuvan_districts": "bhuvan_districts.pmtiles",
+    "bhuvan_geomorphology_50k": "Bhuvan_Geomorphology_50k_0506.2a168a4a.pmtiles",
+    "bhuvan_gw_prospect_structures": "Bhuvan_Groundwater_Prospects_STRU.fd5cf8fb.pmtiles",
+    "bhuvan_gw_prospects": "Bhuvan_Groundwater_Prospects_LGEOM.ae1714b1.pmtiles",
+    "bhuvan_land_degradation_1516": "Bhuvan_Land_Degradation_50k_1516.9124dbb1.pmtiles",
+    "bhuvan_lineaments_50k": "Bhuvan_Lineament_50k_0506.1c1fc9ad.pmtiles",
+    "bhuvan_states": "bhuvan_states.pmtiles",
+    "biogeographic_zones": "Biogeographic_Zones.pmtiles",
+    "bm_dams": "Bharatmaps_Dams.pmtiles",
+    "bm_eco_zones": "Bharatmaps_Parivesh_Eco_Sensitive_Zones.pmtiles",
+    "bp_ramsar": "Bharatmaps_Parivesh_Ramsar_Wetlands.pmtiles",
+    "bp_wetlands": "Bharatmaps_Parivesh_Wetland_Boundaries.1b4e1d1d.pmtiles",
+    "bus_stops": "Bus_Stops.59ccf8da.pmtiles",
+    "cadastrals_andaman_coastal": "NCSCM_AN_Cadastrals.pmtiles",
+    "cadastrals_delhi": "GSDL_Cadastrals.0352d487.pmtiles",
+    "cadastrals_goa": "NBSS_Goa_Cadastrals.pmtiles",
+    "cadastrals_puducherry_coastal": "NCSCM_PC_Cadastrals.15ae9f29.pmtiles",
+    "cgwb_aquifers": "CGWB_Aquifers.pmtiles",
+    "cgwb_gw_extraction": "CGWB_Groundwater_Extraction.71c26a82.pmtiles",
+    "cityfinance_ulb_balance_sheets": "CityFinance_ULB_Balance_Sheets.7c91bc1a.pmtiles",
+    "cityfinance_ulbs": "CityFinance_ULBs.5b44e028.pmtiles",
+    "core_mws_drought": "CoRE_MWS_Drought.e8e7ef65.pmtiles",
+    "core_mws_water_balance": "CoRE_MWS_Water_Balance.95f711d0.pmtiles",
+    "corestack_lulc_blocks": "CoREStack_LULC_Blocks_2023_24.c752e481.pmtiles",
+    "corporation_bengaluru": "corporation_bengaluru.pmtiles",
+    "cpcb_surface_water_quality": "CPCB_Surface_Water_Quality.7a0c3f2f.pmtiles",
+    "crop_apy_districts": "Crop_APY_Districts_2023_24.e51bbc85.pmtiles",
+    "crz2019_lines": "Bharatmaps_Parivesh_CRZ2019_Regulatory_Lines.pmtiles",
+    "crz2019_zones": "Bharatmaps_Parivesh_CRZ2019_Regulatory_Zones.pmtiles",
+    "cwc_river_water_quality": "CWC_River_Water_Quality.93e95d0a.pmtiles",
+    "dajgua_villages": "dajgua_villages.3196bb04.pmtiles",
+    "datagov_pincodes": "Datagov_Pincode_Boundaries.pmtiles",
+    "district_geology": "District_Geology.fc004fd3.pmtiles",
+    "electoral_wards_mumbai_2017": "electoral_wards_mumbai_2017.pmtiles",
+    "ferry_stops": "Ferry_Stops.5cee546e.pmtiles",
+    "filariasis_districts": "filariasis_districts.a4b6edf8.pmtiles",
+    "fsi_beats": "FSI_Beats.49e7afdf.pmtiles",
+    "fsi_circles": "FSI_Circles.24667fa3.pmtiles",
+    "fsi_divisions": "FSI_Divisions.3561ad11.pmtiles",
+    "fsi_ranges": "FSI_Ranges.a8999d0f.pmtiles",
+    "fsi_recorded_forest_area": "Bharatmaps_RFA.3f3db7b6.pmtiles",
+    "gaez_crop_suitability_blocks": "GAEZ_v5_Crop_Suitability_Blocks.c7131b69.pmtiles",
+    "gaez_crop_suitability_districts": "GAEZ_v5_Crop_Suitability_Districts.ee03de31.pmtiles",
+    "gb_adm1": "IND_ADM1.bd9b34fb.pmtiles",
+    "gb_adm2": "IND_ADM2.92d70584.pmtiles",
+    "gb_adm3": "IND_ADM3.8f1b39a7.pmtiles",
+    "gb_adm4": "IND_ADM4.8e4ed867.pmtiles",
+    "gem_active_faults": "GEM_Active_Faults.ab60cf78.pmtiles",
+    "geoheritage_sites": "Geoheritage_Sites.70937e70.pmtiles",
+    "glhymps_permeability": "GLHYMPS_India.20e62c98.pmtiles",
+    "gs_highways": "GatiShakti_MORTH_National_Highways.aa8ad6a8.pmtiles",
+    "gs_wildlife": "GatiShakti_Wildlife_Sanctuaries_and_National_Parks.pmtiles",
+    "gsi_coal_blocks": "NGDR_Coal_Blocks.pmtiles",
+    "gsi_critical_minerals": "NGDR_Critical_Minerals.pmtiles",
+    "gsi_drilling_boreholes": "NGDR_Mining_Exploration_Drilling_Boreholes.pmtiles",
+    "gsi_geology_2m": "NGDR_Geology_2M.pmtiles",
+    "gsi_geomorphology_250k": "NGDR_Geomorphology_250k.42003f4e.pmtiles",
+    "gsi_geothermal_springs": "NGDR_Geothermal_Springs.pmtiles",
+    "gsi_hydrocarbon_blocks": "NGDR_Hydrocarbon_Blocks.pmtiles",
+    "gsi_landslide_inventory": "GSI_Landslide_Inventory.pmtiles",
+    "gsi_landslide_polygons": "NGDR_Landslide_Polygons.13f7987b.pmtiles",
+    "gsi_lineaments_250k": "NGDR_Lineament_250k.f52637d1.pmtiles",
+    "gsi_lithology_50k": "NGDR_Lithology_50k.73c6fdad.pmtiles",
+    "gsi_mineral_deposits": "NGDR_Mineral_Deposits.pmtiles",
+    "gujarat_dp_seats_2026": "Gujarat_DP_Seats_2026.9a716001.pmtiles",
+    "gw_quality_cgwb_2023": "CGWB_GW_Quality_2023.15a653e9.pmtiles",
+    "gw_quality_postmonsoon": "Bhuvan_Groundwater_Quality_Postmonsoon.pmtiles",
+    "gw_quality_premonsoon": "Bhuvan_Groundwater_Quality_Premonsoon.pmtiles",
+    "high_courts": "high_courts.f335070d.pmtiles",
+    "hriday_cities": "hriday_cities.ddb75557.pmtiles",
+    "india_boundary": "india_boundary.999f09a2.pmtiles",
+    "india_flood_inventory": "INDIA_FLOOD_INVENTORY_V3.pmtiles",
+    "intercity_bus_stands": "Intercity_Bus_Stands.88843170.pmtiles",
+    "ir_stations": "IR_Stations_Merged.7b5f8c33.pmtiles",
+    "ir_tracks": "IR_Tracks.pmtiles",
+    "je_districts": "je_districts.91c7855e.pmtiles",
+    "jjm_facilities": "JJM_facilities.pmtiles",
+    "landslide_districts": "landslide_districts.ac80763a.pmtiles",
+    "lgd_assembly": "LGD_Assembly_Constituencies.799e181d.pmtiles",
+    "lgd_blocks": "LGD_Blocks.7bbe52cf.pmtiles",
+    "lgd_districts": "LGD_Districts.ee5572ac.pmtiles",
+    "lgd_panchayats": "LGD_Panchayats.4b695ba8.pmtiles",
+    "lgd_parliament": "LGD_Parliament_Constituencies.4f346d03.pmtiles",
+    "lgd_states": "LGD_States.pmtiles",
+    "lgd_subdistricts": "LGD_Subdistricts.23dbd538.pmtiles",
+    "lgd_villages": "LGD_Villages.98c202d0.pmtiles",
+    "livingatlas_wards": "LivingAtlas_Wards.783afc0d.pmtiles",
+    "lwe_districts": "lwe_districts.0fdc5161.pmtiles",
+    "marine_police_stations": "NCOG_Marine_Police_Boundaries.pmtiles",
+    "mgnrega_districts": "MGNREGA_Districts_2025_26.57e1171b.pmtiles",
+    "mh_industrial_zones": "mh_industrial_zones.78f92f59.pmtiles",
+    "mi6_wells_districts": "MI6_Wells_Districts_2017_18.edbe90a9.pmtiles",
+    "minority_blocks": "minority_blocks.47337fe0.pmtiles",
+    "minority_towns": "minority_towns.65e0e3d1.pmtiles",
+    "nclt_benches": "nclt_benches.56ca5280.pmtiles",
+    "ncr_districts": "ncr_districts.207dfa76.pmtiles",
+    "ndem_cyclone_tracks": "NDEM_Cyclones_ctl.pmtiles",
+    "ndem_floods_1998_2022": "NDEM_All_India_Flood_Innundation_1998_to_2022.b7e4a6f7.pmtiles",
+    "ndem_landslide_hazard": "NDEM_Landslide_Hazard.pmtiles",
+    "ndem_landslides": "NDEM_Landslides.c0bd0e66.pmtiles",
+    "ngdr_earthquakes": "NGDR_Earthquakes.pmtiles",
+    "ngt_zones": "ngt_zones.740edaf4.pmtiles",
+    "nhp_hospitals": "NHP_Hospital_Directory_2025.8638a886.pmtiles",
+    "nic_health": "INDIA_HEALTH_FACILITIES_NIC.fc08f98d.pmtiles",
+    "nin_health_facilities": "Datagov_NIN_Health_Facilties_2025.pmtiles",
+    "odop_districts": "odop_districts.b66d593c.pmtiles",
+    "one_landcover_blocks": "ONE_Landcover_Blocks_2019_21.b7c66de6.pmtiles",
+    "osm_mines_caves": "OSM_Mines_Caves.1ce8883c.pmtiles",
+    "osm_tunnels": "OSM_Tunnels.4d1f6b1b.pmtiles",
+    "osm_underground_utilities": "OSM_Underground_Utilities.f25b0f3c.pmtiles",
+    "overture_places_india": "overture_places_india.pmtiles",
+    "pmgsy_blocks": "PMGSY_Blocks.pmtiles",
+    "pmgsy_habitations": "PMGSY_Habitations.57ce07aa.pmtiles",
+    "pmgsy_roads": "pmgsy_roads.ef6db65b.pmtiles",
+    "police_stations_ap": "APSAC_Police_station_boundaries.pmtiles",
+    "police_stations_bihar": "Bhugoal_BH_Police_Thana_Boundaries.pmtiles",
+    "police_stations_delhi": "GSDL_DL_Police_Station_Boundaries.pmtiles",
+    "police_stations_telangana": "TRACGIS_TG_Police_Station_Boundaries.pmtiles",
+    "police_stations_tn": "TNGIS_TN_Police_Station_Boundaries.pmtiles",
+    "property_tax_chennai_wards": "property_tax_chennai_wards.pmtiles",
+    "sagy_panchayats": "sagy_panchayats.c637846c.pmtiles",
+    "sbm_ulbs": "SBM_ULBs.pmtiles",
+    "sbm_wards": "SBM_Wards.70fe7054.pmtiles",
+    "scheduled_areas_fifth": "scheduled_areas_fifth.f8f746ef.pmtiles",
+    "scheduled_areas_sixth": "scheduled_areas_sixth.9c5a1b34.pmtiles",
+    "seismic_zones": "Seismic_Zones.pmtiles",
+    "slusi_micro_watersheds": "SLUSI_MicroWatersheds.b18e2a50.pmtiles",
+    "slusi_priority_micro_watersheds": "SLUSI_Priority_MicroWatersheds.a07abf25.pmtiles",
+    "slusi_soil_health": "SLUSI_SHC.9a1d0fb6.pmtiles",
+    "smart_cities": "smart_cities.0d0aafdc.pmtiles",
+    "soi_districts": "SOI_Districts.pmtiles",
+    "soi_forests": "SOI_Forests.3ad9c5b7.pmtiles",
+    "soi_states": "SOI_States.pmtiles",
+    "soi_subdistricts": "SOI_Subdistricts.pmtiles",
+    "soi_village_points": "SOI_VILLAGE_POINT.b1f2ce9c.pmtiles",
+    "state_finance": "State_Finance.da2e56c1.pmtiles",
+    "subsidence_megacities": "Subsidence_Megacities.2163ccd7.pmtiles",
+    "tn_groundwater_quality": "TN_Groundwater_Quality.afdcd37e.pmtiles",
+    "traffic_police_stations_tn": "TNGIS_TN_Traffic_Police_Station_Boundaries.pmtiles",
+    "transit_stops": "Transit_Stops.31f7251e.pmtiles",
+    "tribal_development_areas": "tribal_development_areas.1847c915.pmtiles",
+    "udise_schools": "NCOG_UDISE_Schools.pmtiles",
+    "urban_rail_lines": "Urban_Rail_Lines.efd3efce.pmtiles",
+    "urban_rail_stations": "Urban_Rail_Stations.f38f544a.pmtiles",
+    "vedas_ethanol_plants": "Vedas_Ethanol_Plants.pmtiles",
+    "vedas_oil_refineries": "Vedas_Oil_Refineries.pmtiles",
+    "vedas_oil_wells": "Vedas_Oil_Wells.pmtiles",
+    "vedas_power_plants": "Vedas_Power_Plants.pmtiles",
+    "vedas_solar_panel_areas": "Vedas_Solar_Panel_Areas.pmtiles",
+    "vedas_solar_panels_ai_2023": "Vedas_Solar_Panels_AI_2023.pmtiles",
+    "vedas_solar_plants": "Vedas_Solar_Power_Plants.pmtiles",
+    "vedas_transmission_lines": "Vedas_Power_Transmission_Lines.pmtiles",
+    "vedas_wind_farms": "Vedas_Wind_Farms.pmtiles",
+    "vibrant_village_blocks": "vibrant_village_blocks.77b1869a.pmtiles",
+    "wards_ahmedabad": "wards_ahmedabad.pmtiles",
+    "wards_bengaluru_bbmp_2022": "wards_bengaluru_bbmp_2022.pmtiles",
+    "wards_bengaluru_gba": "wards_bengaluru_gba.pmtiles",
+    "wards_bhopal": "wards_bhopal.pmtiles",
+    "wards_bhubaneshwar": "wards_bhubaneshwar.pmtiles",
+    "wards_chandigarh": "wards_chandigarh.z12.pmtiles",
+    "wards_chennai": "wards_chennai.pmtiles",
+    "wards_coimbatore": "wards_coimbatore.pmtiles",
+    "wards_delhi": "wards_delhi.3aecc355.pmtiles",
+    "wards_faridabad": "wards_faridabad.z12.pmtiles",
+    "wards_gurugram": "wards_gurugram.pmtiles",
+    "wards_guwahati": "wards_guwahati.pmtiles",
+    "wards_hyderabad": "wards_hyderabad.pmtiles",
+    "wards_hyderabad_osm": "wards_hyderabad.z12.pmtiles",
+    "wards_indore": "wards_indore.pmtiles",
+    "wards_jaipur": "wards_jaipur.pmtiles",
+    "wards_kalyan_dombivli": "wards_kalyan_dombivli.pmtiles",
+    "wards_kanpur": "wards_kanpur.pmtiles",
+    "wards_kochi": "wards_kochi.pmtiles",
+    "wards_kolkata": "wards_kolkata.pmtiles",
+    "wards_lucknow": "wards_lucknow.pmtiles",
+    "wards_madurai": "wards_madurai.pmtiles",
+    "wards_mumbai": "wards_mumbai.pmtiles",
+    "wards_mysuru": "wards_mysuru.pmtiles",
+    "wards_navi_mumbai": "wards_navi_mumbai.pmtiles",
+    "wards_patna": "wards_patna.pmtiles",
+    "wards_pcmc": "wards_pcmc.pmtiles",
+    "wards_pune": "wards_pune.pmtiles",
+    "wards_pune_2025": "wards_pune_2025.pmtiles",
+    "wards_surat": "wards_surat.pmtiles",
+    "wards_thane": "wards_thane.pmtiles",
+    "wards_vadodara": "wards_vadodara.z12.pmtiles",
+    "wards_vijayawada": "wards_vijayawada.pmtiles",
+    "wards_vizag": "wards_vizag.pmtiles",
+    "wb_amrut_ulbs": "WB_AMRUT_ULBs.pmtiles",
+    "wb_amrut_wards": "WB_AMRUT_Wards.pmtiles",
+    "wb_groundwater_quality": "WB_Groundwater_Quality.22a65669.pmtiles",
+    "wbc1_water_bodies": "WBC1_Water_Bodies_2017_18.11d28cec.pmtiles",
+    "wgesa_villages": "wgesa_villages.b6ff33b3.pmtiles",
+    "wildlife_corridors": "Bharatmaps_Parivesh_Wildlife_Reserves_and_Corridors.pmtiles",
+    "wris_basin": "WRIS_Basin.pmtiles",
+    "wris_canals": "WRIS_Canals.pmtiles",
+    "wris_dams": "WRIS_Dams.pmtiles",
+    "wris_groundwater_levels": "WRIS_Groundwater_Levels.8acc95e2.pmtiles",
+    "wris_lakes": "WRIS_Lakes.pmtiles",
+    "wris_reservoirs": "WRIS_Reservoirs.pmtiles",
+    "wris_river_polygons": "WRIS_River_Polygons.pmtiles",
+    "wris_rivers": "WRIS_Rivers.pmtiles",
+    "wris_subbasin": "WRIS_SubBasin.pmtiles",
+    "wris_waterbodies": "WRIS_Waterbodies.036baf92.pmtiles",
+    "wris_watersheds": "WRIS_Watershed.pmtiles",
+    "zones_bengaluru_gba": "zones_bengaluru_gba.pmtiles",
+    "zones_chennai": "zones_chennai.pmtiles",
+    "zones_pune": "zones_pune.pmtiles"
+  },
+  "extents": {
+    "agro_climatic_zones": [
+      68.186,
+      6.756,
+      97.415,
+      37.078
+    ],
+    "agro_ecological_zones": [
+      68.186,
+      6.756,
+      97.415,
+      37.078
+    ],
+    "airports": [
+      68.891,
+      7.013,
+      97.02,
+      35.396
+    ],
+    "amrit_sarovar_ponds": [
+      68.554,
+      8.134,
+      97.02,
+      34.722
+    ],
+    "asi_monuments": [
+      68.964,
+      8.078,
+      96.005,
+      34.378
+    ],
+    "aspirational_districts": [
+      69.484,
+      9.086,
+      96.302,
+      34.794
+    ],
+    "atal_bhujal_wells": [
+      69.026,
+      11.62,
+      81.506,
+      30.452
+    ],
+    "autonomous_councils": [
+      87.987,
+      23.833,
+      95.955,
+      27.948
+    ],
+    "bbbp_districts": [
+      68.178,
+      6.753,
+      96.61,
+      37.088
+    ],
+    "bda_jurisdiction": [
+      77.31,
+      12.684,
+      77.934,
+      13.293
+    ],
+    "bda_layouts": [
+      77.465,
+      12.847,
+      77.771,
+      13.089
+    ],
+    "bharatviz_pincodes": [
+      68.178,
+      6.711,
+      97.413,
+      37.087
+    ],
+    "bhuvan_blocks": [
+      68.106,
+      6.76,
+      97.412,
+      35.23
+    ],
+    "bhuvan_districts": [
+      68.106,
+      6.76,
+      97.412,
+      37.088
+    ],
+    "bhuvan_geomorphology_50k": [
+      68.104,
+      6.752,
+      97.559,
+      35.264
+    ],
+    "bhuvan_gw_prospect_structures": [
+      71.0,
+      6.802,
+      97.348,
+      35.221
+    ],
+    "bhuvan_gw_prospects": [
+      70.873,
+      6.757,
+      97.412,
+      35.23
+    ],
+    "bhuvan_land_degradation_1516": [
+      68.186,
+      8.078,
+      97.415,
+      37.078
+    ],
+    "bhuvan_lineaments_50k": [
+      68.54,
+      6.793,
+      97.349,
+      35.185
+    ],
+    "bhuvan_states": [
+      68.186,
+      6.76,
+      97.415,
+      37.088
+    ],
+    "biogeographic_zones": [
+      68.106,
+      6.76,
+      97.415,
+      37.074
+    ],
+    "bm_dams": [
+      68.525,
+      8.232,
+      94.261,
+      34.648
+    ],
+    "bm_eco_zones": [
+      68.715,
+      8.159,
+      96.475,
+      33.715
+    ],
+    "bp_ramsar": [
+      70.119,
+      8.14,
+      93.903,
+      34.427
+    ],
+    "bp_wetlands": [
+      68.106,
+      6.751,
+      97.402,
+      37.037
+    ],
+    "bus_stops": [
+      72.262,
+      9.895,
+      88.412,
+      28.858
+    ],
+    "cadastrals_andaman_coastal": [
+      92.525,
+      6.801,
+      93.947,
+      13.363
+    ],
+    "cadastrals_delhi": [
+      76.839,
+      28.406,
+      77.344,
+      28.884
+    ],
+    "cadastrals_goa": [
+      73.676,
+      14.9,
+      74.336,
+      15.801
+    ],
+    "cadastrals_puducherry_coastal": [
+      75.53,
+      10.828,
+      82.311,
+      16.761
+    ],
+    "cgwb_aquifers": [
+      68.186,
+      6.756,
+      97.415,
+      37.078
+    ],
+    "cgwb_gw_extraction": [
+      68.145,
+      6.762,
+      97.415,
+      37.078
+    ],
+    "cityfinance_ulb_balance_sheets": [
+      68.955,
+      8.104,
+      96.177,
+      34.542
+    ],
+    "cityfinance_ulbs": [
+      68.955,
+      8.104,
+      96.177,
+      34.542
+    ],
+    "core_mws_drought": [
+      68.818,
+      8.344,
+      95.132,
+      33.256
+    ],
+    "core_mws_water_balance": [
+      68.432,
+      8.344,
+      95.132,
+      33.256
+    ],
+    "corestack_lulc_blocks": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "corporation_bengaluru": [
+      77.46,
+      12.834,
+      77.784,
+      13.143
+    ],
+    "cpcb_surface_water_quality": [
+      69.663,
+      8.278,
+      95.985,
+      34.405
+    ],
+    "crop_apy_districts": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "crz2019_lines": [
+      72.648,
+      12.759,
+      87.485,
+      21.718
+    ],
+    "crz2019_zones": [
+      72.435,
+      12.748,
+      87.485,
+      21.708
+    ],
+    "cwc_river_water_quality": [
+      70.181,
+      8.158,
+      97.026,
+      34.258
+    ],
+    "dajgua_villages": [
+      68.698,
+      8.413,
+      95.955,
+      31.075
+    ],
+    "datagov_pincodes": [
+      68.178,
+      6.711,
+      97.413,
+      37.088
+    ],
+    "district_geology": [
+      68.178,
+      6.753,
+      97.413,
+      37.078
+    ],
+    "electoral_wards_mumbai_2017": [
+      72.776,
+      18.893,
+      72.981,
+      19.27
+    ],
+    "ferry_stops": [
+      68.959,
+      6.832,
+      95.644,
+      33.953
+    ],
+    "filariasis_districts": [
+      68.936,
+      6.753,
+      96.018,
+      29.169
+    ],
+    "fsi_beats": [
+      68.486,
+      6.755,
+      93.94,
+      34.812
+    ],
+    "fsi_circles": [
+      70.795,
+      8.127,
+      89.891,
+      34.812
+    ],
+    "fsi_divisions": [
+      68.498,
+      6.755,
+      93.94,
+      34.812
+    ],
+    "fsi_ranges": [
+      68.498,
+      6.755,
+      93.94,
+      34.812
+    ],
+    "fsi_recorded_forest_area": [
+      68.498,
+      6.755,
+      97.41,
+      34.812
+    ],
+    "gaez_crop_suitability_blocks": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "gaez_crop_suitability_districts": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "gb_adm1": [
+      68.093,
+      6.754,
+      97.411,
+      37.078
+    ],
+    "gb_adm2": [
+      68.179,
+      6.756,
+      97.397,
+      37.077
+    ],
+    "gb_adm3": [
+      68.172,
+      6.747,
+      97.403,
+      37.078
+    ],
+    "gb_adm4": [
+      68.172,
+      6.747,
+      97.403,
+      37.078
+    ],
+    "gem_active_faults": [
+      66.746,
+      19.863,
+      97.489,
+      37.305
+    ],
+    "geoheritage_sites": [
+      71.04,
+      8.733,
+      94.745,
+      30.506
+    ],
+    "glhymps_permeability": [
+      67.487,
+      6.742,
+      98.193,
+      37.408
+    ],
+    "gs_highways": [
+      68.539,
+      8.082,
+      97.032,
+      34.605
+    ],
+    "gs_wildlife": [
+      68.488,
+      6.832,
+      96.853,
+      35.677
+    ],
+    "gsi_coal_blocks": [
+      78.037,
+      16.851,
+      96.076,
+      27.423
+    ],
+    "gsi_critical_minerals": [
+      68.847,
+      9.433,
+      96.383,
+      34.662
+    ],
+    "gsi_drilling_boreholes": [
+      70.168,
+      11.07,
+      95.96,
+      33.174
+    ],
+    "gsi_geology_2m": [
+      68.134,
+      6.797,
+      97.396,
+      37.08
+    ],
+    "gsi_geomorphology_250k": [
+      68.104,
+      6.752,
+      97.413,
+      37.09
+    ],
+    "gsi_geothermal_springs": [
+      68.961,
+      8.664,
+      93.768,
+      34.608
+    ],
+    "gsi_hydrocarbon_blocks": [
+      66.287,
+      8.683,
+      96.333,
+      31.95
+    ],
+    "gsi_landslide_inventory": [
+      72.921,
+      8.49,
+      96.617,
+      34.56
+    ],
+    "gsi_landslide_polygons": [
+      72.921,
+      1.53,
+      95.204,
+      34.555
+    ],
+    "gsi_lineaments_250k": [
+      68.54,
+      6.793,
+      97.349,
+      35.185
+    ],
+    "gsi_lithology_50k": [
+      67.983,
+      6.665,
+      97.559,
+      35.604
+    ],
+    "gsi_mineral_deposits": [
+      69.0,
+      8.321,
+      94.95,
+      34.133
+    ],
+    "gujarat_dp_seats_2026": [
+      68.936,
+      20.119,
+      74.476,
+      24.713
+    ],
+    "gw_quality_cgwb_2023": [
+      68.658,
+      3.286,
+      96.109,
+      34.571
+    ],
+    "gw_quality_postmonsoon": [
+      68.519,
+      6.798,
+      96.966,
+      34.847
+    ],
+    "gw_quality_premonsoon": [
+      68.525,
+      6.834,
+      97.02,
+      34.677
+    ],
+    "high_courts": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "hriday_cities": [
+      68.969,
+      10.667,
+      85.817,
+      31.627
+    ],
+    "india_boundary": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "india_flood_inventory": [
+      68.186,
+      8.078,
+      97.171,
+      34.455
+    ],
+    "intercity_bus_stands": [
+      68.964,
+      8.082,
+      96.205,
+      34.552
+    ],
+    "ir_stations": [
+      68.826,
+      8.088,
+      95.766,
+      34.258
+    ],
+    "ir_tracks": [
+      68.821,
+      8.088,
+      95.765,
+      34.258
+    ],
+    "je_districts": [
+      73.677,
+      8.142,
+      97.166,
+      31.285
+    ],
+    "jjm_facilities": [
+      68.628,
+      6.811,
+      97.027,
+      36.607
+    ],
+    "landslide_districts": [
+      72.513,
+      8.078,
+      97.413,
+      37.088
+    ],
+    "lgd_assembly": [
+      68.093,
+      8.076,
+      97.411,
+      35.995
+    ],
+    "lgd_blocks": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "lgd_districts": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "lgd_panchayats": [
+      68.484,
+      6.753,
+      96.018,
+      32.512
+    ],
+    "lgd_parliament": [
+      68.093,
+      6.763,
+      97.411,
+      37.047
+    ],
+    "lgd_states": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "lgd_subdistricts": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "lgd_villages": [
+      68.178,
+      6.753,
+      96.018,
+      32.512
+    ],
+    "livingatlas_wards": [
+      70.951,
+      10.34,
+      95.349,
+      34.216
+    ],
+    "lwe_districts": [
+      79.51,
+      17.19,
+      86.047,
+      24.049
+    ],
+    "marine_police_stations": [
+      68.546,
+      8.078,
+      87.486,
+      23.435
+    ],
+    "mgnrega_districts": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "mh_industrial_zones": [
+      72.642,
+      15.606,
+      80.898,
+      22.03
+    ],
+    "mi6_wells_districts": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "minority_blocks": [
+      68.484,
+      7.471,
+      97.166,
+      33.412
+    ],
+    "minority_towns": [
+      74.726,
+      10.768,
+      94.106,
+      28.57
+    ],
+    "nclt_benches": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "ncr_districts": [
+      75.473,
+      26.706,
+      78.477,
+      29.993
+    ],
+    "ndem_cyclone_tracks": [
+      51.0,
+      2.7,
+      107.7,
+      29.7
+    ],
+    "ndem_floods_1998_2022": [
+      70.093,
+      8.096,
+      96.165,
+      34.436
+    ],
+    "ndem_landslide_hazard": [
+      75.899,
+      23.693,
+      92.897,
+      32.622
+    ],
+    "ndem_landslides": [
+      72.829,
+      8.335,
+      97.097,
+      34.972
+    ],
+    "ngdr_earthquakes": [
+      68.0,
+      0.0,
+      98.0,
+      37.0
+    ],
+    "ngt_zones": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "nhp_hospitals": [
+      -147.782,
+      -37.871,
+      175.208,
+      64.862
+    ],
+    "nic_health": [
+      68.526,
+      6.985,
+      95.926,
+      32.411
+    ],
+    "nin_health_facilities": [
+      67.032,
+      5.004,
+      97.01,
+      37.683
+    ],
+    "odop_districts": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "one_landcover_blocks": [
+      68.178,
+      8.078,
+      88.525,
+      32.512
+    ],
+    "osm_mines_caves": [
+      70.524,
+      8.135,
+      96.887,
+      34.844
+    ],
+    "osm_tunnels": [
+      68.89,
+      8.088,
+      95.483,
+      34.998
+    ],
+    "osm_underground_utilities": [
+      69.367,
+      8.433,
+      95.321,
+      34.648
+    ],
+    "overture_places_india": [
+      68.528,
+      6.83,
+      97.24,
+      36.941
+    ],
+    "pmgsy_blocks": [
+      68.484,
+      8.078,
+      97.415,
+      35.673
+    ],
+    "pmgsy_habitations": [
+      68.502,
+      8.079,
+      97.197,
+      35.063
+    ],
+    "pmgsy_roads": [
+      68.502,
+      8.079,
+      97.053,
+      35.393
+    ],
+    "police_stations_ap": [
+      76.761,
+      12.624,
+      84.765,
+      19.166
+    ],
+    "police_stations_bihar": [
+      83.324,
+      24.259,
+      88.301,
+      27.522
+    ],
+    "police_stations_delhi": [
+      76.839,
+      28.404,
+      77.348,
+      28.883
+    ],
+    "police_stations_telangana": [
+      77.237,
+      15.836,
+      81.324,
+      19.917
+    ],
+    "police_stations_tn": [
+      76.233,
+      8.078,
+      80.349,
+      13.563
+    ],
+    "property_tax_chennai_wards": [
+      80.134,
+      12.852,
+      80.331,
+      13.235
+    ],
+    "sagy_panchayats": [
+      69.347,
+      8.078,
+      95.485,
+      32.322
+    ],
+    "sbm_ulbs": [
+      68.955,
+      8.104,
+      96.177,
+      34.542
+    ],
+    "sbm_wards": [
+      68.956,
+      8.115,
+      95.783,
+      34.542
+    ],
+    "scheduled_areas_fifth": [
+      72.569,
+      16.084,
+      87.963,
+      33.256
+    ],
+    "scheduled_areas_sixth": [
+      89.82,
+      21.94,
+      93.895,
+      26.941
+    ],
+    "seismic_zones": [
+      68.186,
+      6.756,
+      97.41,
+      37.078
+    ],
+    "slusi_micro_watersheds": [
+      68.11,
+      6.753,
+      97.415,
+      37.088
+    ],
+    "slusi_priority_micro_watersheds": [
+      68.178,
+      6.753,
+      97.413,
+      37.078
+    ],
+    "slusi_soil_health": [
+      0.426,
+      0.0,
+      180.0,
+      85.051
+    ],
+    "smart_cities": [
+      70.798,
+      8.488,
+      95.326,
+      34.091
+    ],
+    "soi_districts": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "soi_forests": [
+      68.41,
+      7.931,
+      97.364,
+      35.0
+    ],
+    "soi_states": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "soi_subdistricts": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "soi_village_points": [
+      68.385,
+      8.08,
+      96.986,
+      35.188
+    ],
+    "state_finance": [
+      68.178,
+      6.753,
+      97.413,
+      37.088
+    ],
+    "subsidence_megacities": [
+      72.756,
+      12.744,
+      88.559,
+      28.888
+    ],
+    "tn_groundwater_quality": [
+      75.146,
+      8.099,
+      80.317,
+      13.474
+    ],
+    "traffic_police_stations_tn": [
+      76.233,
+      8.078,
+      80.349,
+      13.563
+    ],
+    "transit_stops": [
+      68.826,
+      8.088,
+      95.766,
+      34.258
+    ],
+    "tribal_development_areas": [
+      72.396,
+      8.293,
+      94.745,
+      33.21
+    ],
+    "udise_schools": [
+      68.502,
+      6.811,
+      97.027,
+      35.032
+    ],
+    "urban_rail_lines": [
+      72.507,
+      9.95,
+      88.437,
+      29.072
+    ],
+    "urban_rail_stations": [
+      72.507,
+      9.951,
+      88.437,
+      29.072
+    ],
+    "vedas_ethanol_plants": [
+      72.236,
+      9.802,
+      87.768,
+      32.339
+    ],
+    "vedas_oil_refineries": [
+      69.748,
+      9.971,
+      95.617,
+      29.92
+    ],
+    "vedas_oil_wells": [
+      66.841,
+      6.665,
+      96.202,
+      34.118
+    ],
+    "vedas_power_plants": [
+      68.784,
+      8.512,
+      95.376,
+      34.493
+    ],
+    "vedas_solar_panel_areas": [
+      69.026,
+      8.473,
+      83.649,
+      31.962
+    ],
+    "vedas_solar_panels_ai_2023": [
+      69.021,
+      8.469,
+      83.655,
+      31.963
+    ],
+    "vedas_solar_plants": [
+      68.765,
+      9.338,
+      92.711,
+      31.962
+    ],
+    "vedas_transmission_lines": [
+      68.563,
+      8.109,
+      95.73,
+      34.521
+    ],
+    "vedas_wind_farms": [
+      70.015,
+      8.087,
+      82.893,
+      26.92
+    ],
+    "vibrant_village_blocks": [
+      74.45,
+      27.229,
+      97.413,
+      34.081
+    ],
+    "wards_ahmedabad": [
+      72.447,
+      22.912,
+      72.704,
+      23.139
+    ],
+    "wards_bengaluru_bbmp_2022": [
+      77.46,
+      12.833,
+      77.784,
+      13.143
+    ],
+    "wards_bengaluru_gba": [
+      77.46,
+      12.833,
+      77.784,
+      13.143
+    ],
+    "wards_bhopal": [
+      77.26,
+      23.111,
+      77.536,
+      23.339
+    ],
+    "wards_bhubaneshwar": [
+      85.753,
+      20.211,
+      85.903,
+      20.366
+    ],
+    "wards_chandigarh": [
+      76.705,
+      30.665,
+      76.849,
+      30.795
+    ],
+    "wards_chennai": [
+      80.134,
+      12.852,
+      80.331,
+      13.235
+    ],
+    "wards_coimbatore": [
+      76.869,
+      10.914,
+      77.066,
+      11.104
+    ],
+    "wards_delhi": [
+      76.839,
+      28.404,
+      77.347,
+      28.884
+    ],
+    "wards_faridabad": [
+      77.215,
+      28.296,
+      77.363,
+      28.512
+    ],
+    "wards_gurugram": [
+      76.928,
+      28.369,
+      77.166,
+      28.532
+    ],
+    "wards_guwahati": [
+      91.635,
+      26.084,
+      91.852,
+      26.209
+    ],
+    "wards_hyderabad": [
+      78.239,
+      17.291,
+      78.622,
+      17.561
+    ],
+    "wards_hyderabad_osm": [
+      78.272,
+      17.292,
+      78.621,
+      17.561
+    ],
+    "wards_indore": [
+      75.77,
+      22.626,
+      75.986,
+      22.821
+    ],
+    "wards_jaipur": [
+      75.688,
+      26.773,
+      75.91,
+      27.03
+    ],
+    "wards_kalyan_dombivli": [
+      73.058,
+      19.143,
+      73.24,
+      19.311
+    ],
+    "wards_kanpur": [
+      80.198,
+      26.335,
+      80.473,
+      26.533
+    ],
+    "wards_kochi": [
+      76.237,
+      9.893,
+      76.34,
+      10.05
+    ],
+    "wards_kolkata": [
+      88.242,
+      22.45,
+      88.459,
+      22.633
+    ],
+    "wards_lucknow": [
+      80.831,
+      26.744,
+      81.061,
+      26.934
+    ],
+    "wards_madurai": [
+      78.048,
+      9.832,
+      78.194,
+      9.989
+    ],
+    "wards_mumbai": [
+      72.776,
+      18.894,
+      72.981,
+      19.27
+    ],
+    "wards_mysuru": [
+      76.598,
+      12.253,
+      76.706,
+      12.355
+    ],
+    "wards_navi_mumbai": [
+      72.969,
+      18.989,
+      73.05,
+      19.192
+    ],
+    "wards_patna": [
+      85.054,
+      25.557,
+      85.265,
+      25.65
+    ],
+    "wards_pcmc": [
+      73.71,
+      18.564,
+      73.934,
+      18.721
+    ],
+    "wards_pune": [
+      73.732,
+      18.385,
+      74.018,
+      18.622
+    ],
+    "wards_pune_2025": [
+      73.732,
+      18.386,
+      74.018,
+      18.622
+    ],
+    "wards_surat": [
+      72.701,
+      21.056,
+      72.969,
+      21.319
+    ],
+    "wards_thane": [
+      72.91,
+      19.129,
+      73.076,
+      19.3
+    ],
+    "wards_vadodara": [
+      73.114,
+      22.215,
+      73.27,
+      22.381
+    ],
+    "wards_vijayawada": [
+      80.587,
+      16.479,
+      80.684,
+      16.584
+    ],
+    "wards_vizag": [
+      82.994,
+      17.546,
+      83.464,
+      17.94
+    ],
+    "wb_amrut_ulbs": [
+      86.345,
+      22.013,
+      88.92,
+      27.078
+    ],
+    "wb_amrut_wards": [
+      86.345,
+      22.013,
+      88.92,
+      26.725
+    ],
+    "wb_groundwater_quality": [
+      85.889,
+      21.131,
+      89.889,
+      26.812
+    ],
+    "wbc1_water_bodies": [
+      -178.445,
+      0.006,
+      179.883,
+      85.051
+    ],
+    "wgesa_villages": [
+      72.936,
+      8.159,
+      77.785,
+      21.444
+    ],
+    "wildlife_corridors": [
+      68.485,
+      6.787,
+      96.992,
+      36.321
+    ],
+    "wris_basin": [
+      68.186,
+      6.76,
+      97.415,
+      37.078
+    ],
+    "wris_canals": [
+      68.645,
+      8.117,
+      94.924,
+      34.445
+    ],
+    "wris_dams": [
+      68.525,
+      8.232,
+      94.261,
+      34.648
+    ],
+    "wris_groundwater_levels": [
+      7.057,
+      2.268,
+      154.766,
+      83.679
+    ],
+    "wris_lakes": [
+      68.499,
+      8.088,
+      97.324,
+      35.11
+    ],
+    "wris_reservoirs": [
+      68.524,
+      8.231,
+      94.339,
+      34.649
+    ],
+    "wris_river_polygons": [
+      68.544,
+      8.087,
+      97.039,
+      36.449
+    ],
+    "wris_rivers": [
+      68.517,
+      6.785,
+      97.205,
+      36.645
+    ],
+    "wris_subbasin": [
+      68.186,
+      6.756,
+      97.415,
+      37.078
+    ],
+    "wris_waterbodies": [
+      68.495,
+      8.06,
+      97.337,
+      35.11
+    ],
+    "wris_watersheds": [
+      68.186,
+      6.756,
+      97.415,
+      37.078
+    ],
+    "zones_bengaluru_gba": [
+      77.46,
+      12.834,
+      77.784,
+      13.143
+    ],
+    "zones_chennai": [
+      80.14,
+      12.852,
+      80.331,
+      13.235
+    ],
+    "zones_pune": [
+      73.732,
+      18.385,
+      74.019,
+      18.622
+    ]
+  }
+}
