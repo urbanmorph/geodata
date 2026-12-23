@@ -201,22 +201,6 @@ const BASE = {
         responses: { '200': { description: 'The file, streamed' }, ...errors('301', '400', '404', '429', '500') },
       },
     },
-    '/layers/{id}/counts': {
-      get: {
-        operationId: 'countLayer',
-        tags: ['Layers'],
-        deprecated: true,
-        summary: 'Feature total, or counts per value of one column (deprecated: use /query with group_by)',
-        description: 'Deprecated; retires on 22 December 2026 (every answer carries `Deprecation`, `Sunset` and a `Link` to /query). `/layers/{id}/query?group_by=<col>` gives the same counts, with `where`, `filter` and `sum`. Without `group_by`: the total and the columns with precomputed counts, or with `filter_col` and `filter_val` the total of matching rows. With `group_by`: precomputed counts where they exist, otherwise counted from the Parquet file (the 500 largest groups). An unknown filter column, or one of `filter_col` and `filter_val` without the other, is a 400.',
-        parameters: [
-          LAYER_ID,
-          q('group_by', 'Column to count values of.', { type: 'string' }),
-          q('filter_col', 'With `filter_val`, count only rows whose `filter_col` equals `filter_val` (exact, case-insensitive).', { type: 'string' }),
-          q('filter_val', 'See `filter_col`.', { type: 'string' }),
-        ],
-        responses: { '200': ok('Counts', data({ type: 'object' })), ...errors('301', '400', '404', '429', '500') },
-      },
-    },
     '/layers/{id}/locate': {
       get: {
         operationId: 'locateInLayer',
@@ -251,7 +235,7 @@ const BASE = {
         operationId: 'getUsage',
         tags: ['Catalogue'],
         summary: 'How much each layer is used: downloads, and API calls that name it (split api / mcp)',
-        description: 'API calls count when they name one layer (its detail, schema, query, counts, export or nearby); locate, in one layer or many, does not. Crawlers and the MCP smoke test are not counted. With ?layer=, one layer: { layer_id, downloads, api, mcp } (an id that is not a layer is a 404, a retired one a 301); without it, { layers: { <id>: { downloads, api, mcp } }, total }. Counts may lag a minute.',
+        description: 'API calls count when they name one layer (its detail, schema, query, export or nearby); locate, in one layer or many, does not. Crawlers and the MCP smoke test are not counted. With ?layer=, one layer: { layer_id, downloads, api, mcp } (an id that is not a layer is a 404, a retired one a 301); without it, { layers: { <id>: { downloads, api, mcp } }, total }. Counts may lag a minute.',
         parameters: [q('layer', 'Layer id: one layer only.', { type: 'string' })],
         responses: {
           '200': ok('Usage counts', { type: 'object' }),

@@ -10,7 +10,6 @@ import { onRequestGet as layersIndex } from '../functions/api/v1/layers/index';
 import { onRequestGet as categories } from '../functions/api/v1/categories';
 import { onRequestGet as levels } from '../functions/api/v1/levels';
 import { CACHE_CONTROL } from '../functions/lib/edge-cache';
-import { onRequestGet as counts } from '../functions/api/v1/layers/[id]/counts';
 import { onRequestGet as schema } from '../functions/api/v1/layers/[id]/schema';
 import { onRequestGet as queryRoute } from '../functions/api/v1/layers/[id]/query';
 import { onRequestGet as nearbyRoute } from '../functions/api/v1/nearby';
@@ -110,25 +109,6 @@ describe('catalog answers are edge-cached', () => {
     expect(r.status).toBe(404);
     expect(counted).toEqual([]);
     expect(cache.store.size).toBe(0);
-  });
-
-  it('counts: stats come from the deployment (ASSETS); a hit counts and skips the read', async () => {
-    const a = await call(counts, '/api/v1/layers/dist/counts?group_by=state', { id: 'dist' });
-    expect((await a.json() as { data: { counts: unknown } }).data.counts).toEqual({ S1: 3, S2: 3 });
-    const reads = assets.fetch.mock.calls.length;
-    const b = await call(counts, '/api/v1/layers/dist/counts?group_by=state', { id: 'dist' });
-    expect(b.headers.get('x-edge-cache')).toBe('HIT');
-    expect(assets.fetch.mock.calls.length).toBe(reads);
-    expect(counted).toEqual(['dist', 'dist']);
-  });
-
-  it('counts is retiring: every answer, fresh or cached, says so and names /query (2026-11-22)', async () => {
-    for (let i = 0; i < 2; i++) {
-      const r = await call(counts, '/api/v1/layers/dist/counts?group_by=state', { id: 'dist' });
-      expect(r.headers.get('deprecation')).toBe('@1795305600');
-      expect(r.headers.get('sunset')).toBe('Tue, 22 Dec 2026 00:00:00 GMT');
-      expect(r.headers.get('link')).toBe('</api/v1/layers/dist/query?group_by=state>; rel="successor-version"');
-    }
   });
 
   it('answers 304 to If-None-Match with the ETag it gave', async () => {

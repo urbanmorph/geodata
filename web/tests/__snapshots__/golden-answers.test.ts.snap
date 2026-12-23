@@ -1,44 +1,5 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`golden answers (a changed answer needs its ANSWER_V bumped) > counts: from the baked counts, and filtered from the parquet > counts@v2 1`] = `
-[
-  {
-    "body": {
-      "data": {
-        "counts": {
-          "S1": 3,
-          "S2": 3,
-        },
-        "group_by": "state",
-        "layer_id": "dist",
-        "total": 6,
-      },
-    },
-    "lookups": true,
-    "path": "/api/v1/layers/dist/counts?group_by=state",
-    "status": 200,
-  },
-  {
-    "body": {
-      "data": {
-        "groupable_columns": [
-          {
-            "column": "state",
-            "distinct": 2,
-            "type": "VARCHAR",
-          },
-        ],
-        "layer_id": "dist",
-        "total": 6,
-      },
-    },
-    "lookups": true,
-    "path": "/api/v1/layers/dist/counts?state=S1",
-    "status": 200,
-  },
-]
-`;
-
 exports[`golden answers (a changed answer needs its ANSWER_V bumped) > detail > detail@v6 1`] = `
 [
   {

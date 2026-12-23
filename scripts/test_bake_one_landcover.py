@@ -10,6 +10,7 @@ import re
 import pytest
 
 import bake_one_landcover as one
+import choropleth_breaks
 from bake_one_landcover import (
     AGRI_CODES,
     CLASSES,
@@ -284,10 +285,10 @@ class TestCatalogEntry:
         assert one.ASSET_UPDATE_TIME in e['source_check']['fingerprint']
         assert e['refresh']['class'] in ('slow', 'frozen')
 
-    def test_choropleth_uses_a_real_column(self):
-        c = self.entry()['choropleth']
-        assert c['column'] in OUTPUT_COLUMNS
-        assert c['breaks'] == sorted(c['breaks'])
+    def test_its_colour_breaks_are_choropleth_breaks_pys(self):
+        # equal fifths of the blocks, as the legend says; a hand-set list was not
+        assert 'choropleth' not in self.entry()
+        assert choropleth_breaks.CHOROPLETH_LAYERS[one.LAYER_ID]['column'] in OUTPUT_COLUMNS
 
     def test_entry_is_json(self):
         json.dumps(self.entry())
