@@ -43,12 +43,40 @@ def test_an_entry_is_found_by_its_name_its_later_words_and_its_codes(con, tmp_pa
     assert got[1] == ['blr', 2, 'Kempegowda International Airport', 'Karnataka', 77.7, 13.2, 'BLR']
 
 
-def test_pieces_of_one_name_in_one_place_are_one_entry_with_the_whole_extent(con, tmp_path):
+def test_the_pieces_of_a_road_or_forest_are_one_entry_with_the_whole_extent(con, tmp_path):
     got = places(con, tmp_path, [{'n': 'Ram Nagar', 'd': 'Agra', 'box': (78, 27, 78.1, 27.1)},
                                  {'n': 'Ram  Nagar', 'd': 'Agra', 'box': (78.2, 27, 78.3, 27.4)},
-                                 {'n': 'Ram Nagar', 'd': 'Pune', 'box': (73, 18, 73.1, 18.1)}], {'name': 'n', 'context': ['d']})
+                                 {'n': 'Ram Nagar', 'd': 'Pune', 'box': (73, 18, 73.1, 18.1)}],
+                 {'name': 'n', 'context': ['d'], 'pieces': True})
     whole = [e for e in got if e[1] == 0]
     assert [e[3] for e in whole] == ['Agra', 'Pune'] and whole[0][4:] == [78, 27, 78.3, 27.4]
+
+
+def test_namesakes_in_one_district_stay_apart_by_place_and_by_code(con, tmp_path):
+    # PMGSY codes 1000004 and 1000006 both opened one "Sitapura, Tonk" 100 km wide (review, 23 Dec 2026)
+    spec = {'name': 'n', 'also': ['c'], 'context': ['d']}
+    row = {'n': 'Sitapura', 'd': 'Tonk'}
+    got = places(con, tmp_path, [{**row, 'c': 1, 'box': (75.1, 26)}, {**row, 'c': 2, 'box': (75.1, 26)},
+                                 {**row, 'c': 2, 'box': (76, 26.4)}, {**row, 'c': 2, 'box': (76.001, 26.4)}], spec)
+    assert sorted((e[0], e[4]) for e in got if e[1] == 2) == [('1', 75.1), ('2', 75.1), ('2', 76)]
+    assert all(len(e) < 9 or e[6] - e[4] < 0.05 for e in got if e[1] == 0)
+
+
+def test_a_bare_number_finds_a_labelled_ward_of_one_or_two_digits(con, tmp_path, monkeypatch):
+    monkeypatch.setattr(b, 'COMMON_WORD', 0)
+    got = places(con, tmp_path, [{'n': '7', 'box': (78, 27)}, {'n': '12', 'box': (79, 27)}], {'name': 'n', 'label': 'Ward'})
+    assert {('7', 'Ward 7'), ('12', 'Ward 12')} <= {(e[0], e[2]) for e in got}
+
+
+def test_an_index_is_stale_when_its_parquet_line_or_district_file_changes(tmp_path):
+    layer = {'id': 'x', 'parquet': {'url': 'u', 'bytes': 1}}
+    spec, d = {'name': 'n', 'context': [b.DISTRICT]}, {'url': 'd1', 'bytes': 2}
+    m = {'version': b.VERSION, 'parquet': layer['parquet'], 'search': spec, 'districts': d}
+    (tmp_path / 'x.json').write_text(json.dumps(m))
+    assert b.is_fresh(layer, spec, d, tmp_path)
+    assert not b.is_fresh(layer, spec, {'url': 'd2', 'bytes': 2}, tmp_path)
+    assert not b.is_fresh({**layer, 'parquet': {'url': 'u2', 'bytes': 1}}, spec, d, tmp_path)
+    assert not b.is_fresh(layer, {'name': 'n'}, d, tmp_path)
 
 
 def test_two_places_of_one_name_with_no_context_stay_apart(con, tmp_path):
@@ -100,7 +128,7 @@ def test_pack_round_trips_and_blocks_stay_small(tmp_path, monkeypatch):
 def test_every_line_of_layer_search_json_names_columns_or_says_why_not():
     for lid, s in SPECS.items():
         assert ('none' in s) != ('name' in s), lid
-        assert set(s) <= {'none', 'name', 'also', 'context', 'label'}, lid
+        assert set(s) <= {'none', 'name', 'also', 'context', 'label', 'pieces'}, lid
 
 
 def test_no_line_searches_people():

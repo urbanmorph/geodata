@@ -174,3 +174,11 @@ def test_a_crowded_low_end_gets_growing_steps_and_an_even_spread_even_ones():
     assert fs.bin_edges(5, 5, 5, 5, 5, 5) == []
     below_zero = fs.bin_edges(-4e7, 2e6, -100, 0, 50, 900)
     assert below_zero[0] == -4e7 and below_zero[-1] == 2e6
+
+
+def test_a_column_with_nan_still_gets_a_finite_range_and_bins(tmp_path):
+    con = duckdb.connect()
+    path = tmp_path / 'n.parquet'
+    con.execute(f"COPY (SELECT CASE WHEN i = 5 THEN 'NaN'::DOUBLE ELSE i::DOUBLE END AS v FROM range(200) r(i)) TO '{path}'")
+    v = fs.stats_for_parquet(path, con)['columns'][0]
+    assert (v['min'], v['max']) == (0, 199) and sum(v['bins']['counts']) == 199

@@ -2,11 +2,11 @@
 // how a filter on a column the tiles leave out is drawn.
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { mountFilterPanel } from '../src/filter';
+import { mountFilterPanel, yesNoFilter } from '../src/filter';
 import { arrangeColumns, type ColumnStats } from '../src/filter-schema';
 import { atLeast, quickPicks } from '../src/filter-bins';
 import { columnLabel } from '../src/column-label';
-import { amount, drawKeyOf, keySQL, keysFilter } from '../src/filter-where';
+import { amount, drawKeyOf, keySQL, keysFilter, whereClause } from '../src/filter-where';
 
 const bins = { edges: [0, 10, 100, 1000, 5000], counts: [50, 40, 8, 2] };
 const cols: ColumnStats[] = [
@@ -91,6 +91,18 @@ describe('codes, dates and long lists', () => {
   });
 });
 
+describe('Yes and No', () => {
+  it("are asked in the data's own words (airports' yes and no matched nothing)", () => {
+    const c = (type: ColumnStats['type'], a: string | number, b: string | number): ColumnStats => ({ name: 'x', type, distinct: 2, nullFrac: 0, topValues: [{ v: a, n: 1 }, { v: b, n: 1 }] });
+    expect(yesNoFilter(c('string', 'no', 'yes'), true)).toEqual({ col: 'x', kind: 'in', values: ['yes'] });
+    expect(yesNoFilter(c('int', 1, 0), false)).toEqual({ col: 'x', kind: 'in', values: [0] });
+    expect(yesNoFilter({ name: 'x', type: 'bool', distinct: 2, nullFrac: 0 }, false)).toEqual({ col: 'x', kind: 'bool', v: false });
+  });
+  it('a search box works on a column that is not text', () => {
+    expect(whereClause([{ col: 'begin', kind: 'search', q: '2019' }])).toContain('CAST("begin" AS VARCHAR) ILIKE');
+  });
+});
+
 describe('labels', () => {
   it('reads a column name as a person would, and leaves one written for people alone', () => {
     expect(['cropping_intensity_index', 'one_ha', 'mapped_pct', 'dtname', 'dist_lgd', 'KGISWardName', 'Chloride (mg/L)', 'Shape', 'ha'].map(columnLabel))
@@ -103,7 +115,7 @@ describe('a filter on a column the tiles leave out', () => {
   it('is drawn by a tile column that tells the features apart', () => {
     const all = [c('state', 36), c('code', 990, { type: 'int' }), c('name', 1000), c('area', 1000, { type: 'float' })];
     expect(drawKeyOf(all, 1000, new Set(['state', 'code', 'area']))).toEqual({ cols: ['code'], sure: true });
-    expect(keysFilter(['code'], ['1', '2'])).toEqual(['in', ['to-string', ['get', 'code']], ['literal', ['1', '2']]]);
+    expect(keysFilter(['code'], ['1', '2'])).toEqual(['match', ['to-string', ['get', 'code']], ['1', '2'], true, false]);
   });
   it('or by a few together, which are checked first; never by an area', () => {
     const all = [c('block', 900), c('district', 300), c('state', 36), c('area', 1000, { type: 'float' })];
@@ -111,6 +123,6 @@ describe('a filter on a column the tiles leave out', () => {
     expect(drawKeyOf(all, 1000, new Set(['state', 'area']))).toBeNull();
     expect(drawKeyOf(all, 1000, null)).toBeNull();
     expect(keySQL(['block', 'state'])).toBe(`coalesce(CAST("block" AS VARCHAR), '') || '|' || coalesce(CAST("state" AS VARCHAR), '')`);
-    expect(keysFilter(['a', 'b'], ['1|2'])).toEqual(['in', ['concat', ['to-string', ['get', 'a']], '|', ['to-string', ['get', 'b']]], ['literal', ['1|2']]]);
+    expect(keysFilter(['a', 'b'], ['1|2'])).toEqual(['match', ['concat', ['to-string', ['get', 'a']], '|', ['to-string', ['get', 'b']]], ['1|2'], true, false]);
   });
 });

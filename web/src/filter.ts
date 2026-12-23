@@ -131,6 +131,7 @@ export function mountFilterPanel(
   let engineWarm = false;
 
   function notifyChange() {
+    countSeq++; // a count or a drawing still under way belongs to the filter before this one
     const active = getActiveFilters();
     const mapFilter = buildMaplibreFilter(active);
     callbacks.onActiveFiltersChange?.(active, mapFilter);
@@ -210,7 +211,7 @@ export function mountFilterPanel(
         keyTells ??= key.sure || (await query<{ s: number }>(`SELECT count(DISTINCT ${k}) / count(*) AS s ${from}`))[0].s > UNIQUE;
         if (keyTells) {
           const rows = await query<{ k: string }>(`SELECT DISTINCT ${k} AS k ${from} WHERE ${whereClause(active)}`);
-          if (current()) callbacks.onKeys?.(active, key.cols, rows.map((r) => String(r.k)));
+          if (current() && rows.length) callbacks.onKeys?.(active, key.cols, rows.map((r) => String(r.k)));
           return;
         }
       } catch { /* said below: the map shows the whole layer */ }
@@ -772,6 +773,13 @@ function renderSearch(
   return wrap;
 }
 
+/** Yes or No on a column that says it its own way (1, yes, Y): matched by the data's own word. */
+export function yesNoFilter(col: ColumnStats, yes: boolean): ActiveFilter {
+  const own = col.type === 'bool' ? undefined
+    : col.topValues?.find(({ v }) => /^(1|true|yes|y)$/i.test(String(v).trim()) === yes)?.v;
+  return own === undefined ? { col: col.name, kind: 'bool', v: yes } : { col: col.name, kind: 'in', values: [own] };
+}
+
 function renderBoolean(
   col: ColumnStats,
   onChange: (filter: ActiveFilter | null) => void,
@@ -789,7 +797,7 @@ function renderBoolean(
     btn.addEventListener('click', () => {
       current = current === v ? null : v;
       buttons.forEach((b, i) => setPressed(b, current === (i === 0)));
-      onChange(current == null ? null : { col: col.name, kind: 'bool', v: current });
+      onChange(current == null ? null : yesNoFilter(col, current));
     });
     buttons.push(btn);
     wrap.appendChild(btn);

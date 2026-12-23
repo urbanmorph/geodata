@@ -1,7 +1,7 @@
 // The search box on every map page: reading a layer's name index and choosing what a search means.
 import { describe, it, expect, vi } from 'vitest';
 import { gzipSync } from 'node:zlib';
-import { openNameIndex, placeText, readings, type NameIndex } from '../src/name-index';
+import { openNameIndex, readings, type NameIndex } from '../src/name-index';
 
 type Entry = [string, number, string, string, ...(number | string)[]];
 function pack(rows: Entry[], perBlock: number) {
@@ -82,11 +82,12 @@ describe('searching an index', () => {
     await expect(ix.search('zunheboto')).rejects.toThrow('offline');
     expect(await ix.search('zunheboto')).toHaveLength(1);
   });
-  it('the text of a place finds that place', async () => {
-    const ix = pack(villages, 4).open();
-    for (const q of ['560034', 'zunheboto', 'rampura jalaun']) {
-      const [p] = await ix.search(q);
-      expect((await ix.search(placeText(p)))[0]).toEqual({ ...p, via: '' });
-    }
+  it('finds one of a very common name by where it is, however far down', async () => {
+    const many: Entry[] = Array.from({ length: 160 }, (_, i) => ['talab', 0, 'Talab', `D${String(i).padStart(3, '0')}, Rajasthan`, 75, 26]);
+    const { read, open } = pack([...many, ['talabad', 0, 'Talabad', 'Agra', 78, 27]], 4);
+    expect((await open().search('talab, d158'))[0].context).toBe('D158, Rajasthan');
+    read.mockClear();
+    await open().search('talab');
+    expect(read.mock.calls.length, 'a plain name reads few').toBeLessThan(9);
   });
 });

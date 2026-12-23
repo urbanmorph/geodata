@@ -248,7 +248,15 @@ def bin_edges(lo: float, hi: float, q25: float, q50: float, q75: float, q95: flo
 
 def add_bins(con, src: str, columns: list[dict]) -> None:
     """bins {edges, counts} on every number column of more than 20 values: counts[i] rows are at edges[i] or
-    more and under edges[i + 1] (the last bin holds hi too). Two scans, whatever the number of columns."""
+    more and under edges[i + 1] (the last bin holds hi too). Two scans, whatever the number of columns, and one
+    more for a column with NaN or infinity in it, whose min and max are first read again without them."""
+    for c in columns:
+        ends = [c.get('min'), c.get('max')]
+        if c['type'] == 'float' and not all(isinstance(v, (int, float)) and math.isfinite(v) for v in ends):
+            q = '"' + c['name'].replace('"', '""') + '"'
+            lo, hi = con.execute(f"SELECT min({q}), max({q}) FROM '{src}' WHERE isfinite({q}::DOUBLE)").fetchone()
+            if lo is not None:
+                c['min'], c['max'] = float(lo), float(hi)
     cols = [c for c in columns if c['type'] in ('int', 'float') and c['distinct'] > 20 and not UNBINNED_RX.search(c['name'])
             and isinstance(c.get('min'), (int, float)) and isinstance(c.get('max'), (int, float))
             and math.isfinite(c['min']) and math.isfinite(c['max'])]
@@ -261,7 +269,7 @@ def add_bins(con, src: str, columns: list[dict]) -> None:
         if not todo:
             continue
         got = con.execute('SELECT ' + ', '.join(
-            f'[{", ".join(f"count(*) FILTER ({q}::DOUBLE >= {v})" for v in e[:-1])}]' for _, q, e in todo)
+            f'[{", ".join(f"count(*) FILTER (isfinite({q}::DOUBLE) AND {q}::DOUBLE >= {v})" for v in e[:-1])}]' for _, q, e in todo)
             + f" FROM '{src}'").fetchone()
         for (c, _, e), at_least in zip(todo, got):
             c['bins'] = {'edges': e, 'counts': [a - b for a, b in zip(at_least, [*at_least[1:], 0])]}

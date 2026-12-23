@@ -147,19 +147,19 @@ describe('whereClause — range', () => {
 describe('whereClause — search ILIKE', () => {
   it('wraps the query in %…% with explicit ESCAPE clause', () => {
     expect(whereClause([{ col: 'name', kind: 'search', q: 'adyar' }])).toBe(
-      `"name" ILIKE '%adyar%' ESCAPE '\\'`,
+      `CAST("name" AS VARCHAR) ILIKE '%adyar%' ESCAPE '\\'`,
     );
   });
 
   it('escapes wildcard chars in the query', () => {
     expect(whereClause([{ col: 'name', kind: 'search', q: '50%' }])).toBe(
-      `"name" ILIKE '%50\\%%' ESCAPE '\\'`,
+      `CAST("name" AS VARCHAR) ILIKE '%50\\%%' ESCAPE '\\'`,
     );
   });
 
   it('escapes underscores in the query', () => {
     expect(whereClause([{ col: 'name', kind: 'search', q: 'a_b' }])).toBe(
-      `"name" ILIKE '%a\\_b%' ESCAPE '\\'`,
+      `CAST("name" AS VARCHAR) ILIKE '%a\\_b%' ESCAPE '\\'`,
     );
   });
 });
@@ -184,7 +184,7 @@ describe('whereClause — composition', () => {
         { col: 'name', kind: 'search', q: 'a' },
       ]),
     ).toBe(
-      `lower(CAST("zone" AS VARCHAR)) IN ('adyar') AND "area" >= 1 AND "area" <= 5 AND "name" ILIKE '%a%' ESCAPE '\\'`,
+      `lower(CAST("zone" AS VARCHAR)) IN ('adyar') AND "area" >= 1 AND "area" <= 5 AND CAST("name" AS VARCHAR) ILIKE '%a%' ESCAPE '\\'`,
     );
   });
 });

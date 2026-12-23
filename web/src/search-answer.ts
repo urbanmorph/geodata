@@ -5,7 +5,8 @@
 import { type WardHit, nameKey, wardItemHtml, wardNamesHtml } from './ward-names';
 import { type TownHit, answerListHtml, townItemHtml, townsHtml } from './town-names';
 import { type TownWard, townWardItemHtml, townWardsHtml } from './town-wards';
-import { type Place, placeText } from './name-index';
+import type { Place } from './name-index';
+import { findUrl } from './map-search';
 import { escapeHtml as esc } from '../../shared/format.mjs';
 
 /** The map a pincode opens on, and is looked up in. */
@@ -20,7 +21,7 @@ export function pincodeHtml(pin: string, places: Place[]): string {
   if (!p) return '';
   return `<p class="ward-answer__title">Pincode <strong>${esc(pin)}</strong></p>` +
     `<p class="ward-answer__meta">${esc(p.context)}</p>` +
-    `<a class="btn btn--fill ward-answer__go" href="/view/${PINCODE_LAYER}?find=${encodeURIComponent(placeText(p))}">View map</a>`;
+    `<a class="btn btn--fill ward-answer__go" href="${esc(findUrl(`https://bharatlas.com/view/${PINCODE_LAYER}`, p))}">View map</a>`;
 }
 
 export function searchAnswerHtml(wards: WardHit[], towns: TownHit[], townWards: TownWard[] = []): string {

@@ -16,8 +16,11 @@ export type ReadRange = (url: string, start: number, end: number) => Promise<Arr
 
 const MAX_HITS = 8;
 const MIN_KEY = 2;
-/** Blocks read for one reading of a search: a common name with the district typed after it may need several. */
+/** Blocks read for one reading of a search, and for a name with where it is typed after it: a common name
+ *  ("talab") fills many, and the one asked for may be in the last. Read a few at a time. */
 const MAX_BLOCKS = 6;
+const MAX_BLOCKS_NEAR = 48;
+const AT_ONCE = 8;
 const MAX_READINGS = 6;
 
 const gunzip = async <T>(data: ArrayBuffer): Promise<T> =>
@@ -106,10 +109,15 @@ export function openNameIndex(index: NameIndex, read: ReadRange = readRange) {
       if (d.keys[mid] < key) lo = mid + 1; else hi = mid;
     }
     const got: Row[] = [];
-    for (let i = Math.max(lo - 1, 0), n = 0; i < d.keys.length && n < MAX_BLOCKS; i++, n++) {
-      if (d.keys[i] > key && !d.keys[i].startsWith(key)) break;
-      for (const r of await block(d, i)) if (r[0].startsWith(key) && nearby(r, near)) got.push(r);
-      if (got.length >= MAX_HITS && got.some((r) => r[0] !== key)) break; // past every whole match
+    const from = Math.max(lo - 1, 0);
+    let to = from;
+    while (to < d.keys.length && to - from < (near.length ? MAX_BLOCKS_NEAR : MAX_BLOCKS)
+      && (d.keys[to] <= key || (d.keys[to].startsWith(key) && to - from < MAX_BLOCKS))) to++;
+    const step = near.length ? AT_ONCE : 1;
+    for (let i = from; i < to; i += step) {
+      const read = await Promise.all(Array.from({ length: Math.min(step, to - i) }, (_, k) => block(d, i + k)));
+      for (const r of read.flat()) if (r[0].startsWith(key) && nearby(r, near)) got.push(r);
+      if (got.length >= MAX_HITS && (near.length || got.some((r) => r[0] !== key))) break; // past every whole match
     }
     return got;
   }
@@ -136,6 +144,3 @@ export function openNameIndex(index: NameIndex, read: ReadRange = readRange) {
     },
   };
 }
-
-/** The text that finds a place again: its name and where it is. */
-export const placeText = (p: Pick<Place, 'name' | 'context'>): string => (p.context ? `${p.name}, ${p.context}` : p.name);

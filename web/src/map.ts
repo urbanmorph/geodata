@@ -450,15 +450,18 @@ function highlight(filter: maplibregl.FilterSpecification | null): maplibregl.Fi
 
 // The search box's "take me there": frames the place, then finds the feature itself among the tiles that loaded
 // (by the name the index carries, else what lies at the place's middle), highlights it and returns its properties.
+let placeSeq = 0; // the latest pick, or the clearing of it: an older one still waiting for the map stops
+
 async function goToPlace(place: Place, index: NameIndex): Promise<Record<string, unknown> | null> {
   const m = map;
   if (!m) return null;
+  const mine = ++placeSeq;
   clearLocateHighlight();
   const [w, s, e, n] = place.bbox;
   if (isPointSized(place.bbox)) m.flyTo({ center: [(w + e) / 2, (s + n) / 2], zoom: Math.max(arrivalZoom(currentLayerLevel), 14), duration: 700 });
   else m.fitBounds(asBounds(place.bbox), { padding: maxPadding(panelAwarePadding(), searchPadding()), maxZoom: 15, duration: 700 });
   await new Promise<void>((r) => m.once('idle', () => r()));
-  if (map !== m) return null;
+  if (map !== m || mine !== placeSeq) return null;
   const layers = INTERACTIVE_LAYERS.filter((id) => m.getLayer(id));
   const names = [index.search.name].flat();
   const bare = (v: unknown): string => String(v ?? '').replace(/\s+/g, ' ').trim();
@@ -484,7 +487,7 @@ function searchPadding(): Padding {
 
 const searchHooks: MapSearchHooks = {
   goTo: goToPlace,
-  clear: () => { clearLocateHighlight(); flyTo(layerBounds, { padding: panelAwarePadding() }); },
+  clear: () => { placeSeq++; clearLocateHighlight(); flyTo(layerBounds, { padding: panelAwarePadding() }); },
   rowsHtml: popupRowsHtml,
   makeRoom: () => { if (isMobileViewport() || overlayState.active === 'about' || overlayState.active === 'findward') dispatchOverlay({ type: 'close' }); },
 };

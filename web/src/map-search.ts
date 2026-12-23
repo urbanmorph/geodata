@@ -3,7 +3,8 @@
 // tile, parquet or server search. A layer whose features have no names has no index, and no box.
 import { escapeHtml } from './util';
 import { columnLabel } from './column-label';
-import { openNameIndex, placeText, type NameIndex, type Place } from './name-index';
+import { INDIA_BBOX } from './india-bbox';
+import { openNameIndex, type NameIndex, type Place } from './name-index';
 
 export type MapSearchHooks = {
   /** Goes to the place; resolves with the feature's own properties once found on the map, or null. */
@@ -47,15 +48,33 @@ export function resultHtml(p: Place, i: number): string {
     `<span class="map-search__where">${escapeHtml(p.context)}</span></li>`;
 }
 
-/** The address of this map with the place in it (?find=), or without. */
+/** The address of this map with the place in it, or without: its name (find), where it is (in) and its extent
+ *  (bbox), so a link opens that very place and not a namesake, with no search. */
 export function findUrl(href: string, place: Place | null): string {
   const u = new URL(href);
-  for (const k of ['find', 'at', 'bbox']) u.searchParams.delete(k);
-  if (place) u.searchParams.set('find', placeText(place));
+  for (const k of ['find', 'in', 'at', 'bbox']) u.searchParams.delete(k);
+  if (place) {
+    u.searchParams.set('find', place.name);
+    if (place.context) u.searchParams.set('in', place.context);
+    u.searchParams.set('bbox', place.bbox.join(','));
+  }
   return u.pathname + u.search + u.hash;
 }
 
+/** The place a link names (findUrl), or null when it gives no sound extent in India. */
+export function placeInUrl(search: string): Place | null {
+  const q = new URLSearchParams(search);
+  const name = q.get('find')?.trim().slice(0, 100);
+  const box = (q.get('bbox') ?? '').split(',').map(Number);
+  if (!name || box.length !== 4 || !box.every(Number.isFinite)) return null;
+  const [w, s, e, n] = box;
+  const [W, S, E, N] = INDIA_BBOX;
+  if (w > e || s > n || w < W || e > E || s < S || n > N) return null;
+  return { name, context: q.get('in')?.trim().slice(0, 100) ?? '', bbox: [w, s, e, n], via: '' };
+}
+
 let close: (() => boolean) | null = null;
+let stop: (() => void) | null = null;
 /** Escape: closes the open list or card; false when neither was open. */
 export const closeMapSearch = (): boolean => close?.() ?? false;
 
@@ -90,6 +109,7 @@ export function mountMapSearch(container: HTMLElement, index: NameIndex, hooks: 
   }
 
   let seq = 0;
+  let gone = false; // the map closed
   let timer: ReturnType<typeof setTimeout> | undefined;
   let hits: Place[] = [];
   let active = -1;
@@ -144,20 +164,21 @@ export function mountMapSearch(container: HTMLElement, index: NameIndex, hooks: 
   }
 
   async function pick(p: Place): Promise<void> {
+    if (gone) return;
     const mine = ++seq;
     clearTimeout(timer);
     input.value = p.name;
     clearBtn.hidden = false;
     showPop(false);
-    input.blur(); // a phone's keyboard goes, so the map is seen
     hooks.makeRoom();
     history.replaceState(null, '', findUrl(location.href, p));
     card.innerHTML = `<button type="button" class="ls-close" aria-label="Close">×</button>` +
-      `<h2 class="ls-name">${escapeHtml(p.name)}</h2>${p.context ? `<p class="ls-sub">${escapeHtml(p.context)}</p>` : ''}` +
+      `<h2 class="ls-name" tabindex="-1">${escapeHtml(p.name)}</h2>${p.context ? `<p class="ls-sub">${escapeHtml(p.context)}</p>` : ''}` +
       `<div class="map-find__rows"></div>` +
       `<div class="ls-actions"><button type="button" class="primary" data-act="copy">Copy link</button><button type="button" data-act="back">Whole map</button></div>`;
     card.hidden = false;
     card.classList.add('open');
+    card.querySelector<HTMLElement>('.ls-name')!.focus({ preventScroll: true }); // read out, and the next Tab is in the card
     const props = await hooks.goTo(p, index);
     if (mine === seq && props) card.querySelector('.map-find__rows')!.innerHTML = hooks.rowsHtml(props);
   }
@@ -196,28 +217,34 @@ export function mountMapSearch(container: HTMLElement, index: NameIndex, hooks: 
     if (!b) return;
     if (b.dataset.act === 'copy') {
       void navigator.clipboard.writeText(location.href).then(() => { b.textContent = 'Link copied'; }, () => { b.textContent = 'Copy failed'; });
-    } else reset();
+    } else {
+      reset();
+      if (matchMedia('(hover: hover)').matches) input.focus(); // on a phone the keyboard would cover the map
+    }
   });
   root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node | null)) showPop(false); });
   // keep the box focused while a result is pressed, or the list would close before the click lands
   list.addEventListener('pointerdown', (e) => e.preventDefault());
 
+  stop = () => { gone = true; seq++; clearTimeout(timer); };
   close = () => {
     if (!pop.hidden) { showPop(false); return true; }
     if (!card.hidden) { reset(); return true; }
     return false;
   };
 
+  const linked = placeInUrl(location.search);
   const asks = new URLSearchParams(location.search).get('find')?.slice(0, 200);
-  if (asks) {
+  if (linked) void pick(linked);
+  else if (asks) {
     input.value = asks;
     clearBtn.hidden = false;
-    void run(asks).then((found) => {
-      const same = found.find((p) => placeText(p) === asks) ?? (found.length === 1 ? found[0] : undefined);
-      if (same) void pick(same);
-    });
+    void run(asks).then((found) => { if (found.length === 1) void pick(found[0]); });
   }
 }
 
-/** Gone with the map. */
-export function unmountMapSearch(): void { close = null; }
+/** Gone with the map: a search or a pick still under way does nothing more. */
+export function unmountMapSearch(): void {
+  stop?.();
+  close = stop = null;
+}

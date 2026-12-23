@@ -277,11 +277,13 @@ export async function wireFilterButton(ctx: MapContext, layer: Layer) {
         drawable: (filters) => filterColumnsInTiles(filters, ctx.tilePropertyKeys()),
         drawKey: () => drawKeyOf(all, rowCount, ctx.tilePropertyKeys()),
         onKeys: (filters, key, values) => {
+          if (signal.aborted || !filterPanel() || !active.length) return; // cleared, or another map is open
           activeMapFilter = keysFilter(key, values);
           drawnByKeys = true;
           applyActiveFilters(ctx, filters, activeMapFilter, true);
         },
         onCount: (n) => {
+          if (signal.aborted || !filterPanel()) return;
           matched = n;
           showFilterState();
         },
