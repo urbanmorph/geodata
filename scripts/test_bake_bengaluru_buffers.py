@@ -215,9 +215,22 @@ def test_when_the_two_areas_disagree_the_wider_buffer_is_drawn():
     def buffers(acres, recorded):
         part = plot(1, 0, acres, 7)
         lakes = [b.lake_row(part['shape'], [part], 'tank plot')]
-        b.add_records(lakes, [dict(number=1, name='K', survey='7', numbers=[7], acres=recorded, point=Point(5, 5))], [])
+        b.add_records(lakes, [dict(number=5, name='K', survey='7', numbers=[7], acres=recorded, point=Point(5, 5))], [])
         return lakes[0]['measured_buffer_m'], lakes[0]['recorded_buffer_m'], lakes[0]['buffer_m'], lakes[0]['sure']
     assert buffers(25.5, 24.9) == (24, 12, 24, 'doubtful')
     assert buffers(99.9, 131.8) == (24, 30, 30, 'doubtful')
     assert buffers(50, 48) == (24, 24, 24, 'good')
     assert buffers(1.0002, 0.9) == (6, 3, 6, 'doubtful')   # just past a cut-off, though it rounds to 1.000
+
+
+def test_a_checked_survey_sheet_sets_the_buffer():
+    def lake(numbers):
+        part = plot(1, 0, 25.5, 104)
+        lakes = [b.lake_row(part['shape'], [part], 'tank plot')]
+        b.add_records(lakes, [dict(number=n, name=f'K{n}', survey='104', numbers=[104], acres=21.475, point=Point(5, 5))
+                              for n in numbers], [])
+        return [lakes[0][k] for k in ('official_acres', 'buffer_m', 'check_m', 'sure')]
+    assert lake([824]) == [21.475, 12, 24, 'fair']          # the sheet's area, and still told to check up to 24 m
+    assert lake([5]) == [None, 24, 24, 'doubtful']          # no sheet: the wider of the two
+    assert lake([824, 5]) == [None, 24, 24, 'doubtful']     # the sheet is for one of two recorded lakes
+    assert all(b.inventory_acres(a) for a in b.SHEETS.values())

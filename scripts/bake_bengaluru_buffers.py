@@ -104,6 +104,21 @@ def lakes_met(drain: BaseGeometry, lakes: list[BaseGeometry], gap: float = GAP) 
     return sorted(int(i) for i in STRtree(lakes).query(drain, predicate='dwithin', distance=gap))
 
 
+# Areas (acres.guntas) in the state's register, from the Survey Department's 2015 lake survey sheets
+# (landrecords.karnataka.gov.in/service3/lakesurvey.aspx), by the lake's number in the inventory. Only sheets that cover the
+# whole lake, and whose outline, worked out from the edge lengths written on it, comes to the area written on it.
+SHEETS = {
+    1: '9.29', 11: '9.20', 107: '0.38', 128: '23.10', 356: '21.14', 378: '7.14', 385: '0.39', 824: '21.19', 934: '0.30',
+    1142: '1.00', 1330: '7.18', 1357: '0.25', 1515: '9.26',
+}
+
+
+def by_sheet(official: float, widest: int) -> dict:
+    """A lake whose official area is known. The plot drawn is not the sheet's own outline, so it is not called good."""
+    return dict(official_acres=official, buffer_m=lake_buffer(official), sure='fair', check_m=widest,
+                why='the buffer follows the area on the official lake survey sheet; the plot drawn has another area')
+
+
 def lake_sure(acres: float, recorded: float | None) -> dict:
     """How sure the buffer is, why, and the widest buffer that could apply (`check_m`)."""
     why = []
@@ -413,7 +428,9 @@ def add_records(lakes: list[dict], records: list[dict], parcels: list[dict]) -> 
         lake.update(name='; '.join(dict.fromkeys(r['name'] for r in found)), record_numbers=[r['number'] for r in found],
                     recorded_acres=recorded, recorded_buffer_m=lake_buffer(recorded) if recorded else None,
                     buffer_m=max(lake['measured_buffer_m'], lake_buffer(recorded or 0)),   # the wider of the two
-                    **lake_sure(lake['acres'], recorded))
+                    official_acres=None, **lake_sure(lake['acres'], recorded))
+        if len(found) == 1 and found[0]['number'] in SHEETS:
+            lake.update(by_sheet(inventory_acres(SHEETS[found[0]['number']]), max(lake['check_m'], lake['buffer_m'])))
         lake.pop('numbers')
         lake.pop('parts')
     return left
