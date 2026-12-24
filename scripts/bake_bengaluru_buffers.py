@@ -41,7 +41,7 @@ LIMITS = ((0.05, 0), (0.10, 1), (1, 3), (10, 6), (25, 12), (100, 24))   # acres,
 GUNTA_LIMITS = ((0.125, 0), (0.25, 1))   # the first two if "0.05" and "0.10" mean 5 and 10 guntas
 DRAINS = {'primary': 15, 'secondary': 10, 'tertiary': 5}   # metres on either side, from the drain's edge
 ALONG = 15         # metres: a mapped line this close to a drain plot is the same drain
-LEAST = 0.25       # of a plot's length: less than this is a drain that only crosses it
+LEAST = 0.25       # of a plot's length: less than this is a drain that only crosses it; and of a mapped water's area
 SURE = 0.8         # of the mapped length on a plot in one class
 HALF_WIDTH = 8     # metres: half a usual drain plot, for a drain known only by its middle line
 ROAD = 15          # metres: land this close to a plot is a road or a slit between maps, not a gap
@@ -164,10 +164,13 @@ def gaps(city: BaseGeometry, plots: list[BaseGeometry], waters: list[BaseGeometr
     rows = [dict(reason='no survey plots', acres=None, shape=p) for p in get_parts(bare) if p.area >= GAP_LEAST]
     held = STRtree(tanks)
     for w in waters:
-        if w.intersects(city) and not len(held.query(w, predicate='dwithin', distance=GAP)):
-            acres = w.area / ACRE
+        if not w.intersects(city):
+            continue
+        out = loose_part(w, [tanks[int(i)] for i in held.query(w, predicate='dwithin', distance=ALONG)])
+        if out.area >= LEAST * w.area:
+            acres = out.area / ACRE
             rows.append(dict(reason='water with no tank plot', acres=round(acres, 3),
-                             shape=w.buffer(math.sqrt(w.area / math.pi) + lake_buffer(acres) + ALONG)))
+                             shape=out.buffer(math.sqrt(out.area / math.pi) + lake_buffer(acres) + ALONG)))
     return rows
 
 
@@ -184,7 +187,7 @@ def class_of(plot: BaseGeometry, lines: list[tuple[str, BaseGeometry]]) -> tuple
 
 
 def loose_part(line: BaseGeometry, held: list[BaseGeometry]) -> BaseGeometry:
-    """What is left of a mapped drain outside the plots and lakes that already show it."""
+    """What is left of a mapped drain or water outside the plots and lakes that already show it."""
     return line.difference(unary_union([h.buffer(ALONG) for h in held])) if held else line
 
 

@@ -127,3 +127,11 @@ def test_the_gaps_are_the_land_with_no_plots_and_the_water_with_no_tank_plot():
     assert [g['reason'] for g in got] == ['no survey plots', 'water with no tank plot']
     assert got[0]['shape'].contains(Point(800, 800)) and not got[0]['shape'].intersects(Point(300, 500))
     assert got[1]['shape'].contains(Point(430, 150)) and not got[1]['shape'].intersects(Point(100, 100))
+
+
+def test_water_that_only_touches_a_tank_plot_is_still_not_known():
+    city = box(0, 0, 2000, 2000)
+    lost, patch = box(500, 500, 700, 700), box(690, 500, 760, 560)
+    got = b.gaps(city, [city], [lost], [patch])
+    assert [g['reason'] for g in got] == ['water with no tank plot'] and got[0]['shape'].contains(Point(550, 600))
+    assert b.gaps(city, [city], [lost], [box(490, 490, 690, 690)]) == []      # an outline that does not quite agree
