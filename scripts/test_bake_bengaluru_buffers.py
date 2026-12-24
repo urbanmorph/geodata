@@ -153,3 +153,47 @@ def test_the_gaps_are_the_land_with_no_plots_and_the_lakes_not_drawn():
     assert [g['reason'] for g in got] == ['no survey plots', 'recorded lake not drawn']
     assert got[0]['shape'].contains(Point(800, 800)) and not got[0]['shape'].intersects(Point(300, 500))
     assert got[1]['name'] == 'Lost Kere' and got[1]['shape'].contains(Point(250, 100))
+
+
+SIDE = ACRE ** 0.5
+
+
+def plot(n, x, acres, sno, lgd=1):
+    return dict(id=n, lgd=lgd, sno=sno, shape=box(x * SIDE, 0, (x + acres) * SIDE, SIDE))
+
+
+def test_two_recorded_lakes_whose_plots_meet_are_two_lakes():
+    parts = [plot(1, 0, 6, 2), plot(2, 6, 4, 4)]
+    two = [dict(numbers=[2], acres=5.8), dict(numbers=[4], acres=4.2)]
+    assert b.split_by_records(parts, two) == [[parts[0]], [parts[1]]]
+
+
+def test_a_lake_is_split_only_when_the_record_fits_its_own_plots_and_not_the_whole():
+    parts = [plot(1, 0, 13, 11), plot(2, 13, 12, 60)]
+    assert b.split_by_records(parts, [dict(numbers=[11], acres=12.4)]) == [[parts[0]], [parts[1]]]
+    assert b.split_by_records(parts, [dict(numbers=[11], acres=24)]) == [parts]      # the record is of the whole
+    assert b.split_by_records(parts, [dict(numbers=[11], acres=40)]) == [parts]      # fits neither
+    assert b.split_by_records(parts, []) == [parts]
+    nameless = [parts[0], plot(3, 13, 6, None)]
+    assert b.split_by_records(nameless, [dict(numbers=[11], acres=12.4)]) == [nameless]
+
+
+def test_a_lake_short_of_its_record_gains_the_adjoining_plots_the_record_names():
+    lake = plot(1, 0, 3, None)
+    named, further, big, apart = plot(2, 3, 8, 298), plot(3, 11, 3, 298), plot(4, -30, 30, 298), plot(5, 20, 2, 298)
+    got = b.grow(lake['shape'], 13.35, [298], [named, further, big, apart])
+    assert [p['id'] for p in got] == [2, 3]
+    assert b.grow(lake['shape'], 13.35, [7], [named]) == []
+    assert b.grow(lake['shape'], 3, [298], [named]) == []
+
+
+def test_a_number_two_villages_share_is_the_one_that_fits_the_record():
+    a, b21, c, d = plot(1, 0, 14.4, 8, lgd=83), plot(2, 14.4, 77.7, 21, lgd=84), plot(3, 92.1, 35.2, 8, lgd=84), \
+        plot(4, 127.3, 9.2, 151, lgd=94)
+    two = [dict(numbers=[21, 8], acres=96.65), dict(numbers=[8, 151], acres=43.8)]
+    assert b.split_by_records([a, b21, c, d], two) == [[a, b21], [c, d]]
+
+
+def test_a_plot_with_no_number_goes_with_the_larger_lake_it_meets():
+    small, big, slip = plot(1, 0, 1.2, 5), plot(2, 1.2, 120, 54), plot(3, 121.2, 5, None)
+    assert b.split_by_records([small, big, slip], [dict(numbers=[5], acres=1.25)]) == [[small], [big, slip]]

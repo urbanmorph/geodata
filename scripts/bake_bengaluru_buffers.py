@@ -23,6 +23,7 @@ import re
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
+from itertools import combinations, islice, product
 from pathlib import Path
 
 import duckdb
@@ -66,6 +67,8 @@ def near_limit(acres: float, error: float = 0.1) -> bool:
 
 def join_plots(plots: list[BaseGeometry], gap: float = GAP) -> list[list[int]]:
     """The plots that meet, or nearly, as groups of their positions."""
+    if not plots:
+        return []
     root = list(range(len(plots)))
 
     def top(i: int) -> int:
@@ -111,7 +114,7 @@ def lake_sure(acres: float, recorded: float | None) -> dict:
             why.append('its area is close to a cut-off')
     elif lake_buffer(recorded, GUNTA_LIMITS + LIMITS[2:]) != lake_buffer(acres, GUNTA_LIMITS + LIMITS[2:]):
         why.append('its recorded area gives another buffer')
-    elif not 0.75 < acres / recorded < 1.33:
+    elif not fits(acres, recorded):
         why.append('its recorded area is far from the area drawn')
     sure = 'doubtful' if why else 'good' if recorded else 'fair'
     if sure == 'fair':
@@ -296,13 +299,81 @@ def lake_row(shape: BaseGeometry, parts: list[dict], basis: str) -> dict:
     return dict(lake=min(p['id'] for p in parts), acres=round(acres, 3), buffer_m=lake_buffer(acres), basis=basis,
                 plots=len(parts), villages=len({p['lgd'] for p in parts}),
                 survey_numbers=', '.join(sorted({f"{p['lgd']}:{p['sno']}" for p in parts if p['sno']})),
-                numbers={p['sno'] for p in parts if p['sno']}, shape=shape)
+                numbers={p['sno'] for p in parts if p['sno']}, parts=parts, shape=shape)
+
+
+def fits(acres: float, recorded: float) -> bool:
+    return 0.75 < acres / recorded < 1.33
+
+
+def acres_of(parts: list[dict]) -> float:
+    return sum(p['shape'].area for p in parts) / ACRE
+
+
+def named_plots(parts: list[dict], numbers: list[int], recorded: float) -> list[dict]:
+    """The plots a record names. Where villages share a number, the ones that come closest to the recorded extent."""
+    choices = []
+    for n, times in Counter(numbers).items():
+        villages = sorted({p['lgd'] for p in parts if p['sno'] == n})
+        if villages:
+            choices.append([[p for p in parts if p['sno'] == n and p['lgd'] in some]
+                            for some in combinations(villages, min(times, len(villages)))])
+    every = [[p for plots in pick for p in plots] for pick in islice(product(*choices), 1000)]
+    return min(every, key=lambda own: abs(acres_of(own) - recorded))
+
+
+def split_by_records(parts: list[dict], records: list[dict]) -> list[list[dict]]:
+    """Plots that meet can be two lakes. A record stands alone if its own plots come to its extent and either the whole
+    does not, or the other plots have a record too. A plot with no survey number goes with the largest lake it meets."""
+    claims: list[list[dict]] = []
+    for r in records:
+        own = named_plots(parts, r['numbers'], r['acres']) if r['acres'] else []
+        if own and fits(acres_of(own), r['acres']) and not any(p in claim for p in own for claim in claims):
+            claims.append(own)
+    if len(claims) == 1 and any(r['acres'] and fits(acres_of(parts), r['acres']) for r in records):
+        return [parts]
+    rest = [p for p in parts if p['sno'] and not any(p in claim for claim in claims)]
+    if not claims or (len(claims) == 1 and not rest):
+        return [parts]
+    groups = claims + [[rest[i] for i in group] for group in join_plots([p['shape'] for p in rest])]
+    order = {p['id']: n for n, p in enumerate(parts)}
+    for p in parts:
+        if not p['sno']:
+            meets = [g for g in groups if any(p['shape'].dwithin(o['shape'], GAP) for o in g)]
+            max(meets or groups, key=acres_of).append(p)
+    return [sorted(g, key=lambda p: order[p['id']]) for g in groups]
+
+
+def grow(shape: BaseGeometry, recorded: float, numbers: list[int], parcels: list[dict]) -> list[dict]:
+    """The adjoining plots a record names, for a lake short of its recorded extent: as many as do not pass it."""
+    added: list[dict] = []
+    room = 1.1 * recorded * ACRE - shape.area
+    named = sorted((p for p in parcels if p['sno'] in numbers), key=lambda p: -p['shape'].area)
+    while True:
+        reach = [shape, *(p['shape'] for p in added)]
+        more = next((p for p in named if p not in added and p['shape'].area <= room
+                     and any(p['shape'].dwithin(s, GAP) for s in reach)), None)
+        if more is None:
+            return added
+        added.append(more)
+        room -= more['shape'].area
 
 
 def add_records(lakes: list[dict], records: list[dict], parcels: list[dict]) -> list[dict]:
     """Each lake gets the names and extents recorded for it. A record with no lake becomes one where the plot with its
     survey number, at its point, has about its recorded area. The records still without a lake are returned."""
     tree = STRtree([p['shape'] for p in parcels])
+    about: dict[int, list[dict]] = {}
+    for r in records:
+        i, how = match_lake(r['point'], r['numbers'], lakes)
+        if how == 'survey number' and len(lakes[i]['parts']) > 1:
+            about.setdefault(i, []).append(r)
+    for i, found in about.items():
+        groups = split_by_records(lakes[i]['parts'], found)
+        if len(groups) > 1:
+            made = [lake_row(area_of(lake_of([p['shape'] for p in g])), g, lakes[i]['basis']) for g in groups]
+            lakes[i] = made[0]
+            lakes.extend(made[1:])
     for lake in lakes:
         lake['records'] = []
     left = []
@@ -313,7 +384,7 @@ def add_records(lakes: list[dict], records: list[dict], parcels: list[dict]) -> 
             parts = [parcels[int(j)] for j in tree.query(r['point'], predicate='dwithin', distance=NEAR_LAKE / 3)]
             parts = [p for p in parts if p['sno'] in r['numbers']]
             shape = area_of(lake_of([p['shape'] for p in parts])) if parts else None
-            if shape is not None and 0.75 < shape.area / ACRE / r['acres'] < 1.33:
+            if shape is not None and fits(shape.area / ACRE, r['acres']):
                 lakes.append({**lake_row(shape, parts, 'plot named in the inventory'), 'records': []})
                 i, how = len(lakes) - 1, 'survey number'
         if i is None:
@@ -325,10 +396,19 @@ def add_records(lakes: list[dict], records: list[dict], parcels: list[dict]) -> 
         found = [r for how, r in found if how == 'survey number'] or [r for _, r in found]
         known = [r['acres'] for r in found if r['acres']]
         recorded = max(known) if known else None
+        if recorded and lake['acres'] < 0.9 * recorded:
+            numbers = [n for r in found for n in r['numbers']]
+            near = [parcels[int(j)] for j in tree.query(lake['shape'], predicate='dwithin', distance=1000)]
+            extra = grow(lake['shape'], recorded, numbers, near)
+            if extra:
+                parts = lake['parts'] + extra
+                lake.update(lake_row(area_of(lake_of([p['shape'] for p in parts])), parts,
+                                     'tank plot and plots named in the inventory'))
         lake.update(name='; '.join(dict.fromkeys(r['name'] for r in found)), record_numbers=[r['number'] for r in found],
                     recorded_acres=recorded, recorded_buffer_m=lake_buffer(recorded, GUNTA_LIMITS + LIMITS[2:])
                     if recorded else None, **lake_sure(lake['acres'], recorded))
         lake.pop('numbers')
+        lake.pop('parts')
     return left
 
 
