@@ -73,70 +73,6 @@ def test_a_mapped_drain_is_loose_only_where_no_plot_or_lake_holds_it():
     assert b.loose_part(line, [box(0, -5, 1000, 5)]).is_empty
 
 
-def test_the_inventory_writes_acres_and_guntas():
-    for text, acres in (('9.29', 9.725), ('0.05', 0.125), ('≈ 0.07', 0.175), ('43.10 (SSLR)', 43.25),
-                        ('(SSLR) 9.20', 9.5), ('0.04 1/2', 0.1125), ('116', 116), ('', None), ('No', None),
-                        ('3.55', None)):
-        assert b.inventory_acres(text) == acres, text
-
-
-def test_the_inventory_s_points_and_survey_numbers_are_read_through_its_spacing():
-    assert round(b.degrees('77° 36\' 05.9"'), 5) == 77.60164
-    assert round(b.degrees("13°08'43. 4 \""), 5) == 13.14539
-    assert round(b.degrees('99ʹ') or 0) == 0
-    assert b.survey_numbers('50 (Medi Agrahara) & 41 (Bylakere)') == [50, 41]
-    assert b.survey_numbers('163 (Huskur 2), 51/3 & In Sy no 50') == [163, 51, 50]
-    assert b.survey_numbers('No Survey No.') == []
-
-
-def test_a_recorded_lake_is_matched_by_survey_number_before_distance():
-    lakes = [dict(shape=box(0, 0, 100, 100), numbers={7}), dict(shape=box(150, 0, 400, 100), numbers={80})]
-    assert b.match_lake(Point(110, 50), [80], lakes) == (1, 'survey number')
-    assert b.match_lake(Point(50, 50), [], lakes) == (0, 'place')
-    assert b.match_lake(Point(50, 50), [99], lakes) == (0, 'place')
-    assert b.match_lake(Point(5000, 50), [80], lakes) == (None, '')
-
-
-def test_a_small_pond_s_record_is_not_the_big_lake_beside_it():
-    side = ACRE ** 0.5
-    lakes = [dict(shape=box(0, 0, side * 6, side * 6), numbers={7})]
-    assert b.match_lake(Point(5, 5), [7], lakes, 0.8) == (None, '')
-    assert b.match_lake(Point(5, 5), [7], lakes, 30) == (0, 'survey number')
-
-
-def test_of_two_lakes_with_the_number_the_one_of_the_recorded_size_is_meant():
-    side = ACRE ** 0.5
-    lakes = [dict(shape=box(0, 0, side * 2, side), numbers={48}),
-             dict(shape=box(150, 0, 150 + side * 4, side * 4), numbers={48})]
-    assert b.match_lake(Point(10, 10), [48], lakes, 18) == (1, 'survey number')
-
-
-def test_a_point_without_its_degree_sign_is_read():
-    assert round(b.degrees('77 46ʹ 31.2ʺ'), 4) == 77.7753
-
-
-def test_cells_that_slipped_one_column_are_put_back():
-    row = ['1427', 'Bang. South', 'Begur', 'Bellekanahalli', 'Bellekanahalli Kere', 'No', 'X', 'BBMP']
-    good = ["12°54'16.1\"", "77°36'19.6\"", '4.39', '12', 'Seasonal']
-    for cells in (good, ['', *good], [good[0], '', *good[1:]]):
-        assert b.record_of(row + cells + ['1957'], 9)['extent'] == '4.39'
-        assert b.record_of(row + cells + ['1957'], 9)['lon'] == good[1]
-
-
-def test_a_lake_is_sure_only_when_its_record_agrees():
-    for acres, recorded, sure, widest in (
-            (50, 48, 'good', 24),        # same buffer, about the same area
-            (24, 24.5, 'good', 12),      # close to a cut-off, but the record is on the same side
-            (50, None, 'fair', 24),      # nothing to compare with
-            (24, None, 'doubtful', 24),  # 10% more would change the buffer
-            (63.7, 108.5, 'doubtful', 30),
-            (300, 490, 'doubtful', 30),  # same buffer, but a part may be missing
-            (0.2, 0.2, 'doubtful', 3)):  # acre or gunta
-        got = b.lake_sure(acres, recorded)
-        assert (got['sure'], got['check_m']) == (sure, widest), (acres, recorded, got)
-        assert bool(got['why']) == (sure != 'good')
-
-
 def test_a_drain_is_sure_only_with_a_plot_and_one_class():
     for basis, kind, share, sure, widest in (
             ('survey plot', 'secondary', 0.95, 'good', 10), ('survey plot', 'secondary', 0.6, 'doubtful', 15),
@@ -145,14 +81,8 @@ def test_a_drain_is_sure_only_with_a_plot_and_one_class():
         assert (got['sure'], got['check_m']) == (sure, widest), (basis, kind, share)
 
 
-def test_the_gaps_are_the_land_with_no_plots_and_the_lakes_not_drawn():
-    city = box(0, 0, 1000, 1000)
-    plots = [box(0, 0, 1000, 495), box(0, 505, 600, 1000)]       # a 10 m road between them is no gap
-    left = [dict(point=Point(100, 100), acres=5, name='Lost Kere', number=9)]
-    got = b.gaps(city, plots, left)
-    assert [g['reason'] for g in got] == ['no survey plots', 'recorded lake not drawn']
-    assert got[0]['shape'].contains(Point(800, 800)) and not got[0]['shape'].intersects(Point(300, 500))
-    assert got[1]['name'] == 'Lost Kere' and got[1]['shape'].contains(Point(250, 100))
+def test_the_sheets_write_acres_and_guntas():
+    assert [b.sheet_acres(t) for t in ('9-29', '0-38', '103-22', '1-00')] == [9.725, 0.95, 103.55, 1]
 
 
 SIDE = ACRE ** 0.5
@@ -162,75 +92,38 @@ def plot(n, x, acres, sno, lgd=1):
     return dict(id=n, lgd=lgd, sno=sno, shape=box(x * SIDE, 0, (x + acres) * SIDE, SIDE))
 
 
-def test_two_recorded_lakes_whose_plots_meet_are_two_lakes():
-    parts = [plot(1, 0, 6, 2), plot(2, 6, 4, 4)]
-    two = [dict(numbers=[2], acres=5.8), dict(numbers=[4], acres=4.2)]
-    assert b.split_by_records(parts, two) == [[parts[0]], [parts[1]]]
+def lake(acres, waters=(), sno=7, lgd=1):
+    part = plot(1, 0, acres, sno, lgd)
+    rows = [b.lake_row(part['shape'], [part])]
+    b.settle(rows, list(waters))
+    return [rows[0][k] for k in ('official_acres', 'buffer_m', 'check_m', 'sure')]
 
 
-def test_a_lake_is_split_only_when_the_record_fits_its_own_plots_and_not_the_whole():
-    parts = [plot(1, 0, 13, 11), plot(2, 13, 12, 60)]
-    assert b.split_by_records(parts, [dict(numbers=[11], acres=12.4)]) == [[parts[0]], [parts[1]]]
-    assert b.split_by_records(parts, [dict(numbers=[11], acres=24)]) == [parts]      # the record is of the whole
-    assert b.split_by_records(parts, [dict(numbers=[11], acres=40)]) == [parts]      # fits neither
-    assert b.split_by_records(parts, []) == [parts]
-    nameless = [parts[0], plot(3, 13, 6, None)]
-    assert b.split_by_records(nameless, [dict(numbers=[11], acres=12.4)]) == [nameless]
+def test_a_lake_near_a_cut_off_is_doubtful_and_says_the_wider_buffer():
+    assert lake(50) == [None, 24, 24, 'fair']
+    assert lake(24) == [None, 12, 24, 'doubtful']
+    assert lake(0.2) == [None, 3, 3, 'doubtful']         # acre or gunta
+    assert lake(1.0002) == [None, 6, 6, 'doubtful']     # just past a cut-off, though it rounds to 1.000
 
 
-def test_a_lake_short_of_its_record_gains_the_adjoining_plots_the_record_names():
-    lake = plot(1, 0, 3, None)
-    named, further, big, apart = plot(2, 3, 8, 298), plot(3, 11, 3, 298), plot(4, -30, 30, 298), plot(5, 20, 2, 298)
-    got = b.grow(lake['shape'], 13.35, [298], [named, further, big, apart])
-    assert [p['id'] for p in got] == [2, 3]
-    assert b.grow(lake['shape'], 13.35, [7], [named]) == []
-    assert b.grow(lake['shape'], 3, [298], [named]) == []
-
-
-def test_a_number_two_villages_share_is_the_one_that_fits_the_record():
-    a, b21, c, d = plot(1, 0, 14.4, 8, lgd=83), plot(2, 14.4, 77.7, 21, lgd=84), plot(3, 92.1, 35.2, 8, lgd=84), \
-        plot(4, 127.3, 9.2, 151, lgd=94)
-    two = [dict(numbers=[21, 8], acres=96.65), dict(numbers=[8, 151], acres=43.8)]
-    assert b.split_by_records([a, b21, c, d], two) == [[a, b21], [c, d]]
-
-
-def test_a_plot_with_no_number_goes_with_the_larger_lake_it_meets():
-    small, big, slip = plot(1, 0, 1.2, 5), plot(2, 1.2, 120, 54), plot(3, 121.2, 5, None)
-    assert b.split_by_records([small, big, slip], [dict(numbers=[5], acres=1.25)]) == [[small], [big, slip]]
-
-
-def test_a_small_patch_does_not_take_the_name_of_a_much_larger_recorded_lake():
-    def run(parcels):
-        part = plot(1, 0, 3, None)
-        lakes = [b.lake_row(part['shape'], [part], 'tank plot')]
-        record = dict(number=5, name='Big Kere', survey='In Sy no 64', numbers=[64], acres=18, point=Point(5, 5))
-        return lakes, b.add_records(lakes, [record], parcels)
-    lakes, left = run([plot(9, 900, 1, 64)])
-    assert lakes[0]['name'] == '' and lakes[0]['recorded_acres'] is None and [r['number'] for r in left] == [5]
-    lakes, left = run([plot(9, 3, 15, 64)])
-    assert lakes[0]['name'] == 'Big Kere' and round(lakes[0]['acres']) == 18 and left == []
-
-
-def test_when_the_two_areas_disagree_the_wider_buffer_is_drawn():
-    def buffers(acres, recorded):
-        part = plot(1, 0, acres, 7)
-        lakes = [b.lake_row(part['shape'], [part], 'tank plot')]
-        b.add_records(lakes, [dict(number=5, name='K', survey='7', numbers=[7], acres=recorded, point=Point(5, 5))], [])
-        return lakes[0]['measured_buffer_m'], lakes[0]['recorded_buffer_m'], lakes[0]['buffer_m'], lakes[0]['sure']
-    assert buffers(25.5, 24.9) == (24, 12, 24, 'doubtful')
-    assert buffers(99.9, 131.8) == (24, 30, 30, 'doubtful')
-    assert buffers(50, 48) == (24, 24, 24, 'good')
-    assert buffers(1.0002, 0.9) == (6, 3, 6, 'doubtful')   # just past a cut-off, though it rounds to 1.000
+def test_a_lake_smaller_than_its_mapped_water_is_doubtful():
+    assert lake(8, [plot(0, 0, 20, None)['shape']]) == [None, 6, 12, 'doubtful']
+    assert lake(8, [plot(0, 0, 7, None)['shape']]) == [None, 6, 6, 'fair']
+    assert lake(8, [plot(0, 60, 90, None)['shape']]) == [None, 6, 6, 'fair']      # another lake's water
 
 
 def test_a_checked_survey_sheet_sets_the_buffer():
-    def lake(numbers):
-        part = plot(1, 0, 25.5, 104)
-        lakes = [b.lake_row(part['shape'], [part], 'tank plot')]
-        b.add_records(lakes, [dict(number=n, name=f'K{n}', survey='104', numbers=[104], acres=21.475, point=Point(5, 5))
-                              for n in numbers], [])
-        return [lakes[0][k] for k in ('official_acres', 'buffer_m', 'check_m', 'sure')]
-    assert lake([824]) == [21.475, 12, 24, 'fair']          # the sheet's area, and still told to check up to 24 m
-    assert lake([5]) == [None, 24, 24, 'doubtful']          # no sheet: the wider of the two
-    assert lake([824, 5]) == [None, 24, 24, 'doubtful']     # the sheet is for one of two recorded lakes
-    assert all(b.inventory_acres(a) for a in b.SHEETS.values())
+    assert lake(25.5, sno=104, lgd=613105) == [21.475, 12, 24, 'fair']   # and still told to check up to 24 m
+    assert lake(9.46, sno=73, lgd=613034) == [10.075, 12, 12, 'fair']
+    assert lake(25.5, sno=104) == [None, 24, 24, 'doubtful']             # the same number in another village
+    assert all(b.sheet_acres(a) for a in b.SHEETS.values())
+
+
+def test_the_gaps_are_the_land_with_no_plots_and_the_water_with_no_tank_plot():
+    city = box(0, 0, 1000, 1000)
+    plots = [box(0, 0, 1000, 495), box(0, 505, 600, 1000)]       # a 10 m road between them is no gap
+    held, lost, away = box(50, 50, 150, 150), box(300, 100, 400, 200), box(5000, 0, 5100, 100)
+    got = b.gaps(city, plots, [held, lost, away], [box(40, 40, 160, 160)])
+    assert [g['reason'] for g in got] == ['no survey plots', 'water with no tank plot']
+    assert got[0]['shape'].contains(Point(800, 800)) and not got[0]['shape'].intersects(Point(300, 500))
+    assert got[1]['shape'].contains(Point(430, 150)) and not got[1]['shape'].intersects(Point(100, 100))
