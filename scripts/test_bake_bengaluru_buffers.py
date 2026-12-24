@@ -1,5 +1,5 @@
 """Lake and drain buffers around Bengaluru: the law's table, and which plots make one lake."""
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 
 import bake_bengaluru_buffers as b
 
@@ -43,3 +43,9 @@ def test_a_stream_plot_between_two_lakes_is_a_primary_drain():
     lakes = [box(0, 0, 100, 100), box(200, 0, 300, 100)]
     joins, spur = box(100, 40, 200, 45), box(300, 40, 400, 45)
     assert [b.lakes_met(s, lakes, gap=2) for s in (joins, spur)] == [[0, 1], [1]]
+
+
+def test_a_plot_with_a_stray_line_keeps_only_its_area():
+    spike = Polygon([(0, 0), (10, 0), (10, 10), (5, 10), (5, 20), (5, 10), (0, 10)])
+    fixed = b.area_of(spike)
+    assert fixed.is_valid and fixed.geom_type == 'Polygon' and fixed.area == 100

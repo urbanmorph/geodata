@@ -18,7 +18,7 @@ from collections import Counter
 from pathlib import Path
 
 import duckdb
-from shapely import STRtree, make_valid, wkb
+from shapely import STRtree, get_parts, make_valid, wkb
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
@@ -69,6 +69,11 @@ def lake_of(plots: list[BaseGeometry], gap: float = GAP) -> BaseGeometry:
     if len(plots) == 1:
         return plots[0]
     return unary_union([p.buffer(gap / 2, join_style='mitre') for p in plots]).buffer(-gap / 2, join_style='mitre')
+
+
+def area_of(shape: BaseGeometry) -> BaseGeometry:
+    """The shape made valid, without the stray lines and points that leaves."""
+    return unary_union([p for p in get_parts(get_parts(make_valid(shape))) if p.geom_type == 'Polygon'])
 
 
 def ring(shape: BaseGeometry, metres: float) -> BaseGeometry:
@@ -134,21 +139,21 @@ def bake() -> None:
     if done.exists() and done.read_text() == stamp:
         print('up to date')
         return
-    city = make_valid(wkb.loads(district(q)))
+    city = area_of(wkb.loads(district(q)))
     rows = q.execute(f"""select cat, id, lgd, lbl, sno, kharab,
         ST_AsWKB(ST_Transform(ST_GeomFromWKB(ST_AsWKB(geometry)), 'EPSG:4326', 'EPSG:32643', true)) from read_parquet('{plots}')
         where cat in ('Tank', 'Stream', 'Canal', 'River')""").fetchall()
     kinds: dict[str, list[dict]] = {}
     for cat, id_, lgd, lbl, sno, kharab, g in rows:
         kinds.setdefault(cat, []).append(dict(id=id_, lgd=lgd, label=lbl or '', sno=sno, kharab=kharab or '',
-                                              shape=make_valid(wkb.loads(bytes(g)))))
+                                              shape=area_of(wkb.loads(bytes(g)))))
     print({k: len(v) for k, v in kinds.items()}, flush=True)
 
     tanks = kinds['Tank']
     lakes = []
     for group in join_plots([t['shape'] for t in tanks]):
         parts = [tanks[i] for i in group]
-        shape = lake_of([p['shape'] for p in parts])
+        shape = area_of(lake_of([p['shape'] for p in parts]))
         if not shape.intersects(city):
             continue
         acres = shape.area / ACRE
