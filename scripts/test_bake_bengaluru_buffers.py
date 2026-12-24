@@ -209,3 +209,15 @@ def test_a_small_patch_does_not_take_the_name_of_a_much_larger_recorded_lake():
     assert lakes[0]['name'] == '' and lakes[0]['recorded_acres'] is None and [r['number'] for r in left] == [5]
     lakes, left = run([plot(9, 3, 15, 64)])
     assert lakes[0]['name'] == 'Big Kere' and round(lakes[0]['acres']) == 18 and left == []
+
+
+def test_when_the_two_areas_disagree_the_wider_buffer_is_drawn():
+    def buffers(acres, recorded):
+        part = plot(1, 0, acres, 7)
+        lakes = [b.lake_row(part['shape'], [part], 'tank plot')]
+        b.add_records(lakes, [dict(number=1, name='K', survey='7', numbers=[7], acres=recorded, point=Point(5, 5))], [])
+        return lakes[0]['measured_buffer_m'], lakes[0]['recorded_buffer_m'], lakes[0]['buffer_m'], lakes[0]['sure']
+    assert buffers(25.5, 24.9) == (24, 12, 24, 'doubtful')
+    assert buffers(99.9, 131.8) == (24, 30, 30, 'doubtful')
+    assert buffers(50, 48) == (24, 24, 24, 'good')
+    assert buffers(1.0002, 0.9) == (6, 3, 6, 'doubtful')   # just past a cut-off, though it rounds to 1.000

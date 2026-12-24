@@ -112,7 +112,7 @@ def lake_sure(acres: float, recorded: float | None) -> dict:
     if recorded is None:
         if near_limit(acres):
             why.append('its area is close to a cut-off')
-    elif lake_buffer(recorded, GUNTA_LIMITS + LIMITS[2:]) != lake_buffer(acres, GUNTA_LIMITS + LIMITS[2:]):
+    elif lake_buffer(recorded) != lake_buffer(acres):
         why.append('its recorded area gives another buffer')
     elif not fits(acres, recorded):
         why.append('its recorded area is far from the area drawn')
@@ -296,7 +296,9 @@ def write(q: duckdb.DuckDBPyConnection, name: str, rows: list[dict]) -> None:
 
 def lake_row(shape: BaseGeometry, parts: list[dict], basis: str) -> dict:
     acres = shape.area / ACRE
-    return dict(lake=min(p['id'] for p in parts), acres=round(acres, 3), buffer_m=lake_buffer(acres), basis=basis,
+    acres = round(acres, 4)
+    return dict(lake=min(p['id'] for p in parts), acres=acres, buffer_m=lake_buffer(acres),
+                measured_buffer_m=lake_buffer(acres), basis=basis,
                 plots=len(parts), villages=len({p['lgd'] for p in parts}),
                 survey_numbers=', '.join(sorted({f"{p['lgd']}:{p['sno']}" for p in parts if p['sno']})),
                 numbers={p['sno'] for p in parts if p['sno']}, parts=parts, shape=shape)
@@ -409,8 +411,9 @@ def add_records(lakes: list[dict], records: list[dict], parcels: list[dict]) -> 
                 found = [r for r in found if r['acres'] != recorded]
                 recorded = max((r['acres'] for r in found if r['acres']), default=None)
         lake.update(name='; '.join(dict.fromkeys(r['name'] for r in found)), record_numbers=[r['number'] for r in found],
-                    recorded_acres=recorded, recorded_buffer_m=lake_buffer(recorded, GUNTA_LIMITS + LIMITS[2:])
-                    if recorded else None, **lake_sure(lake['acres'], recorded))
+                    recorded_acres=recorded, recorded_buffer_m=lake_buffer(recorded) if recorded else None,
+                    buffer_m=max(lake['measured_buffer_m'], lake_buffer(recorded or 0)),   # the wider of the two
+                    **lake_sure(lake['acres'], recorded))
         lake.pop('numbers')
         lake.pop('parts')
     return left
