@@ -404,6 +404,10 @@ def add_records(lakes: list[dict], records: list[dict], parcels: list[dict]) -> 
                 parts = lake['parts'] + extra
                 lake.update(lake_row(area_of(lake_of([p['shape'] for p in parts])), parts,
                                      'tank plot and plots named in the inventory'))
+            if lake['acres'] * 3 < recorded:   # a patch beside the recorded lake, which is still to be drawn
+                left += [r for r in found if r['acres'] == recorded]
+                found = [r for r in found if r['acres'] != recorded]
+                recorded = max((r['acres'] for r in found if r['acres']), default=None)
         lake.update(name='; '.join(dict.fromkeys(r['name'] for r in found)), record_numbers=[r['number'] for r in found],
                     recorded_acres=recorded, recorded_buffer_m=lake_buffer(recorded, GUNTA_LIMITS + LIMITS[2:])
                     if recorded else None, **lake_sure(lake['acres'], recorded))

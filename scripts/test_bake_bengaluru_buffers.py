@@ -197,3 +197,15 @@ def test_a_number_two_villages_share_is_the_one_that_fits_the_record():
 def test_a_plot_with_no_number_goes_with_the_larger_lake_it_meets():
     small, big, slip = plot(1, 0, 1.2, 5), plot(2, 1.2, 120, 54), plot(3, 121.2, 5, None)
     assert b.split_by_records([small, big, slip], [dict(numbers=[5], acres=1.25)]) == [[small], [big, slip]]
+
+
+def test_a_small_patch_does_not_take_the_name_of_a_much_larger_recorded_lake():
+    def run(parcels):
+        part = plot(1, 0, 3, None)
+        lakes = [b.lake_row(part['shape'], [part], 'tank plot')]
+        record = dict(number=5, name='Big Kere', survey='In Sy no 64', numbers=[64], acres=18, point=Point(5, 5))
+        return lakes, b.add_records(lakes, [record], parcels)
+    lakes, left = run([plot(9, 900, 1, 64)])
+    assert lakes[0]['name'] == '' and lakes[0]['recorded_acres'] is None and [r['number'] for r in left] == [5]
+    lakes, left = run([plot(9, 3, 15, 64)])
+    assert lakes[0]['name'] == 'Big Kere' and round(lakes[0]['acres']) == 18 and left == []
