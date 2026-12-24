@@ -2,8 +2,8 @@
 
 The buffer of a lake is set by its area, from the revenue boundary (Karnataka Act 19 of 2026, section 12(3)). The
 buffer of a drain is set by its class, from the drain's edge in the revenue records (UDD 468 MNJ 2025(E),
-15 October 2025). K-GIS marks
-each survey plot as Tank, Stream, River and so on, so both start from those plots, not from water seen by satellite.
+15 October 2025). K-GIS marks each survey plot as Tank, Stream, River and so on, so both start from those plots, not
+from water seen by satellite.
 
 Two more sources are read from data/work/bengaluru_buffers/source/, saved there by hand from data.opencity.in:
 the storm water drains map of 2022 (KSRSAC, *.kml), which gives each drain's class, and the lake inventory of 2018
@@ -124,7 +124,8 @@ def drain_sure(basis: str, kind: str | None, share: float) -> dict:
     if kind is None:
         return dict(sure='doubtful', why='its class is not known', check_m=max(DRAINS.values()))
     if basis != 'survey plot':
-        return dict(sure='doubtful', why='no survey plot: the rule covers only drains in the revenue records', check_m=DRAINS[kind] + HALF_WIDTH)
+        return dict(sure='doubtful', why='no survey plot: the rule covers only drains in the revenue records',
+                    check_m=DRAINS[kind] + HALF_WIDTH)
     if share < SURE:
         return dict(sure='doubtful', why='two classes of drain run on this plot', check_m=max(DRAINS.values()))
     return dict(sure='good', why='', check_m=DRAINS[kind])
