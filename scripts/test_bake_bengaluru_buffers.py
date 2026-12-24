@@ -1,5 +1,5 @@
 """Lake and drain buffers around Bengaluru: the law's table, and which plots make one lake."""
-from shapely.geometry import Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 
 import bake_bengaluru_buffers as b
 
@@ -49,3 +49,49 @@ def test_a_plot_with_a_stray_line_keeps_only_its_area():
     spike = Polygon([(0, 0), (10, 0), (10, 10), (5, 10), (5, 20), (5, 10), (0, 10)])
     fixed = b.area_of(spike)
     assert fixed.is_valid and fixed.geom_type == 'Polygon' and fixed.area == 100
+
+
+def test_a_drain_plot_takes_the_class_that_runs_along_it_not_the_one_that_crosses():
+    plot = box(0, 0, 500, 12)
+    along, across = LineString([(0, 20), (500, 20)]), LineString([(250, -100), (250, 100)])
+    assert b.class_of(plot, [('secondary', along), ('primary', across)])[0] == 'secondary'
+    assert b.class_of(plot, [('primary', across)]) == (None, 0)
+    assert b.class_of(plot, []) == (None, 0)
+
+
+def test_a_drain_plot_shared_by_two_classes_says_how_sure_it_is():
+    plot = box(0, 0, 500, 12)
+    lines = [('primary', LineString([(0, 6), (300, 6)])), ('secondary', LineString([(300, 6), (500, 6)]))]
+    kind, share = b.class_of(plot, lines)
+    assert kind == 'primary' and 0.55 < share < 0.65
+
+
+def test_a_mapped_drain_is_loose_only_where_no_plot_or_lake_holds_it():
+    line = LineString([(0, 0), (1000, 0)])
+    left = b.loose_part(line, [box(0, -5, 400, 5), box(700, -50, 1000, 50)])
+    assert 250 < left.length < 300
+    assert b.loose_part(line, [box(0, -5, 1000, 5)]).is_empty
+
+
+def test_the_inventory_writes_acres_and_guntas():
+    for text, acres in (('9.29', 9.725), ('0.05', 0.125), ('≈ 0.07', 0.175), ('43.10 (SSLR)', 43.25),
+                        ('(SSLR) 9.20', 9.5), ('0.04 1/2', 0.1125), ('116', 116), ('', None), ('No', None),
+                        ('3.55', None)):
+        assert b.inventory_acres(text) == acres, text
+
+
+def test_the_inventory_s_points_and_survey_numbers_are_read_through_its_spacing():
+    assert round(b.degrees('77° 36\' 05.9"'), 5) == 77.60164
+    assert round(b.degrees("13°08'43. 4 \""), 5) == 13.14539
+    assert round(b.degrees('99ʹ') or 0) == 0
+    assert b.survey_numbers('50 (Medi Agrahara) & 41 (Bylakere)') == [50, 41]
+    assert b.survey_numbers('163 (Huskur 2), 51/3 & In Sy no 50') == [163, 51, 50]
+    assert b.survey_numbers('No Survey No.') == []
+
+
+def test_a_recorded_lake_is_matched_by_survey_number_before_distance():
+    lakes = [dict(shape=box(0, 0, 100, 100), numbers={7}), dict(shape=box(150, 0, 400, 100), numbers={80})]
+    assert b.match_lake(Point(110, 50), [80], lakes) == (1, 'survey number')
+    assert b.match_lake(Point(50, 50), [], lakes) == (0, 'place')
+    assert b.match_lake(Point(50, 50), [99], lakes) == (0, 'place')
+    assert b.match_lake(Point(5000, 50), [80], lakes) == (None, '')
