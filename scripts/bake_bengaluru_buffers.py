@@ -16,10 +16,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import sys
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import duckdb
@@ -32,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / 'data/work/bengaluru_buffers'
 PLOTS = 'https://github.com/ramSeraph/indian_cadastrals/releases/download/karnataka/KGISMAPS_KN_Cadastrals.parquet'
 SOURCE = WORK / 'source'
-VERSION = 2
+VERSION = 3
 ACRE = 4046.8564224
 AROUND = (77.32, 12.65, 77.86, 13.25)   # Bengaluru Urban and a little more, so a lake on its edge is whole
 GAP = 5                                  # metres: village maps do not meet exactly
@@ -124,7 +126,7 @@ def inventory_acres(text: str) -> float | None:
 
 
 def degrees(text: str) -> float | None:
-    found = re.fullmatch(r'(\d\d)°(\d\d?)\D(\d\d?(?:\.\d+)?)\D*', re.sub(r'\s', '', text))
+    found = re.fullmatch(r'(\d\d)°?(\d\d?)\D(\d\d?(?:\.\d+)?)\D*', re.sub(r'\s', '', text))
     return int(found[1]) + int(found[2]) / 60 + float(found[3]) / 3600 if found else None
 
 
@@ -132,13 +134,16 @@ def survey_numbers(text: str) -> list[int]:
     return [int(n) for n in re.findall(r'(?<![\d/])\d+', re.sub(r'\([^)]*\)?', ' ', text))]
 
 
-def match_lake(point: Point, numbers: list[int], lakes: list[dict]) -> tuple[int | None, str]:
-    """The lake a record is about: one with its survey number near its point, or else the lake at the point."""
+def match_lake(point: Point, numbers: list[int], lakes: list[dict], acres: float | None = None) -> tuple[int | None, str]:
+    """The lake a record is about: one with its survey number near its point, or else the lake at the point. A lake three
+    times the recorded extent is another lake: the record is of a pond beside it."""
     near = sorted((lake['shape'].distance(point), i) for i, lake in enumerate(lakes)
-                  if lake['shape'].distance(point) <= NEAR_LAKE)
+                  if lake['shape'].distance(point) <= NEAR_LAKE
+                  and not (acres and lake['shape'].area / ACRE > 3 * acres))
     same = [i for _, i in near if lakes[i]['numbers'] & set(numbers)]
     if same:
-        return same[0], 'survey number'
+        size = [abs(math.log(lakes[i]['shape'].area / ACRE / acres)) if acres else 0 for i in same]
+        return same[size.index(min(size))], 'survey number'
     return (near[0][1], 'place') if near and near[0][0] <= ALONG else (None, '')
 
 
@@ -197,9 +202,19 @@ def read_drain_map(q: duckdb.DuckDBPyConnection, path: Path) -> list[tuple[str, 
     return list(zip(kinds, to_metres(q, lines)))
 
 
+def record_of(c: list[str], page: int) -> dict:
+    place = c[8:]
+    if not (place[0] and place[1]):   # an empty cell has pushed the rest of the row one column on
+        place = [x for x in place if x] + [''] * 5
+    lat, lon, extent, survey, kind = place[:5]
+    return dict(number=int(c[0]), taluk=c[1], hobli=c[2], village=c[3], name=c[4],
+                other_name='' if c[5] == 'No' else c[5], lat=lat, lon=lon, extent=extent, survey=survey, kind=kind,
+                page=page)
+
+
 def read_inventory(path: Path) -> list[dict]:
     """The lakes in one volume, kept beside it as JSON: the tables take some seconds to read."""
-    kept = path.with_suffix('.lakes.json')
+    kept = path.with_suffix(f'.lakes-{VERSION}.json')
     if kept.exists() and kept.stat().st_mtime > path.stat().st_mtime:
         return json.loads(kept.read_text())
     import fitz  # only the first run needs it
@@ -212,9 +227,7 @@ def read_inventory(path: Path) -> list[dict]:
                 for cells in table.extract():
                     c = [re.sub(r'\s+', ' ', x or '').strip() for x in cells]
                     if re.fullmatch(r'\d+', c[0]) and len(c) > 12:
-                        rows.append(dict(number=int(c[0]), taluk=c[1], hobli=c[2], village=c[3], name=c[4],
-                                         other_name='' if c[5] == 'No' else c[5], lat=c[8], lon=c[9], extent=c[10],
-                                         survey=c[11], kind=c[12], page=page.number + 1))
+                        rows.append(record_of(c, page.number + 1))
     kept.write_text(json.dumps(rows, ensure_ascii=False))
     return rows
 
@@ -249,7 +262,7 @@ def add_records(lakes: list[dict], records: list[dict], parcels: list[dict]) -> 
     left = []
     for r in records:
         whole = not r['survey'].lower().startswith('in sy')   # "In Sy no 6" is a pond inside a larger plot
-        i, how = match_lake(r['point'], r['numbers'], lakes)
+        i, how = match_lake(r['point'], r['numbers'], lakes, r['acres'])
         if i is None and whole and r['acres']:
             parts = [parcels[int(j)] for j in tree.query(r['point'], predicate='dwithin', distance=NEAR_LAKE / 3)]
             parts = [p for p in parts if p['sno'] in r['numbers']]
@@ -314,7 +327,8 @@ def bake() -> None:
     if len(maps) != 1:
         raise SystemExit(f'one drains map (.kml) is needed in {SOURCE}, found {len(maps)}')
     lines = read_drain_map(q, maps[0])
-    records = [r for p in sources if p.suffix == '.pdf' for r in read_inventory(p)]
+    with ProcessPoolExecutor(4) as pool:
+        records = [r for rows in pool.map(read_inventory, [p for p in sources if p.suffix == '.pdf']) for r in rows]
     print('drain lines', dict(Counter(k for k, _ in lines)), '; inventory', dict(Counter(r['taluk'] for r in records)),
           flush=True)
 

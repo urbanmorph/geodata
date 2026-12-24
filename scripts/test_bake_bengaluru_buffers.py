@@ -95,3 +95,29 @@ def test_a_recorded_lake_is_matched_by_survey_number_before_distance():
     assert b.match_lake(Point(50, 50), [], lakes) == (0, 'place')
     assert b.match_lake(Point(50, 50), [99], lakes) == (0, 'place')
     assert b.match_lake(Point(5000, 50), [80], lakes) == (None, '')
+
+
+def test_a_small_pond_s_record_is_not_the_big_lake_beside_it():
+    side = ACRE ** 0.5
+    lakes = [dict(shape=box(0, 0, side * 6, side * 6), numbers={7})]
+    assert b.match_lake(Point(5, 5), [7], lakes, 0.8) == (None, '')
+    assert b.match_lake(Point(5, 5), [7], lakes, 30) == (0, 'survey number')
+
+
+def test_of_two_lakes_with_the_number_the_one_of_the_recorded_size_is_meant():
+    side = ACRE ** 0.5
+    lakes = [dict(shape=box(0, 0, side * 2, side), numbers={48}),
+             dict(shape=box(150, 0, 150 + side * 4, side * 4), numbers={48})]
+    assert b.match_lake(Point(10, 10), [48], lakes, 18) == (1, 'survey number')
+
+
+def test_a_point_without_its_degree_sign_is_read():
+    assert round(b.degrees('77 46ʹ 31.2ʺ'), 4) == 77.7753
+
+
+def test_cells_that_slipped_one_column_are_put_back():
+    row = ['1427', 'Bang. South', 'Begur', 'Bellekanahalli', 'Bellekanahalli Kere', 'No', 'X', 'BBMP']
+    good = ["12°54'16.1\"", "77°36'19.6\"", '4.39', '12', 'Seasonal']
+    for cells in (good, ['', *good], [good[0], '', *good[1:]]):
+        assert b.record_of(row + cells + ['1957'], 9)['extent'] == '4.39'
+        assert b.record_of(row + cells + ['1957'], 9)['lon'] == good[1]
