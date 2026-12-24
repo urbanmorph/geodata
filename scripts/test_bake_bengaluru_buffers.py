@@ -121,3 +121,35 @@ def test_cells_that_slipped_one_column_are_put_back():
     for cells in (good, ['', *good], [good[0], '', *good[1:]]):
         assert b.record_of(row + cells + ['1957'], 9)['extent'] == '4.39'
         assert b.record_of(row + cells + ['1957'], 9)['lon'] == good[1]
+
+
+def test_a_lake_is_sure_only_when_its_record_agrees():
+    for acres, recorded, sure, widest in (
+            (50, 48, 'good', 24),        # same buffer, about the same area
+            (24, 24.5, 'good', 12),      # close to a cut-off, but the record is on the same side
+            (50, None, 'fair', 24),      # nothing to compare with
+            (24, None, 'doubtful', 24),  # 10% more would change the buffer
+            (63.7, 108.5, 'doubtful', 30),
+            (300, 490, 'doubtful', 30),  # same buffer, but a part may be missing
+            (0.2, 0.2, 'doubtful', 3)):  # acre or gunta
+        got = b.lake_sure(acres, recorded)
+        assert (got['sure'], got['check_m']) == (sure, widest), (acres, recorded, got)
+        assert bool(got['why']) == (sure != 'good')
+
+
+def test_a_drain_is_sure_only_with_a_plot_and_one_class():
+    for basis, kind, share, sure, widest in (
+            ('survey plot', 'secondary', 0.95, 'good', 10), ('survey plot', 'secondary', 0.6, 'doubtful', 15),
+            ('survey plot', None, 0, 'doubtful', 15), ('mapped line', 'primary', 1, 'doubtful', 15 + b.HALF_WIDTH)):
+        got = b.drain_sure(basis, kind, share)
+        assert (got['sure'], got['check_m']) == (sure, widest), (basis, kind, share)
+
+
+def test_the_gaps_are_the_land_with_no_plots_and_the_lakes_not_drawn():
+    city = box(0, 0, 1000, 1000)
+    plots = [box(0, 0, 1000, 495), box(0, 505, 600, 1000)]       # a 10 m road between them is no gap
+    left = [dict(point=Point(100, 100), acres=5, name='Lost Kere', number=9)]
+    got = b.gaps(city, plots, left)
+    assert [g['reason'] for g in got] == ['no survey plots', 'recorded lake not drawn']
+    assert got[0]['shape'].contains(Point(800, 800)) and not got[0]['shape'].intersects(Point(300, 500))
+    assert got[1]['name'] == 'Lost Kere' and got[1]['shape'].contains(Point(250, 100))

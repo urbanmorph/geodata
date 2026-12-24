@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / 'data/work/bengaluru_buffers'
 PLOTS = 'https://github.com/ramSeraph/indian_cadastrals/releases/download/karnataka/KGISMAPS_KN_Cadastrals.parquet'
 SOURCE = WORK / 'source'
-VERSION = 3
+VERSION = 3        # of the inventory reader: a new number reads the PDFs again
 ACRE = 4046.8564224
 AROUND = (77.32, 12.65, 77.86, 13.25)   # Bengaluru Urban and a little more, so a lake on its edge is whole
 GAP = 5                                  # metres: village maps do not meet exactly
@@ -44,6 +44,9 @@ DRAINS = {'primary': 15, 'secondary': 10, 'tertiary': 5}   # metres on either si
 ALONG = 15         # metres: a mapped line this close to a drain plot is the same drain
 LEAST = 0.25       # of a plot's length: less than this is a drain that only crosses it
 SURE = 0.8         # of the mapped length on a plot in one class
+HALF_WIDTH = 8     # metres: half a usual drain plot, for a drain known only by its middle line
+ROAD = 15          # metres: land this close to a plot is a road or a slit between maps, not a gap
+GAP_LEAST = 10000  # square metres: a smaller gap is left out
 NEAR_LAKE = 300    # metres: the inventory's point is on the bund, not in the middle
 
 
@@ -95,6 +98,48 @@ def ring(shape: BaseGeometry, metres: float) -> BaseGeometry:
 
 def lakes_met(drain: BaseGeometry, lakes: list[BaseGeometry], gap: float = GAP) -> list[int]:
     return sorted(int(i) for i in STRtree(lakes).query(drain, predicate='dwithin', distance=gap))
+
+
+def lake_sure(acres: float, recorded: float | None) -> dict:
+    """How sure the buffer is, why, and the widest buffer that could apply (`check_m`)."""
+    why = []
+    if unit_unclear(acres):
+        why.append('the law does not say if its smallest sizes are in acres or guntas')
+    if recorded is None:
+        if near_limit(acres):
+            why.append('its area is close to a cut-off')
+    elif lake_buffer(recorded, GUNTA_LIMITS + LIMITS[2:]) != lake_buffer(acres, GUNTA_LIMITS + LIMITS[2:]):
+        why.append('its recorded area gives another buffer')
+    elif not 0.75 < acres / recorded < 1.33:
+        why.append('its recorded area is far from the area drawn')
+    sure = 'doubtful' if why else 'good' if recorded else 'fair'
+    if sure == 'fair':
+        why.append('no recorded area to compare with')
+    widest = max(lake_buffer(a) for a in (acres, recorded or acres * 1.1))
+    return dict(sure=sure, why='; '.join(why), check_m=widest)
+
+
+def drain_sure(basis: str, kind: str | None, share: float) -> dict:
+    if kind is None:
+        return dict(sure='doubtful', why='its class is not known', check_m=max(DRAINS.values()))
+    if basis != 'survey plot':
+        return dict(sure='doubtful', why='no survey plot, so its edge is not known', check_m=DRAINS[kind] + HALF_WIDTH)
+    if share < SURE:
+        return dict(sure='doubtful', why='two classes of drain run on this plot', check_m=max(DRAINS.values()))
+    return dict(sure='good', why='', check_m=DRAINS[kind])
+
+
+def gaps(city: BaseGeometry, plots: list[BaseGeometry], left: list[dict]) -> list[dict]:
+    """Where "no buffer here" cannot be said: land with no survey plots, and around each recorded lake with no shape.
+    The inventory's point is on the bund, so such a lake may reach its own width, taken as a circle, in any direction."""
+    bare = city.difference(unary_union([p.buffer(ROAD, quad_segs=1) for p in plots])).buffer(ROAD).intersection(city)
+    rows = [dict(reason='no survey plots', name='', acres=None, shape=p) for p in get_parts(bare) if p.area >= GAP_LEAST]
+    for r in left:
+        acres = r['acres'] or 0
+        reach = 2 * math.sqrt(acres * ACRE / math.pi) + lake_buffer(acres) + ALONG
+        rows.append(dict(reason='recorded lake not drawn', name=r['name'], acres=r['acres'],
+                         shape=r['point'].buffer(reach)))
+    return rows
 
 
 def class_of(plot: BaseGeometry, lines: list[tuple[str, BaseGeometry]]) -> tuple[str | None, float]:
@@ -249,7 +294,6 @@ def lake_row(shape: BaseGeometry, parts: list[dict], basis: str) -> dict:
     return dict(lake=min(p['id'] for p in parts), acres=round(acres, 3), buffer_m=lake_buffer(acres), basis=basis,
                 plots=len(parts), villages=len({p['lgd'] for p in parts}),
                 survey_numbers=', '.join(sorted({f"{p['lgd']}:{p['sno']}" for p in parts if p['sno']})),
-                near_limit=near_limit(acres), unit_unclear=unit_unclear(acres),
                 numbers={p['sno'] for p in parts if p['sno']}, shape=shape)
 
 
@@ -281,7 +325,7 @@ def add_records(lakes: list[dict], records: list[dict], parcels: list[dict]) -> 
         recorded = max(known) if known else None
         lake.update(name='; '.join(dict.fromkeys(r['name'] for r in found)), record_numbers=[r['number'] for r in found],
                     recorded_acres=recorded, recorded_buffer_m=lake_buffer(recorded, GUNTA_LIMITS + LIMITS[2:])
-                    if recorded else None)
+                    if recorded else None, **lake_sure(lake['acres'], recorded))
         lake.pop('numbers')
     return left
 
@@ -295,7 +339,7 @@ def make_drains(plots: list[dict], lines: list[tuple[str, BaseGeometry]], lakes:
         shape = s['shape']
         kind, share = class_of(shape, [lines[int(i)] for i in tree.query(shape, predicate='dwithin', distance=ALONG)])
         drains.append(dict(drain=s['id'], basis='survey plot', kind=s['cat'], drain_class=kind, class_share=share,
-                           class_sure=share >= SURE, buffer_m=DRAINS.get(kind or ''), village_lgd=s['lgd'],
+                           buffer_m=DRAINS.get(kind or ''), **drain_sure('survey plot', kind, share), village_lgd=s['lgd'],
                            lakes_met=len(lakes_met(shape, lakes)), meets_river=bool(lakes_met(shape, rivers)),
                            acres=round(shape.area / ACRE, 3), mean_width_m=round(2 * shape.area / shape.length, 1),
                            shape=shape))
@@ -306,7 +350,7 @@ def make_drains(plots: list[dict], lines: list[tuple[str, BaseGeometry]], lakes:
         left = unary_union([p for p in get_parts(left) if p.length >= 2 * ALONG])
         if not left.is_empty:
             drains.append(dict(drain=-n - 1, basis='mapped line', kind='Drain', drain_class=kind, class_share=1,
-                               class_sure=True, buffer_m=DRAINS[kind], village_lgd=None, lakes_met=None,
+                               buffer_m=DRAINS[kind], **drain_sure('mapped line', kind, 1), village_lgd=None, lakes_met=None,
                                meets_river=None, acres=None, mean_width_m=None, shape=left))
     return drains
 
@@ -335,7 +379,7 @@ def bake() -> None:
     city = area_of(wkb.loads(district(q)))
     rows = q.execute(f"""select cat, id, lgd, sno,
         ST_AsWKB(ST_Transform(ST_GeomFromWKB(ST_AsWKB(geometry)), 'EPSG:4326', 'EPSG:32643', true))
-        from read_parquet('{plots}') where cat in ('Tank', 'Stream', 'Canal', 'River') or sno is not null""").fetchall()
+        from read_parquet('{plots}')""").fetchall()
     kinds: dict[str, list[dict]] = {}
     for cat, id_, lgd, sno, g in rows:
         shape = wkb.loads(bytes(g))
@@ -366,11 +410,18 @@ def bake() -> None:
     print('lakes', len(lakes), dict(sorted(Counter(r['buffer_m'] for r in lakes).items())), '; with a record',
           sum(bool(r['name']) for r in lakes), '; records not drawn', len(left), flush=True)
 
+    bare = gaps(city, [p['shape'] for ps in kinds.values() for p in ps], left)
+    write(q, 'gaps', bare)
+    print('gaps', dict(Counter(g['reason'] for g in bare)), '; no plots on',
+          round(sum(g['shape'].area for g in bare if g['reason'] == 'no survey plots') / 1e6, 1), 'sq km', flush=True)
+
     drains = make_drains([s for cat in ('Stream', 'Canal') for s in kinds.get(cat, []) if s['shape'].intersects(city)],
                          lines, [r['shape'] for r in lakes], [r['shape'] for r in kinds.get('River', [])])
     write(q, 'drains', drains)
     write(q, 'drain_buffers', [{**r, 'shape': ring(r['shape'], r['buffer_m'])} for r in drains if r['buffer_m']])
     print('drains', dict(Counter((r['basis'], r['drain_class']) for r in drains)), flush=True)
+    for name, made in (('lakes', lakes), ('drains', drains)):
+        print(name, dict(Counter((r['basis'], r['sure']) for r in made)), flush=True)
     done.write_text(stamp)
 
 
