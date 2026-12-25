@@ -703,12 +703,12 @@
     "wards_vadodara": {
       "label": "Vadodara (VMC) Wards",
       "unit": "wards",
-      "description": "Vadodara Municipal Corporation: 12 administrative ward boundaries.",
-      "source_url": "https://github.com/datameet/Municipal_Spatial_Data/tree/master/Vadodara",
-      "source_org": "DataMeet",
+      "description": "Vadodara Municipal Corporation: the city's 19 election wards.",
+      "source_url": "https://vmc.gov.in/pdf/2022/new%20Election%202022.pdf",
+      "source_org": "Vadodara Municipal Corporation",
       "notes": "",
-      "seo_title": "Vadodara Ward Map: 12 wards (VMC)",
-      "seo_description": "Interactive map of all 12 wards in Vadodara (VMC). View ward boundaries and names, filter by ward, and download as GeoJSON, KML or Parquet."
+      "seo_title": "Vadodara Ward Map: 19 wards (VMC)",
+      "seo_description": "Map of all 19 election wards of Vadodara (VMC), with the villages each one covers. Find your ward, and download as GeoJSON, KML or Parquet."
     },
     "wards_faridabad": {
       "label": "Faridabad (MCF) Wards",
@@ -5686,49 +5686,12 @@
     {
       "id": "wards_vadodara",
       "level": "wards_vadodara",
-      "source": "DataMeet",
-      "rows": 12,
-      "parquet": {
-        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.3c1d74b2.parquet",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/wards-vadodara/wards_vadodara.parquet",
-        "bytes": 22428
-      },
-      "pmtiles": {
-        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.z12.pmtiles",
-        "upstream_url": "https://github.com/yashveeeeeeer/india-geodata/releases/download/admin/wards-vadodara/wards_vadodara.pmtiles",
-        "bytes": 27796
-      },
-      "geojson": {
-        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.geojson",
-        "bytes": 43009
-      },
-      "kml": {
-        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.kml",
-        "bytes": 36195
-      },
-      "shapefile": {
-        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.shp.zip",
-        "bytes": 18452
-      },
-      "licence": "CC-BY-4.0",
-      "attribution": {
-        "primary": {
-          "name": "DataMeet India",
-          "url": "https://github.com/datameet/Municipal_Spatial_Data"
-        },
-        "publisher": null
-      },
       "category": "city-wards",
       "provenance": "curated",
-      "fetched_at": "2026-05-26T14:44:38.110706+00:00",
-      "notes": "Vadodara Municipal Corporation: 12 administrative ward boundaries.",
-      "source_check": {
-        "method": "github_commit",
-        "url": "https://github.com/datameet/Municipal_Spatial_Data/tree/master/Vadodara",
-        "fingerprint": "commit=f3b69b4c3c9569e3ea7d14b2739c598c2bae942f",
-        "checked_at": "2026-11-19T01:39:34Z",
-        "changed_at": "2020-01-13T13:26:59Z"
-      },
+      "tags": [
+        "gujarat",
+        "vmc"
+      ],
       "refresh": {
         "class": "regular",
         "check": "weekly",
@@ -5738,10 +5701,43 @@
         "audited_at": null,
         "next_due": "2026-06-26"
       },
-      "tags": [
-        "gujarat",
-        "vmc"
-      ]
+      "source": "Vadodara Municipal Corporation",
+      "rows": 19,
+      "parquet": {
+        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.49d7c4a8.parquet",
+        "bytes": 56448
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.6daaba64.geojson",
+        "bytes": 137689
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.d21adf6c.kml",
+        "bytes": 113862
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.5a3b111c.shp.zip",
+        "bytes": 51606
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.c0fdc326.pmtiles",
+        "bytes": 40657
+      },
+      "licence": "CC-BY-4.0",
+      "attribution": {
+        "primary": {
+          "name": "Vadodara Municipal Corporation",
+          "url": "https://vmc.gov.in/pdf/2022/new%20Election%202022.pdf"
+        },
+        "publisher": null
+      },
+      "fetched_at": "2026-12-25T15:35:14+00:00",
+      "notes": "Vadodara's 19 election wards, from the Vadodara Municipal Corporation's own ward map (published 2022). The wards were fixed by the State Election Commission, Gujarat in its order of 3 October 2020. The village and area names in the polling station lists for the 2026 city election fall in the same wards. The map is a PDF without coordinates: bharatlas read its ward lines as drawn and placed them by the highways and rural roads that ward lines follow. Checked against OpenStreetMap, half of the ward lines inside the city are within 8 m of a main road or the railway. Some lines may be further off, so near a ward line, check with the corporation. villages is added by bharatlas: the villages (LGD) that a ward covers a real part of, the largest part first. Replaces the 12 older administrative wards, which left out Undera, Karodiya, Vemali and Vadadla. Licence: CC BY 4.0, credit Vadodara Municipal Corporation.",
+      "source_check": {
+        "method": "manual",
+        "url": "https://vmc.gov.in/pdf/2022/new%20Election%202022.pdf",
+        "reason": "a map PDF; check again when the city redraws its wards"
+      }
     },
     {
       "id": "wards_faridabad",

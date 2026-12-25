@@ -1,22 +1,23 @@
 {
   "version": 2,
-  "url": "https://data.bharatlas.com/name-index/wards_vadodara.337f3321.idx",
-  "bytes": 502,
+  "url": "https://data.bharatlas.com/name-index/wards_vadodara.89553628.idx",
+  "bytes": 854,
   "dir": [
-    457,
-    502
+    809,
+    854
   ],
-  "entries": 27,
+  "entries": 38,
   "blocks": 1,
-  "places": 12,
+  "places": 19,
   "search": {
-    "name": "ward_name",
-    "also": [
-      "ward_no"
+    "name": "ward_no",
+    "label": "Ward",
+    "context": [
+      "villages"
     ]
   },
   "parquet": {
-    "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.3c1d74b2.parquet",
-    "bytes": 22428
+    "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.49d7c4a8.parquet",
+    "bytes": 56448
   }
 }

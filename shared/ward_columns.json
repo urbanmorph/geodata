@@ -8,8 +8,8 @@
     ],
     "wards_vadodara": [
       "ward_no",
-      "ward_name",
-      "Area"
+      "villages",
+      "Villages"
     ],
     "wards_surat": [
       "wardcode",

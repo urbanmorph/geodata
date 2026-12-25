@@ -584,22 +584,7 @@ DATASETS: list[Dataset] = [
         attr_key='datta07',
     ),
 
-    # ──────── Vadodara ────────
-    Dataset(
-        id='wards_vadodara',
-        name='Vadodara (VMC) Wards',
-        src=str(NOTF / 'supporting documents/vadodara/vadodara-wards.geojson'),
-        category='city-wards',
-        level='wards_vadodara',
-        description='Vadodara Municipal Corporation — 12 administrative ward boundaries.',
-        source_org='DataMeet',
-        source_url='https://github.com/datameet/Municipal_Spatial_Data/tree/master/Vadodara',
-        license='CC-BY-4.0',
-        unit='wards',
-        r2_prefix='admin/wards-vadodara',
-        features=12,
-        attr_key='DataMeet',
-    ),
+    # Vadodara: wards_vadodara is baked by bake_wards_vadodara.py from the city's own map (19 wards), not DataMeet.
 
     # ──────── Faridabad ────────
     Dataset(
