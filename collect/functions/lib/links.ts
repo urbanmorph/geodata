@@ -4,9 +4,10 @@
 import type { Env } from '../types';
 import { bad, json, readJson, TooLarge } from './http';
 import { generateToken, tokenPrefix, hashToken, firstVerified } from './tokens';
-import { bearer, linkFor, isAdmin, adminMap } from './auth';
+import { bearer, linkFor, permissionFor, atLeast, isAdmin, adminMap } from './auth';
 import * as db from './db';
 import { mapUrl } from '../../src/map-path';
+import { TOKEN_PREFIX } from '../../../shared/token-scope.mjs';
 import { loggedWrite, WRITE_FAILED, type AttemptNote, type Defer } from './handler-kit';
 
 // ---- POST /collections/:id/tokens ------------------------------------------
@@ -65,13 +66,24 @@ const LINK_LABEL_MAX = 60;
 // ---- POST /collections/:id/admin-link -----------------------------------------
 // Admin: replace the admin link (it leaked, or a device holding it is gone). A
 // new admin link is minted and every older one for this map stops working.
+// `new_token` (optional): the new link's token, made and kept by the owner's
+// device before it asks. The old link stops at once and only hashes are stored,
+// so without it a lost reply would leave nobody with a working link; with it,
+// the same call sent again gets the same answer (holding it is the proof).
+
+const ADMIN_TOKEN = new RegExp(`^${TOKEN_PREFIX.admin}_[A-Za-z0-9_-]{32}$`);
 
 export function replaceAdminLink(env: Env, req: Request, id: string, defer?: Defer): Promise<Response> {
   return loggedWrite(defer, env, 'replace_admin_link', id, WRITE_FAILED, async () => {
-    if (!(await isAdmin(env, req, id))) return bad(401, 'unauthorised');
-    const token = generateToken('admin');
-    await db.swapAdminToken(env.DB, id, tokenPrefix(token), await hashToken(token));
-    return json(200, { permission: 'admin', token, link: mapUrl(new URL(req.url).origin, id, 'admin', token) });
+    const wanted = (await readJson(req) as { new_token?: unknown } | null)?.new_token;
+    const done = (token: string) => json(200, { permission: 'admin', token, link: mapUrl(new URL(req.url).origin, id, 'admin', token) });
+    if (wanted !== undefined && !(typeof wanted === 'string' && ADMIN_TOKEN.test(wanted))) return bad(400, 'new_token must be adm_ and 32 letters, digits, - or _');
+    if (wanted && atLeast(await permissionFor(env.DB, id, wanted), 'admin')) return done(wanted);
+    const by = await linkFor(env.DB, id, bearer(req));
+    if (by?.permission !== 'admin') return bad(401, 'unauthorised');
+    const token = wanted ?? generateToken('admin');
+    if (!(await db.swapAdminToken(env.DB, id, by.id, tokenPrefix(token), await hashToken(token)))) return bad(401, 'unauthorised');
+    return done(token);
   });
 }
 

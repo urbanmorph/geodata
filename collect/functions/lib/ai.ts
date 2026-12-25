@@ -146,18 +146,26 @@ async function takeSlot(env: Env, collectionId: string): Promise<boolean> {
     && bumpUsage(env, today(), limitOf(env.AI_DAILY_PHOTOS, DEFAULT_DAILY_PHOTOS));
 }
 
-/** Mark a point's notes as being written, unless another run already is: one model call per point. */
-async function claimRun(env: Env, recordId: string): Promise<boolean> {
+/** Mark a point's notes as being written, unless another run already is: one model
+ *  call per point. The run's start time (its name in saveRun), or null. */
+async function claimRun(env: Env, recordId: string): Promise<string | null> {
+  const since = new Date().toISOString();
   const r = await env.DB.prepare(
     `UPDATE records SET ai = json_set(COALESCE(ai, '{}'), '$.status', 'running', '$.since', ?)
       WHERE id = ? AND (ai IS NULL OR json_extract(ai, '$.status') IN ('queued', 'waiting', 'failed')
         OR (json_extract(ai, '$.status') = 'running' AND json_extract(ai, '$.since') < ?))`,
-  ).bind(new Date().toISOString(), recordId, new Date(Date.now() - STALE_RUN_MS).toISOString()).run();
-  return (r.meta?.changes ?? 0) > 0;
+  ).bind(since, recordId, new Date(Date.now() - STALE_RUN_MS).toISOString()).run();
+  return (r.meta?.changes ?? 0) > 0 ? since : null;
 }
 
 const saveNotes = (env: Env, id: string, notes: AiNotes) =>
   env.DB.prepare('UPDATE records SET ai = ? WHERE id = ?').bind(JSON.stringify(notes), id).run();
+
+/** What a run ends with, kept only while the point still waits for that run: a
+ *  photo replaced meanwhile started its notes again. */
+const saveRun = (env: Env, id: string, since: string, notes: AiNotes) =>
+  env.DB.prepare("UPDATE records SET ai = ? WHERE id = ? AND json_extract(ai, '$.status') = 'running' AND json_extract(ai, '$.since') = ?")
+    .bind(JSON.stringify(notes), id, since).run();
 
 /** Ask the model about one point's first photo, and keep what it says. */
 export async function runAi(env: Env, recordId: string): Promise<void> {
@@ -172,10 +180,11 @@ export async function runAi(env: Env, recordId: string): Promise<void> {
   if (!ids.length) return;
   const prev = (r.ai ? JSON.parse(r.ai) : {}) as AiNotes;
   if (prev.status === 'done' || prev.review) return;
-  if (!(await claimRun(env, recordId))) return;
+  const since = await claimRun(env, recordId);
+  if (!since) return;
 
-  if (!env.AI) return void (await saveNotes(env, recordId, { status: 'waiting', reason: 'unavailable', tries: prev.tries }));
-  if (!(await takeSlot(env, r.collection_id))) return void (await saveNotes(env, recordId, { status: 'waiting', reason: 'daily', tries: prev.tries }));
+  if (!env.AI) return void (await saveRun(env, recordId, since, { status: 'waiting', reason: 'unavailable', tries: prev.tries }));
+  if (!(await takeSlot(env, r.collection_id))) return void (await saveRun(env, recordId, since, { status: 'waiting', reason: 'daily', tries: prev.tries }));
   try {
     const bytes = await firstPhotoBytes(env, recordId, ids[0]);
     if (!bytes) throw new Error('photo not found');
@@ -199,9 +208,9 @@ export async function runAi(env: Env, recordId: string): Promise<void> {
     if (typeof content !== 'object' && !String(content).trim()) throw new Error(`no reply from the model: ${JSON.stringify(out).slice(0, 150)}`);
     const notes = parseReply(content, schema.fields);
     if (!notes.description && !Object.keys(notes.answers ?? {}).length) throw new Error('the model said nothing about the photo');
-    await saveNotes(env, recordId, { status: 'done', model, at: new Date().toISOString(), ...notes });
+    await saveRun(env, recordId, since, { status: 'done', model, at: new Date().toISOString(), ...notes });
   } catch (e) {
-    await saveNotes(env, recordId, { status: 'failed', tries: (prev.tries ?? 0) + 1, error: String((e as Error).message || e).slice(0, 200) });
+    await saveRun(env, recordId, since, { status: 'failed', tries: (prev.tries ?? 0) + 1, error: String((e as Error).message || e).slice(0, 200) });
   }
 }
 

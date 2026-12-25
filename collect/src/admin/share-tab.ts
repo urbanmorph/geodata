@@ -4,7 +4,7 @@ import { apiJson } from '../api';
 import { escapeHtml, plural } from '../util';
 import { toast } from '../toast';
 import { confirmTwice, busy } from '../buttons';
-import { rememberMap, myMaps, replaceAdminLink } from '../maps-store';
+import { rememberMap, myMaps, replaceAdminLink, startAdminReplace, endAdminReplace } from '../maps-store';
 import { linksMailtoHref, shareTabLinks, heldToken, type MapLinks, type LinkInfo } from '../share';
 import { shareItemHtml, wireShareItems } from '../share-ui';
 import { pendingHint } from './review';
@@ -75,11 +75,14 @@ export function renderShareTab(body: HTMLElement): void {
   // Replace the admin link (it leaked, or a device that had it is lost): two
   // taps, then the new link is shown once and this page carries on with it.
   const replaceBtn = body.querySelector<HTMLButtonElement>('#replace-admin')!;
+  let newToken = ''; // the same one for a try after a lost reply, also where storage is blocked
   confirmTwice(replaceBtn, 'Tap again to replace. The current admin link stops working everywhere.', async (rearm) => {
     replaceBtn.disabled = true;
     try {
-      const res = await apiJson<{ link: string; token: string }>(`/collections/${S.ctx.id}/admin-link`, S.ctx.token, { method: 'POST' });
+      newToken ||= startAdminReplace(S.ctx.id, S.ctx.token);
+      const res = await apiJson<{ link: string; token: string }>(`/collections/${S.ctx.id}/admin-link`, S.ctx.token, { method: 'POST', body: JSON.stringify({ new_token: newToken }) });
       replaceAdminLink(S.ctx.id, S.meta.name, adminLink, res.link); // syncs to the other devices when sync is on
+      endAdminReplace(S.ctx.id);
       S.ctx.token = res.token;
       history.replaceState(null, '', res.link);
       adminLink = res.link;

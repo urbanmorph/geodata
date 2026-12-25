@@ -319,7 +319,7 @@ Report vulnerabilities to **[sathya@urbanmorph.com](mailto:sathya@urbanmorph.com
 ## Licence
 
 - **Code:** [MIT](./LICENSE). The MCP server is also MIT ([mcp/LICENSE](./mcp/LICENSE)).
-- **Data:** Open data, credited to its source. A few layers are for non-commercial use only and say so. Each layer names its licence on its card, and the API returns it. See [Data principles and attribution](#data-principles-and-attribution).
+- **Data:** Open data, credited to its source. A few layers are for non-commercial use only and say so. Each layer names its licence on its page, and the API returns it. See [Data principles and attribution](#data-principles-and-attribution).
 
 ## Credits
 

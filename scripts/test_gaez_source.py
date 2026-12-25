@@ -3,6 +3,7 @@
 Run: python3 -m pytest scripts/test_gaez_source.py -q -p no:cacheprovider -p no:recording
 """
 import base64
+import time
 
 import pytest
 
@@ -89,6 +90,18 @@ class TestFetch:
             gs.fetch_all(tmp_path, self.WANTED, -1, workers=1)
         assert not bucket
         assert len(gs.fetch_all(tmp_path, self.WANTED, 5, workers=1)) == 3
+
+    def test_a_failed_clip_drops_the_ones_still_waiting(self, bucket, tmp_path, monkeypatch):
+        tried = []
+
+        def broken(_folder, name, _md5):
+            tried.append(name)
+            time.sleep(0.005)  # a real clip takes a while: without this the queue can be empty before it is dropped
+            raise ValueError('bad clip')
+        monkeypatch.setattr(gs, 'fetch_clip', broken)
+        with pytest.raises(ValueError, match='bad clip'):
+            gs.fetch_all(tmp_path, self.WANTED * 200, 5, workers=1)
+        assert len(tried) < 300
 
     def test_file_missing_from_the_bucket_stops(self, bucket, tmp_path):
         with pytest.raises(SystemExit, match='not in the bucket'):

@@ -52,7 +52,7 @@ export const TOKENS = `
   a:focus-visible, button:focus-visible, [role=button]:focus-visible,
   input:focus-visible, textarea:focus-visible, select:focus-visible {
     outline: var(--border-focus) !important;
-    outline-offset: 2px !important;
+    outline-offset: var(--focus-offset, 2px) !important;
     border-radius: var(--radius-sm);
   }
   .skip-link {
@@ -62,9 +62,12 @@ export const TOKENS = `
     border-radius: var(--radius-md); z-index: var(--z-skip);
   }
   .skip-link:focus { left: var(--sp-2); }
+  /* No single word alone on a last line. */
+  :is(p, li, dd) { text-wrap: pretty; }
+  :is(h2, h3) { text-wrap: balance; }
   main :is(p, li, dd) a { text-decoration: underline; text-underline-offset: 2px; }
   /* Page column: one width for every page, so the logo, nav and footer stay put
-     between pages (reading text keeps a 720px measure inside it). The header is
+     between pages (reading text keeps --measure inside it). The header is
      a full-width bar whose content lines up with that column. */
   .site-header {
     position: sticky; top: 0; z-index: var(--z-sticky);
@@ -144,9 +147,9 @@ export const TOKENS = `
   .page-title { margin: var(--sp-6) 0 var(--sp-3-5); max-width: 760px; font-size: var(--fs-4xl); line-height: 1.04; font-weight: 850; letter-spacing: -.03em; text-wrap: balance; }
   /* A map-sheet label: monospace, green, above a title or beside a count. */
   .sheet-note { margin: 0 0 var(--sp-3); font: 600 var(--fs-sm) var(--font-mono); color: var(--brand-green); }
-  .page-lead { margin: 0 0 28px; max-width: 660px; font-size: var(--fs-lg); line-height: 1.55; color: var(--muted); }
+  .page-lead { margin: 0 0 28px; max-width: var(--measure); font-size: var(--fs-lg); line-height: 1.55; color: var(--muted); }
   .section-title, .prose h2, :where(.page main) h2 { margin: 44px 0 var(--sp-3-5); font-size: var(--fs-2xl); line-height: 1.2; font-weight: 850; letter-spacing: -.02em; color: var(--fg); }
-  .prose :is(p, ul, ol, dl) { max-width: 720px; } /* the sheet spans the column; its text keeps a reading measure */
+  .prose :is(p, ul, ol, dl) { max-width: var(--measure); } /* the sheet spans the column; its text keeps a reading measure */
   .prose ul { list-style: none; margin: 0 0 var(--sp-4); padding: 0; }
   .prose li { position: relative; padding: var(--sp-1) 0 var(--sp-1) var(--sp-5); }
   .prose li::before { content: ""; position: absolute; left: 4px; top: .9em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-fill); }
@@ -173,7 +176,7 @@ export const TOKENS = `
   /* Content pages: <body class="page">. One column and the survey-sheet details,
      so pages keep only what is theirs (tests/page-system.test.ts). */
   body.page { max-width: var(--page-max); margin: 0 auto; padding: 0 max(var(--sp-6), ${SAFE_X}) 80px; line-height: 1.6; }
-  .page main :is(p, ul, ol) { max-width: 720px; }
+  .page main :is(p, ul, ol, dd) { max-width: var(--measure); }
   /* :where() keeps these defaults below any page's own heading rules. */
   :where(.page main) h3 { margin: var(--sp-4) 0 var(--sp-1); font-size: var(--fs-md); font-weight: 750; }
   .page code { font: var(--fs-sm) var(--font-mono); background: var(--bg-card); padding: 1px 5px; border-radius: var(--radius-sm); color: var(--fg); }

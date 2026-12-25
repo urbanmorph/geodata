@@ -209,8 +209,11 @@ export async function checkPhotos(env: Env, collectionId: string, ids: string[],
 }
 
 /** Claim these photos for a point (new ones, and ones it already has). False
- *  (and the claims undone) when another point claimed one first. */
+ *  (and the new claims undone) when another point claimed one first. */
 export async function claimPhotos(env: Env, recordId: string, ids: string[]): Promise<boolean> {
+  if (!ids.length) return true;
+  const { results } = await env.DB.prepare('SELECT id FROM collect_photos WHERE record_id = ?').bind(recordId).all<{ id: string }>();
+  const had = new Set(results.map((r) => r.id));
   const claimed: string[] = [];
   for (const id of ids) {
     const r = await env.DB.prepare('UPDATE collect_photos SET record_id = ? WHERE id = ? AND (record_id IS NULL OR record_id = ?)').bind(recordId, id, recordId).run();
@@ -218,7 +221,7 @@ export async function claimPhotos(env: Env, recordId: string, ids: string[]): Pr
       await releasePhotos(env, recordId, claimed);
       return false;
     }
-    claimed.push(id);
+    if (!had.has(id)) claimed.push(id);
   }
   return true;
 }

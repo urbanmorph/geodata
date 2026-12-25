@@ -7,13 +7,13 @@
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { buildBaseStyle, getStoredBasemap, normalizeBasemap, INDIA_CENTER } from './basemap';
-import { parseCtx, api, jsonWithOfflineCopy, loadErrorText } from './api';
+import { parseCtx, api, apiJson, jsonWithOfflineCopy, loadErrorText, type Ctx } from './api';
 import { sendWhenOnline, OUTBOX_CHANGED, type OutboxChange } from './send-queue';
 import { escapeHtml, plural } from './util';
 import { toast } from './toast';
 import { wireLocate } from './geo/locate-button';
 import { linkProblemHtml, isLinkProblem } from './link-problem';
-import { rememberMap } from './maps-store';
+import { rememberMap, pendingAdminToken, replaceAdminLink, endAdminReplace } from './maps-store';
 import { startAutoSync } from './syncing';
 import { manageSheet } from './admin/manage';
 import { invalidateReview, syncReviewLayer } from './admin/review';
@@ -121,12 +121,30 @@ function viewPanel(): void {
 startAutoSync(); // if this device turned sync on, saved links follow it to the others
 sendWhenOnline(); // points kept on this phone go as soon as there's signal
 const initCtx = parseCtx();
+
+/** The admin link was replaced but its reply never came: this device kept the
+ *  new link. True once it is in use, in the address and in "Your maps". */
+async function useKeptAdminLink(ctx: Ctx): Promise<boolean> {
+  const next = pendingAdminToken(ctx.id, ctx.token);
+  if (!next) return false;
+  await apiJson(`/collections/${ctx.id}`, next);
+  const link = new URL(`#${next}`, location.href).href;
+  replaceAdminLink(ctx.id, '', location.href, link);
+  endAdminReplace(ctx.id);
+  history.replaceState(null, '', link);
+  S.ctx = { ...ctx, token: next };
+  return true;
+}
 if (!initCtx?.token) {
   app.innerHTML = linkProblemHtml();
 } else {
   S.ctx = initCtx;
   app.innerHTML = `<div class="pad center"><span class="spinner"></span><p class="hint">Loading…</p></div>`;
-  (initCtx.mode === 'record' ? recordEditor() : boot()).catch((e) => {
+  const open = () => (initCtx.mode === 'record' ? recordEditor() : boot());
+  open().catch(async (e) => {
+    if (!isLinkProblem(e) || !(await useKeptAdminLink(initCtx))) throw e;
+    await open();
+  }).catch((e) => {
     app.innerHTML = isLinkProblem(e)
       ? linkProblemHtml()
       : `<div class="pad"><h1>Couldn't open this map</h1><p class="warn">${escapeHtml(loadErrorText(e))}</p></div>`;

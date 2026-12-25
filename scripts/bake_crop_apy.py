@@ -27,6 +27,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import re
 import sys
 import tempfile
 from collections.abc import Iterable, Mapping
@@ -136,12 +137,12 @@ def short_year(year: str) -> str:
 
 
 def latest_complete_year(states: Mapping[str, set]) -> str:
-    """The newest year in which every state of the year before still reports."""
-    years = sorted(states)
-    for prev, year in reversed(list(zip(years, years[1:]))):
-        if states[prev] <= states[year]:
-            return year
-    return years[0]
+    """The newest year in which every state of the complete year before it still reports."""
+    complete, *later = sorted(states)
+    for year in later:
+        if states[complete] <= states[year]:
+            complete = year
+    return complete
 
 
 def true_unit(crop: str) -> str:
@@ -214,6 +215,31 @@ def not_reported_note(years: list[str], year: str) -> str | None:
 
 # ── copy and the catalog entry ───────────────────────────────────────────────
 
+def indian(n: float) -> str:
+    """719860 -> '7,19,860'."""
+    return re.sub(r'(?<=\d)(?=(\d\d)*\d{3}$)', ',', str(round(n)))
+
+
+def odd_note(odd: list[dict]) -> str:
+    if not odd:
+        return ''
+    by_crop: dict[str, list[str]] = {}
+    for o in odd:
+        by_crop.setdefault(o['crop'].lower(), []).append(
+            f'{o["state"]} {short_year(o["year"])} ({indian(o["production"])} tonnes from {indian(o["area"])} hectares)')
+    return ('Some production figures in both tables cannot be right. They are far too low or too high at the source, '
+            'and are kept as published: ' + '; '.join(f'{crop} in {and_list(where)}' for crop, where in by_crop.items())
+            + '. ')
+
+
+def odd_area_note(odd: list[dict]) -> str:
+    if not odd:
+        return ''
+    return ('Some of its older areas cannot be right either, and are kept as published (hectares): '
+            + and_list([f'{o["crop"].lower()} in {o["state"]} {short_year(o["year"])} ({indian(o["area"])})' for o in odd])
+            + '. ')
+
+
 def notes(summ: dict) -> str:
     year = short_year(summ['data_year'])
     last = short_year(summ['years'][1])
@@ -237,6 +263,7 @@ def notes(summ: dict) -> str:
         'Cotton is lint. The states report cotton, jute and mesta in bales, and the India Data Portal turned them '
         'into tonnes (170 kg a bale for cotton, 180 kg for jute and mesta). '
         f'The by_year table has every row from {short_year(summ["years"][0])} to {last}, as published. '
+        + odd_note(summ['odd_years']) +
         f'The source does not say whether the {year} and {last} figures are final or provisional. Added up for the '
         'country, they are within 1% of the ministry\'s Final Estimates for rice and wheat. For 2016-17 to 2022-23 '
         'the district figures add up to more than the ministry\'s Final Estimates, by 2% to 17% for rice and by 12% '
@@ -246,7 +273,9 @@ def notes(summ: dict) -> str:
         'and has two traps. Rows with the season "Total" repeat the other seasons, so adding all rows counts them '
         'twice: they are marked yes under repeats_other_seasons. And its production column always says tonnes, but '
         'cotton is in bales of 170 kg, jute and mesta are in bales of 180 kg, and coconut is a number of nuts: '
-        'true_production_unit gives the real unit. '
+        'true_production_unit gives the real unit. The yield column has the same trap: for these crops it is bales '
+        'or nuts per hectare. '
+        + odd_area_note(summ['odd_areas']) +
         'Boundaries are from the lgd_districts layer, matched by LGD code. Yanam and Mahe have no district of their own '
         'there, so their few hundred hectares are only in the table. '
         + (f'{and_list(summ["undrawn"])}: these have figures but no boundary there, so they are only in the table. '
@@ -289,6 +318,12 @@ def check_header(path: Path, name: str) -> None:
         raise ValueError(f'{name}: its columns changed: {got}')
 
 
+def raw_name(name: str, last_modified: str | None) -> str:
+    """The file's name on disk: its change date and time, so two changes on one day are two files."""
+    stamp = re.sub(r'[^0-9T-]', '', (last_modified or '')[:19])
+    return f'{name}.{stamp or "undated"}.csv'
+
+
 def step_fetch(_a) -> dict:
     """Each file once per upstream version (its name carries the portal's change date)."""
     from check_updates import ckan_files_fingerprint
@@ -296,7 +331,7 @@ def step_fetch(_a) -> dict:
     files = {}
     RAW.mkdir(parents=True, exist_ok=True)
     for name, res in pick_resources(package).items():
-        dest = RAW / f'{name}.{(res["last_modified"] or "undated")[:10]}.csv'
+        dest = RAW / raw_name(name, res['last_modified'])
         pipeline.download(res['url'], dest)
         check_header(dest, name)
         files[name] = {**res, 'file': dest.name, 'md5': pipeline.file_md5(dest), 'bytes': dest.stat().st_size}
@@ -317,6 +352,41 @@ def load_tables(con, files: Mapping[str, Path]) -> None:
         cols = ', '.join(f"'{c}': '{kinds.get(c, 'VARCHAR')}'" for c in COLUMNS[name])
         con.execute(f"CREATE TABLE {name} AS SELECT * FROM read_csv('{path.as_posix()}', header = true, "
                     f"nullstr = '', columns = {{{cols}}})")
+
+
+# A state's yield of a crop this many times off its usual (median) one is a slip in the source, not a bad season.
+ODD_TIMES = 20
+# Below this many hectares yields jump about, so they are not looked at.
+ODD_MIN_HA = 20_000
+# The same for area, in the older file: a crop can grow or shrink a lot, but not this much in a big way.
+ODD_AREA_TIMES, ODD_AREA_MIN_HA = 40, 1_000_000
+
+
+def dict_rows(cur) -> list[dict]:
+    names = [d[0] for d in cur.description]
+    return [dict(zip(names, r)) for r in cur.fetchall()]
+
+
+def odd_years(con) -> list[dict]:
+    """State-years of a crop whose production cannot be right, going by the state's usual yield."""
+    return dict_rows(con.execute("""
+        WITH s AS (SELECT crop_name AS crop, state_name AS state, year, sum(area) AS area,
+                          sum(production) AS production, sum(production) * 1000 / sum(area) AS y
+                   FROM upag WHERE production IS NOT NULL AND area > 0 GROUP BY 1, 2, 3),
+             u AS (SELECT *, median(y) OVER (PARTITION BY crop, state) AS usual FROM s)
+        SELECT crop, state, year, area, production, round(usual) AS usual_yield FROM u
+        WHERE area > $ha AND (y < usual / $times OR y > usual * $times)
+        ORDER BY crop, area DESC, state, year""", {'ha': ODD_MIN_HA, 'times': ODD_TIMES}))
+
+
+def odd_areas(con) -> list[dict]:
+    """State-years of a crop in the older file whose area cannot be right, going by the state's usual area."""
+    return dict_rows(con.execute("""
+        WITH s AS (SELECT crop_name AS crop, state_name AS state, year, sum(area) AS area
+                   FROM des WHERE season <> 'Total' GROUP BY 1, 2, 3),
+             u AS (SELECT *, median(area) OVER (PARTITION BY crop, state) AS usual FROM s)
+        SELECT crop, state, year, area, usual AS usual_area FROM u WHERE area > $ha AND area > usual * $times
+        ORDER BY area DESC, crop, state, year""", {'ha': ODD_AREA_MIN_HA, 'times': ODD_AREA_TIMES}))
 
 
 def check_source(con) -> None:
@@ -431,6 +501,7 @@ def step_bake(a) -> dict:
     summary = {'rows': n, 'pulled_at': rec['pulled_at'], 'fingerprint': rec['fingerprint'], 'data_year': year,
                'districts_reported': sum(r['reported'] == 'yes' for r in rows),
                'not_reported': sum(r['reported'] == 'no' for r in rows), 'undrawn': undrawn,
+               'odd_years': odd_years(con), 'odd_areas': odd_areas(con),
                'states_missing_after': [s.removeprefix('The ').replace(' And ', ' and ') for s in gone],
                'years': [min(states), max(states)], 'more_years': list(des_years), 'table_rows': table_rows,
                'files': {k: {f: v[f] for f in ('file', 'md5', 'last_modified')} for k, v in rec['files'].items()},

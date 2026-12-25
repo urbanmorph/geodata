@@ -17,6 +17,9 @@ class TestYear:
         assert latest_complete_year({'2022-2023': {1, 2, 3}, '2023-2024': {1, 2, 3}, '2024-2025': {1, 2}}) == '2023-2024'
         assert latest_complete_year({'2022-2023': {1, 2}, '2023-2024': {1, 2, 3}}) == '2023-2024'
 
+    def test_a_year_missing_the_same_states_as_the_one_before_is_not_complete(self):
+        assert latest_complete_year({'2023-2024': {1, 2, 3}, '2024-2025': {1, 2}, '2025-2026': {1, 2}}) == '2023-2024'
+
     def test_first_year_alone_is_complete(self):
         assert latest_complete_year({'2013-2014': {1}}) == '2013-2014'
 
@@ -102,6 +105,10 @@ SUMM = {'rows': 786, 'pulled_at': '2026-12-23T04:00:00+00:00', 'data_year': '202
         'not_reported': 49, 'states_missing_after': ['Manipur', 'Meghalaya'],
         'table_rows': {'by_year': 156189, 'more_crops': 455359}, 'years': ['2013-2014', '2024-2025'],
         'more_years': ['1997-1998', '2022-2023'], 'undrawn': [],
+        'odd_years': [{'crop': 'Cotton', 'state': 'Haryana', 'year': '2020-2021', 'area': 719860.0, 'production': 310.0,
+                       'usual_yield': 464.0}],
+        'odd_areas': [{'crop': 'Tobacco', 'state': 'Tamil Nadu', 'year': '1997-1998', 'area': 3655990.0,
+                       'usual_area': 5041.0}],
         'names': {**{f: f'x.abcd1234.{f}' for f in pipeline.ALL_FORMATS},
                   **{f'{t}_{e}': f'{t}.1.{e}' for t in ('by_year', 'more_crops') for e in ('csv', 'parquet')}},
         'sizes': {**{f: 1000 for f in pipeline.ALL_FORMATS},
@@ -126,6 +133,13 @@ class TestLayer:
                      'Manipur and Meghalaya', '1997-98', 'ODC Attribution License', 'does not say', 'provisional',
                      'Contains information from', '2016-17 to 2022-23', 'India Data Portal'):
             assert must in n, must
+
+    def test_notes_name_the_figures_that_cannot_be_right(self):
+        n = apy.notes(SUMM)
+        assert 'Haryana 2020-21 (310 tonnes from 7,19,860 hectares)' in n
+        assert 'tobacco in Tamil Nadu 1997-98 (36,55,990)' in n and 'yield column' in n
+        clean = apy.notes({**SUMM, 'odd_years': [], 'odd_areas': []})
+        assert 'cannot be right' not in clean
 
     def test_copy_has_no_dashes_or_catalog(self):
         for text in (apy.notes(SUMM), apy.SPEC.description, apy.SPEC.label,
@@ -179,3 +193,42 @@ class TestDistrictCodes:
         con.execute(f'INSERT INTO upag VALUES {row}')
         with pytest.raises(ValueError, match='not in lgd_districts'):
             apy.check_codes(con, {598})
+
+
+class TestOddFigures:
+    """Figures the source has wrong: kept as published, and named in the notes."""
+
+    @pytest.fixture
+    def con(self):
+        import duckdb
+        con = duckdb.connect()
+        for t in ('upag', 'des'):
+            con.execute(f'CREATE TABLE {t} (year VARCHAR, state_name VARCHAR, district_code INTEGER, '
+                        'crop_name VARCHAR, season VARCHAR, area DOUBLE, production DOUBLE)')
+        return con
+
+    def test_a_state_year_far_below_its_usual_yield(self, con):
+        for y, p in ((2018, 45000), (2019, 46000), (2020, 45), (2021, 44000)):
+            year = f'{y}-{y + 1}'
+            con.execute("INSERT INTO upag VALUES (?, 'Haryana', 1, 'Cotton', 'Kharif', 100000, ?)", [year, p])
+            con.execute("INSERT INTO upag VALUES (?, 'Haryana', 1, 'Ragi', 'Kharif', 10, ?)", [year, p])
+        odd = apy.odd_years(con)
+        assert [(o['crop'], o['state'], o['year'], o['production']) for o in odd] == [
+            ('Cotton', 'Haryana', '2020-2021', 45.0)]
+
+    def test_an_area_many_times_the_states_usual_one(self, con):
+        for y, tobacco in ((1997, 3655990), (1998, 5000), (1999, 5041), (2000, 5100)):
+            for crop, season, area in (('Tobacco', 'Whole Year', tobacco), ('Rice', 'Kharif', 2_000_000),
+                                       ('Rice', 'Total', 2_000_000), ('Ragi', 'Kharif', 900_000 if y == 1997 else 10)):
+                con.execute("INSERT INTO des VALUES (?, 'Tamil Nadu', 1, ?, ?, ?, 1)", [f'{y}-{y + 1}', crop, season, area])
+        assert [(o['crop'], o['year'], o['area']) for o in apy.odd_areas(con)] == [('Tobacco', '1997-1998', 3655990.0)]
+
+
+def test_a_second_change_on_one_day_is_a_new_file():
+    a, b = (apy.raw_name('upag', f'2026-10-12T{h}:00:00.1') for h in ('09', '17'))
+    assert a != b and a.startswith('upag.2026-10-12')
+    assert apy.raw_name('upag', None) == 'upag.undated.csv'
+
+
+def test_indian_commas():
+    assert [apy.indian(n) for n in (310, 12560, 719860.4, 36493998)] == ['310', '12,560', '7,19,860', '3,64,93,998']

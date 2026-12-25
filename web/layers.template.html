@@ -25,7 +25,9 @@
       .where button + button { border-left: var(--border-line); }
       .where button:hover { background: var(--land); }
       .where button[aria-pressed="true"] { background: var(--fg); color: var(--bg-elevated); }
-      .where button:focus-visible { outline-offset: -4px; }
+      /* The ring goes inside: these sit in boxes that cut off what is drawn outside them. */
+      .where button, .theme__toggle { --focus-offset: -4px; }
+      .where button[aria-pressed="true"]:focus-visible { outline-color: var(--bg-elevated) !important; }
       .search-meta { margin: var(--sp-2) 0 0; }
       .search-meta:empty { display: none; }
       /* A button that reads as a link, with a 44 px hit area. */
@@ -71,7 +73,6 @@
         border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer;
       }
       .theme__toggle:hover { background: var(--land); }
-      .theme__toggle:focus-visible { outline-offset: -3px; }
       .theme__toggle::after { content: ""; width: 9px; height: 9px; border: solid var(--fg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
       .theme.open .theme__toggle::after { transform: rotate(-135deg); }
       /* An open theme's row stays in sight over its list, to close it from anywhere. */
@@ -105,6 +106,7 @@
       .lyr__a:hover { background: var(--land); text-decoration: none; }
       /* A level's other sources: no single source is "the truth" for a boundary or a name. */
       .lyr__alts { margin: calc(var(--sp-3) * -1) 0 0; padding: 0 var(--sp-1-5); font-size: var(--fs-sm); color: var(--muted); }
+      .lyr__alt { white-space: nowrap; }
       .lyr__alts a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
 
       @media (forced-colors: active) {

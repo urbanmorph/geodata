@@ -33,7 +33,7 @@ export function curatedItem({ level, label, count, primary, others }) {
     facts: lineOf(count, primary.source),
     attrs: largeMapAttrs(bytes),
     tags: requestedByTagHtml(primary) + (layerIsNonCommercial(primary) ? ncBadge : '') + largeMapTag(bytes),
-    alts: others.map((l) => inlineMapLink(`/view/${l.id}`, wholeFileBytes(l), l.source)),
+    alts: others.map((l) => inlineMapLink(`/view/${l.id}`, wholeFileBytes(l), l.source) + (layerIsNonCommercial(l) ? ` ${ncBadge}` : '')),
   };
 }
 
@@ -49,7 +49,7 @@ export function communityItem(s) {
 const itemHtml = (it, more) =>
   `<li class="lyr${more ? ' lyr--more' : ''}"${it.anchor ? ` id="${esc(it.anchor)}"` : ''} data-id="${esc(it.id)}" data-layers="${it.n}">` +
   `<a class="lyr__a" href="${esc(it.href)}"${it.attrs}>${inside(it)}</a>` +
-  (it.alts.length ? `<p class="lyr__alts">Also from ${it.alts.join(', ')}</p>` : '') + '</li>';
+  (it.alts.length ? `<p class="lyr__alts">Also from ${it.alts.map((a, i) => `<span class="lyr__alt">${a}${i < it.alts.length - 1 ? ',' : ''}</span>`).join(' ')}</p>` : '') + '</li>';
 
 export const layersIn = (items) => items.reduce((n, it) => n + it.n, 0);
 

@@ -454,7 +454,7 @@ def step_bake(a) -> dict:
         table_rows = level.table.write(
             con, f"SELECT {keys}, t.* EXCLUDE (objectid) FROM {ndjson('long', long, long_types)} t "
                  f"JOIN read_parquet('{src.as_posix()}') b ON t.objectid = b.OBJECTID",
-            f'crop, water DESC, {", ".join(level.keys)}, suitability_index', out)
+            f'crop, water DESC, {", ".join(level.keys)}, suitability_index, suitable_pct', out)
     files = bake_formats.write_all_formats(con, path, level.spec.id, prop_cols, level.tile_fields,
                                            shp_names=level.shp_names())
     tables = pipeline.sizes_and_names(level.table.paths(out))

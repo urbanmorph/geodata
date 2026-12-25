@@ -21,11 +21,11 @@ describe('one page width', () => {
       expect(readFileSync(resolve(web, f), 'utf8')).not.toMatch(/--page-max:/);
     });
   }
-  it('reading text keeps its 720px measure', () => {
-    // The sheet itself spans the column (like /docs); only its text is held to 720px.
+  it('reading text keeps its measure', () => {
+    // The sheet itself spans the column (like /docs); only its text is held to --measure.
     expect(chrome).not.toMatch(/\.prose \{ max-width/);
-    expect(chrome).toMatch(/\.prose :is\(p, ul, ol, dl\) \{ max-width: 720px; \}/);
-    expect(chrome).toMatch(/\.page main :is\(p, ul, ol\) \{ max-width: 720px; \}/);
+    expect(chrome).toMatch(/\.prose :is\(p, ul, ol, dl\) \{ max-width: var\(--measure\); \}/);
+    expect(chrome).toMatch(/\.page main :is\(p, ul, ol, dd\) \{ max-width: var\(--measure\); \}/);
   });
 });
 

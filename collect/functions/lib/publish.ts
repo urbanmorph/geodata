@@ -120,13 +120,17 @@ async function publishMap(env: Env, req: Request, id: string, { attemptId, log, 
   const { bytes, featureCount } = built;
   const contentHash = await sha256Hex(bytes.buffer as ArrayBuffer);
 
-  // R6: nothing new since the last version (byte-identical content). Most often
+  // R6: nothing new since the last version: the same points (byte-identical) and
+  // the same details, so a corrected name or description still goes out. Most often
   // a publish sent again because its reply was lost: answer with the submission
   // it made, and a new admin token for it (only its hash was kept), instead of
   // a refusal that loses that token for good.
   const version = await db.nextVersion(env.DB, id);
   const last = version > 1 ? await db.publicationOf(env.DB, id, version - 1) : null;
-  if (last && last.content_hash === contentHash) {
+  const category = db.schemaOf(c).category || 'other';
+  const sameDetails = (p: db.PublicationRow): boolean => p.status === null // its submission was removed: nothing to compare
+    || (p.name === c.name && (p.description ?? '') === (c.description ?? '') && p.category === category && p.license === c.license && (p.data_year ?? '') === (c.data_year ?? ''));
+  if (last && last.content_hash === contentHash && sameDetails(last)) {
     if (!last.status) return refuse(409, 'unchanged', `nothing new since v${version - 1}`); // its submission was removed
     const token = generateToken('admin');
     await tokenInsert(env.DB, { submissionId: last.submission_id, tokenPrefix: tokenPrefix(token), tokenHash: await hashToken(token), permission: 'admin' }).run();
@@ -180,7 +184,7 @@ async function publishMap(env: Env, req: Request, id: string, { attemptId, log, 
         status: 'pending',
         name: c.name,
         description: c.description,
-        category: db.schemaOf(c).category || 'other',
+        category,
         license: c.license,
         attribution: attribution.line,
         source_url: mapUrl('https://collect.bharatlas.com', id),
