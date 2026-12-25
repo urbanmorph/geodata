@@ -13,7 +13,7 @@ import { escapeHtml, plural } from './util';
 import { toast } from './toast';
 import { wireLocate } from './geo/locate-button';
 import { linkProblemHtml, isLinkProblem } from './link-problem';
-import { rememberMap, pendingAdminToken, replaceAdminLink, endAdminReplace } from './maps-store';
+import { rememberMap, pendingAdminToken, keepNewAdminLink } from './maps-store';
 import { startAutoSync } from './syncing';
 import { manageSheet } from './admin/manage';
 import { invalidateReview, syncReviewLayer } from './admin/review';
@@ -128,10 +128,8 @@ async function useKeptAdminLink(ctx: Ctx): Promise<boolean> {
   const next = pendingAdminToken(ctx.id, ctx.token);
   if (!next) return false;
   await apiJson(`/collections/${ctx.id}`, next);
-  const link = new URL(`#${next}`, location.href).href;
-  replaceAdminLink(ctx.id, '', location.href, link);
-  endAdminReplace(ctx.id);
-  history.replaceState(null, '', link);
+  keepNewAdminLink(location.origin, ctx.id, ctx.token, next);
+  history.replaceState(null, '', `#${next}`);
   S.ctx = { ...ctx, token: next };
   return true;
 }

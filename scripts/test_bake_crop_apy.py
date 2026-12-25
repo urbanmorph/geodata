@@ -107,6 +107,8 @@ SUMM = {'rows': 786, 'pulled_at': '2026-12-23T04:00:00+00:00', 'data_year': '202
         'more_years': ['1997-1998', '2022-2023'], 'undrawn': [],
         'odd_years': [{'crop': 'Cotton', 'state': 'Haryana', 'year': '2020-2021', 'area': 719860.0, 'production': 310.0,
                        'usual_yield': 464.0}],
+        'misfits': [{'crop': 'Rice', 'state': 'Jammu And Kashmir', 'year': y, 'area': 275746.0, 'production': 5488.0,
+                     'usual_yield': 1995.0} for y in ('1997-1998', '1998-1999')],
         'odd_areas': [{'crop': 'Tobacco', 'state': 'Tamil Nadu', 'year': '1997-1998', 'area': 3655990.0,
                        'usual_area': 5041.0}],
         'names': {**{f: f'x.abcd1234.{f}' for f in pipeline.ALL_FORMATS},
@@ -138,7 +140,8 @@ class TestLayer:
         n = apy.notes(SUMM)
         assert 'Haryana 2020-21 (310 tonnes from 7,19,860 hectares)' in n
         assert 'tobacco in Tamil Nadu 1997-98 (36,55,990)' in n and 'yield column' in n
-        clean = apy.notes({**SUMM, 'odd_years': [], 'odd_areas': []})
+        assert 'rice in Jammu and Kashmir (1997-98 and 1998-99)' in n
+        clean = apy.notes({**SUMM, 'odd_years': [], 'misfits': [], 'odd_areas': []})
         assert 'cannot be right' not in clean
 
     def test_copy_has_no_dashes_or_catalog(self):
@@ -215,6 +218,25 @@ class TestOddFigures:
         odd = apy.odd_years(con)
         assert [(o['crop'], o['state'], o['year'], o['production']) for o in odd] == [
             ('Cotton', 'Haryana', '2020-2021', 45.0)]
+
+    def test_the_older_file_is_checked_too_without_its_total_rows(self, con):
+        for y, p in ((1997, 5488), (1998, 540000), (1999, 550000), (2000, 560000)):
+            for season in ('Kharif', 'Total'):
+                con.execute("INSERT INTO des VALUES (?, 'Jammu And Kashmir', 1, 'Rice', ?, 275746, ?)",
+                            [f'{y}-{y + 1}', season, p])
+        assert [(o['year'], o['area']) for o in apy.odd_years(con, 'des')] == [('1997-1998', 275746.0)]
+        assert not apy.odd_years(con)
+
+    @pytest.mark.parametrize('yield_', [500.0, 85.0])
+    def test_yield_no_longer_in_bales_stops_the_bake(self, con, yield_):
+        con.execute('ALTER TABLE des ADD COLUMN yield DOUBLE')
+        for crop in (*apy.BALES, 'Coconut'):
+            con.execute("INSERT INTO des VALUES ('2020-2021', 'Haryana', 1, ?, 'Kharif', 100, 50000, ?)", [crop, yield_])
+        if yield_ == 500.0:
+            apy.check_yields(con)
+        else:
+            with pytest.raises(ValueError, match='yield'):
+                apy.check_yields(con)
 
     def test_an_area_many_times_the_states_usual_one(self, con):
         for y, tobacco in ((1997, 3655990), (1998, 5000), (1999, 5041), (2000, 5100)):

@@ -78,11 +78,15 @@ export function replaceAdminLink(env: Env, req: Request, id: string, defer?: Def
     const wanted = (await readJson(req) as { new_token?: unknown } | null)?.new_token;
     const done = (token: string) => json(200, { permission: 'admin', token, link: mapUrl(new URL(req.url).origin, id, 'admin', token) });
     if (wanted !== undefined && !(typeof wanted === 'string' && ADMIN_TOKEN.test(wanted))) return bad(400, 'new_token must be adm_ and 32 letters, digits, - or _');
-    if (wanted && atLeast(await permissionFor(env.DB, id, wanted), 'admin')) return done(wanted);
+    if (wanted && wanted === bearer(req)) return bad(400, 'new_token must not be the link in use');
+    const isOn = async () => !!wanted && atLeast(await permissionFor(env.DB, id, wanted), 'admin');
+    // The same request sent twice at once: the other one may have just put the new link on.
+    const refused = async () => (await isOn() ? done(wanted!) : bad(401, 'unauthorised'));
+    if (await isOn()) return done(wanted!);
     const by = await linkFor(env.DB, id, bearer(req));
-    if (by?.permission !== 'admin') return bad(401, 'unauthorised');
+    if (by?.permission !== 'admin') return refused();
     const token = wanted ?? generateToken('admin');
-    if (!(await db.swapAdminToken(env.DB, id, by.id, tokenPrefix(token), await hashToken(token)))) return bad(401, 'unauthorised');
+    if (!(await db.swapAdminToken(env.DB, id, by.id, tokenPrefix(token), await hashToken(token)))) return refused();
     return done(token);
   });
 }

@@ -227,15 +227,27 @@ def odd_note(odd: list[dict]) -> str:
     for o in odd:
         by_crop.setdefault(o['crop'].lower(), []).append(
             f'{o["state"]} {short_year(o["year"])} ({indian(o["production"])} tonnes from {indian(o["area"])} hectares)')
-    return ('Some production figures in both tables cannot be right. They are far too low or too high at the source, '
+    return ('Some production figures cannot be right. They are far too low or too high at the source, '
             'and are kept as published: ' + '; '.join(f'{crop} in {and_list(where)}' for crop, where in by_crop.items())
             + '. ')
+
+
+def misfit_note(odd: list[dict]) -> str:
+    if not odd:
+        return ''
+    by_crop: dict[str, dict[str, list[str]]] = {}
+    for o in odd:
+        states = by_crop.setdefault(o['crop'].lower().replace('(lint)', ''), {})
+        states.setdefault(o['state'].replace(' And ', ' and '), []).append(short_year(o['year']))
+    return ('In some of its rows the production does not fit the area, so one of the two is wrong at the source: '
+            + '; '.join(f'{crop} in ' + ', '.join(f'{state} ({and_list(years)})' for state, years in states.items())
+                        for crop, states in by_crop.items()) + '. ')
 
 
 def odd_area_note(odd: list[dict]) -> str:
     if not odd:
         return ''
-    return ('Some of its older areas cannot be right either, and are kept as published (hectares): '
+    return ('Some of its older areas cannot be right, and are kept as published (hectares): '
             + and_list([f'{o["crop"].lower()} in {o["state"]} {short_year(o["year"])} ({indian(o["area"])})' for o in odd])
             + '. ')
 
@@ -275,7 +287,7 @@ def notes(summ: dict) -> str:
         'cotton is in bales of 170 kg, jute and mesta are in bales of 180 kg, and coconut is a number of nuts: '
         'true_production_unit gives the real unit. The yield column has the same trap: for these crops it is bales '
         'or nuts per hectare. '
-        + odd_area_note(summ['odd_areas']) +
+        + odd_area_note(summ['odd_areas']) + misfit_note(summ['misfits']) +
         'Boundaries are from the lgd_districts layer, matched by LGD code. Yanam and Mahe have no district of their own '
         'there, so their few hundred hectares are only in the table. '
         + (f'{and_list(summ["undrawn"])}: these have figures but no boundary there, so they are only in the table. '
@@ -367,12 +379,12 @@ def dict_rows(cur) -> list[dict]:
     return [dict(zip(names, r)) for r in cur.fetchall()]
 
 
-def odd_years(con) -> list[dict]:
-    """State-years of a crop whose production cannot be right, going by the state's usual yield."""
-    return dict_rows(con.execute("""
+def odd_years(con, table: str = 'upag') -> list[dict]:
+    """State-years of a crop whose production does not fit its area, going by the state's usual yield."""
+    return dict_rows(con.execute(f"""
         WITH s AS (SELECT crop_name AS crop, state_name AS state, year, sum(area) AS area,
                           sum(production) AS production, sum(production) * 1000 / sum(area) AS y
-                   FROM upag WHERE production IS NOT NULL AND area > 0 GROUP BY 1, 2, 3),
+                   FROM {table} WHERE production IS NOT NULL AND area > 0 AND season <> 'Total' GROUP BY 1, 2, 3),
              u AS (SELECT *, median(y) OVER (PARTITION BY crop, state) AS usual FROM s)
         SELECT crop, state, year, area, production, round(usual) AS usual_yield FROM u
         WHERE area > $ha AND (y < usual / $times OR y > usual * $times)
@@ -387,6 +399,23 @@ def odd_areas(con) -> list[dict]:
              u AS (SELECT *, median(area) OVER (PARTITION BY crop, state) AS usual FROM s)
         SELECT crop, state, year, area, usual AS usual_area FROM u WHERE area > $ha AND area > usual * $times
         ORDER BY area DESC, crop, state, year""", {'ha': ODD_AREA_MIN_HA, 'times': ODD_AREA_TIMES}))
+
+
+def odd_figures(con) -> dict[str, list[dict]]:
+    """What the notes say cannot be right, kept in the summary. An area named as wrong is not named twice."""
+    areas = odd_areas(con)
+    named = {(o['crop'], o['state'], o['year']) for o in areas}
+    return {'odd_years': odd_years(con), 'odd_areas': areas,
+            'misfits': [o for o in odd_years(con, 'des') if (o['crop'], o['state'], o['year']) not in named]}
+
+
+def check_yields(con) -> None:
+    """The older file's yield is its production over its area, so in bales or nuts where production is."""
+    for crop in (*BALES, 'Coconut'):
+        got = con.execute('SELECT median(yield / (production / area)) FROM des '
+                          'WHERE crop_name = ? AND area > 0 AND production > 0', [crop]).fetchone()[0]
+        if got is not None and abs(got - 1) > 0.002:
+            raise ValueError(f'des: the yield of {crop} is {got:.4f} of production over area: its unit changed')
 
 
 def check_source(con) -> None:
@@ -411,6 +440,7 @@ def check_source(con) -> None:
               ON d.year = u.year AND d.district_code = u.district_code AND d.season = u.season
             WHERE d.crop_name = ? AND u.crop_name = ? AND d.production > 0 AND u.production > 0""", [d, u]).fetchone()[0]
     check_ratios(ratios)
+    check_yields(con)
     log(f'production in upag / des: {ratios}')
 
 
@@ -501,7 +531,7 @@ def step_bake(a) -> dict:
     summary = {'rows': n, 'pulled_at': rec['pulled_at'], 'fingerprint': rec['fingerprint'], 'data_year': year,
                'districts_reported': sum(r['reported'] == 'yes' for r in rows),
                'not_reported': sum(r['reported'] == 'no' for r in rows), 'undrawn': undrawn,
-               'odd_years': odd_years(con), 'odd_areas': odd_areas(con),
+               **odd_figures(con),
                'states_missing_after': [s.removeprefix('The ').replace(' And ', ' and ') for s in gone],
                'years': [min(states), max(states)], 'more_years': list(des_years), 'table_rows': table_rows,
                'files': {k: {f: v[f] for f in ('file', 'md5', 'last_modified')} for k, v in rec['files'].items()},

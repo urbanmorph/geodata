@@ -5,7 +5,7 @@
 // edit, delete or de-identify them — there are no accounts).
 
 import { dropOfflineCopies } from './offline-copies';
-import { parseMapPath } from './map-path';
+import { mapUrl, parseMapPath } from './map-path';
 import { scopeOfToken, TOKEN_PREFIX } from '../../shared/token-scope.mjs';
 import { b64url } from '../../shared/keyring';
 
@@ -210,6 +210,13 @@ export function saveOwnedMap(id: string, name: string, links: { edit?: string; a
 export function replaceAdminLink(id: string, name: string, oldLink: string, newLink: string): void {
   write(applyAdminReplace(myMaps(), id, name, oldLink, newLink, new Date().toISOString()));
   keepStorage();
+}
+
+/** The new admin link kept on this device turned out to work: save it as the map's
+ *  admin page, whichever of the map's pages found it. */
+export function keepNewAdminLink(origin: string, id: string, old: string, next: string): void {
+  replaceAdminLink(id, '', mapUrl(origin, id, 'admin', old), mapUrl(origin, id, 'admin', next));
+  endAdminReplace(id);
 }
 
 // A replacement of the admin link that has not been answered yet. The new link is

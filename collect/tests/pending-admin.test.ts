@@ -3,7 +3,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { newAdminToken, startAdminReplace, pendingAdminToken, endAdminReplace } from '../src/maps-store';
+import { newAdminToken, startAdminReplace, pendingAdminToken, endAdminReplace, keepNewAdminLink, saveOwnedMap, myMaps } from '../src/maps-store';
 
 describe('a new admin link waiting for its reply', () => {
   beforeEach(() => {
@@ -26,9 +26,20 @@ describe('a new admin link waiting for its reply', () => {
     endAdminReplace('m1');
     expect(pendingAdminToken('m1', 'adm_old')).toBeNull();
   });
+  it('is saved as the map\'s own admin page, whichever page found it', () => {
+    const origin = 'https://collect.bharatlas.com';
+    saveOwnedMap('AbCdEf1234', 'Trees', { admin: `${origin}/c/AbCdEf1234/admin#adm_old` });
+    const next = startAdminReplace('AbCdEf1234', 'adm_old');
+    keepNewAdminLink(origin, 'AbCdEf1234', 'adm_old', next);
+    const [m] = myMaps();
+    expect(m.name).toBe('Trees');
+    expect(m.links.admin).toBe(`${origin}/c/AbCdEf1234/admin#${next}`);
+    expect(m.retired).toEqual([`${origin}/c/AbCdEf1234/admin#adm_old`]);
+    expect(pendingAdminToken('AbCdEf1234', 'adm_old')).toBeNull();
+  });
   it('the Share tab sends it, and a refused old link tries it before saying the link is dead', () => {
     const src = (f: string) => readFileSync(resolve(__dirname, '../src', f), 'utf8');
     expect(src('admin/share-tab.ts')).toMatch(/new_token/);
-    expect(src('app.ts')).toMatch(/pendingAdminToken\(/);
+    expect(src('app.ts')).toMatch(/pendingAdminToken\([\s\S]*keepNewAdminLink\(/);
   });
 });

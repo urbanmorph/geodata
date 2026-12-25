@@ -60,6 +60,17 @@ describe('replacing the admin link', () => {
     const won = both.find((r) => r.status === 200)!.body.token;
     expect((await h.listTokens(env, req('GET', `/collections/${m.id}/tokens`, won), m.id)).status).toBe(200);
   });
+  it('the same request twice at once: both get the new link', async () => {
+    const m = await map();
+    const both = await Promise.all([swap(m, m.admin, NEXT), swap(m, m.admin, NEXT), swap(m, m.admin, NEXT)]);
+    expect(both.map((r) => r.status)).toEqual([200, 200, 200]);
+    expect(one("SELECT COUNT(*) n FROM collection_tokens WHERE permission = 'admin' AND is_active = 1").n).toBe(1);
+  });
+  it('the link in use is no replacement for itself', async () => {
+    const m = await map();
+    expect((await swap(m, m.admin, NEXT)).status).toBe(200);
+    expect((await swap(m, NEXT, NEXT)).status).toBe(400);
+  });
   it('a new link of the wrong shape, or another map, is refused and changes nothing', async () => {
     const m = await map();
     for (const bad of ['adm_short', `edt_${'n'.repeat(32)}`]) expect((await swap(m, m.admin, bad)).status).toBe(400);
@@ -150,17 +161,67 @@ describe('photos', () => {
     await edit(m, id, { properties: { name: 'A' } });
     expect(one('SELECT ai FROM records WHERE id = ?', id).ai).toBeNull();
   });
+  const TWO = [FORM[0], { key: 'p1', label: 'Old photo', type: 'photo', max_photos: 2 }, { key: 'p2', label: 'Photo', type: 'photo', max_photos: 2 }];
+  const hideP1 = (m: Map_) => h.editForm(env, req('PATCH', `/collections/${m.id}/fields`, m.admin, { fields: [TWO[0], { ...TWO[1], deleted: true }, TWO[2]] }), m.id);
+  const reply = async () => ({ response: { description: 'a pump', tags: [], answers: {} } });
+  it('the model is never shown a photo in a hidden field', async () => {
+    const m = await map({ fields: TWO, mode: 'form_ai' });
+    const [hidden, seen] = [await photo(m), await photo(m)];
+    const both = await add(m, { name: 'A', p1: [hidden], p2: [seen] });
+    const only = await add(m, { name: 'B', p1: [await photo(m)] });
+    expect((await hideP1(m)).status).toBe(200);
+    env.DB.raw.prepare(`UPDATE records SET ai = '{"status":"queued"}'`).run();
+    const get = vi.spyOn(env.R2, 'get');
+    const run = vi.fn(reply);
+    for (const id of [both, only]) await ai.runAi({ ...env, AI: { run } } as unknown as Env, id);
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(get.mock.calls.map(([k]) => String(k)).filter((k) => k.includes(hidden))).toEqual([]);
+    expect(notes(both).description).toBe('a pump');
+    expect(one('SELECT ai FROM records WHERE id = ?', only).ai).toBeNull(); // nothing left to describe: not queued for ever
+  });
+  /** A database where `then` runs just before the first statement matching `sql`. */
+  const before = (sql: RegExp, then: () => Promise<unknown>): Env => {
+    let done = false;
+    return { ...env, DB: new Proxy(env.DB, { get: (t, k) => k !== 'prepare' ? Reflect.get(t, k) : (q: string) => {
+      const wrap = (s: any): any => new Proxy(s, { get: (o, p) => p === 'bind' ? (...a: unknown[]) => wrap(o.bind(...a))
+        : p === 'run' ? async () => { if (!done && sql.test(q)) { done = true; await then(); } return o.run(); }
+        : typeof o[p] === 'function' ? o[p].bind(o) : o[p] });
+      return wrap(t.prepare(q));
+    } }) } as Env;
+  };
+  it('a run that read the point before its photos changed does not write about the old one', async () => {
+    const m = await map({ fields: WITH_PHOTO, mode: 'form_ai' });
+    const [a, b] = [await photo(m), await photo(m)];
+    const id = await add(m, { name: 'A', pic: [a, b] });
+    env.DB.raw.prepare(`UPDATE records SET ai = '{"status":"queued"}' WHERE id = ?`).run(id);
+    const run = vi.fn(reply);
+    const late = before(/'running', '\$\.since'/, () => edit(m, id, { properties: { name: 'A', pic: [b, a] } }));
+    await ai.runAi({ ...late, AI: { run } } as unknown as Env, id);
+    expect(run).not.toHaveBeenCalled();
+    expect(notes(id).description).toBeUndefined();
+  });
+  it.each(['accept', 'discard'])('%s, while the photo is replaced, does not bring the old notes back', async (action) => {
+    const m = await map({ fields: WITH_PHOTO, mode: 'form_ai' });
+    const [old, next] = [await photo(m), await photo(m)];
+    const id = await add(m, { name: 'A', pic: [old] });
+    env.DB.raw.prepare('UPDATE records SET ai = ? WHERE id = ?').run('{"status":"done","description":"the old photo"}', id);
+    const late = before(/^UPDATE records SET ai = \?/, () => edit(m, id, { properties: { name: 'A', pic: [next] } }));
+    const res = await ai.reviewAi(late, req('POST', `/records/${id}/ai`, m.admin, { action }), id);
+    // Accepting writes the notes with the answers, in one step, so there is no gap for the edit to land in.
+    if (action === 'accept') expect([res.status, notes(id).review, JSON.parse(one('SELECT properties FROM records WHERE id = ?', id).properties).pic]).toEqual([200, 'accepted', [old]]);
+    else expect([res.status, notes(id).description]).toEqual([409, undefined]);
+  });
   it('notes written about the old photo while it was being replaced are not kept', async () => {
     const m = await map({ fields: WITH_PHOTO, mode: 'form_ai' });
     const [old, next] = [await photo(m), await photo(m)];
     const id = await add(m, { name: 'A', pic: [old] });
     env.DB.raw.prepare(`UPDATE records SET ai = '{"status":"queued"}' WHERE id = ?`).run(id);
-    let reply!: (v: unknown) => void;
-    const run = vi.fn(() => new Promise((r) => { reply = r; }));
+    let answer!: (v: unknown) => void;
+    const run = vi.fn(() => new Promise((r) => { answer = r; }));
     const going = ai.runAi({ ...env, AI: { run } } as unknown as Env, id);
     await vi.waitFor(() => expect(run).toHaveBeenCalled());
     await edit(m, id, { properties: { name: 'A', pic: [next] } }); // no model here, so the new notes wait
-    reply({ response: { description: 'the old photo', tags: [], answers: {} } });
+    answer({ response: { description: 'the old photo', tags: [], answers: {} } });
     await going;
     expect(notes(id).description).toBeUndefined();
   });
