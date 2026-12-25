@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <!-- Not linked from the site yet (tests/challenge.test.ts). When it is: remove this line and the _headers one, and add it to shared/sitemap.mjs and /privacy. -->
+    <!-- Not linked from the site yet (tests/challenge.test.ts). When it is: remove this line and the _headers one, and add it to shared/sitemap.mjs. -->
     <meta name="robots" content="noindex, nofollow" />
     <!-- SEO_HEAD -->
     <!-- HEAD_ICONS -->
@@ -12,7 +12,7 @@
       <!-- TOKENS -->
       [hidden] { display: none !important; }
       [data-page] :is(p, li, dd, td) { font-size: var(--fs-md); }
-      [data-page] h1:focus, .panel :is(legend, h2):focus, .panel:focus { outline: none; }
+      [data-page] [tabindex="-1"]:focus, .panel :is(legend, h2):focus, .panel:focus { outline: none; }
       [data-page] h2 { font-size: var(--fs-xl); margin-top: var(--sp-7); }
       [data-page] :is(ul, ol):not([class]) { padding-left: var(--sp-6); }
       [data-page] :is(ul, ol):not([class]) > li { margin-bottom: var(--sp-2); }
@@ -420,7 +420,7 @@
   <p>A small watershed is an area of land where all the rain flows to the same stream. CoRE Stack calls it a micro-watershed, or MWS.</p>
 
   <h2 id="build-connect">Connect your AI app</h2>
-  <p>Choose your app. You can start with bharatlas only, because it needs no key. <strong>Keep your CoRE Stack key private.</strong> Do not put it in a file that you share.</p>
+  <p>Choose your app. You can start with bharatlas only, because it needs no key. <strong>Keep your CoRE Stack key private.</strong> Do not put it in a file that you share. CoRE Stack keeps the words of your question, with your key and the time. Do not put names or phone numbers of people in it.</p>
   <details><summary>Claude, on the web, computer or phone</summary>
     <ol><li>Open Settings, then Connectors. Find bharatlas in the list and add it.</li><li>For CoRE Stack, choose “Add custom connector”. Name it core-stack. Enter <code>https://mcp.core-stack.org/mcp</code>. When it asks, give the header <code>X-API-Key</code> and your key.</li><li>In your chat, open the tools menu and switch both on.</li></ol>
     <p>If it does not ask for a header, use the Claude Desktop steps below.</p></details>
@@ -475,7 +475,7 @@ gemini mcp add --transport http core-stack https://mcp.core-stack.org/mcp \
   <details><summary>VS Code, Windsurf and other apps</summary>
     <p>Most apps that support MCP take the same two addresses, and a header for the key. The names in the settings file can differ, so check your app’s own guide. The <a href="/mcp">bharatlas MCP page</a> lists where some apps keep this file.</p></details>
   <p>To check that it works, ask this:</p>
-  <p class="prompt">List the tools you have from bharatlas and from CoRE Stack. Then tell me which district, block and small watershed this point is in: 12.97, 77.59.</p>
+  <p class="prompt">Use bharatlas to tell me which district and block this point is in: 12.97, 77.59. Then use CoRE Stack to list the tehsils that have data in Madhya Pradesh.</p>
 
   <h2 id="build-tools">What you can ask</h2>
   <p>You can ask in plain words. The assistant chooses the tool. These names help when you want to be exact.</p>
@@ -490,8 +490,9 @@ gemini mcp add --transport http core-stack https://mcp.core-stack.org/mcp \
     <tr><td><code>get_layer_detail</code></td><td>The source, the licence and the files to download</td></tr>
   </tbody></table></div>
   <h3>CoRE Stack</h3>
-  <div class="table-wrap"><table><thead><tr><th>Tool</th><th>What it tells you</th></tr></thead><tbody>
-    <tr><td><code>get_active_locations</code>, <code>get_dataset_coverage</code></td><td>Which tehsils have data, and which data. <strong>Ask this first.</strong></td></tr>
+  <p>CoRE Stack has a few tools, and one of them can ask for many kinds of data. These are the names of the data requests.</p>
+  <div class="table-wrap"><table><thead><tr><th>Data request</th><th>What it tells you</th></tr></thead><tbody>
+    <tr><td><code>list_tehsils</code>, <code>get_dataset_coverage</code></td><td>Which tehsils have data, and which data. <strong>Ask this first.</strong></td></tr>
     <tr><td><code>geocode</code></td><td>The correct name, codes and a point for a village, panchayat or tehsil. It can take 500 names at a time.</td></tr>
     <tr><td><code>get_mwsid_by_latlon</code></td><td>The small watershed of each point. It can take 500 points at a time.</td></tr>
     <tr><td><code>get_tehsil_data</code></td><td>A table for a tehsil, with one row for each small watershed</td></tr>
@@ -501,7 +502,7 @@ gemini mcp add --transport http core-stack https://mcp.core-stack.org/mcp \
     <tr><td><code>get_waterbodies_by_latlon</code>, <code>get_waterbody_data</code></td><td>The nearest ponds and tanks, how much water each had every year, and the crops around it</td></tr>
     <tr><td><code>list_basins</code>, <code>describe_basin</code></td><td>The river basins, and the tehsils in each one</td></tr>
   </tbody></table></div>
-  <p>Both sides add new tools. Ask your assistant for the list to see the latest.</p>
+  <p>Both sides add more over time. Ask your assistant what each one offers now.</p>
 
   <h2 id="build-data">The data</h2>
   <h3>bharatlas maps to start with</h3>
@@ -541,7 +542,7 @@ gemini mcp add --transport http core-stack https://mcp.core-stack.org/mcp \
 
   <h2 id="build-recipe">From a spreadsheet to a page, in eight steps</h2>
   <ol>
-    <li><strong>Connect both sides.</strong> Ask the assistant to list the tools, to check that they answer.</li>
+    <li><strong>Connect both sides.</strong> Ask one small question to each, to check that they answer.</li>
     <li><strong>Give it your list.</strong> Say who the page is for, and what decision it should help with.</li>
     <li><strong>Find the places.</strong> Ask for the village and the small watershed of each row. Ask for a list of the rows that did not match, with the reason.</li>
     <li><strong>Check what data there is.</strong> Ask which of your tehsils have data in CoRE Stack. Decide what to do with rows in other places.</li>

@@ -39,7 +39,7 @@ describe('what a form needs', () => {
     [problem, { need: '' }, 'need'], [problem, { need: '99' }, 'need'], [problem, { need: 'length' }, 'need'], [problem, { need: String(NEEDS.length - 1), tell: ' ' }, 'tell'],
     [problem, { place: '', state: '' }, 'place'], [problem, { state: 'Atlantis' }, 'state'], [problem, { have: [] }, 'have'],
     [problem, { have: ['x'] }, 'have'], [problem, { name: '' }, 'name'], [problem, { contact: 'call me' }, 'contact'],
-    [problem, { contact: 'a@b' }, 'contact'], [problem, { ok: false }, 'ok'], [problem, { list: 'no' }, 'list'], [problem, { tell: 'x'.repeat(3001) }, 'tell'],
+    [problem, { contact: 'a@b' }, 'contact'], [problem, { contact: '12345678' }, 'contact'], [problem, { ok: false }, 'ok'], [problem, { list: 'no' }, 'list'], [problem, { tell: 'x'.repeat(3001) }, 'tell'],
     [solution, { title: '' }, 'title'], [solution, { made: 'A song' }, 'made'], [solution, { link: 'javascript:alert(1)' }, 'link'],
     [solution, { answer: '' }, 'answer'], [solution, { for: '' }, 'for'], [solution, { data: 'my laptop' }, 'data'], [solution, { used: [] }, 'used'],
     [solution, { how: '' }, 'how'], [solution, { contact: '98000 00000' }, 'contact'], [solution, { problem: '<b>' }, 'problem'], [solution, { open: false }, 'open'],
@@ -49,7 +49,7 @@ describe('what a form needs', () => {
     expect(check({ ...base, ...change })).toMatchObject({ ok: false, field });
   });
   it('takes a phone number or an email for a problem, and an empty problem text when a need is chosen', () => {
-    for (const contact of ['+91 98000-00000', '080 2345 6789', 'a@b.org']) expect(check({ ...problem, contact }).ok, contact).toBe(true);
+    for (const contact of ['+91 98000-00000', '080 2345 6789', '(080) 2345 6789', '98000.00000', '98000 00000 / 98000 00001', 'a@b.org, 98000 00000', '९८००० ०००००', 'a@b.org']) expect(check({ ...problem, contact }).ok, contact).toBe(true);
     expect(check({ ...problem, tell: '' }).ok).toBe(true);
   });
 });
@@ -92,11 +92,23 @@ describe('POST /api/challenge', () => {
     for (const raw of ['{no', 'null', '3', '[]']) expect((await call(raw, db)).status, raw).toBe(400);
     expect(await rows(db)).toEqual([]);
   });
-  it('stops after five sends in an hour, and gives the turn back when the save fails', async () => {
+  it('saves a corrected answer over the first one when the first reply was lost, until we have read it', async () => {
+    const db = sqliteD1();
+    const a = await call(problem, db);
+    const b = await call({ ...problem, contact: '98000 11111', tell: 'Corrected' }, db);
+    expect(b.body.reference).toBe(a.body.reference);
+    expect((await rows(db))[0]).toMatchObject({ contact: '98000 11111' });
+    expect(String((await rows(db))[0].details)).toContain('Corrected');
+    await db.prepare("UPDATE challenge_entries SET status = 'listed'").run();
+    await call({ ...problem, contact: '98000 22222' }, db);
+    expect(await rows(db)).toMatchObject([{ contact: '98000 11111', status: 'listed' }]);
+  });
+  it('lets a workshop on one connection send, with a count of its own, and gives the turn back when the save fails', async () => {
     const db = sqliteD1();
     const last = [];
-    for (let i = 0; i < 6; i++) last.push((await call({ ...problem, client_key: KEY + i }, db)).status);
-    expect(last).toEqual([201, 201, 201, 201, 201, 429]);
+    for (let i = 0; i < 31; i++) last.push((await call({ ...problem, client_key: KEY + i }, db)).status);
+    expect(last).toEqual([...Array(30).fill(201), 429]);
+    expect(await db.prepare('SELECT ip_hash FROM rate_limits').all()).toMatchObject({ results: [{ ip_hash: expect.stringMatching(/^challenge:/) }] });
     const broken = sqliteD1();
     broken.raw.exec("CREATE TRIGGER t BEFORE INSERT ON challenge_entries BEGIN SELECT RAISE(ABORT, 'disk full'); END");
     expect((await call(problem, broken)).status).toBe(500);
@@ -147,6 +159,21 @@ describe('the page', () => {
     expect(used.length).toBeGreaterThan(20);
     expect(used.filter((i) => !ids.has(i))).toEqual([]);
     expect(() => layerTable([['Water', ['not_a_layer']]], { layers: [] }, () => '')).toThrow(/not_a_layer/);
+  });
+});
+
+describe('what we say about personal data', () => {
+  it('the privacy page covers these forms, who sees them and the Turnstile check', () => {
+    const p = read('privacy.html');
+    expect(p).toMatch(/Challenge forms<\/span>[^\n]*CoRE Stack/);
+    expect(p).toMatch(/It loads only on forms:[^\n]*challenge/);
+    expect(p).not.toContain('Your email is never published or given to anyone.');
+  });
+  it('the note form says where a question goes before it is sent', () => {
+    expect(problemPages([P])).toMatch(/without your name[\s\S]*people who sent the problem[\s\S]*Send a solution/);
+  });
+  it('the guide says that CoRE Stack keeps the question', () => {
+    expect(read('challenge.html')).toMatch(/CoRE Stack keeps the words of your question/);
   });
 });
 

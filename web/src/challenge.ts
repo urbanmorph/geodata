@@ -13,7 +13,7 @@ const TICK = 'yes';
 /** A form's answers as /api/challenge reads them: lists as lists, a single tick box as true or false. */
 export function answers(form: HTMLFormElement): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  for (const el of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[name]')) {
+  for (const el of form.querySelectorAll<HTMLElement>('[name]') as unknown as Iterable<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const box = el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio') ? el : null;
     if (LISTS.includes(el.name)) { const list = (out[el.name] ??= []) as string[]; if (box?.checked) list.push(el.value); }
     else if (box?.type === 'checkbox' && el.value === TICK) out[el.name] = box.checked;
@@ -56,7 +56,8 @@ function wireSend(form: HTMLFormElement, kind: Kind, done: (reference: string) =
     const wait = notReady(captcha.token());
     if (wait) { captcha.load(); return fail(wait); }
     const label = button.textContent;
-    button.disabled = true;
+    const off = [...form.querySelectorAll('button')];
+    off.forEach((b) => { b.disabled = true; });
     button.textContent = 'Sending…';
     try {
       const res = await fetchWithTimeout('/api/challenge', { method: 'POST', headers: { 'content-type': 'application/json' },
@@ -67,7 +68,7 @@ function wireSend(form: HTMLFormElement, kind: Kind, done: (reference: string) =
     } catch (e) {
       fail(isTimeout(e) ? TIMEOUT_MESSAGE : 'We could not send this. Check your connection and try again.');
     } finally {
-      button.disabled = false;
+      off.forEach((b) => { b.disabled = false; });
       if (button.textContent === 'Sending…') button.textContent = label;
       captcha.reset();
     }
@@ -83,6 +84,8 @@ function wireProblem(form: HTMLFormElement): (need: string) => void {
   const CHECK = steps.length;
   const $ = (id: string) => document.getElementById(`ch-${id}`)!;
   const back = $('back') as HTMLButtonElement, next = $('next') as HTMLButtonElement;
+  const examples = [...document.querySelectorAll<HTMLButtonElement>('button[data-need]')];
+  const wordsOf = (b: HTMLElement) => b.querySelector('b')!.textContent!;
   let at = 0;
   const { body, fail, send } = wireSend(form, 'problem', (reference) => { $('ref').textContent = reference; show(CHECK + 1); });
   const need = () => NEEDS[Number(answers(form).need || NEEDS.length - 1)];
@@ -109,7 +112,7 @@ function wireProblem(form: HTMLFormElement): (need: string) => void {
       $('summary').replaceChildren(...[
         ['What you need', need()[0]], ['In your words', a.tell.trim() || 'You did not write anything here.'], ['Where', some(a.place, a.state).join(', ')],
         ['What you have', (a.have as unknown as string[]).join('\n')], ['How we reach you', some(a.name, a.org, a.contact).join('\n')],
-      ].map(([k, v]) => { const d = document.createElement('div'); d.append(el('dt', k), el('dd', v)); return d; }));
+      ].map(([k, v]) => { const d = document.createElement('div'); d.appendChild(el('dt', k)); d.appendChild(el('dd', v)); return d; }));
     }
     if (!move) return;
     form.querySelector<HTMLElement>('fieldset:not([hidden]) legend, section:not([hidden]) h2')?.focus({ preventScroll: true });
@@ -137,10 +140,11 @@ function wireProblem(form: HTMLFormElement): (need: string) => void {
     }
     show(at + 1);
   });
-  for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-need]')) {
+  for (const b of examples) {
     b.addEventListener('click', () => {
       start(b.dataset.need!);
-      form.querySelector<HTMLTextAreaElement>('[name=tell]')!.value = b.querySelector('b')!.textContent!;
+      const tell = form.querySelector<HTMLTextAreaElement>('[name=tell]')!;   // never write over the person's own words
+      if (!tell.value.trim() || examples.some((x) => wordsOf(x) === tell.value)) tell.value = wordsOf(b);
       show(1);
     });
   }
@@ -152,14 +156,22 @@ function wireProblem(form: HTMLFormElement): (need: string) => void {
   return (n) => { start(n); show(1, false); };
 }
 
-/** The other two forms show a thank you in their own place. */
+/** The other two forms show a thank you in their place, with a button to send another. */
 function wireOnce(form: HTMLFormElement, kind: Kind, thanks: (sent: Record<string, unknown>) => string) {
   let sent: Record<string, unknown> = {};
   const { send } = wireSend(form, kind, (reference) => {
     const box = Object.assign(document.createElement('div'), { className: 'panel', tabIndex: -1 });
     box.setAttribute('role', 'status');
-    box.append(el('h2', 'Thank you'), el('p', thanks(sent)), el('p', `Your reference is ${reference}. Please keep it.`));
-    form.replaceWith(box);
+    for (const part of [el('h2', 'Thank you'), el('p', thanks(sent)), el('p', `Your reference is ${reference}. Please keep it.`)]) box.appendChild(part);
+    const again = Object.assign(el('button', 'Send another'), { type: 'button', className: 'btn btn--line' });
+    again.addEventListener('click', () => {
+      box.remove();
+      form.hidden = false;
+      form.querySelector<HTMLElement>('select, input:not([type=hidden])')?.focus();
+    });
+    box.appendChild(again);
+    form.parentNode!.insertBefore(box, form);
+    form.hidden = true;
     box.focus({ preventScroll: true });
     box.scrollIntoView({ block: 'center' });
   });
@@ -179,9 +191,9 @@ export function start(): void {
   for (const block of document.querySelectorAll<HTMLElement>('main .prompt, main pre')) {
     const b = Object.assign(el('button', 'Copy'), { type: 'button', className: 'btn btn--line copy' });
     b.dataset.copy = block.textContent!.trim();
-    block.after(b);
+    block.parentNode!.insertBefore(b, block.nextSibling);
   }
-  wireCopyButtons(document.querySelector('main')!);
+  wireCopyButtons(document);
 
   let last = '';
   const route = (first = false) => {
@@ -190,7 +202,7 @@ export function start(): void {
     const now = pages[names.indexOf(page)], h1 = now.querySelector<HTMLElement>('h1')!;
     document.title = page === 'home' ? title : `${h1.textContent} · bharatlas`;
     if (last.startsWith('problem/') && page === 'share') {   // "Send a solution" on a problem's page answers that problem
-      const pick = share.querySelector<HTMLSelectElement>('[name=problem]');
+      const pick = share.querySelector('[name=problem]') as HTMLSelectElement | null;
       if (pick) pick.value = last.slice('problem/'.length);
     }
     if (page === 'send' && /^\d$/.test(at)) jump(at);
@@ -198,10 +210,15 @@ export function start(): void {
     document.querySelectorAll<HTMLAnchorElement>('.tabs a').forEach((a) => (a.hash === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     last = page;
     const spot = at ? document.getElementById(`${page}-${at}`) : null;
-    if (spot) { const box = spot.closest('details'); if (box) box.open = true; spot.scrollIntoView(); }
+    if (spot) { const box = spot.closest('details'); if (box) box.open = true; spot.tabIndex = -1; spot.focus({ preventScroll: true }); spot.scrollIntoView(); }
     else if (!first) { h1.focus({ preventScroll: true }); scrollTo(0, 0); }
   };
   addEventListener('hashchange', () => { if (location.hash !== '#main') route(); });
+  // The same link a second time changes no address, so there is no hashchange.
+  document.querySelector('main')!.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+    if (a && a.hash === location.hash) route();
+  });
   route(true);
 }
 

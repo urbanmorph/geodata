@@ -44,7 +44,10 @@ export type Answers = Record<string, string | string[] | boolean>;
 export type Checked = { ok: true; kind: Kind; value: Answers } | { ok: false; field: string; error: string };
 
 const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
-const isPhone = (s: string) => /^[+\d][\d\s()-]*$/.test(s) && s.replace(/\D/g, '').length >= 8 && s.replace(/\D/g, '').length <= 15;
+/** A phone number with its code: 10 to 15 digits, in any script, written with spaces, dots, dashes or brackets. */
+const isPhone = (s: string) => /^[+(\p{Nd}][\p{Nd}\s().-]*$/u.test(s) && /^\d{10,15}$/.test(s.replace(/\p{Nd}/gu, '0').replace(/\D/g, ''));
+/** An email or a phone number, or a few of them with a comma or a slash between. */
+const canReach = (s: string) => s.split(/[,;/]/).some((x) => EMAIL.test(x.trim()) || isPhone(x.trim()));
 const isLink = (s: string) => { try { return /^https?:$/.test(new URL(s).protocol) && new URL(s).hostname.includes('.'); } catch { return false; } };
 const isId = (s: string) => /^[a-z0-9-]{1,40}$/.test(s);
 
@@ -64,7 +67,7 @@ const RULES: Record<Kind, { fields: string[]; rules: Rule[] }> = {
       ['state', (v) => !!v.state && !STATES.includes(v.state as string), 'Please choose a state from the list.'],
       ['have', (v) => !(v.have as string[]).length || !(v.have as string[]).every((h) => HAVES.includes(h)), 'Please choose at least one. If you have nothing, choose “Nothing yet”.'],
       CONTACT_NAME,
-      ['contact', (v) => !EMAIL.test(v.contact as string) && !isPhone(v.contact as string), 'Please write a full phone number or an email, so that we can reply.'],
+      ['contact', (v) => !canReach(v.contact as string), 'Please write an email, or a phone number with all its digits, so that we can reply.'],
       ['ok', none('ok'), 'Please tick this box, so that we can contact you.'],
       ['list', none('list'), 'Please tick this box, so that we can put your problem on the list.'],
     ],

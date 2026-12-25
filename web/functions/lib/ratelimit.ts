@@ -1,21 +1,21 @@
-// Submission rate limit per hashed IP: 5 an hour and 20 a day, on the shared
+// Submission rate limit per hashed IP: 5 an hour and 20 a day unless the caller sets its own, on the shared
 // rate_limits table. Each window is one atomic upsert (shared/rate-window.ts);
 // the old SELECT-then-UPDATE let a parallel burst past the limit.
 import { bumpWindow, WINDOW_MS, type RateWindow } from '../../../shared/rate-window';
 
 type RunnableD1 = Pick<D1Database, 'prepare'>;
 
-const HOUR_LIMIT = 5;
-const DAY_LIMIT = 20;
+const LIMITS = { hour: 5, day: 20 };
 
 export async function checkRateLimit(
   db: RunnableD1,
   ipHash: string,
   now: () => Date = () => new Date(),
+  limits = LIMITS,
 ): Promise<{ ok: true } | { ok: false; retryAfter: number }> {
   const t = now().getTime();
-  if (!(await bumpWindow(db, ipHash, 'hour', HOUR_LIMIT, t))) return refused(db, ipHash, 'hour', t);
-  if (!(await bumpWindow(db, ipHash, 'day', DAY_LIMIT, t))) return refused(db, ipHash, 'day', t);
+  if (!(await bumpWindow(db, ipHash, 'hour', limits.hour, t))) return refused(db, ipHash, 'hour', t);
+  if (!(await bumpWindow(db, ipHash, 'day', limits.day, t))) return refused(db, ipHash, 'day', t);
   return { ok: true };
 }
 

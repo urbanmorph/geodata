@@ -85,6 +85,7 @@ export const problemPages = (problems, send = '') => problems.map((p) => `<div d
     <label class="f">Your name<input name="name" autocomplete="name" maxlength="120"></label>
     <label class="f">Your email<small>We do not show it. We delete it after 12 months.</small><input name="contact" type="email" autocomplete="email" maxlength="150"></label>
     ${option('checkbox', 'ok', 'yes', 'Both teams, bharatlas and CoRE Stack, may see this and contact me.')}
+    <p>If you ask a question, we may put it on this page, without your name. We also send it to the people who sent the problem.</p>
     ${send}
     <p><a href="#share">Send a solution</a></p>
   </form></div>

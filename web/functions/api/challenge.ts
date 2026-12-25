@@ -9,6 +9,8 @@ import { ipHashFor, nanoid, submitterSalt } from '../lib/submit-helpers';
 import { AGREED_TEXT, check, NEEDS, type Kind } from '../../../shared/challenge';
 
 const PREFIX: Record<Kind, string> = { problem: 'prb', solution: 'sol', note: 'nte' };
+/** More than the other forms, with a count of its own: a workshop sends many from one connection. Turnstile stops scripts. */
+const LIMITS = { hour: 30, day: 100 };
 
 export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   const refuse = (status: number, reason: string, error: string, field?: string, headers?: Record<string, string>) => {
@@ -29,29 +31,32 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   if (c.kind === 'problem') details.need = NEEDS[Number(details.need)][0];
   if (c.kind === 'solution') details.agreed_text = AGREED_TEXT;
 
-  // A form sent twice (a lost answer, a double tap) keeps one row and gets the first reference again.
+  // One client_key per form fill. A second send (a lost reply, a double tap) keeps one row and its reference, and saves
+  // what was corrected in between, as long as nobody has read the row yet.
   const saved = () => db.prepare('SELECT id FROM challenge_entries WHERE client_key = ?').bind(key.trim()).first<{ id: string }>();
-  let ipHash = '';
+  let rateKey = '';
   let counted = false;
   try {
-    let row = await saved();
-    if (!row) {
-      ipHash = await ipHashFor(ctx.request, submitterSalt(ctx.env));
-      const rate = await checkRateLimit(db, ipHash);
-      if (!rate.ok) return refuse(429, 'rate_limit', 'You have sent many forms from here. Please try again later.', undefined, { 'retry-after': String(rate.retryAfter) });
+    const ipHash = await ipHashFor(ctx.request, submitterSalt(ctx.env));
+    if (!(await saved())) {
+      rateKey = `challenge:${ipHash}`;
+      const rate = await checkRateLimit(db, rateKey, undefined, LIMITS);
+      if (!rate.ok) return refuse(429, 'rate_limit', 'Many forms have come from your internet connection. Please try again later.', undefined, { 'retry-after': String(rate.retryAfter) });
       counted = true;
-      await db.prepare(
-        `INSERT INTO challenge_entries (id, created_at, kind, details, name, org, contact, client_key, ip_hash)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (client_key) DO NOTHING`,
-      ).bind(`${PREFIX[c.kind]}_${nanoid(10)}`, new Date().toISOString(), c.kind, JSON.stringify(details), name, org, contact, key.trim(), ipHash).run();
-      row = await saved();
     }
+    await db.prepare(
+      `INSERT INTO challenge_entries (id, created_at, kind, details, name, org, contact, client_key, ip_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (client_key) DO UPDATE SET details = excluded.details, name = excluded.name, org = excluded.org, contact = excluded.contact
+       WHERE status = 'new' AND kind = excluded.kind`,
+    ).bind(`${PREFIX[c.kind]}_${nanoid(10)}`, new Date().toISOString(), c.kind, JSON.stringify(details), name, org, contact, key.trim(), ipHash).run();
+    const row = await saved();
     if (!row) throw new Error('no row after the insert');
     logOutcome('challenge', { outcome: 'saved', status: 201, kind: c.kind });
     return json(201, { reference: row.id });
   } catch (e) {
     console.error('challenge save failed:', (e as Error).message);
-    if (counted) await refundRateLimit(db, ipHash).catch(logFailure('challenge rate refund'));
-    return refuse(500, 'save', 'We could not save this, and nothing was kept. Please try again.');
+    if (counted) await refundRateLimit(db, rateKey).catch(logFailure('challenge rate refund'));
+    return refuse(500, 'save', 'We could not save this. Please try again.');
   }
 };

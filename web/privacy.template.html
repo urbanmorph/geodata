@@ -38,6 +38,7 @@
     <ul class="pairs">
       <li><span class="k">Layers you contribute</span> <span>The file, what you typed about it, and the time. An email if you give one, used only to write to you about that layer and seen only by the maintainer. Each publish attempt, including refused ones, is logged with the reason, the file type and size, so we can fix what fails.</span></li>
       <li><span class="k">Requests, support and grants</span> <span>From the form on <a href="/take-part">Take part</a>: what you wrote or chose (including what you will use a layer for, if you say), the search that brought you there, the credit you chose (a name, organisation, handle, or anonymous, shown as “Requested by X”, “Requested anonymously” or “Supported by X”), and your email, only to write back to you and seen only by the maintainer.</span></li>
+      <li><span class="k">Challenge forms</span> <span>For the challenge we run with <a href="https://core-stack.org">CoRE Stack</a>: what you wrote, your name, your organisation if you give one, and your phone number or email. The teams of bharatlas and CoRE Stack can both see this, to reply to you and work on it. We publish a problem without your name, and a solution with the name you gave. We never publish your phone number or email.</span></li>
       <li><span class="k">Votes and problem reports</span> <span>If you mark a layer useful, a one-way hash of your IP so each person counts once; take the vote back and it is deleted. After a year the hash is replaced with one linked to no one, so the count stays. If you report a problem: what you wrote, the layer, the point you pinned and your email if you give one. Feedback an AI assistant sends with the bharatlas MCP tool <code>layer_feedback</code>, only when you ask it to, has no email.</span></li>
       <li><span class="k">Collect maps</span> <span>On <a href="https://collect.bharatlas.com">collect.bharatlas.com</a>, each map's owner decides what it asks for and shows you why before you add anything. When you add a point we keep your answers, where the point is and when you added it, any photos (with when they were taken, and where if the point was placed there), and a name only if you choose to give one. A published point, its photos and your name appear on the map and in the layer's credits. On maps that use it, a model on Cloudflare Workers AI reads photos to suggest notes; a note is published only if the map's owner accepts it.</span></li>
       <li><span class="k">IP hashes</span> <span>A one-way SHA-256 hash of your IP address, salted with a secret, kept with what you send for rate limits and abuse checks. For each API or MCP call, and each download, a daily hash with the layer, kept 2 days to count each caller once a day. Never your IP itself.</span></li>
@@ -55,7 +56,7 @@
     <ul class="pairs">
       <li><span class="k">Accounts</span> <span>No accounts and no sign-up.</span></li>
       <li><span class="k">Tracking</span> <span>No behavioural, cross-site or ad-tech analytics (no Google Analytics, Hotjar, Mixpanel or fingerprinting libraries), and no social-network pixels.</span></li>
-      <li><span class="k">Sale</span> <span>No advertising and no sale of data. Your email is never published or given to anyone.</span></li>
+      <li><span class="k">Sale</span> <span>No advertising and no sale of data. Your email is never published. We give it to no one, except the CoRE Stack team if you send a challenge form.</span></li>
     </ul>
     </section>
 
@@ -63,7 +64,7 @@
     <h2>Who else is involved</h2>
     <ul class="pairs">
       <li><span class="k">Cloudflare</span> <span>Hosts everything: Pages, R2 (files), D1 (records), KV (caches), Workers AI (photo notes on collect) and Web Analytics. Their <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">privacy policy</a> covers what they see.</span></li>
-      <li><span class="k">Turnstile</span> <span>Cloudflare's check that tells people from bots. It sees your IP address and browser details. It loads only on forms: contributing a layer, Report a problem, Take part, and on collect when you create a map or send points.</span></li>
+      <li><span class="k">Turnstile</span> <span>Cloudflare's check that tells people from bots. It sees your IP address and browser details. It loads only on forms: contributing a layer, Report a problem, Take part, the challenge forms, and on collect when you create a map or send points.</span></li>
       <li><span class="k">Web Analytics</span> <span>Cloudflare Web Analytics counts page views and load times. It is cookieless, does not store your IP and cannot follow you across sites.</span></li>
       <li><span class="k">Basemaps</span> <span>Our layers stream from Cloudflare R2. The basemap under them (Streets, Topo, Satellite, and collect's default map) loads from OpenFreeMap, OpenStreetMap, OpenTopoMap or Esri, which see your IP address and the area you are looking at.</span></li>
       <li><span class="k">jsDelivr</span> <span>Filter &amp; export and the Contribute preview load their database engine from jsDelivr and duckdb.org, which see your IP address. Your data stays in your browser.</span></li>
@@ -94,11 +95,12 @@
     <section>
     <h2>Changes</h2>
     <p>Substantive changes get a dated note here.</p>
+    <p>2026-12-25: the forms for the challenge with CoRE Stack are described, and who sees them (see Challenge forms above).</p>
     <p>2026-12-23: a search is now counted with whether it had an answer and whether a result was opened, and addresses with a number in them are no longer kept (see Searches above).</p>
     <p>2026-12-17: one rule for how long we keep personal data (one year); collect.bharatlas.com, basemaps and the other services involved are now described; a Your data section.</p>
     <p>2026-12-11: we now keep the words people search for, not linked to who searched (see Searches above).</p>
 
-    <p class="footnote">Last updated: 2026-12-17.</p>
+    <p class="footnote">Last updated: 2026-12-25.</p>
     </section>
     </main>
 
