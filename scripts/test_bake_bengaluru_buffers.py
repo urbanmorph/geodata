@@ -379,9 +379,13 @@ def test_one_layer_answers_a_point_with_the_kind_of_place_it_is():
         return [r['kind'] for r in rows if r['shape'].contains(Point(x, y))]
     assert [at(50, 50), at(50, 104), at(50, 110), at(50, 113)] == [['Lake'], ['Lake buffer'], ['Get it checked'], []]
     assert [at(505, 50), at(520, 50)] == [['Drain'], ['Get it checked']]       # no class: never a rule's buffer
-    assert [at(703, 50), at(710, 50)] == [['Drain buffer'], ['Get it checked']]
+    assert [at(703, 50), at(710, 50)] == [['Possible drain buffer'], ['Get it checked']]
     assert [at(2050, 50), at(902, 902)] == [['Not known'], ['Lake']]
     assert {r['kind'] for r in rows} <= set(b.KINDS)
     assert all(r['shape'].geom_type in ('Polygon', 'MultiPolygon') and not r['shape'].is_empty for r in rows)
     assert len({r['id'] for r in rows}) == len(rows)
     assert next(r for r in rows if r['kind'] == 'Not known')['why'] == 'no survey plots'
+    known = {**plot_, 'drain_class': 'secondary', 'buffer_m': 10, 'shape': box(95, 0, 105, 100)}
+    rows = b.one_layer([lake], [known], [])
+    assert set(at(110, 50)) == {'Drain buffer', 'Get it checked'}
+    assert set(at(98, 50)) == {'Lake', 'Drain'}        # places that overlap keep every answer

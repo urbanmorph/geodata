@@ -59,7 +59,7 @@ GAP_LEAST = 1000   # square metres: a smaller gap is left out
 NEAR_LAKE = 300    # metres: the inventory's point is on the bund, not in the middle
 NO_RECORD, UNREAD = 'no recorded area to compare with', 'its recorded area cannot be read'
 OUTPUTS = ('lakes', 'lake_buffers', 'lakes_not_drawn', 'gaps', 'drains', 'drain_buffers', 'layer')
-KINDS = ('Lake', 'Lake buffer', 'Drain', 'Drain buffer', 'Get it checked', 'Not known')
+KINDS = ('Lake', 'Lake buffer', 'Drain', 'Drain buffer', 'Possible drain buffer', 'Get it checked', 'Not known')
 FINE = 0.1         # metres: how far a published edge may move, to leave out points no one can see
 # Read by eye from the inventory's pages, where the table reader finds nothing or the print has a slip.
 READINGS = {
@@ -604,7 +604,8 @@ def drain_rings(drains: list[dict]) -> list[dict]:
 
 def one_layer(lakes: list[dict], drains: list[dict], bare: list[dict]) -> list[dict]:
     """Everything as one set of areas, so that a single look at a place gives the whole answer. "Get it checked" is
-    the land past the buffer drawn, as far as the widest that could apply, and beside a drain with no known class."""
+    the land past the buffer drawn, as far as the widest that could apply, and beside a drain with no known class.
+    The rule names only drains in the revenue records, so beside a drain with no survey plot the buffer is "possible"."""
     facts = ('buffer_m', 'check_m', 'sure', 'why', 'drain_class', 'acres', 'recorded_acres', 'official_acres', 'basis',
              'survey_numbers')
     rows: list[dict] = []
@@ -621,7 +622,8 @@ def one_layer(lakes: list[dict], drains: list[dict], bare: list[dict]) -> list[d
             if shape.area:
                 add(what, shape, r, name, source)
             if drawn:
-                add(f'{what} buffer', ring(shape, drawn), r, name, source)
+                kind = 'Possible drain buffer' if r.get('basis') == 'mapped line' else f'{what} buffer'
+                add(kind, ring(shape, drawn), r, name, source)
             if r['check_m'] > drawn:
                 add('Get it checked', shape.buffer(r['check_m']).difference(shape.buffer(drawn)), r, name, source)
     for r in bare:

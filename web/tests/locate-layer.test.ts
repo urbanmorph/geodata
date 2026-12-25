@@ -57,6 +57,14 @@ describe('pickContains — single layer feature out of the aggregate locate', ()
     });
     expect(pickContains(r, 'wards_x')).toEqual({ properties: { ward: '150' } });
   });
+  it('gives the kind the map draws on top when areas overlap', () => {
+    const at = (...kinds: string[]) => resp({ water: kinds.map((kind) => (
+      { layer_id: 'b', level: 'b', category: 'water', feature: { properties: { kind } } })) });
+    const kinds = { column: 'kind', classes: [{ value: 'Lake' }, { value: 'Not known' }] };
+    expect(pickContains(at('Not known', 'Lake'), 'b', kinds)).toEqual({ properties: { kind: 'Lake' } });
+    expect(pickContains(at('Other'), 'b', kinds)).toEqual({ properties: { kind: 'Other' } });
+    expect(pickContains(at('Not known', 'Lake'), 'b')).toEqual({ properties: { kind: 'Not known' } });
+  });
   it('returns null when the layer is absent', () => {
     expect(pickContains(resp({}), 'wards_x')).toBeNull();
   });

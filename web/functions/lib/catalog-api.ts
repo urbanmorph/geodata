@@ -10,6 +10,8 @@ import { LEVEL_META } from '../../../shared/level-meta.mjs';
 import { buildPrimaryHaystack, expandAliases, searchMatches, townWords } from '../../../shared/search.mjs';
 import townIndex from '../../../shared/town_index.json';
 export interface CatalogLayer {
+  /** How the map colours the layer; `classes` when it is by kind, the kind drawn on top first. */
+  choropleth?: { column: string; classes?: { value: string }[] };
   id: string;
   level: string;
   source: string;

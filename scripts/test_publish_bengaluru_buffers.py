@@ -5,7 +5,8 @@ import bake_bengaluru_buffers as b
 import publish_bengaluru_buffers as p
 import pytest
 
-SUMMARY = {'rows': 21, 'kinds': {k: 1000 + i for i, k in enumerate(b.KINDS)}, 'baked_at': '2026-12-25T00:00:00+00:00',
+SUMMARY = {'rows': 21, 'no_class': 777, 'kinds': {k: 1000 + i for i, k in enumerate(b.KINDS)},
+           'baked_at': '2026-12-25T00:00:00+00:00',
            'names': {f: f'x.{f}' for f in p.FORMATS}, 'sizes': {f: 1 for f in p.FORMATS}}
 
 
@@ -35,6 +36,7 @@ def test_the_notes_say_it_is_a_guide_and_give_both_rules(entry):
         assert words in entry['notes'], words
     for limit, metres in b.LIMITS[1:]:
         assert f'{metres} m up to {limit:g}' in entry['notes'].replace('0.10', '0.1')
+    assert 'may not apply' in entry['notes'] and '777 of the' in entry['notes']   # what the bake itself doubts
     assert '—' not in entry['notes'] + p.SPEC.description
 
 

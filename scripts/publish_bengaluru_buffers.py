@@ -34,8 +34,11 @@ TILE_FIELDS = ['kind', 'name', 'buffer_m', 'check_m', 'sure', 'why', 'drain_clas
 CHOROPLETH = {
     'column': 'kind', 'label': 'What is here',
     'classes': [{'value': 'Lake', 'color': '#2B6CB0'}, {'value': 'Drain', 'color': '#6B3FA0'},
-                {'value': 'Lake buffer', 'color': '#F28C28'}, {'value': 'Drain buffer', 'color': '#C77DBB'},
-                {'value': 'Get it checked', 'label': 'Get it checked: a wider buffer may apply', 'color': '#F2D16B'},
+                {'value': 'Lake buffer', 'color': '#F28C28'}, {'value': 'Drain buffer', 'color': '#B0479E'},
+                {'value': 'Possible drain buffer', 'label': 'Possible drain buffer: no survey plot found',
+                 'color': '#DDB3D6'},
+                {'value': 'Get it checked', 'label': 'Get it checked: a buffer, or a wider one, may apply',
+                 'color': '#F2D16B'},
                 {'value': 'Not known', 'label': 'Not known: ask the survey office'}],
 }
 TAGS = ['bangalore', 'bengaluru', 'buffer zone', 'lake buffer', 'rajakaluve', 'raja kaluve', 'storm water drain',
@@ -64,9 +67,11 @@ def bake(made: Path | None = None, out_dir: Path | None = None) -> dict:
                    if 'GEOMETRY' not in r[1] and r[0] not in ('xmin', 'ymin', 'xmax', 'ymax')]
         write_all_formats(con, path, LAYER_ID, columns, TILE_FIELDS, max_zoom=MAX_ZOOM)
     kinds = dict(con.execute(f"SELECT kind, count(*) FROM '{path['parquet']}' GROUP BY 1 ORDER BY 1").fetchall())
+    no_class = con.execute(f"SELECT count(*) FROM '{path['parquet']}' WHERE kind = 'Drain' AND buffer_m IS NULL"
+                           ).fetchone()[0]
     published = {f: p for f, p in path.items() if not pipeline.over_format_limit(f, p.stat().st_size)}
     prev = json.loads(SPEC.summary.read_text()) if SPEC.summary.exists() else {}
-    summary = {'rows': sum(kinds.values()), 'kinds': kinds, **pipeline.sizes_and_names(published)}
+    summary = {'rows': sum(kinds.values()), 'kinds': kinds, 'no_class': no_class, **pipeline.sizes_and_names(published)}
     same = prev.get('names') == summary['names']
     summary['baked_at'] = prev['baked_at'] if same else pipeline.now_iso()
     layer = {'id': LAYER_ID, 'rows': summary['rows'], 'parquet': {
@@ -85,10 +90,14 @@ def notes(summ: dict) -> str:
     return ' '.join([
         'A guide, not proof. A licensed surveyor and the survey office have the final word on any plot.',
         f'{n["Lake"]:,} lakes and {n["Drain"]:,} drain plots of Bengaluru Urban district.',
-        'How to read it: check the whole plot, not one point. "Lake buffer" and "Drain buffer" are where the law allows '
-        'no building. "Get it checked" is where a wider buffer may apply, or the class of the drain is not known. "Not '
-        'known" is where survey plots are missing, a recorded lake or mapped water is not drawn, or a river runs. A place '
-        'with none of these is not proved safe.',
+        'How to read it: check the whole plot, not one point. "Lake buffer" and "Drain buffer" are drawn from survey '
+        'plots, by the widths in the rules. The rules allow no building there, except public works with approval. '
+        '"Possible drain buffer" is beside a drain on the 2022 map that has no survey plot. The drain rule speaks of '
+        'drains in the revenue records, so it may not apply there. "Get it checked" is where a buffer, or a wider one, '
+        f'may apply. {summ["no_class"]:,} of the {n["Drain"]:,} drain plots have no known class, mostly because the 2022 '
+        'map covers only the city, so no buffer is drawn beside them, only "Get it checked" up to 15 m. "Not known" is '
+        'where survey plots are missing, a recorded lake or mapped water is not drawn, or a river runs. A place with none '
+        'of these is not proved safe.',
         'Lakes: Karnataka Act 19 of 2026, in force from 18 February 2026, sets the buffer by the area of the lake in the '
         'revenue records: none up to 0.05, 1 m up to 0.10, 3 m up to 1, 6 m up to 10, 12 m up to 25, 24 m up to 100 and '
         '30 m above that. The Act gives these sizes "in acre/gunta" and does not explain it; they are read as acres here, '
@@ -102,10 +111,12 @@ def notes(summ: dict) -> str:
         'recorded areas and names of lakes are from the lake inventory of KLCDA/EMPRI (2018), both on OpenCity as public '
         'domain. Where the drawn and recorded areas of a lake differ, the wider buffer is used. For 16 lakes the official '
         'area on the 2015 lake survey sheets of the Survey Department is used. Mapped water is from India-WRIS.',
-        'Columns: buffer_m is the buffer drawn, check_m the widest that may apply, sure how sure it is (good, fair or '
-        'doubtful) and why the reason. acres is measured from the plots. survey_numbers gives the LGD village code and '
-        'survey number of each plot. A drain with basis "mapped line" has no survey plot: its buffer starts from the '
-        'middle of the drain, so it may be too narrow. Edges are kept to within 10 cm.',
+        'Columns: buffer_m is the buffer drawn and check_m the widest that may apply, in metres from the edge drawn. sure '
+        'is how sure the answer is (good, fair or doubtful) and why gives the reason. acres is measured from the plots; '
+        'for "Not known" it is the recorded area of the lake or the area of the mapped water. survey_numbers gives the '
+        'LGD village code and survey number of each plot. A drain with basis "mapped line" has no survey plot: its buffer '
+        'starts from the middle of the drain, so it may be too narrow, and its check_m adds half the likely width of the '
+        'drain. Edges are kept to within 10 cm.',
         'K-GIS allows no commercial use of its data, so this layer is for non-commercial use only.',
     ])
 

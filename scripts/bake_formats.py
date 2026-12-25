@@ -108,8 +108,8 @@ def pmtiles_args(src: Path, out: Path, layer: str, fields: Iterable[str],
 
 def write_pmtiles(src: Path, out: Path, layer: str, fields: Iterable[str], parallel: bool = False,
                   max_zoom: int | None = None, keep_all: bool = False) -> None:
-    out.unlink(missing_ok=True)
-    run(pmtiles_args(src, out, layer, fields, parallel, max_zoom, keep_all), timeout=TOOL_TIMEOUT_S)
+    with atomic_output(out) as part:      # a killed run leaves no half-made file to be taken as finished
+        run(pmtiles_args(src, part, layer, fields, parallel, max_zoom, keep_all), timeout=TOOL_TIMEOUT_S)
 
 
 def write_all_formats(con, path: dict[str, Path], layer: str, prop_cols: list[str], tile_fields: Iterable[str],
