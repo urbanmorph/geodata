@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/bengaluru_lake_drain_buffers.9581857f.idx",
+  "bytes": 71913,
+  "dir": [
+    71800,
+    71913
+  ],
+  "entries": 3959,
+  "blocks": 5,
+  "places": 1517,
+  "search": {
+    "name": "name"
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/water/bengaluru-lake-drain-buffers/Bengaluru_Lake_Drain_Buffers.d4eca59e.parquet",
+    "bytes": 34432788
+  }
+}

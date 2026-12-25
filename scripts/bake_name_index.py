@@ -185,7 +185,7 @@ def district_file(districts: dict) -> str:
 
 def bake_layer(layer: dict, spec: dict, districts: str | None) -> dict:
     con = pipeline.make_con(temp_dir=WORK / 'tmp', memory_limit='24GB')
-    url = layer['parquet']['url']
+    url = str(pipeline.local_copy(layer['parquet']['url']) or layer['parquet']['url'])
     if url.startswith('http'):
         con.execute('INSTALL httpfs; LOAD httpfs; SET http_retries = 8; SET http_retry_wait_ms = 2000; '
                     'SET http_timeout = 120;')

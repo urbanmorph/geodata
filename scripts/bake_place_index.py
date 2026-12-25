@@ -113,6 +113,9 @@ def file_of(group: str, sources: dict[str, dict], specs: dict[str, dict], spell:
 def tile_extent(url: str) -> list[float]:
     """[w, s, e, n] from a PMTiles v3 header (bytes 102 to 118, degrees times 10 million)."""
     def read() -> bytes:
+        if local := pipeline.local_copy(url):
+            with local.open('rb') as f:
+                return f.read(127)
         # Cloudflare turns away Python's own user agent
         req = urllib.request.Request(url, headers={'Range': 'bytes=0-126', 'User-Agent': 'Mozilla/5.0'})
         with urllib.request.urlopen(req, timeout=60) as r:

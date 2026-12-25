@@ -1138,3 +1138,17 @@ def test_format_blocks_leave_out_a_format_that_was_not_uploaded():
 
 def test_and_list_reads_like_a_sentence():
     assert [pipeline.and_list(x) for x in (['A'], ['A', 'B'], ['A', 'B', 'C'])] == ['A', 'A and B', 'A, B and C']
+
+
+def test_a_file_not_uploaded_yet_is_read_from_this_machine_only_if_it_is_the_same_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline, 'ROOT', tmp_path)
+    for name in ('X.parquet', 'X.pmtiles'):
+        local = tmp_path / 'data' / 'baked' / 'water' / name
+        local.parent.mkdir(parents=True, exist_ok=True)
+        local.write_bytes(b'one')
+        url = f"{pipeline.R2_PUBLIC}/water/{pipeline.versioned_names({'f': local})['f']}"
+        assert pipeline.local_copy(url) == local
+        local.write_bytes(b'two')
+        assert pipeline.local_copy(url) is None
+    assert pipeline.local_copy(f'{pipeline.R2_PUBLIC}/water/none.12345678.parquet') is None
+    assert pipeline.local_copy('https://elsewhere.example/X.parquet') is None

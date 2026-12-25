@@ -362,3 +362,26 @@ def test_the_build_is_not_called_up_to_date_when_a_file_is_missing(tmp_path, mon
     for name in b.OUTPUTS:
         (tmp_path / f'{name}.parquet').write_text('')
     assert b.is_done('x') and not b.is_done('y')
+
+
+def test_one_layer_answers_a_point_with_the_kind_of_place_it_is():
+    lake = dict(lake=7, name='K', shape=box(0, 0, 100, 100), buffer_m=6, check_m=12, sure='doubtful', why='w', acres=2.5,
+                recorded_acres=None, official_acres=None, survey_numbers='1:2')
+    tiny = {**lake, 'lake': 8, 'shape': box(900, 900, 905, 905), 'buffer_m': 0, 'check_m': 0}
+    same = dict(sure='doubtful', why='w', check_m=15, village_lgd=1)
+    plot_ = dict(drain=1, basis='survey plot', drain_class=None, buffer_m=None, shape=box(500, 0, 510, 100), **same)
+    line = dict(drain=-2, basis='mapped line', drain_class='tertiary', buffer_m=5,
+                shape=LineString([(700, 0), (700, 99)]), **same)
+    gap = dict(reason='no survey plots', name='', acres=None, shape=box(2000, 0, 2100, 100))
+    rows = b.one_layer([lake, tiny], [plot_, line], [gap])
+
+    def at(x, y):
+        return [r['kind'] for r in rows if r['shape'].contains(Point(x, y))]
+    assert [at(50, 50), at(50, 104), at(50, 110), at(50, 113)] == [['Lake'], ['Lake buffer'], ['Get it checked'], []]
+    assert [at(505, 50), at(520, 50)] == [['Drain'], ['Get it checked']]       # no class: never a rule's buffer
+    assert [at(703, 50), at(710, 50)] == [['Drain buffer'], ['Get it checked']]
+    assert [at(2050, 50), at(902, 902)] == [['Not known'], ['Lake']]
+    assert {r['kind'] for r in rows} <= set(b.KINDS)
+    assert all(r['shape'].geom_type in ('Polygon', 'MultiPolygon') and not r['shape'].is_empty for r in rows)
+    assert len({r['id'] for r in rows}) == len(rows)
+    assert next(r for r in rows if r['kind'] == 'Not known')['why'] == 'no survey plots'

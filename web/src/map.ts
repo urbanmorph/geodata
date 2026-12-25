@@ -32,7 +32,7 @@ import { fetchWardIndex, type WardIndexFile } from './ward-index';
 import { wardPopupRows, wardRowFor } from './locate-format';
 import { buildFeatureFilter, parseAtParam, parseBboxParam } from './locate-actions';
 import {
-  fillColorExpr, noDataFilter, hatchPixels, legendHtml, combineFilters, type ChoroplethSpec,
+  fillColorExpr, kindLineExpr, noDataFilter, NOT_KNOWN_HATCH, sortKeyExpr, hatchPixels, legendHtml, combineFilters, type ChoroplethSpec,
 } from '../../shared/choropleth.mjs';
 import {
   closeToolbar, wireAboutButton, wireBasemapButton, wireDownloadButton, wireLocateButton,
@@ -317,13 +317,16 @@ const fadeInByZoom = (low: number, high: number): maplibregl.ExpressionSpecifica
 function addDataLayers(sourceId: string, sourceLayer?: string, choropleth?: ChoroplethSpec) {
   if (!map) return;
   const common = sourceLayer ? { 'source-layer': sourceLayer } : {};
+  const kinds = choropleth?.classes ? choropleth : null;
+  const onTop = kinds && (sortKeyExpr(kinds) as maplibregl.ExpressionSpecification);
   baseFilters = { ...DATA_BASE_FILTERS };
   map.addLayer({
     id: 'fill', type: 'fill', source: sourceId, ...common,
     filter: baseFilters.fill,
-    // A value layer is graded by its column, opaque so the shades read true.
+    // A value layer is graded by its column, opaque so the shades read true; one coloured by kind lets the streets show.
+    ...(onTop ? { layout: { 'fill-sort-key': onTop } } : {}),
     paint: choropleth
-      ? { 'fill-color': fillColorExpr(choropleth) as maplibregl.ExpressionSpecification, 'fill-opacity': 1,
+      ? { 'fill-color': fillColorExpr(choropleth) as maplibregl.ExpressionSpecification, 'fill-opacity': kinds ? 0.75 : 1,
           'fill-outline-color': fillOutlineColor(fillColorExpr(choropleth) as maplibregl.ExpressionSpecification) }
       : { 'fill-color': DATA_FILL, 'fill-opacity': DATA_FILL_OPACITY, 'fill-outline-color': fillOutlineColor(DATA_FILL) },
   });
@@ -331,11 +334,12 @@ function addDataLayers(sourceId: string, sourceLayer?: string, choropleth?: Chor
     baseFilters['fill-nodata'] = combineFilters(
       POLYGON_GEOM_FILTER, noDataFilter(choropleth) as maplibregl.FilterSpecification,
     ) as maplibregl.FilterSpecification;
-    if (!map.hasImage('nodata-hatch')) map.addImage('nodata-hatch', hatchPixels());
+    const hatch = kinds ? 'not-known-hatch' : 'nodata-hatch';
+    if (!map.hasImage(hatch)) map.addImage(hatch, kinds ? hatchPixels(8, NOT_KNOWN_HATCH) : hatchPixels());
     map.addLayer({
       id: 'fill-nodata', type: 'fill', source: sourceId, ...common,
       filter: baseFilters['fill-nodata'],
-      paint: { 'fill-pattern': 'nodata-hatch' },
+      paint: { 'fill-pattern': hatch },
     });
   }
   map.addLayer({
@@ -350,16 +354,17 @@ function addDataLayers(sourceId: string, sourceLayer?: string, choropleth?: Chor
       'line-color': '#ffffff',
       'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1.5, 10, 3.5],
       // On a value layer the shades carry the map; edges fade in as you zoom.
-      'line-opacity': choropleth ? fadeInByZoom(0.1, 0.75) : 0.75,
+      'line-opacity': kinds ? 0 : choropleth ? fadeInByZoom(0.1, 0.75) : 0.75,
     },
   });
   map.addLayer({
     id: 'line', type: 'line', source: sourceId, ...common,
     filter: baseFilters.line,
+    ...(onTop ? { layout: { 'line-sort-key': onTop } } : {}),
     paint: {
-      'line-color': DATA_LINE,
+      'line-color': kinds ? kindLineExpr(kinds, NOT_KNOWN_HATCH) as maplibregl.ExpressionSpecification : DATA_LINE,
       'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.4, 10, 1.2],
-      'line-opacity': choropleth ? fadeInByZoom(0.3, 0.85) : 0.85,
+      'line-opacity': choropleth && !kinds ? fadeInByZoom(0.3, 0.85) : 0.85,
     },
   });
   map.addLayer({

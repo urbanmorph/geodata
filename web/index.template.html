@@ -964,6 +964,9 @@
       .geo-popup__row { display: flex; gap: var(--sp-2-5); justify-content: space-between; align-items: baseline; padding: var(--sp-0-5) 0; }
       .geo-popup__k { color: #6b7280; font-size: var(--fs-xs); text-transform: lowercase; letter-spacing: .02em; white-space: nowrap; }
       .geo-popup__v { color: #111; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; word-break: break-word; }
+      /* the search card follows the theme; the map's own pop-up stays white */
+      .map-find__rows .geo-popup__k { color: var(--muted); }
+      .map-find__rows .geo-popup__v { color: var(--fg); }
       .geo-popup__photos { display: inline-flex; gap: var(--sp-1); flex-wrap: wrap; justify-content: flex-end; }
       .geo-popup__photos img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--radius-md); display: block; }
     </style>
