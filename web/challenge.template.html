@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Not linked from the site yet (tests/challenge.test.ts). When it is: remove this line and the _headers one, and add it to shared/sitemap.mjs. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- SEO_HEAD -->
+    <!-- HEAD_ICONS -->
+    <style>
+      <!-- TOKENS -->
+      [hidden] { display: none !important; }
+      [data-page] :is(p, li, dd, td) { font-size: var(--fs-md); }
+      [data-page] [tabindex="-1"]:focus, .panel :is(legend, h2):focus, .panel:focus { outline: none; }
+      [data-page] h2 { font-size: var(--fs-xl); margin-top: var(--sp-7); }
+      [data-page] :is(ul, ol):not([class]) { padding-left: var(--sp-6); }
+      [data-page] :is(ul, ol):not([class]) > li { margin-bottom: var(--sp-2); }
+      [id^=try-], [id^=rules-], [id^=build-], [id^=home-] { scroll-margin-top: var(--sp-4); }
+      small { display: block; font-size: var(--fs-base); font-weight: 400; color: var(--muted); }
+
+      /* The two names, and the parts of this page. */
+      .page main .draft { max-width: none; margin: 0 0 var(--sp-3); }
+      .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-5); border-bottom: var(--border-line); }
+      .tabs a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-md); color: var(--fg); }
+      .tabs a:first-child { font-weight: var(--fw-bold); }
+      .tabs a[aria-current] { box-shadow: inset 0 -3px 0 var(--accent-fill); font-weight: var(--fw-medium); }
+
+      .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-6); }
+      .two .panel { display: flex; flex-direction: column; align-items: flex-start; }
+      .two .panel .btn { margin-top: auto; }
+      .two h3 { margin-top: 0; font-size: var(--fs-lg); }
+      .panel { padding: var(--sp-6); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); box-shadow: 6px 6px 0 var(--brand-green); }
+      .panel > :is(h2, h3):first-child { margin-top: 0; }
+      .panel > h2 + p, .panel legend + p { margin-top: 0; }
+      .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--sp-2); font-size: var(--fs-md); text-decoration: underline; text-underline-offset: 3px; }
+      .facts { margin: 0; display: grid; gap: var(--sp-3); }
+      .facts > div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--sp-3); padding-top: var(--sp-3); border-top: var(--border-line); }
+      .facts dt { font-weight: var(--fw-bold); }
+      .facts dd { margin: 0; color: var(--muted-strong); }
+      .page .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-5); max-width: none; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+      .steps li { counter-increment: s; padding-top: var(--sp-3); border-top: var(--border-edge); }
+      .steps li::before { content: counter(s) / ""; display: block; font-size: var(--fs-2xl); font-weight: 850; line-height: 1.2; color: var(--brand-green); }
+
+      /* A row that opens something: a problem, a solution, a way to start. */
+      .prob { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-0-5) var(--sp-5); padding: var(--sp-4) 0; color: var(--fg); border-top: var(--border-line); }
+      .prob:last-child { border-bottom: var(--border-line); }
+      .prob b { font-size: var(--fs-lg); line-height: 1.35; }
+      .prob > span:not(.tag) { grid-column: 1; font-size: var(--fs-md); color: var(--muted); }
+      .prob .tag { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+      a.prob:hover { text-decoration: none; }
+      .prob a { text-decoration: underline; text-underline-offset: 2px; }
+      :is(a.prob, .eg button):hover b { text-decoration: underline; text-underline-offset: 3px; }
+      .tag { padding: var(--sp-0-5) var(--sp-2-5); font-size: var(--fs-base); font-weight: var(--fw-medium); color: var(--fg); border: var(--border-edge); border-radius: var(--radius-sm); white-space: nowrap; }
+      .tag.open { background: var(--accent-tint); }
+      .tag.done { background: var(--land); }
+      .back a { display: inline-flex; align-items: center; min-height: 44px; }
+      .detail { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-7); align-items: start; }
+      .said { padding-left: var(--sp-4); border-left: 2px solid var(--line); }
+      .said b { display: block; }
+
+      /* Forms. */
+      .panel fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+      .panel :is(legend, h2.q) { margin: var(--sp-3) 0 var(--sp-1); padding: 0; font-size: var(--fs-2xl); font-weight: 850; line-height: 1.2; letter-spacing: -.02em; }
+      .panel fieldset.f legend { margin: 0 0 var(--sp-1-5); font-size: var(--fs-md); font-weight: var(--fw-medium); letter-spacing: 0; }
+      .f { display: grid; gap: var(--sp-1-5); margin: 0 0 var(--sp-4); font-size: var(--fs-md); font-weight: var(--fw-medium); }
+      .panel fieldset.f { margin-bottom: var(--sp-5); }
+      .f > :is(input, textarea, select) { width: 100%; min-height: 48px; padding: var(--sp-2-5) var(--sp-3); font: inherit; font-weight: 400; color: var(--fg); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); }
+      .f > textarea { min-height: 7rem; resize: vertical; }
+      .opts { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+      .opt { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; padding: var(--sp-2-5) var(--sp-3-5); font-size: var(--fs-md); font-weight: 400; line-height: 1.4; border: var(--border-line); border-radius: var(--radius-sm); cursor: pointer; }
+      .opt + .opt { margin-top: 0; }
+      .opt:hover { border-color: var(--edge); }
+      .opt input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--brand-green); }
+      .opt:has(input:checked) { border-color: var(--edge); background: var(--accent-tint); }
+      .opt.none { border-color: var(--edge); }
+      .ticks { display: grid; gap: var(--sp-2); }
+      .err { margin: var(--sp-3) 0 0; font-weight: var(--fw-medium); color: var(--err); }
+      .err:empty { display: none; }
+      .go { display: flex; gap: var(--sp-3); margin-top: auto; padding-top: var(--sp-5); }
+      .go .btn--fill { margin-left: auto; }
+      .ask { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-7); align-items: start; }
+      .ask .panel { display: flex; flex-direction: column; min-height: 34rem; margin-top: var(--sp-6); }
+      .bar { display: flex; gap: var(--sp-1-5); margin: 0 0 var(--sp-2); padding: 0; list-style: none; }
+      .bar li { flex: 1; height: 6px; background: var(--line); border-radius: var(--radius-sm); }
+      .bar li.on { background: var(--brand-green); }
+      .count { margin: 0; color: var(--muted); }
+      .sum { margin: var(--sp-3) 0; }
+      .sum > div { padding: var(--sp-3) 0; border-top: var(--border-line); }
+      .sum dt { font-size: var(--fs-base); color: var(--muted); }
+      .sum dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .long { max-width: 720px; }
+      .eg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-7); }
+      .eg button { display: grid; align-content: start; gap: var(--sp-0-5); padding: var(--sp-4) 0; text-align: left; font: inherit; color: var(--fg); background: none; border: 0; border-top: var(--border-line); cursor: pointer; }
+      .eg b { font-size: var(--fs-md); }
+      .eg span { color: var(--muted); }
+
+      /* Guides. */
+      .guide { max-width: 860px; }
+      .guide td { color: var(--fg); }
+      .guide td:first-child { min-width: 9rem; }
+      .guide details { border-top: var(--border-line); }
+      .guide details:last-of-type { border-bottom: var(--border-line); }
+      .guide summary { display: flex; align-items: center; min-height: 48px; font-size: var(--fs-md); font-weight: var(--fw-medium); cursor: pointer; }
+      .guide summary::after { content: "+" / ""; margin-left: auto; padding: 0 var(--sp-2); font-size: var(--fs-xl); }
+      .guide details[open] summary::after { content: "\2212" / ""; }
+      .guide td a { text-decoration: underline; text-underline-offset: 2px; }
+      .prompt { padding: var(--sp-4); background: var(--land); border: var(--border-line); border-radius: var(--radius-sm); }
+      .copy { min-height: 44px; margin: 0 0 var(--sp-4); font-size: var(--fs-base); }
+      pre + .copy { margin-top: var(--sp-3); }
+      .page .stages { max-width: none; margin: 0; padding: 0; list-style: none; counter-reset: st; }
+      .stage { counter-increment: st; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 300px; gap: 0 var(--sp-6); padding: var(--sp-6) 0; border-top: var(--border-edge); }
+      .stage::before { content: counter(st) / ""; font-size: var(--fs-4xl); font-weight: 850; line-height: 1; color: var(--brand-green); }
+      .stage h2 { margin: 0 0 var(--sp-1); }
+      .stage p { margin: 0 0 var(--sp-3); }
+      .use { align-self: start; margin: 0; padding: var(--sp-4); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); }
+      .use dt { font-weight: var(--fw-bold); }
+      .use dd { margin: 0; }
+      .use dd + dt { margin-top: var(--sp-3); }
+      .door { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); margin-top: var(--sp-6); }
+      .door h2 { margin: 0 0 var(--sp-1); }
+      .door p { margin: 0; }
+      .door .btn { flex: none; }
+      .sketches { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-6); }
+      .sketch { margin: 0; }
+      .sketch svg { display: block; width: 100%; height: auto; border: var(--border-edge); border-radius: var(--radius-sm); }
+      .sketch text { font: 13px var(--font-sans); fill: var(--fg); }
+      .sketch .s2 { font-size: var(--fs-xs); }
+      .sketch .b { fill: var(--bg-elevated); stroke: var(--muted); }
+      .sketch .l { fill: var(--bg-card); stroke: var(--muted); }
+      .sketch .g { fill: var(--brand-green); }
+      .sketch .o { fill: var(--accent-fill); }
+      .sketch path.t { stroke: var(--muted); stroke-width: 2; fill: none; opacity: .6; }
+      .sketch path.d { stroke: var(--fg); stroke-dasharray: 4 4; fill: none; }
+      .sketch path.s { stroke: var(--muted); stroke-width: 3; fill: none; }
+      .sketch path.g2 { stroke: var(--brand-green); }
+
+      @media (max-width: 860px) {
+        .ask, .detail { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+        /* The form comes before the side notes. */
+        .ask > div { display: contents; }
+        .ask .facts { order: 1; }
+        .ask .panel { margin-top: 0; }
+        .page .steps { grid-template-columns: 1fr 1fr; }
+        .stage { grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--sp-3) var(--sp-2); }
+        .use { grid-column: 2; }
+      }
+      @media (max-width: 640px) {
+        .two, .eg, .sketches, .prob, .stage { grid-template-columns: minmax(0, 1fr); }
+        .page .steps { grid-template-columns: minmax(0, 1fr); }
+        .prob .tag { grid-column: 1; grid-row: auto; justify-self: start; margin-top: var(--sp-2); }
+        .use { grid-column: 1; }
+        .panel { padding: var(--sp-4); }
+        .ask .panel { min-height: 0; }
+        .facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+        .door { flex-direction: column; align-items: flex-start; }
+        /* Wide tables become a list, a row at a time. */
+        .guide thead { position: absolute; left: -9999px; }
+        .guide :is(table, tbody, tr, td) { display: block; }
+        .guide tr { padding: var(--sp-2) 0; border-bottom: var(--border-line); }
+        .guide td { padding: var(--sp-0-5) var(--sp-3-5); border: 0; }
+        .guide td[data-h]::before { content: attr(data-h) ": "; color: var(--muted); }
+      }
+    </style>
+    <noscript><style>[data-page][hidden] { display: block !important; } form { display: none !important; }</style></noscript>
+  </head>
+  <body class="page">
+    <!-- NAV -->
+    <main id="main">
+<p class="note draft">This page is a draft. bharatlas and CoRE Stack are still checking it, and some details may change.</p>
+<nav class="tabs" aria-label="The challenge"><a href="#home">The challenge</a><a href="#try">Try it</a><a href="#plan">Plan</a><a href="#problems">Problems</a><a href="#solutions">Solutions</a><a href="#rules">Rules</a><a href="#build">How to build</a></nav>
+
+<div data-page="home">
+  <h1 class="page-title" tabindex="-1">Do you have a problem, or a solution?</h1>
+  <p class="page-lead">This challenge is about water, farming, forests and land in India. Send a problem that needs an answer. Or build a solution with CoRE Stack and bharatlas, and share it with everyone.</p>
+  <div class="two">
+    <section class="panel"><h2>I have a problem</h2><p>For CSOs, panchayats, and anyone who works with a community. Answer five short questions. You do not need any technical skills.</p><a class="btn btn--fill" href="#send">Send a problem</a><a class="more" href="#problems">See the problems</a></section>
+    <section class="panel"><h2>I have a solution</h2><p>For researchers, students, CSO teams, journalists and volunteers. Answer a problem from the list, or one of your own.</p><a class="btn btn--fill" href="#share">Send a solution</a><a class="more" href="#solutions">See the solutions</a></section>
+  </div>
+  <h2>Not sure yet? Try it first</h2>
+  <div>
+    <a class="prob" href="#try/place"><b>I know a place</b><span>See what is there, and how it has changed. Nothing to install.</span><span class="tag">Any phone or computer</span></a>
+    <a class="prob" href="#try/list"><b>I have a list</b><span>Wells, ponds, villages or trees. Ask an AI assistant to put it on a map.</span><span class="tag">Needs an AI assistant</span></a>
+    <a class="prob" href="#plan"><b>I am starting work in a new area</b><span>Which tool to use at each step, from choosing the area to checking if the work helped.</span><span class="tag">Six steps</span></a>
+    <a class="prob" href="#build"><b>I want to build something</b><span>How to connect your AI app, the data you can use, and a recipe to start with.</span><span class="tag">For builders</span></a>
+  </div>
+  <h2>What happens to it</h2>
+  <div class="two">
+    <div><h3>Your problem</h3><p>We check it and put it on a public list, without your name. Then anyone can work on it. Our two teams may work on it too.</p><p><strong>We cannot promise that someone will.</strong> A clear problem has a better chance.</p></div>
+    <div><h3>Your solution</h3><p>We check it against the <a href="#rules">rules</a>. A map or a list of places that can be published goes to bharatlas. Everything else goes to CoRE Stack.</p><p>It is open for everyone to use, with your name on it.</p></div>
+  </div>
+  <h2 id="home-help">Dates and help</h2>
+  <dl class="facts long">
+    <div><dt>Open</dt><dd>January to March 2027. Send it at any time.</dd></div>
+    <div><dt>Need help?</dt><dd>Join our call on any Friday at 3 pm. The link to the call is shared in the <a href="https://groups.google.com/g/core-stack-nrm/">core-stack-nrm</a> group. For technical questions, join <a href="https://groups.google.com/g/core-stack-dev/">core-stack-dev</a>.</dd></div>
+    <div><dt>Prizes</dt><dd>CoRE Stack will announce the prizes and the judges in the core-stack-nrm group.</dd></div>
+    <div><dt>Who we are</dt><dd>bharatlas finds public information about India and puts it on maps. <a href="https://core-stack.org">CoRE Stack</a> shows how the water, crops and trees of a place have changed, and helps communities plan with it.</dd></div>
+  </dl>
+</div>
+
+<div data-page="send" hidden>
+  <div class="ask">
+    <div>
+      <h1 class="page-title" tabindex="-1">What problem do you want to solve?</h1>
+      <p class="page-lead">Tell us about the water, farms, forests or land where you work. We put it on a public list, where anyone can work on it. You do not need any technical skills.</p>
+      <dl class="facts">
+        <div><dt>For</dt><dd>CSOs, panchayats, and anyone who works with a community</dd></div>
+        <div><dt>Time needed</dt><dd>About 5 minutes. Write in any Indian language.</dd></div>
+        <div><dt>Want to talk?</dt><dd>Join our <a href="#home/help">call on any Friday</a> at 3 pm.</dd></div>
+      </dl>
+    </div>
+    <form class="panel" data-form="problem" novalidate aria-label="Tell us your problem">
+      <div id="ch-progress"><ol class="bar" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol><p class="count" id="ch-count" aria-live="polite"></p></div>
+      <fieldset data-step><legend tabindex="-1">What do you need?</legend><p>Choose the one that is closest.</p><div class="opts"><!-- CH_NEEDS --></div></fieldset>
+      <fieldset data-step hidden><legend tabindex="-1" id="ch-tell-title">Tell us more</legend><p id="ch-tell-help"></p>
+        <label class="f">In your own words<textarea name="tell" maxlength="3000"></textarea><small>Please do not write the names or phone numbers of people in the community.</small></label></fieldset>
+      <fieldset data-step hidden><legend tabindex="-1">Where is it?</legend><p>If there are many places, write the main ones.</p>
+        <label class="f">Village, block or district<input name="place" maxlength="300"></label>
+        <label class="f">State<select name="state"><option value="">Choose a state</option><!-- CH_STATES --></select></label></fieldset>
+      <fieldset data-step hidden><legend tabindex="-1">What do you already have?</legend><p>Choose all that apply. It is fine to have nothing yet.</p><div class="opts"><!-- CH_HAVES --></div></fieldset>
+      <fieldset data-step hidden><legend tabindex="-1">How can we reach you?</legend><p>We use this only to contact you about your problem. We delete it after 12 months.</p>
+        <label class="f">Your name<input name="name" autocomplete="name" maxlength="120"></label>
+        <label class="f">Organisation<small>Leave it empty if you do not have one.</small><input name="org" autocomplete="organization" maxlength="150"></label>
+        <label class="f">Phone number or email<input name="contact" maxlength="150"></label>
+        <div class="ticks"><label class="opt"><input type="checkbox" name="ok" value="yes"> <span>Both teams, bharatlas and CoRE Stack, may see this and contact me.</span></label>
+        <label class="opt"><input type="checkbox" name="list" value="yes"> <span>Put my problem on the public list, so that others can work on it. My name and contact will not be shown.</span></label></div></fieldset>
+      <section id="ch-check" hidden><h2 class="q" tabindex="-1">Is this correct?</h2><dl class="sum" id="ch-summary"></dl></section>
+      <section id="ch-done" hidden><h2 class="q" tabindex="-1">Thank you. We have your problem.</h2><p>We read it first. If something is not clear, we ask you. Then we put it on the public list, without your name.</p><p>We or others may work on it, but we cannot promise that someone will. If a solution comes in, we tell you.</p><p>Your reference is <strong id="ch-ref"></strong>. Please keep it.</p></section>
+      <div class="captcha" data-sitekey="<!-- TURNSTILE_SITEKEY -->"></div>
+      <p class="err" role="alert"></p>
+      <div class="go"><button type="button" class="btn btn--line" id="ch-back">Back</button><button type="submit" class="btn btn--fill" id="ch-next">Next</button></div>
+    </form>
+  </div>
+  <h2>Problems you could bring</h2>
+  <p>These are only examples. Choose one to start with it, then change it to suit your place.</p>
+  <div class="eg">
+    <button type="button" data-need="4"><b>We dug farm ponds five years ago. Do farmers near them grow a second crop now?</b><span>Did our work make a difference?</span></button>
+    <button type="button" data-need="5"><b>Which tanks in our block should be cleaned first?</b><span>Where to work next</span></button>
+    <button type="button" data-need="0"><b>We need a map of all the notified wetlands in our district.</b><span>A map or a list</span></button>
+    <button type="button" data-need="3"><b>Our wells go dry earlier each year. What has changed here?</b><span>How a place has changed</span></button>
+    <button type="button" data-need="6"><b>A donor wants to see what three years of our work has done.</b><span>A report</span></button>
+    <button type="button" data-need="1"><b>We have a list of grazing lands in 40 villages. We want them on a map.</b><span>A list on a map</span></button>
+  </div>
+  <h2>What happens after you send it</h2>
+  <ol class="steps"><li>We read it. If something is not clear, we ask you.</li><li>We put it on the public list, without your name.</li><li>If someone takes it up, they can ask you questions through the list.</li><li>If a solution comes in, we tell you, and you can say if it helps.</li></ol>
+</div>
+
+<div data-page="try" hidden>
+  <h1 class="page-title" tabindex="-1">Try it first</h1>
+  <p class="page-lead">Start with a place you know well. You can then judge for yourself if the maps are right.</p>
+  <div class="guide">
+  <h2 id="try-place">I know a place</h2>
+  <ol>
+    <li>Open <a href="/">bharatlas</a> and search for your village or town. See what is there.</li>
+    <li>Open <a href="https://www.explorer.core-stack.org/kyl_dashboard">Know Your Landscape</a>. Choose the state, district and tehsil. See how the water, crops and trees have changed.</li>
+    <li>Find one thing that surprises you, or one thing that is wrong. That can be your question for the challenge.</li>
+  </ol>
+  <p>If you use an AI assistant, <a href="#build/connect">connect it to bharatlas</a> and ask this:</p>
+  <p class="prompt">Use bharatlas. Tell me about [village], [block], [district], [state]. What is the soil, and the rock below? Where are the nearest wells, and is their water level going up or down? Which rivers, forests and schemes are there? Give the source and the year for each answer. Tell me what you could not find.</p>
+  <h2 id="try-list">I have a list</h2>
+  <ol>
+    <li>Take a copy of your list. Remove people’s names, phone numbers and other personal details.</li>
+    <li>Connect your AI assistant to bharatlas. You do not need a key. The <a href="#build/connect">steps for each app</a> are here.</li>
+    <li>Give it the list, and ask this:</li>
+  </ol>
+  <p class="prompt">Use bharatlas. This is my list of [farm ponds] in [district], [state]. Find the place for each row, and show me the rows you could not find or are not sure about. Then add the soil, the rock below and the nearest well for each one. Make a map and a table that I can open on my phone. Give the source and the year for each column.</p>
+  <ol start="4">
+    <li>Check five rows that you know. If they are wrong, tell the assistant what is wrong.</li>
+    <li>To see how each place has changed since 2017, connect CoRE Stack too. It needs a key. The <a href="#build/connect">steps</a> say how to get one.</li>
+  </ol>
+  <h2>What next?</h2>
+  <p>If you found an answer, <a href="#share">send it as a solution</a>. If you are stuck, <a href="#send">send the problem</a>, or bring it to the call on any Friday at 3 pm.</p>
+  </div>
+</div>
+
+<div data-page="plan" hidden>
+  <h1 class="page-title" tabindex="-1">Plan work in a new area</h1>
+  <p class="page-lead">For organisations that start work in a new block or district. There are six steps. Each step says which tool to use, and what you have at the end.</p>
+  <ol class="stages">
+    <li class="stage"><div><h2>Choose the area</h2><p>Which villages need help most, and where is the water, land or forest under stress?</p><ul><li>Open Know Your Landscape. Choose the state, district and tehsil.</li><li>Filter the villages. For example: few government works so far, far from a market, few self-help groups.</li><li>Filter the small watersheds. For example: little water after the monsoon, hard rock below, drought years.</li><li>On bharatlas, check if the villages are in a tribal area under the Fifth or Sixth Schedule, or in a district or village that a government programme covers.</li><li>Download your short list as a map file.</li></ul><p class="care"><strong>Be careful.</strong> Know Your Landscape shows one tehsil at a time. To compare many tehsils, ask an AI assistant that is connected to CoRE Stack.</p></div>
+      <dl class="use"><dt>Use</dt><dd><a href="https://www.explorer.core-stack.org/kyl_dashboard">Know Your Landscape</a>, then <a href="/view/scheduled_areas_fifth">Scheduled Areas</a>, <a href="/view/aspirational_districts">Aspirational Districts</a> and <a href="/view/dajgua_villages">Dharti Aaba villages</a> on bharatlas</dd><dt>At the end you have</dt><dd>A short list of villages and small watersheds, with the reason for each</dd></dl></li>
+    <li class="stage"><div><h2>Learn about it before you go</h2><p>What is there now, and what has changed since 2017?</p><ul><li>Download the tehsil report from Know Your Landscape. You can print it.</li><li>Ask bharatlas about each village: the soil, the rock below, the nearest wells, and the roads, schools and hospitals nearby.</li><li>Write down what you do not understand. These are your questions for the first visit.</li></ul><p class="care"><strong>Be careful.</strong> The numbers come from different years, and many are estimates. Write the year next to each number.</p></div>
+      <dl class="use"><dt>Use</dt><dd><a href="https://www.explorer.core-stack.org/kyl_dashboard">Know Your Landscape</a>, <a href="https://www.explorer.core-stack.org/explore_data">CoRE Stack maps</a>, and <a href="#try/place">bharatlas</a></dd><dt>At the end you have</dt><dd>One page for each village, and a list of questions to ask</dd></dl></li>
+    <li class="stage"><div><h2>Check it with the people who live there</h2><p>Is the data right? What do people want, and who is left out?</p><ul><li>Practise first with the test plan in the app.</li><li>If the village has a weak network, download the maps the day before.</li><li>Walk through the village with the people. Mark wells, ponds, farms and forest, one settlement at a time.</li><li>Hold the village meeting. Include women, young people, older people, people with disabilities and every social group.</li><li>Compare who has water and land, and who does not.</li></ul><p class="care"><strong>Be careful.</strong> If the app and the village do not agree, trust what you see in the village.</p></div>
+      <dl class="use"><dt>Use</dt><dd>Commons Connect, an Android app from CoRE Stack. Ask on the <a href="#home/help">Friday call</a> how to get a login for your villages.</dd><dt>At the end you have</dt><dd>A map of what each settlement has, and what people asked for</dd></dl></li>
+    <li class="stage"><div><h2>Make the plan</h2><p>Which work, in which place, and which scheme can pay for it?</p><ul><li>Look at how much water comes in and how much is used.</li><li>For each work, look at the slope, the streams, and whether the ground suits storing water or letting it go down to the wells. Then visit the spot.</li><li>Record each work that people ask for. Include livestock, kitchen gardens and fisheries.</li><li>Look at the list of schemes that can pay for each kind of work.</li><li>Get the project report by email.</li></ul></div>
+      <dl class="use"><dt>Use</dt><dd>Commons Connect. Ask on the <a href="#home/help">Friday call</a> for the list of schemes.</dd><dt>At the end you have</dt><dd>A detailed project report, made from what you recorded</dd></dl></li>
+    <li class="stage"><div><h2>Get it approved</h2><p>Do people agree, and who will pay?</p><ul><li>Take the report to the Gram Sabha. Decide together what comes first.</li><li>Upload the Gram Sabha resolution to Commons Connect.</li><li>For work under VB-G RAM G, the scheme that replaced MGNREGA, download the files and upload them to the government’s Yuktadhara site.</li><li>Apply to the other schemes in your plan.</li></ul><p class="care"><strong>Be careful.</strong> Remove names and other personal details before you share the plan with others.</p></div>
+      <dl class="use"><dt>Use</dt><dd>Commons Connect, and the <a href="https://dashboard.core-stack.org">CoRE Stack dashboard</a></dd><dt>At the end you have</dt><dd>An approved plan, and applications to schemes</dd></dl></li>
+    <li class="stage"><div><h2>See if it helped</h2><p>What changed after the work, and would it have changed anyway?</p><ul><li>Keep a list of each work: the place, the year and the type.</li><li>Compare the years before and after the work.</li><li>Compare with similar places nearby that had no work. If both changed in the same way, the work may not be the reason.</li><li>Ask the people what they have noticed.</li></ul><p class="care"><strong>Be careful.</strong> Rain changes from year to year. Do not judge the work from one good or bad year.</p></div>
+      <dl class="use"><dt>Use</dt><dd>CoRE Stack for the change in each year, bharatlas for government well readings, and an <a href="#try/list">AI assistant</a> to join them to your list</dd><dt>At the end you have</dt><dd>A report that shows what changed, and what you cannot be sure about</dd></dl></li>
+  </ol>
+  <div class="panel door"><div><h2>Stuck at a step?</h2><p>That is a good problem for the challenge. Others may have the same one.</p></div><a class="btn btn--fill" href="#send/5">Send it as a problem</a></div>
+</div>
+
+<div data-page="problems" hidden>
+  <h1 class="page-title" tabindex="-1">Problems to work on</h1>
+  <p class="page-lead">People who work with communities send these. We check them and write them clearly. Anyone can choose one and work on it with CoRE Stack or bharatlas.</p>
+  <p><a class="btn btn--fill" href="#send">Send a problem</a></p>
+  <div><!-- CH_PROBLEMS --></div>
+  <h2>How it works</h2>
+  <ol class="steps"><li>Choose a problem and tell us that you are working on it. More than one person can work on the same problem.</li><li>Ask questions on the problem’s page, or on the Friday call.</li><li>Send your solution. The <a href="#rules">rules</a> say what to include.</li><li>We check it and tell the people who sent the problem. Then it goes to bharatlas or CoRE Stack, with your name on it.</li></ol>
+</div>
+<!-- CH_PROBLEM_PAGES -->
+
+<div data-page="share" hidden>
+  <h1 class="page-title" tabindex="-1">Send a solution</h1>
+  <p class="page-lead">It can answer a problem from the list, or one of your own. Please read the <a href="#rules">rules</a> first.</p>
+  <form class="panel long" data-form="solution" novalidate aria-label="Send a solution">
+    <label class="f">Which problem does it answer?<select name="problem"><!-- CH_PROBLEM_OPTIONS --></select></label>
+    <label class="f">Give it a name<input name="title" maxlength="120"></label>
+    <fieldset class="f"><legend>What did you make?</legend><div class="opts"><!-- CH_MADE --></div></fieldset>
+    <label class="f">Link to it<small>It must open without signing in.</small><input name="link" type="url" placeholder="https://" maxlength="500"></label>
+    <label class="f">What is the answer, in two or three sentences?<small>Write it so that the people with the problem can understand it.</small><textarea name="answer" maxlength="1000"></textarea></label>
+    <label class="f">Who is it for, and what decision does it help with?<textarea name="for" maxlength="1000"></textarea></label>
+    <label class="f">Link to the data you used<small>Or a sample of at least 20 rows, with nothing that can identify a person.</small><input name="data" type="url" placeholder="https://" maxlength="500"></label>
+    <fieldset class="f"><legend>What did you use?</legend><div class="opts"><!-- CH_USED --></div></fieldset>
+    <label class="f">How did you use it?<small>Name the maps and data.</small><textarea name="how" maxlength="3000"></textarea></label>
+    <label class="f">What did you ask the AI assistant?<small>Leave it empty if you did not use one.</small><textarea name="asked" maxlength="5000"></textarea></label>
+    <label class="f">What did you learn, and what should people be careful about?<small>For example: old data, missing villages, or something to check at the place.</small><textarea name="care" maxlength="1000"></textarea></label>
+    <label class="f">Your name, as it should appear<input name="name" maxlength="120" autocomplete="name"></label>
+    <label class="f">Your email<small>We do not show it. Both teams can see it. We delete it after 12 months.</small><input name="contact" type="email" maxlength="150" autocomplete="email"></label>
+    <fieldset class="f"><legend>Before you send it, please agree</legend><div class="opts"><!-- CH_AGREE --></div></fieldset>
+    <p>Not sure? Read about <a href="#rules/licences">licences</a>.</p>
+    <!-- CH_SEND_SOLUTION -->
+  </form>
+</div>
+
+<div data-page="solutions" hidden>
+  <h1 class="page-title" tabindex="-1">Solutions</h1>
+  <p class="page-lead">Open for anyone to use, copy and improve. Each one shows who made it, and what it used.</p>
+  <p><a class="btn btn--fill" href="#share">Send a solution</a></p>
+  <div><!-- CH_SOLUTIONS --></div>
+</div>
+
+<div data-page="rules" hidden>
+  <h1 class="page-title" tabindex="-1">Rules</h1>
+  <p class="page-lead">What to send, what is allowed, which licences to use, and how we judge.</p>
+  <div class="guide">
+  <h2>What to send</h2>
+  <ol>
+    <li><strong>A link to your work.</strong> It must open without signing in.</li>
+    <li><strong>The data you used.</strong> If you cannot share all of it, send a sample of at least 20 rows. Remove anything that can identify a person.</li>
+    <li><strong>A short note, about half a page.</strong> Who is it for? What decision does it help with? What did you learn? What would you do next?</li>
+    <li><strong>What you asked the AI assistant,</strong> if you used one, so that others can do the same for their place.</li>
+  </ol>
+  <h2>Rules</h2>
+  <ul>
+    <li>Answer a clear question, or help with a clear decision. It can be a problem from the list, or your own.</li>
+    <li>You must use CoRE Stack or bharatlas, and show how you used it. You can use other data and tools too.</li>
+    <li>Give credit to CoRE Stack, and to the publisher of each bharatlas map you use.</li>
+    <li>Do not use maps marked “Non-commercial only”. Your solution is open for everyone, also for paid work. See <a href="#rules/licences">Licences</a>.</li>
+    <li>Do not publish names, phone numbers, Aadhaar numbers or the exact location of homes.</li>
+    <li>You can enter alone or as a team. One team can send up to two solutions.</li>
+    <li>A map that only shows one public data set, with nothing new to say, is not enough.</li>
+  </ul>
+  <section id="rules-licences">
+  <h2>Licences</h2>
+  <p>A licence says what you can do with someone’s work. There are two to think about: the licence of the data you use, and the licence of what you make.</p>
+  <h3>The data you use</h3>
+  <p>Each map on bharatlas shows its licence on its page. Find it in this table before you start.</p>
+  <div class="table-wrap"><table><thead><tr><th>The page says</th><th>Can you use it?</th><th>What you must do</th></tr></thead><tbody>
+    <tr><td><strong>CC0</strong></td><td>Yes, for anything</td><td>The licence asks for nothing. For the challenge, please still name the source.</td></tr>
+    <tr><td><strong>CC BY</strong>, <strong>ODC-BY</strong> or <strong>GODL-India</strong></td><td>Yes, for anything, also paid work</td><td>Name the source and the licence. Say if you changed the data.</td></tr>
+    <tr><td><strong>CC BY-SA</strong> or <strong>ODbL</strong> (for example, OpenStreetMap)</td><td>Yes, for anything, also paid work</td><td>Name the source and the licence. If you change this data, or join it into new data, and share the result, that data must have the same licence.</td></tr>
+    <tr><td><strong>Non-commercial only</strong> (for example, many NRSC and Bhuvan maps)</td><td><strong>Do not use it in a solution</strong></td><td>Solutions are open for everyone, also for paid work, and this data is not. You may look at it to check your answer.</td></tr>
+    <tr><td><strong>Something else</strong></td><td>Read the terms first</td><td>Open the link on the map’s page. If you are not sure, ask on the Friday call.</td></tr>
+  </tbody></table></div>
+  <p>With an AI assistant, add this to your question:</p>
+  <p class="prompt">Leave out all data that is for non-commercial use only. At the end, list each data set you used, with its publisher, its year and its licence.</p>
+  <p><strong>CoRE Stack data:</strong> name CoRE Stack (core-stack.org) as the source. We are asking CoRE Stack to put the licence of its data in writing. Until then, ask them before you use it in paid work. Its software has a different licence, AGPL version 3. If you change that software and run it for others, you must share your code.</p>
+  <p><strong>Records of birds, plants and animals:</strong> many have terms of their own. For example, eBird does not allow paid use of its data, and on iNaturalist each person chooses the licence of their own records. Read the terms, and leave out records that do not allow paid use.</p>
+  <p><strong>Your own data, and data from others:</strong> use it only if you have the right to share it. A website that shows data does not always allow you to copy it. Ask people before you use their photos or their words.</p>
+  <h3>What you make</h3>
+  <div class="table-wrap"><table><thead><tr><th>You made</th><th>Its licence</th></tr></thead><tbody>
+    <tr><td>A report, a plan, a story or a dashboard</td><td>CC BY 4.0. Anyone can use it, change it and share it, also for paid work. They must give your name.</td></tr>
+    <tr><td>A new map or a list of places</td><td>CC0 or CC BY 4.0, if your sources allow it. If you used CC BY-SA or ODbL data, use that same licence.</td></tr>
+    <tr><td>Code</td><td>MIT. If you changed CoRE Stack’s own code, use AGPL version 3.</td></tr>
+  </tbody></table></div>
+  <ul>
+    <li>You still own your work. You give bharatlas and CoRE Stack permission to publish it, keep a copy and improve it.</li>
+    <li>You cannot take an open licence back. People who already have a copy can keep using it. We can hide your work from our sites if you ask.</li>
+    <li>Your licence covers only what you made. The data inside keeps its own licence.</li>
+  </ul>
+  <h3>How to write the credit</h3>
+  <p>Write one line for each source: the name, the publisher, the year and the licence. For example:</p>
+  <p class="prompt">Water Bodies Census, 2017-18, Minor Irrigation (Statistics) Wing, Ministry of Jal Shakti. GODL-India. From bharatlas.com. I joined it with my own list of tanks.</p>
+  </section>
+  <h2>How we judge</h2>
+  <div class="table-wrap"><table><tbody>
+    <tr><td><strong>Useful</strong></td><td>It helps a real person with a real decision, and that person says so.</td></tr>
+    <tr><td><strong>Good use of data</strong></td><td>It joins your own or local data, or several data sets, to answer what one map cannot.</td></tr>
+    <tr><td><strong>Sound</strong></td><td>The rules and units are shown. It compares fairly, and says what it cannot show.</td></tr>
+    <tr><td><strong>Clear</strong></td><td>A new reader understands the main point in one minute. It works on a phone.</td></tr>
+    <tr><td><strong>Others can use it</strong></td><td>Another team can do the same for their district.</td></tr>
+  </tbody></table></div>
+  <p>New open maps that India does not have yet are especially welcome. So is work with data on birds, plants and animals.</p>
+  <h2>Your details</h2>
+  <p>We keep what you write in our forms so that both teams, bharatlas and CoRE Stack, can read it and reply. We never show your phone number or email. We delete the forms after 12 months. What we publish stays: a problem without your name, and a solution with the name you gave. To have something removed sooner, write to <a href="mailto:sathya@urbanmorph.com">sathya@urbanmorph.com</a> with your reference.</p>
+  <p><a class="btn btn--fill" href="#share">Send a solution</a></p>
+  </div>
+</div>
+
+<div data-page="build" hidden>
+  <h1 class="page-title" tabindex="-1">How to build</h1>
+  <p class="page-lead">Connect an AI assistant to both sides, join the data to what you know, and share the result. You do not need to know how to code.</p>
+  <div class="guide">
+  <ul>
+    <li><a href="#build/connect">Connect your AI app</a></li><li><a href="#build/tools">What you can ask</a></li><li><a href="#build/data">The data</a></li><li><a href="#build/join">Join your own data</a></li><li><a href="#build/recipe">From a spreadsheet to a page, in eight steps</a></li><li><a href="#build/sketches">Four things you could make</a></li><li><a href="#build/newmap">Make a new map</a></li><li><a href="#build/api">Use the API, without an AI app</a></li><li><a href="#build/care">Be careful about</a></li>
+  </ul>
+
+  <h2>Two sides that work together</h2>
+  <div class="table-wrap"><table><thead><tr><th></th><th>bharatlas</th><th>CoRE Stack</th></tr></thead><tbody>
+    <tr><td><strong>Use it to find</strong></td><td data-h="bharatlas">What a place is, and what is around it</td><td data-h="CoRE Stack">How a place has changed each year since 2017</td></tr>
+    <tr><td><strong>It has</strong></td><td data-h="bharatlas"><!-- CH_LAYER_TOTAL --> maps of India: villages, wells, soil, rock below, rivers, forests. <a href="/layers">See them all</a></td><td data-h="CoRE Stack">Data for small watersheds: rain, groundwater, crops, drought, tree cover, ponds and tanks</td></tr>
+    <tr><td><strong>Address for AI apps (MCP)</strong></td><td data-h="bharatlas"><code>https://bharatlas.com/mcp</code></td><td data-h="CoRE Stack"><code>https://mcp.core-stack.org/mcp</code></td></tr>
+    <tr><td><strong>Key</strong></td><td data-h="bharatlas">Not needed</td><td data-h="CoRE Stack">Needed, and sent as <code>X-API-Key</code>. Register at <a href="https://dashboard.core-stack.org">dashboard.core-stack.org</a> and make a key there.</td></tr>
+    <tr><td><strong>Full guide</strong></td><td data-h="bharatlas"><a href="/mcp">bharatlas.com/mcp</a></td><td data-h="CoRE Stack"><a href="https://docs.core-stack.org/use-precomputed-data/mcp/">docs.core-stack.org</a></td></tr>
+  </tbody></table></div>
+  <p>A small watershed is an area of land where all the rain flows to the same stream. CoRE Stack calls it a micro-watershed, or MWS.</p>
+
+  <h2 id="build-connect">Connect your AI app</h2>
+  <p>Choose your app. You can start with bharatlas only, because it needs no key. <strong>Keep your CoRE Stack key private.</strong> Do not put it in a file that you share. CoRE Stack keeps the words of your question, with your key and the time. Do not put names or phone numbers of people in it.</p>
+  <details><summary>Claude, on the web, computer or phone</summary>
+    <ol><li>Open Settings, then Connectors. Find bharatlas in the list and add it.</li><li>For CoRE Stack, choose “Add custom connector”. Name it core-stack. Enter <code>https://mcp.core-stack.org/mcp</code>. When it asks, give the header <code>X-API-Key</code> and your key.</li><li>In your chat, open the tools menu and switch both on.</li></ol>
+    <p>If it does not ask for a header, use the Claude Desktop steps below.</p></details>
+  <details><summary>Claude Desktop, with a settings file</summary>
+    <p>You need <a href="https://nodejs.org">Node.js</a> on your computer. Open the file <code>claude_desktop_config.json</code>, add this, then close Claude fully and open it again.</p>
+    <pre tabindex="0"><code>{
+  "mcpServers": {
+    "bharatlas": {
+      "command": "npx",
+      "args": ["-y", "bharatlas-mcp@latest"]
+    },
+    "core-stack": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://mcp.core-stack.org/mcp",
+               "--header", "X-API-Key:${CORE_STACK_API_KEY}"],
+      "env": { "CORE_STACK_API_KEY": "&lt;your-api-key&gt;" }
+    }
+  }
+}</code></pre>
+    <p>On a Mac, the file is in <code>~/Library/Application Support/Claude/</code>. On Windows, it is in <code>%APPDATA%\Claude\</code>.</p></details>
+  <details><summary>Claude Code</summary>
+    <pre tabindex="0"><code>claude mcp add --transport http bharatlas https://bharatlas.com/mcp
+claude mcp add --transport http core-stack https://mcp.core-stack.org/mcp \
+  --header "X-API-Key: &lt;your-api-key&gt;"</code></pre>
+    <p>Check it with <code>claude mcp list</code>.</p></details>
+  <details><summary>ChatGPT</summary>
+    <p>Install <a href="https://chatgpt.com/plugins/plugin_asdk_app_6b17fb176e588191a90a82f0d3799393">bharatlas from the ChatGPT list of plugins</a>. CoRE Stack does not have steps for ChatGPT yet. To use both together, choose another app from this list.</p></details>
+  <details><summary>Codex</summary>
+    <p>Add this to <code>~/.codex/config.toml</code>. Check it with <code>codex mcp list</code>.</p>
+    <pre tabindex="0"><code>[mcp_servers.bharatlas]
+url = "https://bharatlas.com/mcp"
+
+[mcp_servers.core-stack]
+url = "https://mcp.core-stack.org/mcp"
+http_headers = { "X-API-Key" = "&lt;your-api-key&gt;" }</code></pre></details>
+  <details><summary>Gemini CLI</summary>
+    <pre tabindex="0"><code>gemini mcp add --transport http bharatlas https://bharatlas.com/mcp
+gemini mcp add --transport http core-stack https://mcp.core-stack.org/mcp \
+  --header "X-API-Key: &lt;your-api-key&gt;"</code></pre>
+    <p>Check it with <code>gemini mcp list</code>.</p></details>
+  <details><summary>Cursor</summary>
+    <p>Add this to <code>~/.cursor/mcp.json</code>.</p>
+    <pre tabindex="0"><code>{
+  "mcpServers": {
+    "bharatlas": { "url": "https://bharatlas.com/mcp" },
+    "core-stack": {
+      "url": "https://mcp.core-stack.org/mcp",
+      "headers": { "X-API-Key": "&lt;your-api-key&gt;" }
+    }
+  }
+}</code></pre></details>
+  <details><summary>VS Code, Windsurf and other apps</summary>
+    <p>Most apps that support MCP take the same two addresses, and a header for the key. The names in the settings file can differ, so check your app’s own guide. The <a href="/mcp">bharatlas MCP page</a> lists where some apps keep this file.</p></details>
+  <p>To check that it works, ask this:</p>
+  <p class="prompt">Use bharatlas to tell me which district and block this point is in: 12.97, 77.59. Then use CoRE Stack to list the tehsils that have data in Madhya Pradesh.</p>
+
+  <h2 id="build-tools">What you can ask</h2>
+  <p>You can ask in plain words. The assistant chooses the tool. These names help when you want to be exact.</p>
+  <h3>bharatlas</h3>
+  <div class="table-wrap"><table><thead><tr><th>Tool</th><th>What it tells you</th></tr></thead><tbody>
+    <tr><td><code>ground_at</code></td><td>What is below a point: soil, rock, aquifer, groundwater, wells nearby, earthquake zone</td></tr>
+    <tr><td><code>surface_at</code></td><td>What is on the ground at a point: land cover, height, rivers, floods, forests, roads, schools and hospitals</td></tr>
+    <tr><td><code>locate</code></td><td>The state, district, block, constituency, ward and pincode of a point</td></tr>
+    <tr><td><code>nearby</code></td><td>What is near a point in any map, nearest first</td></tr>
+    <tr><td><code>list_layers</code></td><td>Which maps there are on a subject</td></tr>
+    <tr><td><code>get_layer_schema</code>, <code>query_layer</code></td><td>What columns a map has, and how to filter, count and add up its rows</td></tr>
+    <tr><td><code>get_layer_detail</code></td><td>The source, the licence and the files to download</td></tr>
+  </tbody></table></div>
+  <h3>CoRE Stack</h3>
+  <p>CoRE Stack has a few tools, and one of them can ask for many kinds of data. These are the names of the data requests.</p>
+  <div class="table-wrap"><table><thead><tr><th>Data request</th><th>What it tells you</th></tr></thead><tbody>
+    <tr><td><code>list_tehsils</code>, <code>get_dataset_coverage</code></td><td>Which tehsils have data, and which data. <strong>Ask this first.</strong></td></tr>
+    <tr><td><code>geocode</code></td><td>The correct name, codes and a point for a village, panchayat or tehsil. It can take 500 names at a time.</td></tr>
+    <tr><td><code>get_mwsid_by_latlon</code></td><td>The small watershed of each point. It can take 500 points at a time.</td></tr>
+    <tr><td><code>get_tehsil_data</code></td><td>A table for a tehsil, with one row for each small watershed</td></tr>
+    <tr><td><code>get_state_summary</code></td><td>One row for each tehsil in a state or district, to compare them</td></tr>
+    <tr><td><code>get_mws_data</code></td><td>Rain, water used by plants, and run-off for one small watershed, every two weeks</td></tr>
+    <tr><td><code>get_mws_report</code></td><td>A ready report for one small watershed, to print or share</td></tr>
+    <tr><td><code>get_waterbodies_by_latlon</code>, <code>get_waterbody_data</code></td><td>The nearest ponds and tanks, how much water each had every year, and the crops around it</td></tr>
+    <tr><td><code>list_basins</code>, <code>describe_basin</code></td><td>The river basins, and the tehsils in each one</td></tr>
+  </tbody></table></div>
+  <p>Both sides add more over time. Ask your assistant what each one offers now.</p>
+
+  <h2 id="build-data">The data</h2>
+  <h3>bharatlas maps to start with</h3>
+  <p>There are many more. <a href="/layers">See all the layers</a>. Each one shows its source, its year and its licence.</p>
+  <div class="table-wrap"><table><thead><tr><th>About</th><th>Maps</th></tr></thead><tbody>
+<!-- CH_LAYERS -->
+  </tbody></table></div>
+  <h3>CoRE Stack data for small watersheds</h3>
+  <p>Give these names to your assistant when you ask for a table.</p>
+  <div class="table-wrap"><table><thead><tr><th>About</th><th>What it shows</th><th>Names</th></tr></thead><tbody>
+    <tr><td><strong>Water</strong></td><td>Rain, run-off, change in groundwater, and water in ponds and tanks, each year</td><td><code>hydrological_annual</code>, <code>hydrological_seasonal</code>, <code>surfacewaterbodies_annual</code>, <code>aquifer_vector</code>, <code>stream_order</code>, <code>mws_connectivity</code></td></tr>
+    <tr><td><strong>Drought</strong></td><td>Weeks of mild, moderate and severe drought, and dry spells</td><td><code>croppingdrought_kharif</code>, <code>drought_causality</code></td></tr>
+    <tr><td><strong>Farming</strong></td><td>How many crops are grown each year, use of land, soil and slope</td><td><code>croppingintensity_annual</code>, <code>lulc_vector</code>, <code>soil_health</code>, <code>soil_type</code>, <code>terrain</code></td></tr>
+    <tr><td><strong>Trees and grass</strong></td><td>Tree cover and height, where trees were gained or lost, shrubs, and forest fires</td><td><code>canopy_cover_density</code>, <code>canopy_height</code>, <code>overall_tree_change</code>, <code>tree_in_grassland</code>, <code>forest_fire</code>, <code>restoration_vector</code></td></tr>
+    <tr><td><strong>People and works</strong></td><td>Villages in each small watershed, livestock, and works built under MGNREGA</td><td><code>mws_intersect_villages</code>, <code>livestock</code>, <code>nrega_annual</code>, <code>nrega_assets_village</code>, <code>facilities_proximity</code></td></tr>
+    <tr><td><strong>Pressures</strong></td><td>Growth of towns, mining, factories, solar and wind power, and land conflicts</td><td><code>change_detection_urbanization</code>, <code>mining</code>, <code>factory_csr</code>, <code>solar_power</code>, <code>wind_power</code>, <code>lcw_conflict</code></td></tr>
+  </tbody></table></div>
+  <p>Not every place has all of this. Check your tehsil before you plan your work.</p>
+
+  <h2 id="build-join">Join your own data</h2>
+  <p>Your list is most useful when you join it to public data. To join two tables, both need the same code or the same place.</p>
+  <div class="table-wrap"><table><thead><tr><th>Your list has</th><th>Ask for</th><th>Then you can add</th></tr></thead><tbody>
+    <tr><td><strong>Latitude and longitude</strong> of ponds, check dams, wells or plantations</td><td data-h="Ask for">The small watershed of each point, and what is on and below the ground there</td><td data-h="You can add">Water, drought, crops and tree cover before and after the year of the work. Soil, rock and wells nearby.</td></tr>
+    <tr><td><strong>Points near tanks</strong></td><td data-h="Ask for">The nearest tank to each point, from both sides</td><td data-h="You can add">Water in the tank each year, crops around it, and its record in the water bodies census</td></tr>
+    <tr><td><strong>Names of villages</strong></td><td data-h="Ask for">The correct name and the LGD village code of each one</td><td data-h="You can add">The panchayat, the small watersheds of the village, works under MGNREGA, and schemes for the area</td></tr>
+    <tr><td><strong>Names of blocks or districts</strong></td><td data-h="Ask for">The LGD code, and the spelling that CoRE Stack uses</td><td data-h="You can add">A comparison with other blocks in the state</td></tr>
+    <tr><td><strong>A river</strong></td><td data-h="Ask for">The basin, and every tehsil in it</td><td data-h="You can add">A comparison of the upper and lower parts of the river</td></tr>
+    <tr><td><strong>Records of birds, plants or animals</strong></td><td data-h="Ask for">The small watershed and the nearest wetland of each record</td><td data-h="You can add">Counts next to water, trees and crops over the years. Check the <a href="#rules/licences">licence</a> of the records first.</td></tr>
+    <tr><td><strong>Photos and interviews</strong></td><td data-h="Ask for">The village and the year of each one</td><td data-h="You can add">The data for the same place and the same year</td></tr>
+  </tbody></table></div>
+  <ul>
+    <li><strong>Check the points first.</strong> Ask if every point is in the right district. Latitude and longitude are often in the wrong order.</li>
+    <li><strong>Join with codes, not names.</strong> Many villages have the same name, and spellings differ. Write down how you matched each row.</li>
+    <li><strong>If a name is not certain,</strong> ask someone who knows the place. Do not take the first match.</li>
+    <li><strong>Remove personal details</strong> before you give the list to an assistant. Leave out names, phone numbers and the location of homes.</li>
+  </ul>
+
+  <h2 id="build-recipe">From a spreadsheet to a page, in eight steps</h2>
+  <ol>
+    <li><strong>Connect both sides.</strong> Ask one small question to each, to check that they answer.</li>
+    <li><strong>Give it your list.</strong> Say who the page is for, and what decision it should help with.</li>
+    <li><strong>Find the places.</strong> Ask for the village and the small watershed of each row. Ask for a list of the rows that did not match, with the reason.</li>
+    <li><strong>Check what data there is.</strong> Ask which of your tehsils have data in CoRE Stack. Decide what to do with rows in other places.</li>
+    <li><strong>Choose two to five kinds of data.</strong> Take only what helps with the decision. Keep the unit and the year of each number.</li>
+    <li><strong>Compare fairly.</strong> Compare before and after the work. Compare with similar places that had no work. Ask the assistant to do the sums with code, and to write down every rule.</li>
+    <li><strong>Make the page.</strong> Ask for a map, a table and one or two charts. Add a part that lists every source, licence, unit and rule.</li>
+    <li><strong>Check it with people.</strong> Show it to two people who will use it. Check five rows against what they know. Then correct it.</li>
+  </ol>
+  <p>Here is an example of how to begin. Change it to suit your list:</p>
+  <p class="prompt">I am giving you a list of 400 farm ponds in Dewas district, Madhya Pradesh. It has the latitude and longitude, the village and the year each pond was built. Our field team wants to know if farmers grow more winter crops in the small watersheds where ponds were built from 2019 to 2021, compared with similar small watersheds that got no ponds. Use CoRE Stack and bharatlas. First find the small watershed of each pond, and show me the rows that do not match. Then get the crops and the drought weeks for each year, and add the soil and the aquifer at each pond. Leave out all data that is for non-commercial use only. Make a page that works on a phone, with a map, a table and two charts. On the last part of the page, list every source with its year and licence, and every rule you used. Say clearly what the data cannot show.</p>
+
+  <h2 id="build-sketches">Four things you could make</h2>
+  <p>These are drawings, not real data. They show what a good solution can look like.</p>
+  <div class="sketches">
+<!-- CH_SKETCHES -->
+  </div>
+
+  <h2 id="build-newmap">Make a new map</h2>
+  <p>Some maps of India do not exist yet. For example: sacred groves, grazing routes, community wells, or news reports of floods and droughts. You can make one in three ways.</p>
+  <div class="table-wrap"><table><tbody>
+    <tr><td><strong>You have the file</strong></td><td><a href="/preview">Add a map</a>. We check it, and publish it with your name on it.</td></tr>
+    <tr><td><strong>You need to collect the places</strong></td><td><a href="https://collect.bharatlas.com">Make a form on collect</a>. People add places from their phones, without an account. Then you publish the map.</td></tr>
+    <tr><td><strong>The government has the list</strong></td><td><a href="/take-part#request">Request a layer</a>. If the source is open, we make the map. It is free.</td></tr>
+  </tbody></table></div>
+  <p>Do not put a place on a map if that can harm people or wildlife there. Ask the community first.</p>
+
+  <h2 id="build-api">Use the API, without an AI app</h2>
+  <p>If you write code, you can read bharatlas directly. You do not need a key. These are the main addresses:</p>
+  <pre tabindex="0"><code># Which district, block and ward is this point in?
+curl "https://bharatlas.com/api/v1/locate?lat=12.97&amp;lng=77.59"
+
+# Which maps are about groundwater?
+curl "https://bharatlas.com/api/v1/layers?q=groundwater"
+
+# What is within 5 km of this point?
+curl "https://bharatlas.com/api/v1/nearby?lat=12.97&amp;lng=77.59&amp;layer=wbc1_water_bodies&amp;radius_km=5"
+
+# What columns does a map have?
+curl "https://bharatlas.com/api/v1/layers/lgd_villages/schema"</code></pre>
+  <p>The <a href="/docs">API guide</a> has every address and the limits. CoRE Stack has <a href="https://docs.core-stack.org/use-precomputed-data/public-apis/">an API too</a>, with the same key.</p>
+
+  <h2 id="build-care">Be careful about</h2>
+  <ul>
+    <li><strong>Groundwater in CoRE Stack is an estimate</strong> made from rain, water use and run-off. Show if it goes up or down, not an exact depth. Check it against real well readings.</li>
+    <li><strong>The years are different.</strong> For example, the water bodies census is from 2017-18, and the groundwater use of each block is from 2020. Write the year next to every number.</li>
+    <li><strong>Some places have less data.</strong> Check your area before you start.</li>
+    <li><strong>Mild drought is marked in most weeks in some areas.</strong> Look at the moderate and severe weeks.</li>
+    <li><strong>Both sides have maps of small watersheds, and their codes can differ.</strong> Use the codes from one side only.</li>
+    <li><strong>An assistant can be wrong.</strong> Ask it to show the rows behind a number, and check some yourself.</li>
+    <li><strong>Data shows where to look.</strong> Ask people in the place if it is right.</li>
+  </ul>
+  <p>Stuck? Join the <a href="#home/help">call on any Friday</a> at 3 pm.</p>
+  <p><a class="btn btn--fill" href="#share">Send a solution</a></p>
+  </div>
+</div>
+    </main>
+    <!-- FOOTER -->
+    <script type="module" src="/src/challenge.ts"></script>
+  </body>
+</html>

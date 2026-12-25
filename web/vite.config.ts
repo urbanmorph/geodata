@@ -113,6 +113,7 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         layers: resolve(__dirname, 'layers.html'),
         about: resolve(__dirname, 'about.html'),
+        challenge: resolve(__dirname, 'challenge.html'),
         design: resolve(__dirname, 'design.html'),
         preview: resolve(__dirname, 'preview.html'),
         privacy: resolve(__dirname, 'privacy.html'),

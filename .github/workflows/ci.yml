@@ -124,6 +124,7 @@ jobs:
           run "IP hashes on collect photos older than 12 months cleared" '{"sql": "UPDATE collect_photos SET ip_hash = '\'''\'' WHERE ip_hash <> '\'''\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
           run "publish attempts older than 12 months deleted" '{"sql": "DELETE FROM submit_attempts WHERE created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
           run "collect attempts older than 12 months deleted" '{"sql": "DELETE FROM collect_attempts WHERE created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
+          run "challenge entries older than 12 months deleted" '{"sql": "DELETE FROM challenge_entries WHERE created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
           run "vote IP hashes older than 12 months unlinked" '{"sql": "UPDATE layer_votes SET ip_hash = '\''gone:'\'' || lower(hex(randomblob(8))) WHERE ip_hash NOT LIKE '\''gone:%'\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
           run "old-style vote IP hashes older than 12 months unlinked" '{"sql": "UPDATE submission_ratings SET ip_hash = '\''gone:'\'' || lower(hex(randomblob(8))) WHERE ip_hash NOT LIKE '\''gone:%'\'' AND created_at < strftime('\''%Y-%m-%dT%H:%M:%SZ'\'', '\''now'\'', '\''-12 months'\'')"}'
           # Search terms are kept 90 days, as /privacy says (web/functions/lib/search-terms.ts

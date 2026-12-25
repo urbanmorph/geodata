@@ -38,6 +38,7 @@ import { publicCatalogJson } from './public-catalog.mjs';
 import { buildWardNames } from '../src/ward-names.ts';
 import { buildTownIndex, buildWardShards } from '../src/town-names.ts';
 import { turnstileSiteKey } from './turnstile-key.mjs';
+import { dataErrors, formParts, layerTable, problemList, problemOptions, problemPages, sendPart, sketchesHtml, solutionList, START_LAYERS } from './challenge-page.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = resolve(HERE, '..');
@@ -839,6 +840,27 @@ await renderPage('take-part', {
     ],
   },
 }, { TURNSTILE_SITEKEY, DROP_OVERLAY: DROP_OVERLAY_CSS });
+
+// /challenge: the CoRE Stack and bharatlas challenge. Nothing links to it yet (tests/challenge.test.ts).
+const challenge = JSON.parse(await readFile(resolve(WEB, 'challenge.json'), 'utf8'));
+const challengeErrors = dataErrors(challenge);
+if (challengeErrors.length) throw new Error(`web/challenge.json:\n${challengeErrors.join('\n')}`);
+await renderPage('challenge', {
+  title: 'CoRE Stack and bharatlas challenge',
+  description: 'Send a problem about water, farming, forests or land in India, or build a solution with CoRE Stack and bharatlas and share it with everyone.',
+  url: ORIGIN + '/challenge',
+}, {
+  ...formParts,
+  TURNSTILE_SITEKEY,
+  CH_SEND_SOLUTION: sendPart(TURNSTILE_SITEKEY, 'Send my solution'),
+  CH_PROBLEMS: problemList(challenge.problems),
+  CH_PROBLEM_PAGES: problemPages(challenge.problems, sendPart(TURNSTILE_SITEKEY)),
+  CH_PROBLEM_OPTIONS: problemOptions(challenge.problems),
+  CH_SOLUTIONS: solutionList(challenge.solutions, challenge.problems),
+  CH_LAYER_TOTAL: String(totalLayers),
+  CH_LAYERS: layerTable(START_LAYERS, catalog, (l) => LEVEL_META[l.level]?.label || l.id),
+  CH_SKETCHES: sketchesHtml,
+});
 
 await renderPage('privacy', {
   title: 'Privacy',
