@@ -21,6 +21,8 @@ export const LICENCE_URLS = Object.freeze({
   Unlicense: 'https://unlicense.org/',
   // Publisher terms that are not a licence id (with the layer's non_commercial flag when they say so).
   'NRSC terms': 'https://www.nrsc.gov.in/nrscnew/termsConditions.php',
+  // The terms are in the page's own privacy text: free to use as is, no commercial use.
+  'K-GIS terms': 'https://kgis.ksrsac.in/kgis/',
   // No open licence: the 2013 policy lets anyone use downloaded India-WRIS data and asks for credit.
   'India-WRIS terms': 'https://cwc.gov.in/sites/default/files/hddp2013.pdf',
   // NWDP's CKAN licence "Other (Non-Commercial)" has no terms page: the portal's list of datasets under it.

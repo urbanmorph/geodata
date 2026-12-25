@@ -978,6 +978,17 @@ def find_parquet(layer: dict) -> Path | None:
     return None
 
 
+def local_copy(url: str) -> Path | None:
+    """This machine's copy of a parquet or tile file the catalog names, only when it is the very same file (its key
+    carries the md5): a layer not uploaded yet can then be indexed. None otherwise."""
+    from tile_keys import unversioned_name
+    key = public_r2_key(url)
+    path = (ROOT / 'data' / 'baked' / key).parent / unversioned_name(url) if key else None
+    if path is None or not path.exists():
+        return None
+    return path if versioned_names({'f': path})['f'] == url.rsplit('/', 1)[-1] else None
+
+
 # ── catalog.json + external-ingested.json patching ───────────────────────────
 
 def now_iso() -> str:

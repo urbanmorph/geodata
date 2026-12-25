@@ -11,6 +11,7 @@
     "bbbp_districts": "bbbp_districts.238db1b7.pmtiles",
     "bda_jurisdiction": "bda_jurisdiction.z12.pmtiles",
     "bda_layouts": "bda_layouts.pmtiles",
+    "bengaluru_lake_drain_buffers": "Bengaluru_Lake_Drain_Buffers.92b701de.pmtiles",
     "bharatviz_pincodes": "bharatviz_pincodes.z12.pmtiles",
     "bhuvan_blocks": "bhuvan_blocks.pmtiles",
     "bhuvan_districts": "bhuvan_districts.pmtiles",
@@ -288,6 +289,12 @@
       12.847,
       77.771,
       13.089
+    ],
+    "bengaluru_lake_drain_buffers": [
+      77.303,
+      12.657,
+      77.837,
+      13.233
     ],
     "bharatviz_pincodes": [
       68.178,

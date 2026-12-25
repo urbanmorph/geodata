@@ -32,14 +32,21 @@ export function bearingLabel(lat1: number, lng1: number, lat2: number, lng2: num
   return compass8(compassBearing(lat1, lng1, lat2, lng2));
 }
 
-/** The aggregate `locate` groups hits by category; find this layer's feature. */
+/** The aggregate `locate` groups hits by category; find this layer's feature. In a layer coloured by kind, areas
+ *  overlap (a drain's buffer over a lake's): the kind listed first wins, as on the map. */
 export function pickContains(
   resp: LocateResponse,
   layerId: string,
+  kinds?: { column: string; classes?: { value: string }[] },
 ): { properties: Record<string, unknown> } | null {
   for (const hits of Object.values(resp.results)) {
-    const hit = hits.find((h) => h.layer_id === layerId);
-    if (hit) return hit.feature;
+    const mine = hits.filter((h) => h.layer_id === layerId).map((h) => h.feature);
+    if (!mine.length) continue;
+    for (const c of kinds?.classes ?? []) {
+      const top = mine.find((f) => f.properties[kinds!.column] === c.value);
+      if (top) return top;
+    }
+    return mine[0];
   }
   return null;
 }

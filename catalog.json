@@ -1504,6 +1504,11 @@
       "label": "Crop area, production and yield by district (2023-24)",
       "unit": "districts",
       "description": "What each district grew in 2023-24: area, production and yield of 22 main crops, from the crop statistics of the Ministry of Agriculture. Tables beside the map hold every year from 1997-98 to 2024-25."
+    },
+    "bengaluru_lake_drain_buffers": {
+      "label": "Lake and drain buffers, Bengaluru (2026)",
+      "unit": "areas",
+      "description": "Lakes and storm water drains (rajakaluve) of Bengaluru Urban with the no-build buffer the law sets for each, and where a wider one may apply or the answer is not known. A guide, not proof."
     }
   },
   "level_order": [
@@ -1714,7 +1719,8 @@
     "one_landcover_blocks",
     "gaez_crop_suitability_districts",
     "gaez_crop_suitability_blocks",
-    "crop_apy_districts"
+    "crop_apy_districts",
+    "bengaluru_lake_drain_buffers"
   ],
   "layers": [
     {
@@ -16434,6 +16440,125 @@
         "audited_at": null,
         "next_due": null
       }
+    },
+    {
+      "id": "bengaluru_lake_drain_buffers",
+      "level": "bengaluru_lake_drain_buffers",
+      "source": "K-GIS, KSRSAC, KLCDA/EMPRI",
+      "rows": 32055,
+      "parquet": {
+        "url": "https://data.bharatlas.com/water/bengaluru-lake-drain-buffers/Bengaluru_Lake_Drain_Buffers.00c3ab06.parquet",
+        "bytes": 34433146
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/water/bengaluru-lake-drain-buffers/Bengaluru_Lake_Drain_Buffers.92b701de.pmtiles",
+        "bytes": 17583485
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/water/bengaluru-lake-drain-buffers/Bengaluru_Lake_Drain_Buffers.d03abdff.geojson",
+        "bytes": 146031046
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/water/bengaluru-lake-drain-buffers/Bengaluru_Lake_Drain_Buffers.48e131a2.kml",
+        "bytes": 136541279
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/water/bengaluru-lake-drain-buffers/Bengaluru_Lake_Drain_Buffers.b0c819e7.shp.zip",
+        "bytes": 31092883
+      },
+      "licence": "K-GIS terms",
+      "attribution": {
+        "primary": {
+          "name": "K-GIS and KSRSAC, Government of Karnataka; KLCDA/EMPRI and OpenCity; India-WRIS",
+          "url": "https://kgis.ksrsac.in/kgis/"
+        },
+        "publisher": {
+          "name": "bharatlas",
+          "url": "https://bharatlas.com"
+        }
+      },
+      "category": "water",
+      "provenance": "curated",
+      "fetched_at": "2026-12-25T04:17:55+00:00",
+      "notes": "A guide, not proof. A licensed surveyor and the survey office have the final word on any plot. 2,549 lakes and 6,478 drain plots of Bengaluru Urban district. How to read it: check the whole plot, not one point. \"Lake buffer\" and \"Drain buffer\" are drawn from survey plots, by the widths in the rules. The rules allow no building there, except public works with approval. \"Possible drain buffer\" is beside a drain on the 2022 map that has no survey plot. The drain rule speaks of drains in the revenue records, so it may not apply there. \"Get it checked\" is where a buffer, or a wider one, may apply. 4,476 of the 6,478 drain plots have no known class, mostly because the 2022 map covers only the city, so no buffer is drawn beside them, only \"Get it checked\" up to 15 m. \"Not known\" is where survey plots are missing, a recorded lake or mapped water is not drawn, or a river runs. A place with none of these is not proved safe. Lakes: Karnataka Act 19 of 2026, in force from 18 February 2026, sets the buffer by the area of the lake in the revenue records: none up to 0.05, 1 m up to 0.10, 3 m up to 1, 6 m up to 10, 12 m up to 25, 24 m up to 100 and 30 m above that. The Act gives these sizes \"in acre/gunta\" and does not explain it; they are read as acres here, which never gives a narrower buffer. Drains: notification UDD 468 MNJ 2025(E) of 15 October 2025 sets 15 m on each side of a primary drain, 10 m for a secondary and 5 m for a tertiary one, from the edge of the drain in the revenue records. Both rules have been challenged in court. When last checked, on 25 December 2026, no order stopping either was found. How it is made: lakes and drains are the plots marked as tank, stream or canal in the K-GIS survey maps (copy by ramSeraph/indian_cadastrals). The class of a drain is from the KSRSAC storm water drains map of 2022, and the recorded areas and names of lakes are from the lake inventory of KLCDA/EMPRI (2018), both on OpenCity as public domain. Where the drawn and recorded areas of a lake differ, the wider buffer is used. For 16 lakes the official area on the 2015 lake survey sheets of the Survey Department is used. Mapped water is from India-WRIS. Columns: buffer_m is the buffer drawn and check_m the widest that may apply, in metres from the edge drawn. sure is how sure the answer is (good, fair or doubtful) and why gives the reason. acres is measured from the plots; for \"Not known\" it is the recorded area of the lake or the area of the mapped water. survey_numbers gives the LGD village code and survey number of each plot. A drain with basis \"mapped line\" has no survey plot: its buffer starts from the middle of the drain, so it may be too narrow, and its check_m adds half the likely width of the drain. Edges are kept to within 10 cm. K-GIS allows no commercial use of its data, so this layer is for non-commercial use only.",
+      "tags": [
+        "bangalore",
+        "bengaluru",
+        "buffer zone",
+        "lake buffer",
+        "rajakaluve",
+        "raja kaluve",
+        "storm water drain",
+        "stormwater drain",
+        "nala",
+        "kere",
+        "tank",
+        "no construction zone",
+        "setback",
+        "KTCDA",
+        "BBMP",
+        "GBA",
+        "BDA",
+        "\u0c95\u0cc6\u0cb0\u0cc6",
+        "\u0cb0\u0cbe\u0c9c\u0c95\u0cbe\u0cb2\u0cc1\u0cb5\u0cc6"
+      ],
+      "choropleth": {
+        "column": "kind",
+        "label": "What is here",
+        "classes": [
+          {
+            "value": "Lake",
+            "color": "#2B6CB0"
+          },
+          {
+            "value": "Drain",
+            "color": "#6B3FA0"
+          },
+          {
+            "value": "Lake buffer",
+            "color": "#F28C28"
+          },
+          {
+            "value": "Drain buffer",
+            "color": "#B0479E"
+          },
+          {
+            "value": "Possible drain buffer",
+            "label": "Possible drain buffer: no survey plot found",
+            "color": "#DDB3D6"
+          },
+          {
+            "value": "Get it checked",
+            "label": "Get it checked: a buffer, or a wider one, may apply",
+            "color": "#F2D16B"
+          },
+          {
+            "value": "Not known",
+            "label": "Not known: ask the survey office"
+          }
+        ]
+      },
+      "requested_by": {
+        "name": "Subbaiah TS"
+      },
+      "source_check": {
+        "method": "manual",
+        "url": "https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps",
+        "reason": "data.opencity.in answers scripts with a Cloudflare challenge",
+        "fingerprint": null,
+        "checked_at": null,
+        "changed_at": null
+      },
+      "refresh": {
+        "class": "slow",
+        "check": "weekly",
+        "rebuild": "on_change",
+        "release": "on_rebuild",
+        "audit": "row count within 2% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
+        "audited_at": null,
+        "next_due": null
+      },
+      "non_commercial": true
     }
   ],
   "state_extracts": [],
@@ -19054,6 +19179,10 @@
     "India Data Portal (DES crop statistics)": {
       "name": "Directorate of Economics and Statistics, Ministry of Agriculture and Farmers Welfare",
       "url": "https://upag.gov.in/"
+    },
+    "K-GIS, KSRSAC, KLCDA/EMPRI": {
+      "name": "K-GIS and KSRSAC, Government of Karnataka; KLCDA/EMPRI and OpenCity; India-WRIS",
+      "url": "https://kgis.ksrsac.in/kgis/"
     }
   },
   "licence_summary": {

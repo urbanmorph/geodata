@@ -2185,6 +2185,41 @@
    },
    "sha256": "74496904bac51e6f1400510ff836b452309ca1eb51d8693c6cda268310a5e996",
    "seen_at": "2026-12-23"
+  },
+  {
+   "id": "kgis",
+   "publisher": "K-GIS (KSRSAC, Government of Karnataka)",
+   "url": "https://kgis.ksrsac.in/kgis/",
+   "kind": "html",
+   "start": "Karnataka State Remote Sensing Applications Centre has built this Application",
+   "end": "commercial purposes by anyone.",
+   "stated": "K-GIS terms: free to use as is, no commercial use",
+   "quote": "Under no circumstances data will be used for any commercial purposes by anyone.",
+   "verdict": "ok",
+   "layers": [
+    "bengaluru_lake_drain_buffers"
+   ],
+   "labels": {
+    "licence": "K-GIS terms",
+    "non_commercial": true
+   },
+   "seen_at": "2026-12-25",
+   "sha256": "73656a527968c0ce43549abb875a63b840359380002d1fc5dc02dab66b93c440"
+  },
+  {
+   "id": "opencity_bengaluru_drains_lakes",
+   "publisher": "OpenCity (KSRSAC storm water drains; KLCDA/EMPRI lake inventory)",
+   "url": "https://data.opencity.in/dataset/bengaluru-stormwater-drains-maps",
+   "kind": "manual",
+   "reason": "data.opencity.in answers scripts with a Cloudflare challenge; read it in a browser",
+   "stated": "Other (Public Domain), on both dataset pages (also inventory-of-lakes-bengaluru-metropolitan-area)",
+   "quote": "Other (Public Domain)",
+   "verdict": "ok",
+   "layers": [
+    "bengaluru_lake_drain_buffers"
+   ],
+   "seen_at": "2026-12-25",
+   "decided": "2026-12-25 (owner): read both pages, public domain; the inventory PDFs print \"All rights reserved with the publisher\", so facts only, with credit; take down on request"
   }
  ]
 }

@@ -8,6 +8,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bake_formats as f  # noqa: E402
 
@@ -242,3 +244,15 @@ def test_a_layer_of_points_and_polygons_gets_one_shapefile_of_each(tmp_path):
         text = pipeline.run(['ogrinfo', '-ro', '-al', '-q', f'/vsizip/{out}/{shp}'], timeout=60, text=True).stdout
         return sorted(line.split('= ')[1] for line in text.splitlines() if 'c0 (String)' in line)
     assert values('P_polygons.shp') == ['a', 'c'] and values('P_points.shp') == ['b']
+
+
+def test_a_tile_run_that_stops_leaves_no_file_to_take_as_finished(tmp_path, monkeypatch):
+    out = tmp_path / 'x.pmtiles'
+
+    def stops(args, **_kw):
+        Path(args[args.index('-o') + 1]).write_bytes(b'half')
+        raise RuntimeError('killed')
+    monkeypatch.setattr(f, 'run', stops)
+    with pytest.raises(RuntimeError):
+        f.write_pmtiles(tmp_path / 'in.geojson', out, 'l', ())
+    assert not list(tmp_path.iterdir())

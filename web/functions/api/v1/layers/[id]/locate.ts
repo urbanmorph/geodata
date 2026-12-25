@@ -50,7 +50,7 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     if (resp.failed_layers?.includes(id)) {
       if (mode === 'contains') return serverError('Locate', new Error(`${id}: tiles could not be read`));
     } else {
-      const feature = pickContains(resp, id);
+      const feature = pickContains(resp, id, layer.choropleth);
       // A hit ends it. A miss ends it too when contains was explicit (so the UI
       // can say "outside this layer's area" rather than jumping to a far-away
       // nearest); in `auto` a miss falls through to nearest below.
