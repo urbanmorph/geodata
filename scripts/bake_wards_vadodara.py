@@ -5,13 +5,17 @@ Ward - 19"). Replaces the DataMeet layer (the 12 administrative wards the city h
 
 The corporation publishes the map only as a PDF, but the PDF is a drawing, not a picture: the ward lines are there as
 lines (layer "02 Adm Ward boundary"), so they are read as drawn, not traced. The drawing carries no coordinates. It is
-placed on the ground by one scale, one turn and one shift (no stretching), chosen so that the city's outer edge follows
-the village boundaries of our lgd_villages layer, which most of it runs along. The bake refuses a fit that does not.
+placed on the ground by one scale, one turn and one shift (no stretching): first roughly, by the village boundaries
+(lgd_villages) that the city's outer edge follows, then exactly, by the government road lines (gs_highways and
+pmgsy_roads) that many ward lines follow. The villages alone are not enough: that layer sits about 40 m north-east
+of the roads here. The bake then checks the place against the railway (ir_tracks), which the fit never uses.
+Checked by hand too, 25 December 2026: half of the inner ward lines lie within 8 m of OpenStreetMap's main roads and
+railway (28 m by the villages alone). No OpenStreetMap data is used in the layer.
 
 Added by bharatlas: villages, the LGD villages a ward holds a real part of. The map names no areas.
 
 Steps:
-    python3 -u scripts/bake_wards_vadodara.py fetch     # the map PDF and the villages around the city, cached
+    python3 -u scripts/bake_wards_vadodara.py fetch     # the map PDF, and villages, roads and rail around the city, cached
     python3 -u scripts/bake_wards_vadodara.py bake      # read, place, check, write every format
     python3 -u scripts/bake_wards_vadodara.py upload    # admin/wards-vadodara/, new content-versioned keys
     python3 -u scripts/bake_wards_vadodara.py register  # patch catalog.json's wards_vadodara entry in place
@@ -30,7 +34,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
 from shapely import from_wkb
-from shapely.geometry import LineString, Point, mapping
+from shapely.geometry import LineString, Point, box, mapping
 from shapely.ops import polygonize, transform, unary_union
 
 HERE = Path(__file__).resolve().parent
@@ -54,8 +58,13 @@ LON0, LAT0 = 73.2, 22.3                  # centre of the local grid
 # Where the fit starts: metres per PDF point (the drawing is close to 1:27,000) and the city's centre.
 START_SCALE = 9.5
 START_CENTRE = (73.19, 22.305)
-NEAR_M = (400, 200, 120, 80, 50, 40)     # edge points further than this from a village line are left out, in turn
-MEDIAN_MAX_M, WITHIN_50_MIN = 35, 0.75   # a fit worse than this is refused
+# In each step of a fit, points of the drawing further than this from any line are left out.
+NEAR_VILLAGES_M = (400, 200, 120, 80, 50, 40)
+NEAR_ROADS_M = (80, 60, 40, 25, 15)
+START_SHARE = 0.1                        # with fewer points than this near a line, a fit starts from the nearest half
+BESIDE_M = 80                            # a ward line this close to the railway is taken to run along it
+RAIL_MAX_M, VILLAGES_MAX_M = 25, 45      # a place further than this (median) from either is refused
+SLIVER_MAX = 60                          # square points of the drawing (about 5,500 sq m): a larger leftover is refused
 VILLAGE_PART, WARD_PART = 0.1, 0.05      # a ward lists a village if it holds this share of it, or is this share made of it
 
 
@@ -92,18 +101,31 @@ def read_map(pdf: Path) -> tuple[list[LineString], list[tuple[str, Point]]]:
 
 
 def wards_from_lines(lines: list, labels: list) -> dict:
-    """{ward number: shape}: the closed shape each label stands in; wards 1 to 19 once each, or refused."""
+    """{ward number: shape}: the closed shape each label stands in, wards 1 to 19 once each. Where two wards' lines
+    are drawn a little apart, the sliver between them joins the ward it shares the longest border with."""
     shapes = list(polygonize(unary_union(lines)))
-    out = {}
+    out, used = {}, set()
     for text, at in labels:
         no = re.search(r'\d+', text)
-        inside = [s for s in shapes if s.contains(at)]
-        if no and inside:
-            out[int(no[0])] = inside[0]
+        i = next((i for i, s in enumerate(shapes) if s.contains(at)), None)
+        if not no or i is None:
+            continue
+        if int(no[0]) in out:
+            raise ValueError(f'ward {no[0]} is drawn twice')
+        if i in used:
+            raise ValueError('two ward labels stand in the same shape')
+        out[int(no[0])] = shapes[i]
+        used.add(i)
     if sorted(out) != WARDS:
         raise ValueError(f'wards {sorted(out)}, not 1 to 19')
-    if len({s.wkb for s in out.values()}) != len(out):
-        raise ValueError('two ward labels stand in the same shape')
+    slivers = [s for i, s in enumerate(shapes) if i not in used]
+    if slivers and max(s.area for s in slivers) > SLIVER_MAX:
+        raise ValueError(f'a shape of {max(s.area for s in slivers):.0f} square points has no label')
+    for s in sorted(slivers, key=lambda s: -s.area):
+        no = max(out, key=lambda n: s.boundary.intersection(out[n].boundary).length)
+        out[no] = unary_union([out[no], s])
+    if any(w.geom_type != 'Polygon' for w in out.values()):
+        raise ValueError('a ward is in more than one piece')
     return out
 
 
@@ -140,16 +162,19 @@ def best_place(page: np.ndarray, ground: np.ndarray) -> tuple[complex, complex]:
     return k, g.mean() - k * p.mean()
 
 
-def fit(edge: np.ndarray, ground: np.ndarray, k: complex, shift: complex) -> tuple[complex, complex, np.ndarray]:
-    """Bring the drawing's outer edge onto the nearest village lines, step by step, leaving out the parts of the
-    edge that follow none (it runs along roads in places). Returns the place and each edge point's distance in m."""
+def fit(edge: np.ndarray, ground: np.ndarray, k: complex, shift: complex,
+        steps: tuple) -> tuple[complex, complex, np.ndarray]:
+    """Bring points of the drawing onto the nearest lines on the ground, step by step, leaving out the points that
+    follow none. Returns the place and each point's distance in m."""
     tree = cKDTree(ground)
-    for near in NEAR_M:
+    for near in steps:
         for _ in range(60):
             d, i = tree.query(place(edge, k, shift))
             use = d < near
-            if use.mean() < 0.3:         # too far off yet for this distance: take the nearest half
-                use = d <= np.median(d)
+            if use.mean() < START_SHARE and near == steps[0]:
+                use = d <= np.median(d)      # a poor start: let the nearest half pull it closer first
+            if use.mean() < 0.05:
+                raise ValueError(f'hardly any line lies within {near} m: the fit is lost')
             k2, shift2 = best_place(edge[use], ground[i[use]])
             done = abs(k2 - k) < 1e-7 and abs(shift2 - shift) < 1e-3
             k, shift = k2, shift2
@@ -158,11 +183,18 @@ def fit(edge: np.ndarray, ground: np.ndarray, k: complex, shift: complex) -> tup
     return k, shift, tree.query(place(edge, k, shift))[0]
 
 
-def check_fit(d: np.ndarray) -> dict:
-    out = {'median_m': round(float(np.median(d))), 'p90_m': round(float(np.quantile(d, 0.9))),
-           'max_m': round(float(d.max())), 'within_50_m': round(float((d < 50).mean()), 2)}
-    if out['median_m'] > MEDIAN_MAX_M or out['within_50_m'] < WITHIN_50_MIN:
-        raise ValueError(f'the city edge does not follow the village lines: {out}')
+def check_place(ward_lines: np.ndarray, rail: np.ndarray, to_roads: np.ndarray, to_villages: np.ndarray) -> dict:
+    """How well the place holds, or refused: the ward lines beside the railway (which the fit never used) must lie
+    close to it, and the city's edge must still follow the village lines."""
+    d = cKDTree(rail).query(ward_lines)[0]
+    if not (d < BESIDE_M).any():
+        raise ValueError('no ward line runs along the railway')
+    out = {'roads_median_m': round(float(np.median(to_roads))), 'rail_median_m': round(float(np.median(d[d < BESIDE_M]))),
+           'edge_to_villages_median_m': round(float(np.median(to_villages)))}
+    if out['rail_median_m'] > RAIL_MAX_M:
+        raise ValueError(f'the ward lines beside the railway are too far from it (rail): {out}')
+    if out['edge_to_villages_median_m'] > VILLAGES_MAX_M:
+        raise ValueError(f'the city edge does not follow the villages: {out}')
     return out
 
 
@@ -170,19 +202,29 @@ def along(line, step: float) -> np.ndarray:
     return np.array([line.interpolate(s).coords[0] for s in np.arange(0, line.length, step)])
 
 
-def on_the_ground(wards: dict, villages: list) -> tuple[dict, dict]:
-    """The wards in metres on the local grid, and how well the city's edge follows the village lines."""
-    city = max(getattr(u := unary_union(list(wards.values())), 'geoms', [u]), key=lambda g: g.area)
-    ground = np.concatenate([along(v.boundary, 20) for _, v in villages])
+def points_on(shapes, step: float) -> np.ndarray:
+    """Points every `step` along the lines (each shared line once), in the shapes' own units."""
+    net = unary_union(list(shapes))
+    return np.concatenate([along(g, step) for g in getattr(net, 'geoms', [net])])
+
+
+def on_the_ground(wards: dict, villages: list, roads: list, rail: list) -> tuple[dict, dict]:
+    """The wards in metres on the local grid, and how well the place holds."""
+    city = unary_union(list(wards.values()))
+    edge = along(city.exterior, 2)
+    ward_lines = points_on([w.boundary for w in wards.values()], 1)
     k = complex(START_SCALE, 0)
-    centre = complex(*(float(v) for v in to_metres(*START_CENTRE)))
-    k, shift, d = fit(along(city.exterior, 2), ground, k, centre - k * complex(*city.centroid.coords[0]))
+    shift = complex(*(float(v) for v in to_metres(*START_CENTRE))) - k * complex(*city.centroid.coords[0])
+    village_lines = points_on([v.boundary for _, v in villages], 20)
+    k, shift, _ = fit(edge, village_lines, k, shift, NEAR_VILLAGES_M)
+    k, shift, d = fit(ward_lines, points_on(roads, 8), k, shift, NEAR_ROADS_M)
 
     def move(x, y, z=None):
         return tuple(place(np.c_[np.atleast_1d(x), np.atleast_1d(y)], k, shift).T)
-    turn = float(np.degrees(np.angle(k)))
-    return {n: transform(move, w) for n, w in wards.items()}, {**check_fit(d), 'm_per_point': round(float(abs(k)), 4),
-                                                               'turn_degrees': round(turn, 3)}
+    how = check_place(place(ward_lines, k, shift), points_on(rail, 8), d[d < NEAR_ROADS_M[0]],
+                      cKDTree(village_lines).query(place(edge, k, shift))[0])
+    return {n: transform(move, w) for n, w in wards.items()}, {
+        **how, 'm_per_point': round(float(abs(k)), 4), 'turn_degrees': round(float(np.degrees(np.angle(k))), 3)}
 
 
 def villages_of(wards: dict, villages: list) -> dict[int, list[str]]:
@@ -202,27 +244,47 @@ def features(wards: dict, villages: dict) -> list[dict]:
 
 # ── steps ────────────────────────────────────────────────────────────────────
 
+NEARBY = {'villages': 'lgd_villages', 'highways': 'gs_highways', 'roads': 'pmgsy_roads', 'rail': 'ir_tracks'}
+
+
 def fetch() -> None:
+    """The map, and the lines around the city from our own published layers (the roads file is large: some minutes)."""
     WORK.mkdir(parents=True, exist_ok=True)
     pipeline.download(MAP_URL, WORK / 'map.pdf')
-    near = WORK / 'villages.parquet'
-    if not near.exists():
-        url = next(x for x in json.loads(CATALOG.read_text())['layers'] if x['id'] == 'lgd_villages')['parquet']['url']
-        x0, y0, x1, y1 = AROUND
-        con = pipeline.make_con()
-        con.execute('INSTALL httpfs; LOAD httpfs')
-        tmp = near.with_suffix('.tmp')
-        con.execute(f"COPY (SELECT vilnam_soi AS name, ST_AsWKB(geometry) AS wkb FROM '{url}' WHERE xmax > {x0} "
+    urls = {x['id']: x['parquet']['url'] for x in json.loads(CATALOG.read_text())['layers'] if x['id'] in NEARBY.values()}
+    x0, y0, x1, y1 = AROUND
+    con = pipeline.make_con()
+    con.execute('INSTALL httpfs; LOAD httpfs')
+    for what, layer in NEARBY.items():
+        dest = WORK / f'{what}.parquet'
+        if dest.exists():
+            continue
+        name = 'vilnam_soi' if what == 'villages' else 'NULL::VARCHAR'
+        tmp = dest.with_suffix('.tmp')
+        con.execute(f"COPY (SELECT {name} AS name, ST_AsWKB(geometry) AS wkb FROM '{urls[layer]}' WHERE xmax > {x0} "
                     f"AND xmin < {x1} AND ymax > {y0} AND ymin < {y1}) TO '{tmp}' (FORMAT PARQUET)")
-        tmp.replace(near)
+        tmp.replace(dest)
+        pipeline.log(f'{what}: saved')
     pipeline.log('fetch done')
+
+
+def nearby(con, what: str) -> list[tuple]:
+    """(name, shape in metres) of one cached layer, in a fixed order; lines cut to the area around the city."""
+    rows = con.execute(f"SELECT name, wkb FROM '{WORK / what}.parquet' ORDER BY name, md5(wkb)").fetchall()
+    area = box(*AROUND)
+    out = [(name, from_wkb(bytes(wkb))) for name, wkb in rows]
+    if what == 'villages':
+        return [(name, transform(to_metres, g).buffer(0)) for name, g in out]
+    cut = [(name, g.intersection(area)) for name, g in out]
+    return [(name, transform(to_metres, g)) for name, g in cut if not g.is_empty and g.length]
 
 
 def bake() -> dict:
     con = pipeline.make_con()
-    villages = [(name, transform(to_metres, from_wkb(bytes(wkb))).buffer(0)) for name, wkb in
-                con.execute(f"SELECT name, wkb FROM '{WORK / 'villages.parquet'}' ORDER BY name, md5(wkb)").fetchall()]
-    wards, how = on_the_ground(wards_from_lines(*read_map(WORK / 'map.pdf')), villages)
+    villages = nearby(con, 'villages')
+    roads = [g for what in ('highways', 'roads') for _, g in nearby(con, what)]
+    rail = [g for _, g in nearby(con, 'rail')]
+    wards, how = on_the_ground(wards_from_lines(*read_map(WORK / 'map.pdf')), villages, roads, rail)
     pipeline.log(f'placed: {how}')
     feats = features(wards, villages_of(wards, villages))
     out = WORK / 'out'
@@ -251,17 +313,17 @@ def upload() -> None:
     pipeline.log(f'uploaded {names}')
 
 
-def notes(how: dict) -> str:
-    return ("Vadodara's 19 election wards, from the Vadodara Municipal Corporation's own ward map (published 2022). They "
-            "follow the State Election Commission's order of October 2020, after villages including Bhayli, Sevasi, Bil, "
-            'Vemali, Karodiya, Undera and Vadadla joined the city. The areas in the polling station lists for the 2026 '
-            'city election match these wards. '
+def notes() -> str:
+    return ("Vadodara's 19 election wards, from the Vadodara Municipal Corporation's own ward map (published 2022). "
+            'The wards were fixed by the State Election Commission, Gujarat in its order of 3 October 2020. The village '
+            'and area names in the polling station lists for the 2026 city election fall in the same wards. '
             'The map is a PDF without coordinates: bharatlas read its ward lines as drawn and placed them by the '
-            f"village boundaries that the city's edge follows. Half of the edge is within {how['median_m']} m of a "
-            f"village boundary and nine tenths within {how['p90_m']} m, so near a ward line, check with the corporation. "
+            'highways and rural roads that ward lines follow. Checked against OpenStreetMap, half of the ward lines '
+            'inside the city are within 8 m of a main road or the railway. Some lines may be further off, so near a '
+            'ward line, check with the corporation. '
             'villages is added by bharatlas: the villages (LGD) that a ward covers a real part of, the largest part '
-            'first. Replaces the 12 older administrative wards. Licence: CC BY 4.0, credit Vadodara Municipal '
-            'Corporation.')
+            'first. Replaces the 12 older administrative wards, which left out Undera, Karodiya, Vemali and Vadadla. '
+            'Licence: CC BY 4.0, credit Vadodara Municipal Corporation.')
 
 
 def level_meta() -> dict:
@@ -269,8 +331,8 @@ def level_meta() -> dict:
             'description': "Vadodara Municipal Corporation: the city's 19 election wards.",
             'source_url': MAP_URL, 'source_org': 'Vadodara Municipal Corporation', 'notes': '',
             'seo_title': 'Vadodara Ward Map: 19 wards (VMC)',
-            'seo_description': 'Map of all 19 election wards of Vadodara (VMC), with the areas in each. Find your ward, '
-                               'and download as GeoJSON, KML or Parquet.'}
+            'seo_description': 'Map of all 19 election wards of Vadodara (VMC), with the villages each one covers. '
+                               'Find your ward, and download as GeoJSON, KML or Parquet.'}
 
 
 def catalog_entry(prev: dict, s: dict) -> dict:
@@ -279,7 +341,7 @@ def catalog_entry(prev: dict, s: dict) -> dict:
     blocks = pipeline.format_blocks(EXT, s['names'], s['sizes'], f'{pipeline.R2_PUBLIC}/{R2_PREFIX}')
     return {**keep, 'source': 'Vadodara Municipal Corporation', 'rows': s['rows'], **blocks, 'licence': LICENCE,
             'attribution': {'primary': {'name': 'Vadodara Municipal Corporation', 'url': MAP_URL}, 'publisher': None},
-            'fetched_at': s['fetched_at'], 'notes': notes(s['fit']),
+            'fetched_at': s['fetched_at'], 'notes': notes(),
             'source_check': {'method': 'manual', 'url': MAP_URL,
                              'reason': 'a map PDF; check again when the city redraws its wards'}}
 

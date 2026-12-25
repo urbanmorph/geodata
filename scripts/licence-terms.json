@@ -2219,6 +2219,26 @@
    ],
    "seen_at": "2026-12-25",
    "decided": "2026-12-25 (owner): read both pages, public domain; the inventory PDFs print \"All rights reserved with the publisher\", so facts only, with credit; take down on request"
+  },
+  {
+   "id": "vmc_vadodara",
+   "publisher": "Vadodara Municipal Corporation",
+   "url": "https://vmc.gov.in/Disclaimer.aspx",
+   "kind": "html",
+   "start": "Material featured on this website may be reproduced",
+   "end": "must be obtained from the concerned.",
+   "stated": "No open licence stated: the site asks for permission by mail before its material is reproduced, accurately and with the source prominently acknowledged",
+   "quote": "Material featured on this website may be reproduced only after taking proper permission by sending a mail to us.",
+   "verdict": "ok",
+   "seen_at": "2026-12-25",
+   "layers": [
+    "wards_vadodara"
+   ],
+   "labels": {
+    "licence": "CC-BY-4.0"
+   },
+   "decided": "2026-11-15 (owner, policy B): publicly funded government map data is republished with credit even where a site's terms ask for permission; taken down if the publisher asks. 2026-12-06 (owner): data taken straight from a government source is CC-BY-4.0 with credit",
+   "sha256": "8d5e7b925ca613f3c2a89cc6244980eadd03b691ff5e73e36a671df855c0bf3f"
   }
  ]
 }

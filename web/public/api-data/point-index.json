@@ -2,8 +2,8 @@
   "zoom": 12,
   "archives": {
     "place": {
-      "url": "https://data.bharatlas.com/point-index/place.5d76adc0.pmtiles",
-      "bytes": 117439726
+      "url": "https://data.bharatlas.com/point-index/place.dceab052.pmtiles",
+      "bytes": 117443392
     },
     "zones": {
       "url": "https://data.bharatlas.com/point-index/zones.c6e5cbef.pmtiles",
@@ -284,11 +284,11 @@
     "wards_vadodara": {
       "archive": "place",
       "parquet": {
-        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.3c1d74b2.parquet",
-        "bytes": 22428
+        "url": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.49d7c4a8.parquet",
+        "bytes": 56448
       },
-      "etag": "3c1d74b28c1933dfe3f4d8236f6b197e",
-      "pmtiles": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.z12.pmtiles"
+      "etag": "49d7c4a8a0e34b42af5098373bfbac4a",
+      "pmtiles": "https://data.bharatlas.com/admin/wards-vadodara/wards_vadodara.c0fdc326.pmtiles"
     },
     "wards_vizag": {
       "archive": "place",

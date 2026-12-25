@@ -199,7 +199,7 @@
     "wards_pune_2025": "wards_pune_2025.pmtiles",
     "wards_surat": "wards_surat.pmtiles",
     "wards_thane": "wards_thane.pmtiles",
-    "wards_vadodara": "wards_vadodara.z12.pmtiles",
+    "wards_vadodara": "wards_vadodara.c0fdc326.pmtiles",
     "wards_vijayawada": "wards_vijayawada.pmtiles",
     "wards_vizag": "wards_vizag.pmtiles",
     "wb_amrut_ulbs": "WB_AMRUT_ULBs.pmtiles",
@@ -1419,9 +1419,9 @@
       19.3
     ],
     "wards_vadodara": [
-      73.114,
-      22.215,
-      73.27,
+      73.09,
+      22.202,
+      73.286,
       22.381
     ],
     "wards_vijayawada": [

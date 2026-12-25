@@ -98,11 +98,11 @@ describe('wardSeo over the real catalog', () => {
       return /with area names/.test(descFor(l)) ? 'NAMES' : 'NUMBERS';
     };
     // Layers whose data carries real localities → must advertise area names.
-    for (const id of ['wards_ahmedabad', 'wards_vadodara', 'wards_indore', 'wards_hyderabad',
+    for (const id of ['wards_ahmedabad', 'wards_indore', 'wards_hyderabad',
       'wards_lucknow', 'wards_kochi', 'wards_pune', 'wards_bengaluru_gba', 'wards_bengaluru_bbmp_2022'])
       expect(cls(id), id).toBe('NAMES');
     // Layers carrying only ward numbers / letter-codes → must NOT claim names.
-    for (const id of ['wards_mumbai', 'wards_patna', 'wards_chennai', 'wards_vizag',
+    for (const id of ['wards_mumbai', 'wards_vadodara', 'wards_patna', 'wards_chennai', 'wards_vizag',
       'wards_gurugram', 'wards_pcmc', 'wards_thane'])
       expect(cls(id), id).toBe('NUMBERS');
   });
