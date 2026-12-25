@@ -46,6 +46,16 @@ async function purge(zone, token, files) {
   if (!r.ok || !body.success) throw new Error(`HTTP ${r.status}: ${JSON.stringify(body.errors || body).slice(0, 300)}`);
 }
 
+/** How long the second purge waits. Just after a deploy a Cloudflare location can still answer with the old
+ *  version, which is then saved again (seen about 30 seconds after a purge, 2026-12-25). */
+export const SECOND_PASS_MS = 60_000;
+
+export async function purgeTwice(purgeAll, wait = (ms) => new Promise((r) => setTimeout(r, ms))) {
+  await purgeAll();
+  await wait(SECOND_PASS_MS);
+  await purgeAll();
+}
+
 async function main() {
   const token = process.env.CLOUDFLARE_API_TOKEN;
   const zone = process.env.CF_ZONE_ID;
@@ -56,12 +66,15 @@ async function main() {
   const here = dirname(fileURLToPath(import.meta.url));
   const catalog = JSON.parse(readFileSync(resolve(here, '../../catalog.json'), 'utf8'));
   const batches = chunks(purgeUrls(catalog, SITE_ORIGIN), 30);
+  await purgeTwice(() => purgeBatches(zone, token, batches));
+}
+
+async function purgeBatches(zone, token, batches) {
   let purged = 0;
   for (const [i, batch] of batches.entries()) {
     try {
       await purge(zone, token, batch).catch(() => purge(zone, token, batch)); // one retry
       purged += batch.length;
-      console.log(`purged batch ${i + 1}/${batches.length} (${batch.length} URLs)`);
     } catch (e) {
       console.log(`::warning::cache purge batch ${i + 1}/${batches.length} failed: ${e.message}`);
     }
