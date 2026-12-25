@@ -174,9 +174,9 @@ describe('CLS regression guards (Web Vitals)', () => {
     expect(tag![0]).not.toMatch(/\bdefer\b|\basync\b/);
   });
 
-  it('CSS keeps every theme open on html.has-query (no JS mutation needed)', () => {
+  it('CSS holds the list back on html.has-query until it is filtered, so nothing jumps', () => {
     const html = readFileSync(resolve(__dirname, '..', 'layers.html'), 'utf8');
-    expect(html).toContain('.js:not(.has-query) .theme:not(.open) .theme__body');
+    expect(html).toMatch(/\.has-query \.themes\s*\{[^}]*visibility:\s*hidden/);
   });
 });
 

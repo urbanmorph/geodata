@@ -84,7 +84,7 @@ describe('/layers', () => {
   });
   it('without JS every theme is open: only html.js hides a closed one', () => {
     expect(read('public/q-precheck.js')).toMatch(/classList\.add\('js'\)/);
-    expect(read('layers.template.html')).toMatch(/\.js:not\(\.has-query\) \.theme:not\(\.open\) \.theme__body \{ display: none; \}/);
+    expect(read('layers.template.html')).toMatch(/\.js \.theme:not\(\.open\) \.theme__body \{ display: none; \}/);
   });
   it('loads its own script, not the home page bundle', () => {
     expect(layers).toContain('src="/src/layers.ts"');
@@ -152,6 +152,15 @@ describe('lean home page', () => {
   it('is back under 85 KB gzipped', async () => {
     const { gzipSync } = await import('node:zlib');
     expect(gzipSync(home).length).toBeLessThan(85 * 1024);
+  });
+});
+
+// The date a layer was fetched: its page's dateModified, and the order of the requested box.
+describe('catalogue dates', () => {
+  it('every requested layer has one, and the undated ones only go down', () => {
+    const undated = catalog.layers.filter((l) => !l.fetched_at);
+    expect(undated.filter((l) => l.requested_by).map((l) => l.id)).toEqual([]);
+    expect(undated.length).toBeLessThanOrEqual(0);
   });
 });
 

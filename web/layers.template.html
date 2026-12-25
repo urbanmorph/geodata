@@ -60,7 +60,7 @@
       .req__a:hover { background: var(--land); text-decoration: none; }
       .req__a:active { box-shadow: none; transform: translate(3px, 3px); }
       .req__a::after { content: ""; width: 9px; height: 9px; border: solid var(--fg); border-width: 2px 2px 0 0; transform: rotate(45deg); }
-      .js:not(.has-query) .req:not(.all) .req--more { display: none; }
+      .js .req:not(.all) .req--more { display: none; }
       .has-query .req { display: none; }
 
       .themes { border: var(--border-edge); border-radius: var(--radius-md); background: var(--bg-elevated); overflow: clip; }
@@ -83,11 +83,12 @@
       /* While filtering, the first layers named in the row may not be among those that match. */
       .is-filtered .theme__eg { display: none; }
 
-      /* q-precheck.js sets .js, and .has-query for ?q=, before first paint: without JS, and until a ?q= search has
-         its index, every layer shows. */
-      .js:not(.has-query) .theme:not(.open) .theme__body { display: none; }
-      .js:not(.has-query) .themes:not(.is-filtered) .part:not(.full) .lyr--more { display: none; }
-      .themes.is-filtered [data-show-more], .part.full [data-show-more], .has-query [data-show-more] { display: none; }
+      /* q-precheck.js sets .js and .has-query before first paint: without JS every layer shows; a page that opens
+         with a search holds its list back until it is filtered, so nothing jumps. */
+      .has-query .themes { visibility: hidden; height: 100vh; }
+      .js .theme:not(.open) .theme__body { display: none; }
+      .js .themes:not(.is-filtered) .part:not(.full) .lyr--more { display: none; }
+      .themes.is-filtered [data-show-more], .part.full [data-show-more] { display: none; }
       html:not(.js) :is([data-show-more], [data-req-more], .where) { display: none; }
 
       .part { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: var(--sp-2) var(--sp-5); padding: var(--sp-4) var(--sp-4-5); }
@@ -98,7 +99,7 @@
       .part__note a { display: inline-block; padding: var(--sp-3) 0; margin: calc(var(--sp-3) * -1) 0; color: var(--fg); text-decoration: underline; }
       .part__list { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: var(--sp-6); }
       /* A link to a part or a layer lands under the open theme's sticky row. */
-      .part, .lyr { scroll-margin-top: 80px; }
+      .part, .lyr, .part a, .part button { scroll-margin-top: 80px; }
       .lyr { break-inside: avoid; border-bottom: var(--border-line); }
       .lyr__a { display: block; min-height: 44px; padding: var(--sp-2-5) var(--sp-1-5); color: var(--fg); text-decoration: none; }
       .lyr__a:hover { background: var(--land); text-decoration: none; }
@@ -106,6 +107,9 @@
       .lyr__alts { margin: calc(var(--sp-3) * -1) 0 0; padding: 0 var(--sp-1-5); font-size: var(--fs-sm); color: var(--muted); }
       .lyr__alts a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
 
+      @media (forced-colors: active) {
+        .where button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+      }
       .part .link-btn { padding: 0 var(--sp-1-5); }
 
       @media (max-width: 760px) {
@@ -114,7 +118,7 @@
         .req__list { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2-5); }
         .req__a { padding: var(--sp-2-5) var(--sp-3-5); gap: var(--sp-3); }
         /* Two on a phone, so the themes start on the first screen. */
-        .js:not(.has-query) .req:not(.all) li:nth-child(n + 3) { display: none; }
+        .js .req:not(.all) li:nth-child(n + 3) { display: none; }
         .theme__toggle { padding: var(--sp-2-5) var(--sp-3-5); gap: var(--sp-3); }
         .theme__split { display: none; }
         .part { grid-template-columns: minmax(0, 1fr); padding: var(--sp-3) var(--sp-3-5); }

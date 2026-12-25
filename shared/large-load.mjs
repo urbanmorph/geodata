@@ -1,8 +1,8 @@
 // When opening a map means downloading one whole file (a layer with no map
 // tiles), and that file is large or slow on this connection, the reader is told
 // before they click and asked before it loads. One rule for every layer, never
-// a per-layer list (owner, 2026-11-18). Used by the build (/layers rows,
-// community cards) and the browser (web/src/large-load.ts).
+// a per-layer list (owner, 2026-11-18). Used by the build (/layers
+// links) and the browser (web/src/large-load.ts).
 import { escapeHtml, fmtBytes, fmtInt } from './format.mjs';
 
 export const LARGE_BYTES = 20 * 1024 * 1024;

@@ -1,6 +1,6 @@
 // Per-format download metadata for the map-view download menu.
 // Pure: no DOM, no DuckDB. Consumed by map.ts to build the popover.
-// Data files link through the /api/dl counter (shared/downloads.mjs), as on /layers.
+// Data files link through the /api/dl counter (shared/downloads.mjs).
 import { dlProxyUrl } from '../../shared/downloads.mjs';
 
 export type DownloadFormat = 'parquet' | 'pmtiles' | 'geojson' | 'kml' | 'shapefile';

@@ -81,7 +81,7 @@ export function renderViewPage(opts: RenderOpts): string {
   };
 
   // Home / All layers / Community / this layer: the trail under the header and its JSON-LD.
-  const trail: Trail = [['All layers', '/layers'], ['Community', '/layers#community'], [s.name, `/c/${s.id}`]];
+  const trail: Trail = [['All layers', '/layers'], ['Community', '/layers?q=community'], [s.name, `/c/${s.id}`]];
   // The site's own header (shared-chrome) and the trail, minus the /src install script.
   const header = embed ? '' : renderNav('community', { installScript: false, trail });
 

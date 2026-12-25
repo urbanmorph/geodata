@@ -1,13 +1,11 @@
-// Site-wide use, shown on /layers (a small block under the title) and in the
-// home line: downloads always; API and MCP queries once they pass
+// Site-wide use, shown in the home line: downloads always; API and MCP queries once they pass
 // API_SHOW_MIN. API/MCP counting started on 17 Nov 2026 (#277), so until the
 // count means something it stays off the page rather than reading as "unused".
 // Read from /api/v1/usage at build time; nothing new is stored.
-import { escapeHtml as esc, fmtCount } from '../../shared/format.mjs';
+import { fmtCount } from '../../shared/format.mjs';
 import { SITE_ORIGIN as ORIGIN } from '../../shared/sitemap.mjs';
 
 export const API_SHOW_MIN = 1000;
-const API_SINCE = '17 Nov 2026';
 
 /** { api, mcp } totals from the live API, or null (offline, error, timeout). */
 export async function fetchUsageTotals(fetchImpl = fetch) {

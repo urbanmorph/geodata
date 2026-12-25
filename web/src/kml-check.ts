@@ -5,7 +5,7 @@
 // is for: the map here shows the whole layer, and a filtered part of it can go to My Maps.
 //
 // Wired on any `a[download][data-fmt="kml"]` carrying data-bytes and data-rows (the map's Download
-// menu and About panel, the /layers rows); the filtered export asks through confirmKml directly.
+// menu and About panel); the filtered export asks through confirmKml directly.
 import { escapeHtml as esc, fmtBytes, fmtInt } from '../../shared/format.mjs';
 
 export const MY_MAPS_BYTES = 5 * 1024 * 1024;

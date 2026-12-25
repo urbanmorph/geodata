@@ -12,13 +12,18 @@ import { markLargeViews } from './large-load';
 
 const all = <T extends HTMLElement>(root: Element | Document, sel: string): T[] => [...root.querySelectorAll<T>(sel)];
 
+/** What Back restores (history.state): the search, the place, the open themes and the parts shown in full. */
+type Saved = { q: string; where: string; open: string[]; full: string[]; allRequested: boolean; y: number };
+
 const input = document.getElementById('catalog-search') as HTMLInputElement | null;
 const grid = document.getElementById('catalog-grid');
 if (input && grid) start(input, grid);
 
 function start(input: HTMLInputElement, grid: HTMLElement): void {
-  // The ?q= this page opened with: the home page's search, counted there.
-  const arrivedQuery = new URLSearchParams(location.search).get('q')?.trim() ?? '';
+  // How this visit left the list (Back from a map), else the ?q= this page opened with: the home page's search.
+  // Either was counted then.
+  const saved = (history.state as { layers?: Saved } | null)?.layers;
+  const arrivedQuery = saved ? saved.q : new URLSearchParams(location.search).get('q')?.trim() ?? '';
   const empty = document.getElementById('catalog-empty');
   const meta = document.getElementById('search-meta');
   const requested = document.getElementById('requested');
@@ -61,10 +66,16 @@ function start(input: HTMLInputElement, grid: HTMLElement): void {
       });
     });
 
-  const showEmpty = (query: string | null): void => {
+  /** `elsewhere`: how many layers match outside the chosen place. */
+  const showEmpty = (query: string | null, elsewhere = 0): void => {
     if (!empty) return;
     empty.hidden = query == null;
     if (query == null) return;
+    if (elsewhere) {
+      empty.innerHTML = `No layers ${placeName(where)} match "${escapeHtml(query)}", but you can ` +
+        `<button type="button" class="link-btn" data-any-place>show all ${plural(elsewhere, 'layer')} that match</button>.`;
+      return;
+    }
     empty.innerHTML = `No layers match "${escapeHtml(query)}". Try a place or theme, or ` +
       `<button type="button" class="link-btn" data-clear-search>clear the search</button>.` +
       noMatchOffers(query).map((o) => `<span class="catalog-empty__offer"><a href="${escapeHtml(o.href)}">${escapeHtml(o.label)}</a> ` +
@@ -73,11 +84,11 @@ function start(input: HTMLInputElement, grid: HTMLElement): void {
   const placeName = (id: string): string => places.find((b) => b.dataset.where === id)?.textContent?.toLowerCase() ?? '';
 
   const apply = (): void => {
+    if (input.value.trim() && !cards) void loadIndex().then(render, render);
+    else render();
+  };
+  const render = (): void => {
     const query = input.value.trim();
-    if (query && !cards) {
-      loadIndex().then(apply, () => {});
-      return;
-    }
     document.documentElement.classList.remove('has-query'); // from here on the filter owns what shows
     // The search looks inside the chosen place, so a word only a description there has is still found.
     const here = items.flatMap((it, i) => (where === 'all' || it.part.dataset.realm === where ? [i] : []));
@@ -107,10 +118,12 @@ function start(input: HTMLInputElement, grid: HTMLElement): void {
     grid.hidden = shown.size === 0;
     if (requested) requested.hidden = filtered;
     for (const b of places) b.setAttribute('aria-pressed', String(b.dataset.where === where));
-    showEmpty(result && result.totalMatches === 0 ? query : null);
+    if (result && !shown.size) showEmpty(query, where === 'all' ? 0 : filterCards(cards!, query).totalLayers);
+    else showEmpty(null);
     if (!meta) return;
     const place = where === 'all' ? '' : ` ${placeName(where)}`;
     if (result) meta.textContent = matchLine(result.totalLayers, query) + place;
+    else if (query) meta.textContent = 'The search did not load. Check your connection, then type again.';
     else meta.textContent = place && `${plural([...shown].reduce((n, i) => n + items[i].layers, 0), 'layer')}${place}`;
   };
 
@@ -133,7 +146,14 @@ function start(input: HTMLInputElement, grid: HTMLElement): void {
   const warm = () => void loadIndex().catch(() => {});
   input.addEventListener('focus', warm, { once: true });
   input.addEventListener('input', apply);
-  for (const b of places) b.addEventListener('click', () => { where = b.dataset.where!; apply(); });
+  const address = (hash: string): void => history.replaceState(history.state, '', location.pathname + location.search + hash);
+  for (const b of places) {
+    b.addEventListener('click', () => {
+      where = b.dataset.where!;
+      if (places.some((p) => location.hash === `#${p.dataset.where}`)) address(''); // an old link to a place
+      apply();
+    });
+  }
   for (const t of themes) {
     t.btn.addEventListener('click', () => {
       const on = !t.el.classList.contains('open');
@@ -142,36 +162,62 @@ function start(input: HTMLInputElement, grid: HTMLElement): void {
       if (input.value.trim()) return;
       if (on) opened.add(t.el); else opened.delete(t.el);
       // The address keeps the open theme, so Back from a map returns to it, and it can be shared.
-      if (on || location.hash === `#${t.el.id}`) history.replaceState(history.state, '', `${location.pathname}${location.search}${on ? `#${t.el.id}` : ''}`);
+      if (on || location.hash === `#${t.el.id}`) address(on ? `#${t.el.id}` : '');
     });
   }
   grid.addEventListener('click', (e) => {
     const el = e.target as Element;
-    el.closest('[data-show-more]')?.closest('.part')?.classList.add('full');
+    const part = el.closest('[data-show-more]')?.closest('.part');
+    if (part) {
+      part.classList.add('full');
+      part.querySelector<HTMLElement>('.lyr--more a')?.focus(); // the button hides: go on from the next layer
+    }
     // A layer opened from a search (search-log.ts): nothing when the box is empty.
     if (el.closest('a[href]')) noteOpened(input.value);
   });
   empty?.addEventListener('click', (e) => {
-    if (!(e.target as Element).closest('[data-clear-search]')) return;
-    input.value = '';
+    const el = e.target as Element;
+    if (!el.closest('[data-clear-search], [data-any-place]')) return;
+    if (el.closest('[data-clear-search]')) input.value = '';
+    where = 'all';
     apply();
     input.focus();
   });
   const more = requested?.querySelector<HTMLButtonElement>('[data-req-more]');
   const moreText = more?.textContent ?? '';
-  more?.addEventListener('click', () => {
-    const on = requested!.classList.toggle('all');
+  const showRequested = (on: boolean): void => {
+    if (!more) return;
+    requested!.classList.toggle('all', on);
     more.setAttribute('aria-expanded', String(on));
     more.textContent = on ? 'Show fewer' : moreText;
-  });
+  };
+  more?.addEventListener('click', () => showRequested(!requested!.classList.contains('all')));
 
-  // Back to this page keeps the browser's own scroll position.
-  const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
-  openHash(nav?.type !== 'back_forward');
-  addEventListener('hashchange', () => openHash(true));
-  if (arrivedQuery) {
-    input.value = arrivedQuery;
-    apply();
+  // Following a link keeps how the list was left, for Back.
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest?.('a[href]')) return;
+    const layers: Saved = {
+      q: input.value.trim(), where, y: scrollY,
+      open: [...opened].map((el) => el.id),
+      full: all(grid, '.part.full').map((el) => el.id),
+      allRequested: !!requested?.classList.contains('all'),
+    };
+    history.replaceState({ ...history.state, layers }, '');
+  }, true);
+
+  input.value = arrivedQuery;
+  if (saved) {
+    where = saved.where;
+    showRequested(saved.allRequested);
+    for (const t of themes) if (saved.open.includes(t.el.id)) opened.add(t.el);
+    for (const id of saved.full) document.getElementById(id)?.classList.add('full');
+    const back = (): void => { render(); scrollTo(0, saved.y); };
+    if (arrivedQuery) void loadIndex().then(back, back);
+    else back();
+  } else {
+    openHash(true);
+    if (arrivedQuery) apply();
   }
+  addEventListener('hashchange', () => openHash(true));
   focusOnSlash(input);
 }

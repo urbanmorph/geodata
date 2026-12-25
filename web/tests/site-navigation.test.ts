@@ -147,7 +147,7 @@ describe('breadcrumbs', () => {
     };
     const html = renderViewPage({ submission: submission as never, ratingsCount: 0 });
     expectTrailsMatch(html);
-    expect(ldTrail(html)).toEqual([['Home', '/'], ['All layers', '/layers'], ['Community', '/layers#community'], ['Lakes of a town', '/c/abc']]);
+    expect(ldTrail(html)).toEqual([['Home', '/'], ['All layers', '/layers'], ['Community', '/layers?q=community'], ['Lakes of a town', '/c/abc']]);
     // An embed is the bare map card: no header, no trail.
     expect(renderViewPage({ submission: submission as never, ratingsCount: 0, embed: true })).not.toContain('aria-label="Breadcrumb"');
   });

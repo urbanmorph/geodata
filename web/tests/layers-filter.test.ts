@@ -95,6 +95,7 @@ describe('/layers themes', () => {
     await start();
     $('[data-show-more]').click();
     expect($('#ground-water').classList.contains('full')).toBe(true);
+    expect((document.activeElement as HTMLElement).closest<HTMLElement>('.lyr')?.dataset.id).toBe('abcdefgh'); // the button has gone
     $('[data-req-more]').click();
     expect($('#requested').classList.contains('all')).toBe(true);
     expect($('[data-req-more]').textContent).toBe('Show fewer');
@@ -156,10 +157,68 @@ describe('/layers filter', () => {
     expect(shown()).toHaveLength(4);
     expect($('#catalog-empty').hidden).toBe(true);
   });
-  it('a failed index leaves the list as it was', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
-    await start();
-    await type('water');
+  it('nothing in the chosen place but some elsewhere: says so, shows them all, and asks for no new layer', async () => {
+    release();
+    await start('/layers#below');
+    await type('district');
+    expect($('#catalog-empty').textContent).toContain('No layers below ground match "district"');
+    expect($('#catalog-empty').textContent).not.toMatch(/Request/);
+    expect($('[data-any-place]').textContent).toBe('show all 4 layers that match');
+    $('[data-any-place]').click();
+    expect(shown()).toEqual(['lgd_districts']);
+  });
+  it('clearing a search that found nothing clears the place too', async () => {
+    release();
+    await start('/layers#below');
+    await type('zzzz');
+    $('[data-clear-search]').click();
     expect(shown()).toHaveLength(4);
+  });
+  it('a failed index says so, and the themes and places still work', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
+    page('/layers?q=water');
+    document.documentElement.classList.add('has-query');
+    await import('../src/layers');
+    await flush();
+    expect(document.documentElement.classList.contains('has-query')).toBe(false);
+    expect($('#search-meta').textContent).toBe('The search did not load. Check your connection, then type again.');
+    expect(shown()).toHaveLength(4);
+    $('[data-where="below"]').click();
+    await flush();
+    expect(shown()).toEqual(['aquifers']);
+    expect($('[data-where="below"]').getAttribute('aria-pressed')).toBe('true');
+  });
+});
+
+describe('/layers after Back from a map', () => {
+  it('has the search, the place, the open themes and the long lists as they were', async () => {
+    release();
+    await start();
+    $('#water .theme__toggle').click();
+    $('[data-show-more]').click();
+    $('[data-req-more]').click();
+    $('[data-where="below"]').click();
+    await type('lakes');
+    $('#lvl_aquifers a').addEventListener('click', (e) => e.preventDefault());
+    $('#lvl_aquifers a').click();
+    const { state } = history;
+    vi.resetModules();
+    noteSearch.mockClear();
+    page('/layers');
+    history.replaceState(state, '', '/layers');
+    await import('../src/layers');
+    await flush();
+    expect(($('#catalog-search') as HTMLInputElement).value).toBe('lakes');
+    expect(shown()).toEqual(['aquifers']);
+    expect(noteSearch).not.toHaveBeenCalled(); // counted the first time
+    expect($('#ground-water').classList.contains('full')).toBe(true);
+    expect($('#requested').classList.contains('all')).toBe(true);
+    await type('');
+    expect(open()).toEqual(['water']);
+  });
+  it('a place button takes an old place link out of the address', async () => {
+    await start('/layers#below');
+    $('[data-where="all"]').click();
+    expect(location.hash).toBe('');
   });
 });

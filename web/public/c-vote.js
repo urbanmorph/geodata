@@ -1,10 +1,9 @@
-// The "Useful" toggles on community layers (shared/useful.mjs usefulButtonHtml): the /c/<id> page and
-// the cards on /layers. A same-origin classic script, so the strict CSP (script-src 'self', no
+// The "Useful" toggle on a community layer's page, /c/<id> (shared/useful.mjs usefulButtonHtml). A same-origin classic script, so the strict CSP (script-src 'self', no
 // 'unsafe-inline') allows it on the edge-rendered /c page too. A one-way vote: a tap marks it useful,
 // another takes it back, through /api/c/<id>/rate. The count shows only once there is a vote.
 //
-// On /c/<id> (body data-submission-id) the live count and this person's vote load at once. On /layers
-// nothing is asked until a tap: the first one learns the vote, then flips it.
+// On /c/<id> (body data-submission-id) the live count and this person's vote load at once. A button
+// elsewhere asks nothing until a tap: the first one learns the vote, then flips it.
 (() => {
   const url = (id) => '/api/c/' + encodeURIComponent(id) + '/rate';
 
