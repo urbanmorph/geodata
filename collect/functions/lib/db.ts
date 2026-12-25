@@ -113,12 +113,21 @@ export async function addCollectionToken(db: DB, t: NewToken): Promise<string> {
 }
 
 // Turn off every admin link of a map and add the new one, in one transaction:
-// either the map has exactly the new admin link, or nothing changed.
-export async function swapAdminToken(db: DB & Pick<D1Database, 'batch'>, collectionId: string, prefix: string, hash: string): Promise<void> {
-  await db.batch([
-    db.prepare(`UPDATE collection_tokens SET is_active = 0 WHERE collection_id = ? AND permission = 'admin'`).bind(collectionId),
-    insertToken(db, { collectionId, prefix, hash, permission: 'admin' }).stmt,
+// either the map has exactly the new admin link, or nothing changed. Only while
+// the link that asked (`byId`) is still on: false when another replacement won.
+export async function swapAdminToken(db: DB & Pick<D1Database, 'batch'>, collectionId: string, byId: string, prefix: string, hash: string): Promise<boolean> {
+  const id = crypto.randomUUID();
+  const [added] = await db.batch([
+    db.prepare(
+      `INSERT INTO collection_tokens (id, collection_id, token_prefix, token_hash, permission, is_active, created_at, label)
+       SELECT ?, ?, ?, ?, 'admin', 1, ?, NULL WHERE EXISTS (SELECT 1 FROM collection_tokens WHERE id = ? AND is_active = 1)`,
+    ).bind(id, collectionId, prefix, hash, now(), byId),
+    db.prepare(
+      `UPDATE collection_tokens SET is_active = 0 WHERE collection_id = ? AND permission = 'admin' AND id <> ?
+         AND EXISTS (SELECT 1 FROM collection_tokens WHERE id = ?)`,
+    ).bind(collectionId, id, id),
   ]);
+  return (added.meta?.changes ?? 0) > 0;
 }
 
 // Was this token a real link that has since been turned off? (Lets a 401 say
@@ -246,6 +255,15 @@ export function recordImport(db: DB, r: NewRecordRow): D1PreparedStatement {
     WHERE records.geometry IS NOT excluded.geometry OR records.properties IS NOT excluded.properties
        OR records.source IS NOT excluded.source OR records.contributor IS NOT excluded.contributor
     RETURNING id`, r);
+}
+
+/** The answers saved for these imported rows, by the importer's client_id. */
+export async function importedAnswers(db: DB, collectionId: string, clientIds: string[]): Promise<Map<string, string>> {
+  if (!clientIds.length) return new Map();
+  const { results } = await db
+    .prepare(`SELECT import_client_id AS id, properties FROM records WHERE collection_id = ? AND import_client_id IN (SELECT value FROM json_each(?))`)
+    .bind(collectionId, JSON.stringify(clientIds)).all<{ id: string; properties: string }>();
+  return new Map(results.map((r) => [r.id, r.properties]));
 }
 
 // A queued point already saved on this map (the offline queue may send it twice).
@@ -416,7 +434,7 @@ export async function setAllRecordStatus(
   return (res.meta?.changes as number) ?? 0;
 }
 
-export type RecordPatch = { geometry?: string; properties?: string; status?: string; admin_ctx?: string | null };
+export type RecordPatch = { geometry?: string; properties?: string; status?: string; admin_ctx?: string | null; ai?: string | null };
 
 /** The UPDATE for one record, unrun (null when the patch is empty). A change of
  *  geometry or properties bumps rev; with `ifRev` it is written only while the
@@ -428,6 +446,7 @@ export function recordUpdate(db: DB, id: string, patch: RecordPatch, ifRev?: num
   if (patch.properties !== undefined) { sets.push('properties = ?'); binds.push(patch.properties); }
   if (patch.status !== undefined) { sets.push('status = ?'); binds.push(patch.status); }
   if (patch.admin_ctx !== undefined) { sets.push('admin_ctx = ?'); binds.push(patch.admin_ctx); }
+  if (patch.ai !== undefined) { sets.push('ai = ?'); binds.push(patch.ai); }
   if (!sets.length) return null;
   if (patch.geometry !== undefined || patch.properties !== undefined) sets.push('rev = rev + 1');
   binds.push(id);
@@ -465,16 +484,20 @@ export async function nextVersion(db: DB, collectionId: string): Promise<number>
   return (row?.v ?? 0) + 1;
 }
 
-/** One published version (its content hash and the submission it made), or null when there is none. */
-export async function publicationOf(
-  db: DB, collectionId: string, version: number,
-): Promise<{ content_hash: string; submission_id: string; feature_count: number; attribution_snapshot: string; status: string | null } | null> {
+export type PublicationRow = {
+  content_hash: string; submission_id: string; feature_count: number; attribution_snapshot: string;
+  status: string | null; name: string | null; description: string | null; category: string | null; license: string | null; data_year: string | null;
+};
+
+/** One published version (its content hash and the submission it made, with the details it was sent with), or null when there is none. */
+export async function publicationOf(db: DB, collectionId: string, version: number): Promise<PublicationRow | null> {
   return (await db
-    .prepare(`SELECT p.content_hash, p.submission_id, p.feature_count, p.attribution_snapshot, s.status
+    .prepare(`SELECT p.content_hash, p.submission_id, p.feature_count, p.attribution_snapshot,
+                     s.status, s.name, s.description, s.category, s.license, s.data_year
                 FROM publications p LEFT JOIN submissions s ON s.id = p.submission_id
                WHERE p.collection_id = ? AND p.version = ?`)
     .bind(collectionId, version)
-    .first()) as { content_hash: string; submission_id: string; feature_count: number; attribution_snapshot: string; status: string | null } | null;
+    .first()) as PublicationRow | null;
 }
 
 /** The INSERT for one publication row, unrun, for a D1 batch. */

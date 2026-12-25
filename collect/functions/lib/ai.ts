@@ -13,7 +13,7 @@ import * as db from './db';
 import { photoIdsIn, firstPhotoBytes } from './photos';
 import { modeOf, usesAi, aiFillable } from '../../src/schema/modes';
 import { validateRecordProperties, type Field } from '../../src/schema/validate-record';
-import { keepHidden } from '../../src/schema/hidden';
+import { keepHidden, visibleFields } from '../../src/schema/hidden';
 import { changedSinceOpened, revOf } from './records';
 import { loggedWrite, WRITE_FAILED, type AttemptNote, type Defer } from './handler-kit';
 
@@ -146,18 +146,23 @@ async function takeSlot(env: Env, collectionId: string): Promise<boolean> {
     && bumpUsage(env, today(), limitOf(env.AI_DAILY_PHOTOS, DEFAULT_DAILY_PHOTOS));
 }
 
-/** Mark a point's notes as being written, unless another run already is: one model call per point. */
-async function claimRun(env: Env, recordId: string): Promise<boolean> {
+/** Mark a point's notes as being written, unless another run already is (one model
+ *  call per point) or the point was edited since it was read (`rev`). The run's start time (its name in saveRun), or null. */
+async function claimRun(env: Env, recordId: string, rev: number): Promise<string | null> {
+  const since = new Date().toISOString();
   const r = await env.DB.prepare(
     `UPDATE records SET ai = json_set(COALESCE(ai, '{}'), '$.status', 'running', '$.since', ?)
-      WHERE id = ? AND (ai IS NULL OR json_extract(ai, '$.status') IN ('queued', 'waiting', 'failed')
+      WHERE id = ? AND rev = ? AND (ai IS NULL OR json_extract(ai, '$.status') IN ('queued', 'waiting', 'failed')
         OR (json_extract(ai, '$.status') = 'running' AND json_extract(ai, '$.since') < ?))`,
-  ).bind(new Date().toISOString(), recordId, new Date(Date.now() - STALE_RUN_MS).toISOString()).run();
-  return (r.meta?.changes ?? 0) > 0;
+  ).bind(since, recordId, rev, new Date(Date.now() - STALE_RUN_MS).toISOString()).run();
+  return (r.meta?.changes ?? 0) > 0 ? since : null;
 }
 
-const saveNotes = (env: Env, id: string, notes: AiNotes) =>
-  env.DB.prepare('UPDATE records SET ai = ? WHERE id = ?').bind(JSON.stringify(notes), id).run();
+/** What a run ends with, kept only while the point still waits for that run: a
+ *  photo replaced meanwhile started its notes again. */
+const saveRun = (env: Env, id: string, since: string, notes: AiNotes) =>
+  env.DB.prepare("UPDATE records SET ai = ? WHERE id = ? AND json_extract(ai, '$.status') = 'running' AND json_extract(ai, '$.since') = ?")
+    .bind(JSON.stringify(notes), id, since).run();
 
 /** Ask the model about one point's first photo, and keep what it says. */
 export async function runAi(env: Env, recordId: string): Promise<void> {
@@ -168,14 +173,17 @@ export async function runAi(env: Env, recordId: string): Promise<void> {
   const schema = db.schemaOf(c);
   if (!usesAi(modeOf(schema))) return;
   const props = JSON.parse(r.properties) as Record<string, unknown>;
-  const ids = photoIdsIn(schema.fields, props);
-  if (!ids.length) return;
   const prev = (r.ai ? JSON.parse(r.ai) : {}) as AiNotes;
   if (prev.status === 'done' || prev.review) return;
-  if (!(await claimRun(env, recordId))) return;
+  // Accepted notes are public, so never about a photo in a hidden field. With no
+  // other photo there is nothing to ask: off the list, or it would be tried for ever.
+  const ids = photoIdsIn(visibleFields(schema.fields), props);
+  if (!ids.length) return void (r.ai && await db.updateRecord(env.DB, recordId, { ai: null }, r.rev));
+  const since = await claimRun(env, recordId, r.rev);
+  if (!since) return;
 
-  if (!env.AI) return void (await saveNotes(env, recordId, { status: 'waiting', reason: 'unavailable', tries: prev.tries }));
-  if (!(await takeSlot(env, r.collection_id))) return void (await saveNotes(env, recordId, { status: 'waiting', reason: 'daily', tries: prev.tries }));
+  if (!env.AI) return void (await saveRun(env, recordId, since, { status: 'waiting', reason: 'unavailable', tries: prev.tries }));
+  if (!(await takeSlot(env, r.collection_id))) return void (await saveRun(env, recordId, since, { status: 'waiting', reason: 'daily', tries: prev.tries }));
   try {
     const bytes = await firstPhotoBytes(env, recordId, ids[0]);
     if (!bytes) throw new Error('photo not found');
@@ -199,9 +207,9 @@ export async function runAi(env: Env, recordId: string): Promise<void> {
     if (typeof content !== 'object' && !String(content).trim()) throw new Error(`no reply from the model: ${JSON.stringify(out).slice(0, 150)}`);
     const notes = parseReply(content, schema.fields);
     if (!notes.description && !Object.keys(notes.answers ?? {}).length) throw new Error('the model said nothing about the photo');
-    await saveNotes(env, recordId, { status: 'done', model, at: new Date().toISOString(), ...notes });
+    await saveRun(env, recordId, since, { status: 'done', model, at: new Date().toISOString(), ...notes });
   } catch (e) {
-    await saveNotes(env, recordId, { status: 'failed', tries: (prev.tries ?? 0) + 1, error: String((e as Error).message || e).slice(0, 200) });
+    await saveRun(env, recordId, since, { status: 'failed', tries: (prev.tries ?? 0) + 1, error: String((e as Error).message || e).slice(0, 200) });
   }
 }
 
@@ -246,7 +254,10 @@ async function reviewNotes(env: Env, req: Request, recordId: string, note: Attem
   const reviewed_at = new Date().toISOString();
 
   if (body.action === 'discard') {
-    await saveNotes(env, recordId, { ...notes, review: 'discarded', reviewed_at });
+    // Only the notes that were read: a photo replaced meanwhile started new ones.
+    const w = await env.DB.prepare('UPDATE records SET ai = ? WHERE id = ? AND ai = ?')
+      .bind(JSON.stringify({ ...notes, review: 'discarded', reviewed_at }), recordId, r.ai).run();
+    if (!w.meta?.changes) return changedSinceOpened(env, req, recordId);
     return json(200, { id: recordId, review: 'discarded' });
   }
   if (body.action !== 'accept') return bad(400, 'action must be accept or discard');
@@ -267,13 +278,17 @@ async function reviewNotes(env: Env, req: Request, recordId: string, note: Attem
   const valid = validateRecordProperties(schema.fields, merged, { photosOnly: !approve && modeOf(schema) === 'photos_ai' });
   if (!valid.ok) return bad(400, approve ? `${valid.error} before approving` : valid.error);
 
-  const write = { properties: JSON.stringify(keepHidden(props, valid.properties, schema.fields)), ...(approve ? { status: 'published' } : {}) };
-  if (!(await db.updateRecord(env.DB, recordId, write, r.rev))) return changedSinceOpened(env, req, recordId);
-  await saveNotes(env, recordId, {
+  const accepted: AiNotes = {
     ...notes, review: 'accepted', reviewed_at,
     description: body.description !== undefined ? cleanText(body.description) : notes.description,
     tags: body.tags !== undefined ? cleanTags(body.tags) : notes.tags,
     answers,
-  });
+  };
+  // The answers and the notes in one write, so an edit can't land between them.
+  const write = {
+    properties: JSON.stringify(keepHidden(props, valid.properties, schema.fields)), ai: JSON.stringify(accepted),
+    ...(approve ? { status: 'published' } : {}),
+  };
+  if (!(await db.updateRecord(env.DB, recordId, write, r.rev))) return changedSinceOpened(env, req, recordId);
   return json(200, { id: recordId, review: 'accepted', status: approve ? 'published' : r.status, rev: r.rev + 1, properties: valid.properties });
 }

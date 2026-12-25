@@ -96,10 +96,10 @@ describe('10. buttons say what they do, without arrows', () => {
 describe('reading width on docs', () => {
   // /mcp is one column instead: its text spans the same width as its cards and code (tests/mcp-page.test.ts).
   for (const f of ['docs.template.html']) {
-    it(`${f}: paragraphs and lists stop at 720px; tables and code keep the page width`, () => {
-      // body.page brings the 720px reading width (shared-chrome TOKENS).
+    it(`${f}: paragraphs and lists stop at the reading width; tables and code keep the page width`, () => {
+      // body.page brings the reading width (shared-chrome TOKENS).
       expect(read(f)).toMatch(/<body class="page"/);
-      expect(TOKENS).toMatch(/\.page main :is\(p, ul, ol\) \{ max-width: 720px; \}/);
+      expect(TOKENS).toMatch(/\.page main :is\(p, ul, ol, dd\) \{ max-width: var\(--measure\); \}/);
     });
   }
 });

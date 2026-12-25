@@ -17,9 +17,13 @@ export const SUPPORT_URL = '/take-part#support';
 /** What keeping one layer current costs a year (Rs): the docs, the About panel and one support pick. */
 export const SUPPORT_COST = 1000;
 
+/** Text for a link: trimmed, at most `max` characters, without half an emoji (cut in two, it can't be in a link). */
+const linkText = (q, max = Infinity) =>
+  String(q ?? '').trim().slice(0, max).replace(/[\uD800-\uDFFF]/gu, '');
+
 /** The request form, with a search that found nothing filled in. */
 export function requestLayerUrl(q) {
-  const t = String(q ?? '').trim();
+  const t = linkText(q);
   return t ? `/take-part?q=${encodeURIComponent(t)}#request` : REQUEST_URL;
 }
 
@@ -27,7 +31,7 @@ export function requestLayerUrl(q) {
 export const CONTRIBUTE_URL = '/preview';
 const CONTRIBUTE_NAME_MAX = 120;
 export function contributeUrl(q) {
-  const t = String(q ?? '').trim().slice(0, CONTRIBUTE_NAME_MAX);
+  const t = linkText(q, CONTRIBUTE_NAME_MAX);
   return t ? `${CONTRIBUTE_URL}?name=${encodeURIComponent(t)}` : CONTRIBUTE_URL;
 }
 

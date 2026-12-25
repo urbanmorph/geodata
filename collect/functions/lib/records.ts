@@ -12,7 +12,7 @@ import { nanoid, collectIpHash } from './reuse';
 import * as db from './db';
 import { recordStatusFor } from './moderation';
 import { validateRecordProperties, CLIENT_ID, type Field } from '../../src/schema/validate-record';
-import { hiddenFields, keepHidden, withoutHidden } from '../../src/schema/hidden';
+import { hiddenFields, visibleFields, keepHidden, withoutHidden } from '../../src/schema/hidden';
 import { checkGeometry, geometryAllowed } from '../../src/geo/bounds';
 import { distillAdminCtx, representativeCoord } from '../../src/geo/admin-ctx';
 import { modeOf, usesAi } from '../../src/schema/modes';
@@ -43,11 +43,12 @@ async function enrich(env: Env, geometry: unknown): Promise<string | null> {
   }
 }
 
-// Enrich a stored record's admin_ctx out of band. Only overwrites on a
-// successful locate — a transient failure never clears an existing context.
+// Enrich a stored record's admin_ctx out of band. Written only on a successful
+// locate, and only while the point is still where it was looked up (a slow
+// lookup of an earlier place must not land on a point moved since).
 async function enrichRecord(env: Env, recordId: string, geometry: unknown): Promise<void> {
   const ctx = await enrich(env, geometry);
-  if (ctx) await db.updateRecord(env.DB, recordId, { admin_ctx: ctx });
+  if (ctx) await env.DB.prepare('UPDATE records SET admin_ctx = ? WHERE id = ? AND geometry = ?').bind(ctx, recordId, JSON.stringify(geometry)).run();
 }
 // ---- GET /collections/:id/records ------------------------------------------
 
@@ -408,7 +409,7 @@ async function editOne(env: Env, req: Request, recordId: string, defer: Defer | 
   if (!body) return bad(400, 'invalid JSON body');
 
   const schema = db.schemaOf(c);
-  const patch: { geometry?: string; properties?: string; status?: string } = {};
+  const patch: db.RecordPatch = {};
   let movedGeometry: unknown;
   let photoIds: string[] | undefined;
 
@@ -417,7 +418,10 @@ async function editOne(env: Env, req: Request, recordId: string, defer: Defer | 
     if (!shape.ok) return bad(400, shape.error);
     if (!geometryAllowed(body.geometry, schema.geometry)) return bad(400, `this collection accepts ${schema.geometry.join(', ')} geometry`);
     patch.geometry = JSON.stringify(body.geometry);
-    movedGeometry = body.geometry;
+    if (patch.geometry !== auth.record.geometry) {
+      movedGeometry = body.geometry;
+      patch.admin_ctx = null; // the old place's state and district: looked up again below
+    }
   }
   if (body.properties !== undefined) {
     // Only a "just photos" point still waiting for its check may leave answers blank.
@@ -428,7 +432,12 @@ async function editOne(env: Env, req: Request, recordId: string, defer: Defer | 
     if (problem) return bad(400, problem);
     // Hidden fields aren't on the form any more, so an edit never sends them:
     // keep their saved values (hiding a field must never lose its data).
-    patch.properties = JSON.stringify(keepHidden(JSON.parse(auth.record.properties), v.properties, schema.fields));
+    const saved = JSON.parse(auth.record.properties) as Record<string, unknown>;
+    patch.properties = JSON.stringify(keepHidden(saved, v.properties, schema.fields));
+    // The notes are about the first photo: another one (or none) starts them again.
+    if (photoIds[0] !== photoIdsIn(visibleFields(schema.fields), saved)[0]) {
+      patch.ai = photoIds.length && usesAi(modeOf(schema)) ? JSON.stringify({ status: 'queued' }) : null;
+    }
   }
   // R3: a contributor edit goes back to pending for re-review (when moderated).
   if (!auth.isAdmin && (c.moderation || modeOf(schema) === 'photos_ai')) patch.status = 'pending';
@@ -454,10 +463,10 @@ async function editOne(env: Env, req: Request, recordId: string, defer: Defer | 
   }
   await deletePhotoFiles(env, defer, dropped?.results as PhotoFile[] | undefined);
 
-  // Re-enrich a moved shape out of band — only overwrites admin_ctx on success.
-  if (movedGeometry !== undefined) {
-    await background(defer, 'enrich', enrichRecord(env, recordId, movedGeometry));
-  }
+  await Promise.all([
+    movedGeometry !== undefined ? background(defer, 'enrich', enrichRecord(env, recordId, movedGeometry)) : null,
+    patch.ai ? background(defer, 'runAi', runAi(env, recordId)) : null,
+  ]);
   return json(200, { id: recordId, status: patch.status ?? auth.record.status, rev });
 }
 

@@ -1,6 +1,7 @@
 // One value in a map pop-up. Photos from a collect map (published as links to
 // collect.bharatlas.com) show as small pictures that open the full photo; every
 // other value is escaped text.
+import { SHAPE_STAT_RX } from './shape-fields';
 import { escapeHtml } from './util';
 
 const PHOTO = /^https:\/\/collect\.bharatlas\.com\/api\/collect\/v1\/photos\/ph_[A-Za-z0-9_-]{10,40}$/;
@@ -22,12 +23,15 @@ export function popupValueHtml(v: unknown): string {
     `<a href="${escapeHtml(u)}" target="_blank" rel="noopener"><img src="${escapeHtml(u)}" alt="Photo ${i + 1}" loading="lazy" width="72" height="72"></a>`).join('')}</span>`;
 }
 
-/** The fields a pop-up lists: up to `max`, skipping empty values and
- * internal properties (a leading underscore, like the overview marker `_ov`). */
+/** A spare row id beside the layer's own (id2). */
+const SPARE_ID_RX = /^id\d$/i;
+
+/** The fields a pop-up lists: up to `max`, skipping empty values, internal properties (a leading
+ * underscore, like the overview marker `_ov`) and, unless there is nothing else, drawing fields. */
 export function popupEntries(props: Record<string, unknown> | null | undefined, max: number): [string, unknown][] {
-  return Object.entries(props || {})
-    .filter(([k, v]) => !k.startsWith('_') && v != null && v !== '')
-    .slice(0, max);
+  const filled = Object.entries(props || {}).filter(([k, v]) => !k.startsWith('_') && v != null && v !== '');
+  const about = filled.filter(([k]) => !SHAPE_STAT_RX.test(k) && !SPARE_ID_RX.test(k));
+  return (about.length ? about : filled).slice(0, max);
 }
 
 /** A feature's identity for the pop-up: stable per feature (never the cursor

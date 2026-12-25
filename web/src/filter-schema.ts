@@ -3,6 +3,8 @@
 // scripts/build_filter_stats.py) or live-probed DESCRIBE output (commit 4).
 // Outputs are an Affordance per column that the UI knows how to render.
 
+import { SHAPE_STAT_RX } from './shape-fields';
+
 export type ColumnType =
   | 'string'
   | 'int'
@@ -43,8 +45,6 @@ const GEOM_NAME_RX = /^(geom|geometry|shape|wkb|wkt)$/i;
 // Flat per-row bbox the bake adds for /api/v1/nearby row-group pruning.
 const BBOX_NAME_RX = /^[xy](min|max)$/;
 const ID_NAME_RX = /^(id|fid|objectid|gid|uuid|hash|geohash)$|_id$|^ogc_fid$|^orig_fid$|^InPoly_FID$/i;
-/** What a drawing program wrote about the shape, not about the place. */
-const SHAPE_STAT_RX = /^(shape_?_?(leng?|length|area)(_?\d+)?|st_(area|length|perimeter)\b.*|cent_[xy]|objectid_?\d+|fid_\d+|gid_\d+|tessellate|extrude|visibility|draworder|altitudemode|new_geom_i|gmrotation|globalid|gisglobalid)$|^st_(area|length)_|st(area|length)\(\)$|\.(area|len)$|^shape_?le(n|_)/i;
 /** The map itself is the control for where a place is. */
 const POSITION_RX = /^(lat|lng|lon|long_?|latitude|longitude|x|y|xcoord|ycoord|x_coord|y_coord)$|^(latitude|longitude)_|_?(latitude|longitude)(_deg|_dd|i)?$|^(lat|long?)_(deg|dd)$/i;
 /** A code or number people know a place by: matched exactly, never a range ("districts 100 to 400" is no question). */

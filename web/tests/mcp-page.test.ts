@@ -79,7 +79,7 @@ describe('/mcp layout', () => {
 
   it('one column: no paragraph cap narrower than the boxes on this page', () => {
     const css = template.slice(template.indexOf('<style>'), template.indexOf('</style>'));
-    // The shared .page main :is(p, ul, ol) { max-width: 720px } is lifted to the column width here.
+    // The shared .page main :is(p, ul, ol) { max-width: var(--measure) } is lifted to the column width here.
     expect(css).toMatch(/main\.sheet :is\(p, ul, ol\) \{ max-width: var\(--mcp-col\); \}/);
     expect(css).toMatch(/main\.sheet > \* \{ max-width: var\(--mcp-col\); \}/);
     expect(css).not.toMatch(/max-width: 720px/);

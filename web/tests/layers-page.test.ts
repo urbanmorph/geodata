@@ -67,7 +67,7 @@ describe('/layers', () => {
   it('reaches every curated layer: its own link, or "Also from" beside the layer it is an alternate of', () => {
     const list = layers.slice(layers.indexOf('id="catalog-grid"'));
     for (const l of curated) expect(list, l.id).toContain(`href="/view/${l.id}"`);
-    expect(list).toMatch(/<p class="lyr__alts">Also from <a href="\/view\/soi_districts">SOI<\/a>/);
+    expect(list).toMatch(/<p class="lyr__alts">Also from <span class="lyr__alt"><a href="\/view\/soi_districts">SOI<\/a>/);
   });
   it('labels a non-commercial layer', () => {
     const li = layers.match(/<li class="lyr[^>]*data-id="bengaluru_lake_drain_buffers"[\s\S]*?<\/li>/)![0];

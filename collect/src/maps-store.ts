@@ -5,8 +5,9 @@
 // edit, delete or de-identify them — there are no accounts).
 
 import { dropOfflineCopies } from './offline-copies';
-import { parseMapPath } from './map-path';
-import { scopeOfToken } from '../../shared/token-scope.mjs';
+import { mapUrl, parseMapPath } from './map-path';
+import { scopeOfToken, TOKEN_PREFIX } from '../../shared/token-scope.mjs';
+import { b64url } from '../../shared/keyring';
 
 export type MapRole = 'owner' | 'collect' | 'view';
 export interface SavedRecord { id: string; label: string; link: string; at: string; }
@@ -209,6 +210,41 @@ export function saveOwnedMap(id: string, name: string, links: { edit?: string; a
 export function replaceAdminLink(id: string, name: string, oldLink: string, newLink: string): void {
   write(applyAdminReplace(myMaps(), id, name, oldLink, newLink, new Date().toISOString()));
   keepStorage();
+}
+
+/** The new admin link kept on this device turned out to work: save it as the map's
+ *  admin page, whichever of the map's pages found it. */
+export function keepNewAdminLink(origin: string, id: string, old: string, next: string): void {
+  replaceAdminLink(id, '', mapUrl(origin, id, 'admin', old), mapUrl(origin, id, 'admin', next));
+  endAdminReplace(id);
+}
+
+// A replacement of the admin link that has not been answered yet. The new link is
+// made here and kept before it is asked for: the old one stops at once, so if
+// the reply is lost (or the tab closed) this is the only copy of the new one.
+const pendingKey = (id: string): string => `collect:new-admin:${id}`;
+
+export function newAdminToken(): string {
+  return `${TOKEN_PREFIX.admin}_${b64url(crypto.getRandomValues(new Uint8Array(24)))}`; // 24 bytes = 32 letters
+}
+
+/** The new admin token kept for this map while `old` was being replaced, or null. */
+export function pendingAdminToken(id: string, old: string): string | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(pendingKey(id)) || 'null') as { old?: string; next?: string } | null;
+    return p?.old === old && scopeOfToken(p.next) === 'admin' ? p.next! : null;
+  } catch { return null; }
+}
+
+/** The token to replace `old` with: the one a try whose reply was lost already used, else a new one. */
+export function startAdminReplace(id: string, old: string): string {
+  const next = pendingAdminToken(id, old) ?? newAdminToken();
+  try { localStorage.setItem(pendingKey(id), JSON.stringify({ old, next })); } catch { /* storage blocked: the reply still carries it */ }
+  return next;
+}
+
+export function endAdminReplace(id: string): void {
+  try { localStorage.removeItem(pendingKey(id)); } catch { /* storage blocked: nothing was kept */ }
 }
 
 // Autosave on open: remember the link you hold for a map (owner/collect/view).

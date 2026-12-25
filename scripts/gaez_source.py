@@ -154,6 +154,9 @@ def fetch_all(folder: Path, wanted: list[tuple[str, str, str]], minutes: float, 
             except pipeline.OutOfTime as e:
                 stopped = e
                 continue
+            except BaseException:
+                pool.shutdown(wait=False, cancel_futures=True)  # say so now, not after the whole queue
+                raise
             done += 1
             if not had or done == len(names):
                 log(f'  {done}/{len(names)} {"cached" if had else "clipped"} {name.rsplit("/", 1)[1]}')

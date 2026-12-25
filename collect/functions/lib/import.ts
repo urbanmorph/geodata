@@ -8,6 +8,7 @@ import { nanoid, collectIpHash } from './reuse';
 import * as db from './db';
 import { recordStatusFor } from './moderation';
 import { validateRecordProperties } from '../../src/schema/validate-record';
+import { hiddenFields, keepHidden, withoutHidden } from '../../src/schema/hidden';
 import { checkGeometry, geometryAllowed } from '../../src/geo/bounds';
 import { contributorOf, CONTRIBUTOR_TOO_LONG, reasonList, withAttempt, type Attempt, type Defer } from './handler-kit';
 
@@ -112,7 +113,21 @@ async function importInto(env: Env, req: Request, id: string, ipHash: string, { 
     skippedCount ? `skipped in the browser: ${skippedCount}${skippedReasons.length ? ` (${reasonList(skippedReasons)})` : ''}` : '',
   ].filter(Boolean).join('; ');
 
-  // One round trip per batch. Each upsert returns the record's id if it wrote:
+  // A file has no answers for fields hidden since, so rows already here keep theirs.
+  // A row whose other answers are the same keeps its saved text, so it counts as unchanged.
+  const keepSaved = async (chunk: db.NewRecordRow[]): Promise<db.NewRecordRow[]> => {
+    if (!hiddenFields(schema.fields).length) return chunk;
+    const saved = await db.importedAnswers(env.DB, id, chunk.flatMap((r) => r.import_client_id ?? []));
+    return chunk.map((r) => {
+      const was = r.import_client_id && saved.get(r.import_client_id);
+      if (!was) return r;
+      const old = JSON.parse(was) as Record<string, unknown>;
+      const same = JSON.stringify(withoutHidden(old, schema.fields)) === r.properties;
+      return { ...r, properties: same ? was : JSON.stringify(keepHidden(old, JSON.parse(r.properties), schema.fields)) };
+    });
+  };
+
+  // One round trip per batch (two when the form has hidden fields). Each upsert returns the record's id if it wrote:
   // the new id = added, an existing one = updated in place, nothing = unchanged.
   // `rows` in each batch numbers the records as sent (1-based), refused ones included in the span.
   const batches: Array<{ rows: string; added: number; updated: number; unchanged: number }> = [];
@@ -120,7 +135,7 @@ async function importInto(env: Env, req: Request, id: string, ipHash: string, { 
     const chunk = rows.slice(i, i + IMPORT_BATCH);
     let results: D1Result[];
     try {
-      results = await env.DB.batch(chunk.map((r) => db.recordImport(env.DB, r)));
+      results = await env.DB.batch((await keepSaved(chunk)).map((r) => db.recordImport(env.DB, r)));
     } catch (e) {
       const msg = (e as Error).message;
       log({ outcome: 'rejected', gate: 'persist', reason: 'database write failed', step: 'write_rows', detail: `${describe()}; failed writing rows ${i + 1}-${i + chunk.length}: ${msg}` });

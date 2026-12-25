@@ -35,8 +35,7 @@ curated viewer is entirely catalog-driven by id -- functions/view/[id].ts
 and map.ts openLayer both resolve layers via catalog.layers.find(id) -- so
 that single entry makes /view/c_<id> render the community layer with the
 IDENTICAL chrome, basemap, Filter & export, and download surface as any
-curated layer. prerender then routes the community card's "View on map" to
-/view/c_<id> (see web/scripts/community-card.mjs).
+curated layer.
 
 Metadata comes from D1 (the submissions table) via wrangler -- the exact
 source prerender uses. The raw file comes from R2.
