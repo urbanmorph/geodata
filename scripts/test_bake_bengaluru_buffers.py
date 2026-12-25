@@ -55,14 +55,14 @@ def test_a_drain_plot_takes_the_class_that_runs_along_it_not_the_one_that_crosse
     plot = box(0, 0, 500, 12)
     along, across = LineString([(0, 20), (500, 20)]), LineString([(250, -100), (250, 100)])
     assert b.class_of(plot, [('secondary', along), ('primary', across)])[0] == 'secondary'
-    assert b.class_of(plot, [('primary', across)]) == (None, 0)
-    assert b.class_of(plot, []) == (None, 0)
+    assert b.class_of(plot, [('primary', across)]) == (None, 0, None)
+    assert b.class_of(plot, []) == (None, 0, None)
 
 
 def test_a_drain_plot_shared_by_two_classes_says_how_sure_it_is():
     plot = box(0, 0, 500, 12)
     lines = [('primary', LineString([(0, 6), (300, 6)])), ('secondary', LineString([(300, 6), (500, 6)]))]
-    kind, share = b.class_of(plot, lines)
+    kind, share, _ = b.class_of(plot, lines)
     assert kind == 'primary' and 0.55 < share < 0.65
 
 
@@ -126,7 +126,7 @@ def test_cells_that_slipped_one_column_are_put_back():
 def test_a_lake_is_sure_only_when_its_record_agrees():
     for acres, recorded, sure, widest in (
             (50, 48, 'good', 24),        # same buffer, about the same area
-            (24, 24.5, 'good', 12),      # close to a cut-off, but the record is on the same side
+            (24, 24.5, 'good', 24),    # drawn at 12, but 24 is checked
             (50, None, 'fair', 24),      # nothing to compare with
             (24, None, 'doubtful', 24),  # 10% more would change the buffer
             (63.7, 108.5, 'doubtful', 30),
@@ -140,7 +140,8 @@ def test_a_lake_is_sure_only_when_its_record_agrees():
 def test_a_drain_is_sure_only_with_a_plot_and_one_class():
     for basis, kind, share, sure, widest in (
             ('survey plot', 'secondary', 0.95, 'good', 10), ('survey plot', 'secondary', 0.6, 'doubtful', 15),
-            ('survey plot', None, 0, 'doubtful', 15), ('mapped line', 'primary', 1, 'doubtful', 15 + b.HALF_WIDTH)):
+            ('survey plot', None, 0, 'doubtful', 15),
+            ('mapped line', 'primary', 1, 'doubtful', 15 + b.HALF_WIDTH['primary'])):
         got = b.drain_sure(basis, kind, share)
         assert (got['sure'], got['check_m']) == (sure, widest), (basis, kind, share)
 
@@ -253,7 +254,8 @@ def test_mapped_water_larger_than_the_lake_widens_what_to_check():
         b.widen_by_water(rows, list(waters))
         return rows[0]['check_m'], rows[0]['sure']
     assert lake(8, plot(0, 0, 20, None)['shape']) == (12, 'doubtful')
-    assert lake(8, plot(0, 0, 9.5, None)['shape']) == (6, 'good')       # larger, but the same buffer
+    assert lake(8, plot(0, 0, 8.5, None)['shape']) == (6, 'good')       # a little larger
+    assert lake(8, plot(0, 0, 9.5, None)['shape']) == (6, 'doubtful')   # the same buffer, but a part lies outside
     assert lake(8, plot(0, 60, 90, None)['shape']) == (6, 'good')       # another lake's water
     assert lake(8, plot(0, 0, 20, None)['shape'], official=8) == (12, 'good')
 
@@ -263,3 +265,100 @@ def test_a_sheet_is_also_found_by_village_and_survey_number():
     lakes = [b.lake_row(part['shape'], [part], 'tank plot')]
     b.add_records(lakes, [], [])
     assert [lakes[0][k] for k in ('official_acres', 'buffer_m', 'check_m', 'sure')] == [10.075, 12, 12, 'fair']
+
+
+def test_large_water_beside_a_big_lake_is_not_known_though_it_is_a_small_share():
+    city, lake, water = box(0, 0, 5000, 5000), box(100, 100, 2100, 2100), box(100, 100, 2300, 2100)
+    got = b.gaps(city, [city], [], [water], [lake])
+    assert [g['reason'] for g in got] == ['water outside the lake drawn'] and got[0]['shape'].contains(Point(2250, 1000))
+    assert b.gaps(city, [city], [], [box(100, 100, 2115, 2100)], [lake]) == []
+
+
+def test_a_river_is_not_known_as_the_rules_give_it_no_width():
+    got = b.gaps(box(0, 0, 900, 900), [box(0, 0, 900, 900)], [], [], [], [box(0, 0, 900, 40), box(5000, 0, 5900, 40)])
+    assert [g['reason'] for g in got] == ['river: the rules give no width'] and got[0]['shape'].contains(Point(400, 65))
+
+
+def test_one_water_over_two_lakes_widens_both_unless_a_record_says_their_size():
+    def lakes(**more):
+        rows = [dict(shape=plot(n, x, a, 7)['shape'], acres=a, buffer_m=24, check_m=24, sure='fair', why='',
+                     official_acres=None, recorded_acres=None, **more) for n, x, a in ((1, 0, 40), (2, 41, 67))]
+        b.widen_by_water(rows, [plot(0, 0, 108, None)['shape']])
+        return [(r['check_m'], r['sure']) for r in rows]
+    assert lakes() == [(30, 'doubtful')] * 2
+
+
+def test_a_recorded_lake_on_two_tank_plots_gives_both_its_buffer():
+    parts = [plot(1, 0, 30.2, 55), plot(2, 30.7, 20.3, 47)]
+    lakes = [b.lake_row(p['shape'], [p], 'tank plot') for p in parts]
+    b.add_records(lakes, [dict(number=668, name='K', survey='47 & 55', numbers=[47, 55], acres=45.975,
+                               point=Point(5, 5))], [])
+    assert [(r['name'], r['buffer_m'], r['sure']) for r in lakes] == [('K', 24, 'doubtful')] * 2
+
+
+def test_a_patch_beside_a_larger_recorded_lake_is_checked_that_far():
+    part = plot(1, 0, 0.518, 25)
+    lakes = [b.lake_row(part['shape'], [part], 'tank plot')]
+    left = b.add_records(lakes, [dict(number=507, name='K', survey='25', numbers=[25], acres=3.025, point=Point(5, 5))], [])
+    assert (lakes[0]['check_m'], lakes[0]['sure'], len(left)) == (6, 'doubtful', 1)
+    assert lakes[0]['why'] == 'a larger lake is recorded here'
+
+
+def test_a_pond_at_the_point_that_fits_comes_before_a_far_one_with_the_number():
+    far, here = plot(1, 4, 0.75, 30), plot(2, 0, 0.29, None)
+    lakes = [b.lake_row(p['shape'], [p], 'tank plot') for p in (far, here)]
+    assert b.match_lake(Point(2, 5), [30], lakes, 0.3) == (1, 'place')
+
+
+def test_an_unreadable_record_is_said_to_be_so():
+    part = plot(1, 0, 22, 6)
+    lakes = [b.lake_row(part['shape'], [part], 'tank plot')]
+    b.add_records(lakes, [dict(number=1149, name='K', survey='6', numbers=[6], acres=None, point=Point(5, 5))], [])
+    assert lakes[0]['sure'] == 'fair' and lakes[0]['why'] == 'its recorded area cannot be read'
+
+
+def test_a_drain_that_links_lakes_or_also_carries_a_wider_class_is_checked_at_15():
+    assert b.drain_sure('survey plot', 'secondary', 0.84, 'primary')['check_m'] == 15
+    got = b.drain_sure('survey plot', 'secondary', 1, 'secondary', links=True)
+    assert (got['check_m'], got['sure']) == (15, 'doubtful')
+    assert b.drain_sure('survey plot', 'primary', 1, 'primary', links=True)['sure'] == 'good'
+
+
+def test_drains_from_plots_and_from_the_map():
+    lakes, river = [box(0, 0, 100, 100), box(400, 0, 500, 100)], [box(-600, 0, -500, 10)]
+    stream = [dict(id=n, cat='Stream', lgd=1, sno=None, shape=box(x, 40, x + 150, 50)) for n, x in ((1, 100), (2, 250))]
+    lone = dict(id=3, cat='Stream', lgd=1, sno=None, shape=box(0, 900, 300, 910))
+    lines = [('secondary', LineString([(-50, 45), (450, 45)]))]
+    got = {r['drain']: r for r in b.make_drains([*stream, lone], lines, lakes, river)}
+    assert [(got[n]['drain_class'], got[n]['buffer_m'], got[n]['check_m'], got[n]['sure']) for n in (1, 2, 3)] == [
+        ('secondary', 10, 15, 'doubtful'), ('secondary', 10, 15, 'doubtful'), (None, None, 15, 'doubtful')]
+    assert got[-1]['shape'].distance(Point(-30, 45)) == 0          # the part of the line beside the first lake is kept
+    rings = b.drain_rings(list(got.values()))
+    assert {r['drain']: r['ring_m'] for r in rings}[3] == 15       # no class is not no buffer
+
+
+def test_no_place_with_water_a_drain_or_a_river_is_left_without_an_answer():
+    lake, line = dict(shape=box(0, 0, 100, 100), check_m=6), LineString([(300, 0), (300, 900)])
+    out = dict(lakes=[lake], drains=[], gaps=[])
+    assert b.holes(out, dict(water=[box(0, 0, 100, 100)])) == dict(water=0)
+    assert b.holes(out, dict(line=[line], record=[Point(103, 50), Point(400, 400)]))['record'] == 0.5
+    assert b.holes(out, dict(line=[line]))['line'] == 1
+
+
+def test_what_is_written_reads_back_as_valid_lon_lat(tmp_path, monkeypatch):
+    monkeypatch.setattr(b, 'WORK', tmp_path)
+    q = b.connect()
+    x, y = 780000, 1435000
+    b.write(q, 'one', [dict(lake=1, name='K', shape=box(x, y, x + 100, y + 100))])
+    got = q.execute(f"""select name, st_x(st_centroid(g)), st_y(st_centroid(g)), st_isvalid(g) from (select name,
+        ST_GeomFromWKB(ST_AsWKB(geometry)) g from '{tmp_path}/one.parquet')""").fetchone()
+    assert got[0] == 'K' and 77 < got[1] < 78 and 12 < got[2] < 13.5 and got[3]
+
+
+def test_the_build_is_not_called_up_to_date_when_a_file_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(b, 'WORK', tmp_path)
+    (tmp_path / 'stamp.txt').write_text('x')
+    assert not b.is_done('x')
+    for name in b.OUTPUTS:
+        (tmp_path / f'{name}.parquet').write_text('')
+    assert b.is_done('x') and not b.is_done('y')
