@@ -21,7 +21,7 @@ import { showLayerError } from './layer-errors';
 import { featureCollectionBounds, INDIA_BBOX, type FC } from './validate';
 import { reduceOverlay, initialOverlayState, type OverlayState, type OverlayAction, type Surface } from './view-overlays';
 import { mapBar, mapTitleHtml } from './map-bar';
-import { basePadding, maxPadding, paddingForPanelRect, sheetCameraPadding, type Padding } from './map-padding';
+import { basePadding, maxPadding, searchPadding, paddingForPanelRect, sheetCameraPadding, type Padding } from './map-padding';
 import { asBounds, containsBounds, isPointSized, snapToIndiaIfLarge, type Bounds } from './map-bounds';
 import { arrivalZoom } from './locate-config';
 import { wireKmlCheck } from './kml-check';
@@ -391,6 +391,11 @@ const HL_ACCENT = DATA_SELECTED;
 /** The pending "frame the feature once tiles settle" handler, if any. */
 let zoomFitOnIdle: (() => void) | null = null;
 
+function cancelPendingFit(): void {
+  if (zoomFitOnIdle) map?.off('idle', zoomFitOnIdle);
+  zoomFitOnIdle = null;
+}
+
 function clearLocateHighlight(): void {
   if (!map) return;
   for (const id of HL_LAYERS) if (map.getLayer(id)) map.removeLayer(id);
@@ -413,8 +418,7 @@ function highlightAndZoom(props: Record<string, unknown>, lng: number, lat: numb
   // the feature well when its tiles are loaded (they are, after the flyTo). A
   // point's bbox is ~zero-area, so we leave the flyTo zoom in that case.
   // One pending fit: a second "Zoom to it" replaces the first's, not stacks on it.
-  if (zoomFitOnIdle) map.off('idle', zoomFitOnIdle);
-  zoomFitOnIdle = null;
+  cancelPendingFit();
   if (!filter) return;
   const fit = () => {
     zoomFitOnIdle = null;
@@ -460,14 +464,26 @@ function highlight(filter: maplibregl.FilterSpecification | null): maplibregl.Fi
 // (by the name the index carries, else what lies at the place's middle), highlights it and returns its properties.
 let placeSeq = 0; // the latest pick, or the clearing of it: an older one still waiting for the map stops
 
+// What an earlier step left behind must not hold the map or pull it back: "Zoom to it"'s waiting fit, its highlight,
+// and the strip a closing phone sheet still reserves. Returns the padding that frames the place.
+function readyForPlace(m: MlMap): Padding {
+  cancelPendingFit();
+  clearLocateHighlight();
+  if (isMobileViewport()) {
+    if (m.getPadding().bottom) m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+    return searchPadding(m.getContainer().getBoundingClientRect(), true);
+  }
+  return maxPadding(panelAwarePadding(), searchPadding(m.getContainer().getBoundingClientRect(), false));
+}
+
 async function goToPlace(place: Place, index: NameIndex): Promise<Record<string, unknown> | null> {
   const m = map;
   if (!m) return null;
   const mine = ++placeSeq;
-  clearLocateHighlight();
+  const framing = readyForPlace(m);
   const [w, s, e, n] = place.bbox;
   if (isPointSized(place.bbox)) m.flyTo({ center: [(w + e) / 2, (s + n) / 2], zoom: Math.max(arrivalZoom(currentLayerLevel), 14), duration: 700 });
-  else m.fitBounds(asBounds(place.bbox), { padding: maxPadding(panelAwarePadding(), searchPadding()), maxZoom: 15, duration: 700 });
+  else m.fitBounds(asBounds(place.bbox), { padding: framing, maxZoom: 15, duration: 700 });
   await new Promise<void>((r) => m.once('idle', () => r()));
   if (map !== m || mine !== placeSeq) return null;
   const layers = INTERACTIVE_LAYERS.filter((id) => m.getLayer(id));
@@ -495,10 +511,10 @@ async function goToArea(place: Place): Promise<{ line: string; props: Record<str
   const layerId = currentLayerId;
   if (!m) return null;
   const mine = ++placeSeq;
-  clearLocateHighlight();
+  const framing = readyForPlace(m);
   const [lng, lat] = middle(place.bbox);
   if (isPointSized(place.bbox)) m.flyTo({ center: [lng, lat], zoom: 13, duration: 700 });
-  else m.fitBounds(asBounds(place.bbox), { padding: maxPadding(panelAwarePadding(), searchPadding()), maxZoom: 14, duration: 700 });
+  else m.fitBounds(asBounds(place.bbox), { padding: framing, maxZoom: 14, duration: 700 });
   await new Promise<void>((r) => m.once('idle', () => r()));
   const current = () => map === m && mine === placeSeq;
   if (!current()) return null;
@@ -511,15 +527,10 @@ async function goToArea(place: Place): Promise<{ line: string; props: Record<str
   return current() ? { line: line ?? `The map shows what lies in ${place.name}.`, props: null } : null;
 }
 
-// Room for the search box above the place and, on a phone, its card below.
-function searchPadding(): Padding {
-  return isMobileViewport() ? { top: 90, bottom: 310, left: 50, right: 50 } : { top: 130, bottom: 110, left: 160, right: 160 };
-}
-
 const searchHooks: MapSearchHooks = {
   goTo: goToPlace,
   goToArea,
-  clear: () => { placeSeq++; clearLocateHighlight(); flyTo(layerBounds, { padding: panelAwarePadding() }); },
+  clear: () => { placeSeq++; cancelPendingFit(); clearLocateHighlight(); flyTo(layerBounds, { padding: panelAwarePadding() }); },
   rowsHtml: popupRowsHtml,
   makeRoom: () => { if (isMobileViewport() || overlayState.active === 'about' || overlayState.active === 'findward') dispatchOverlay({ type: 'close' }); },
 };

@@ -849,7 +849,8 @@
         @keyframes tb-ping { 0% { transform: scale(.35); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
 
         /* locate result sheet → bottom sheet above the toolbar */
-        #map-overlay .map-find.open { bottom: 0; } /* inside the map, which already ends above the toolbar */
+        /* inside the map, which already ends above the toolbar; 40%: searchPadding in map-padding.ts frames the place above it */
+        #map-overlay .locate-sheet.map-find.open { bottom: 0; max-height: 40%; }
         #map-overlay .locate-sheet.open {
           left: 0; right: 0; bottom: var(--map-toolbar-h); width: 100%;
           border: none; border-top: var(--border-line);

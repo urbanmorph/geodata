@@ -54,3 +54,16 @@ export function maxPadding(a: Padding, b: Padding): Padding {
     left: Math.max(a.left, b.left), right: Math.max(a.right, b.right),
   };
 }
+
+/** Room for the search box above a searched place and its card below (on a phone the card takes up to 40% of the
+ *  map: .map-find in the template). On a small map both give way: with no room left MapLibre would not move at all. */
+export function searchPadding(map: { width: number; height: number }, mobile: boolean): Padding {
+  const want = mobile
+    ? { top: 80, bottom: Math.ceil(map.height * 0.4) + 12, left: 40, right: 40 }
+    : { top: 130, bottom: 110, left: 160, right: 160 };
+  const share = (size: number, a: number, b: number): number =>
+    Math.min(1, (size - Math.min(MIN_CLEAR_MAP, size / 3)) / (a + b));
+  const y = share(map.height, want.top, want.bottom);
+  const x = share(map.width, want.left, want.right);
+  return { top: Math.floor(want.top * y), bottom: Math.floor(want.bottom * y), left: Math.floor(want.left * x), right: Math.floor(want.right * x) };
+}
