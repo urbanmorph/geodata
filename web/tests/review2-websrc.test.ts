@@ -48,7 +48,11 @@ describe('focus and names on the map surfaces', () => {
 describe('"Zoom to it" frames the feature once', () => {
   it('a new pick drops the previous idle handler instead of stacking them', () => {
     const m = code('src/map.ts');
-    expect(m).toMatch(/if \(zoomFitOnIdle\) map\.off\('idle', zoomFitOnIdle\);/);
+    expect(m).toMatch(/if \(zoomFitOnIdle\) map\?\.off\('idle', zoomFitOnIdle\);/);
+    // "Zoom to it", a searched place and "Whole map" each drop a fit still waiting, or it pulls the map back
+    for (const f of ['function highlightAndZoom(', 'function readyForPlace(', 'clear: () => {']) {
+      expect(m.slice(m.indexOf(f)).slice(0, 1200), f).toContain('cancelPendingFit()');
+    }
     expect(m).not.toMatch(/map\.once\('idle', \(\) => \{\s*if \(!map\) return;\s*try \{\s*const feats/);
   });
 });

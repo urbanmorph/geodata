@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { paddingForPanelRect, sheetCameraPadding } from '../src/map-padding';
+import { readFileSync } from 'node:fs';
+import { paddingForPanelRect, searchPadding, sheetCameraPadding } from '../src/map-padding';
 
 // The viewer re-frames the map when the Filter & export panel is open, padding
 // the side the panel occupies. The mobile bottom sheet is full-width; the
@@ -67,5 +68,24 @@ describe('sheetCameraPadding', () => {
   });
   it('leaves at least a band of map to frame into, however tall the sheet', () => {
     expect(sheetCameraPadding(map, { top: 0 }).bottom).toBe(724 - 120);
+  });
+});
+
+// A searched place is framed between the search box and its card. When the two left no room, MapLibre warned "cannot
+// fit within canvas" and did not move: the card opened over a map that stayed where it was (found on a phone, 25 Dec 2026).
+describe('searchPadding', () => {
+  it('always leaves the map room to move, down to a phone lying on its side with the keyboard up', () => {
+    for (const mobile of [true, false]) for (const height of [120, 200, 348, 428, 532, 800]) for (const width of [320, 390, 640, 1280]) {
+      const p = searchPadding({ width, height }, mobile);
+      expect(height - p.top - p.bottom, `${width}x${height} high`).toBeGreaterThanOrEqual(Math.floor(Math.min(120, height / 3)));
+      expect(width - p.left - p.right, `${width}x${height} wide`).toBeGreaterThanOrEqual(Math.floor(Math.min(120, width / 3)));
+    }
+  });
+  it('on a phone keeps the place above the card, which takes up to 40% of the map', () => {
+    const p = searchPadding({ width: 390, height: 532 }, true);
+    expect(p.bottom).toBeGreaterThanOrEqual(0.4 * 532);
+    expect(p.top).toBeGreaterThan(64); // under the search box
+    const css = readFileSync(new URL('../index.template.html', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.locate-sheet\.map-find\.open \{ bottom: 0; max-height: 40%; \}/);
   });
 });
