@@ -94,6 +94,11 @@
 /mcp
   Cache-Control: public, max-age=60, stale-while-revalidate=60
   CDN-Cache-Control: public, max-age=300, stale-while-revalidate=86400
+# Not linked from the site yet, and kept out of search engines (tests/challenge.test.ts).
+/challenge
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=60, stale-while-revalidate=60
+  CDN-Cache-Control: public, max-age=300, stale-while-revalidate=86400
 # Legal pages — edits are rare and can wait a day to propagate.
 /privacy
   Cache-Control: public, max-age=300, stale-while-revalidate=300

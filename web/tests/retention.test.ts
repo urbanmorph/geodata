@@ -64,6 +64,14 @@ describe('personal data is deleted one year after it was given', () => {
     }
   });
 
+  it('deletes a year-old entry to the challenge whole: what we published is in web/challenge.json', () => {
+    const db = fresh();
+    put(db, 'challenge_entries', { id: 'old', created_at: OLD, client_key: 'a' });
+    put(db, 'challenge_entries', { id: 'new', created_at: NEW, client_key: 'b' });
+    db.exec(sqlOf('DELETE FROM challenge_entries'));
+    expect(all(db, 'SELECT id FROM challenge_entries')).toEqual([{ id: 'new' }]);
+  });
+
   it('replaces the IP hash on a year-old vote with one linked to no one, so the count stays', () => {
     for (const [table, key] of [['layer_votes', 'layer_id'], ['submission_ratings', 'submission_id']]) {
       const db = fresh();
