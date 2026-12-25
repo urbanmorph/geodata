@@ -847,7 +847,7 @@ const challengeErrors = dataErrors(challenge);
 if (challengeErrors.length) throw new Error(`web/challenge.json:\n${challengeErrors.join('\n')}`);
 await renderPage('challenge', {
   title: 'CoRE Stack and bharatlas challenge',
-  description: 'Send a problem about water, farming, forests or land in India, or build a solution with CoRE Stack and bharatlas and share it with everyone.',
+  description: 'Send a problem you want solved, about water, farming, forests or land in India. Or help solve one with CoRE Stack and bharatlas.',
   url: ORIGIN + '/challenge',
 }, {
   ...formParts,
