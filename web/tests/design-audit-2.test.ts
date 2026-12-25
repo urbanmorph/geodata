@@ -21,17 +21,7 @@ describe('M1. Base map and Download open as full-width bottom sheets on phones',
   });
 });
 
-describe('/layers "compare sources" and the Filter hint use plain words', () => {
-  const layers = read('layers.html');
-  const altRows = [...layers.matchAll(/<div class="alt__row[^"]*">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
-  it('counts features in the layer\'s own noun, never "rows", and no em-dash', () => {
-    expect(altRows.length).toBeGreaterThan(5);
-    for (const r of altRows) {
-      expect(r).not.toMatch(/\brows\b/);
-      expect(r).not.toContain('—');
-    }
-    expect(layers).toMatch(/<span class="meta">7,143 community-development blocks · /);
-  });
+describe('the Filter hint uses plain words', () => {
   it('the Filter panel explains what it downloads without naming the storage', () => {
     expect(read('src/filter.ts')).not.toMatch(/streamed from R2|parquet pages/);
   });

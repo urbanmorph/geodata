@@ -1,4 +1,4 @@
-// The "Useful" toggle on community layers (/layers cards and /c/<id>), the same control and wording as a
+// The "Useful" toggle on community layers (/c/<id>), the same control and wording as a
 // layer's About panel (web/src/layer-feedback.ts): a bare "Useful" until the first vote, the count after.
 // public/c-vote.js wires every one to /api/c/<id>/rate; .useful-toggle is styled in shared-chrome TOKENS.
 import { escapeHtml as esc } from './format.mjs';

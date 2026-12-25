@@ -58,16 +58,6 @@ export type FilterResult = {
 export const matchLine = (n: number, query: string): string =>
   `${n} layer${n === 1 ? ' matches' : 's match'} "${query}"`;
 
-/** Layers in the matching rows, per group (a /layers theme); a group with no
- *  match is absent. */
-export function layersPerGroup<K>(cards: CardLike[], matches: boolean[], groupOf: (i: number) => K): Map<K, number> {
-  const out = new Map<K, number>();
-  cards.forEach((c, i) => {
-    if (matches[i]) out.set(groupOf(i), (out.get(groupOf(i)) ?? 0) + (c.layers ?? 1));
-  });
-  return out;
-}
-
 export function filterCards(cards: CardLike[], query: string): FilterResult {
   // Title tier, then body, then without bare numbers: shared/search.mjs, as the API decides it.
   const matches = searchMatches(cards, query);

@@ -10,6 +10,7 @@ export declare function supportLinkHtml(layer: RequestedLayer | null | undefined
 export declare function supportedByAboutHtml(layer: RequestedLayer | null | undefined, now?: Date): string;
 export declare function supportedLayersThatAreNotOpen(layers: RequestedLayer[] | null | undefined): string[];
 export declare function requestedByAboutHtml(layer: RequestedLayer | null | undefined): string;
+export declare function requestedLayers<T extends RequestedLayer>(layers: T[] | null | undefined, now?: Date): T[];
 export declare function requestedFirst(levels: string[], byLevel: Record<string, RequestedLayer[]>, now?: Date): string[];
 export declare const CONTRIBUTE_URL: string;
 export declare function contributeUrl(q: string | null | undefined): string;

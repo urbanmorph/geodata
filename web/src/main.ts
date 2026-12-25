@@ -1,4 +1,4 @@
-// Tiny entry: hash-based map routing + hover-prefetch of the map chunk.
+// Tiny entry: hash-based map routing.
 // Map code is in a separate chunk; only loaded when the user opens a map.
 import { isEmbedPath, isViewPath, nextStateOnClose, catalogVisibleOnLoad, closeGoesBack } from './embed-snippet';
 import { fetchLayerIndex, filterCards, type CardLike } from './catalog-filter';
@@ -155,18 +155,6 @@ if (viewProbe.view) { warmCatalog(); showMap(viewProbe.layerId); }
 // The hero's India map: its theme switch is a small chunk of its own.
 const indiaMap = document.querySelector<HTMLElement>('[data-india-map]');
 if (indiaMap) void import('./india-map').then((m) => m.initIndiaMap(indiaMap));
-
-// Hover/touchstart prefetch: warm the map chunk as soon as the user signals
-// intent. Dynamic import() dedupes — fires once across all event sources.
-const prefetch = () => {
-  loadMap();
-  warmCatalog();
-};
-for (const a of document.querySelectorAll<HTMLAnchorElement>('a.btn-primary[href^="/view/"]')) {
-  a.addEventListener('mouseenter', prefetch, { once: true, passive: true });
-  a.addEventListener('touchstart', prefetch, { once: true, passive: true });
-  a.addEventListener('focus', prefetch, { once: true });
-}
 
 // Home "Find my ward". Static import, not dynamic: the location must be
 // requested synchronously in the tap or iOS drops it (find-my-ward.ts).

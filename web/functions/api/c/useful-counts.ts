@@ -1,7 +1,6 @@
 // GET /api/c/useful-counts — bulk useful tally for every community
-// submission (layer_votes, layer id c_<id>). Client patches the prerendered 👍 counts on the home grid
-// in-place so they're always current (no catalog.json drift), mirroring
-// the /api/dl/counts pattern.
+// submission (layer_votes, layer id c_<id>). No page here reads it
+// since the community cards left /layers (Dec 2026); kept for outside callers.
 //
 // Response shape: { "<submission_id>": <up_count>, ... }
 // Submissions with zero up votes are omitted — the client treats missing

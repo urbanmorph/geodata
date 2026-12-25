@@ -1,19 +1,18 @@
 // Build-time prerender: produce one large card per admin level.
 // Zero JS needed to read or navigate the catalog.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { fetchLiveCounts, bakedCounts, countFor as layerCount, mostDownloaded } from './download-counts.mjs';
+import { fetchLiveCounts, bakedCounts, mostDownloaded } from './download-counts.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync, execFileSync } from 'node:child_process';
 import { TOKENS, MAP_TOKENS, renderNav, FOOTER, DROP_OVERLAY_CSS } from './shared-chrome.mjs';
 import { escapeHtml as esc, fmtBytes, fmtCount, fmtDate, fmtInt, plural, unescapeHtml } from '../../shared/format.mjs';
-import { licenceBadgeHtml, layerIsNonCommercial, NC_LABEL, OPEN_DATA_NOTE, OPEN_LICENCES } from '../../shared/licences.mjs';
+import { layerIsNonCommercial, NC_LABEL, OPEN_DATA_NOTE, OPEN_LICENCES } from '../../shared/licences.mjs';
 import { THEMES } from '../../shared/themes.mjs';
 import { themeOptionsHtml, licenceOptionsHtml } from './form-options.mjs';
-import { usefulButtonHtml } from '../../shared/useful.mjs';
-import { requestedByTagHtml, requestedFirst } from '../../shared/requested-by.mjs';
-import { viewMapLink, wholeFileBytes, inlineMapLink } from '../../shared/large-load.mjs';
+import { requestedFirst } from '../../shared/requested-by.mjs';
+import { PARTS, communityItem, curatedItem, itemsOf, layersIn, requestedBox, themeSection } from './layers-list.mjs';
 import { brandMarkSvg, PUBLISHER_LD } from '../../shared/brand.mjs';
 import { STATIC_PAGES, releasePages, urlset, SITE_ORIGIN as ORIGIN } from '../../shared/sitemap.mjs';
 import { LEVEL_META as BUILTIN_LEVEL_META, pickPrimary } from '../../shared/level-meta.mjs';
@@ -32,12 +31,10 @@ import { ogImage } from './og-image-url.mjs';
 import { communityFetchFailed, COMMUNITY_FETCH_TIMEOUT_MS } from './community-fetch.mjs';
 import { seoHead, crumbs, HEAD_ICONS } from './seo-head.mjs';
 import { trailOf } from '../../shared/breadcrumbs.mjs';
-import { fetchUsageTotals, usageBlockHtml, homeUsageSuffix } from './usage-totals.mjs';
+import { fetchUsageTotals, homeUsageSuffix } from './usage-totals.mjs';
 import { docsStats, layerTotal } from './docs-stats.mjs';
-import { renderCommunityActions, channelOf, CHANNEL_LABEL } from './community-card.mjs';
 import { expandAliases, buildBodyHaystack, buildPrimaryHaystack, townWords } from '../../shared/search.mjs';
 import { publicCatalogJson } from './public-catalog.mjs';
-import { availableDownloads } from '../src/format-hints.ts';
 import { buildWardNames } from '../src/ward-names.ts';
 import { buildTownIndex, buildWardShards } from '../src/town-names.ts';
 import { turnstileSiteKey } from './turnstile-key.mjs';
@@ -63,8 +60,8 @@ if (!existsSync(catalogPath)) {
   process.exit(1);
 }
 const catalog = JSON.parse(await readFile(catalogPath, 'utf8'));
-// The search index (/layer-index.json): one entry per /layers row, in row
-// order, pushed by renderRow / renderCommunityCard from the same values the row
+// The search index (/layer-index.json): one entry per /layers entry, in page
+// order, pushed by indexLevel / indexCommunity from the same values the entry
 // shows. The home search and the /layers filter both read it (by id, `i`).
 const layerIndex = [];
 // Live download counts (falls back to the catalog snapshot if unreachable).
@@ -150,98 +147,25 @@ function formatTokens(layer) {
   return t.join(' ');
 }
 
-// A layer's downloads (format-hints.ts, the same list the map's Download menu
-// shows) with their baked counts: one entry of /layer-dl/<row id>.json, which
-// src/layer-downloads.ts renders when the row opens. `fmt` is the counted format.
-// A KML also carries the layer's rows and map, for the Google My Maps check (src/kml-check.ts).
-const downloadLinks = (layer) =>
-  availableDownloads(layer).map(({ fmt, url, bytes }) => ({ fmt, url, bytes, count: layerCount(dlCounts, layer.id, fmt),
-    ...(fmt === 'kml' ? { rows: layer.rows ?? null, ...(layer.pmtiles?.url || layer.geojson?.url ? { map: `/view/${layer.id}` } : {}) } : {}) }));
-// Each row's download file, by row id (its level), written next to layer-index.json.
-const rowDownloads = new Map();
 /** "1,234 villages": a layer's row count in its level's unit, or '' when unknown. Not escaped. */
 const rowsText = (layer, meta) => (layer.rows != null ? `${fmtInt(layer.rows)} ${meta.unit || 'features'}` : '');
 
-// A row's title is clamped to two lines: a tooltip spells out one that could be cut (long, or
-// sharing its lines with a badge). Short titles go without, which keeps /layers in its budget.
-const TITLE_TIP_MIN = 30;
-const titleTip = (label, hasBadge) => (hasBadge || label.length > TITLE_TIP_MIN ? ` title="${esc(label)}"` : '');
+/** A curated entry of /layers (layers-list.mjs): the level's primary layer, with its other sources beside it. This
+ *  signals plurality at a glance: no single source is "the truth" for boundaries or names (terms.html,
+ *  "Limitation of liability"). */
+const levelItem = (level) => {
+  const primary = pickPrimary(byLevel[level]);
+  return curatedItem({
+    level, primary, label: LEVEL_META[level].label, count: rowsText(primary, LEVEL_META[level]),
+    others: byLevel[level].filter((l) => l !== primary),
+  });
+};
 
-function renderRow(level, layersForLevel, opts = {}) {
+/** The entry's line in the search index (/layer-index.json). */
+function indexLevel(level) {
+  const layersForLevel = byLevel[level];
   const meta = LEVEL_META[level];
-  if (!meta) return '';
   const primary = pickPrimary(layersForLevel);
-  const hasOthers = layersForLevel.length > 1;
-  const collapsed = opts.collapsed ? ' row--collapsed' : '';
-
-  const viewable = !!(primary.pmtiles?.url || primary.geojson?.url);
-  // Only LGD layers carry the code chain that powers the in-viewer state filter.
-  const filterable = viewable && primary.source === 'LGD';
-  // v4.7: link to the canonical /view/<id> path. Edge function serves the
-  // home HTML with layer-specific OG meta; main.ts opens the map on load.
-  const viewBtn = viewable
-    ? viewMapLink(`/view/${primary.id}`, wholeFileBytes(primary), 'btn btn--line btn-primary', 'View map')
-    : `<span class="btn-primary disabled" title="No map for this layer">no map</span>`;
-
-  // The links load when the row opens (about 15 KB gzipped off /layers); the
-  // page keeps a link to the map page, whose Download menu works without them.
-  const rowDl = Object.fromEntries(layersForLevel.map((l) => [l.id, downloadLinks(l)]));
-  const hasDownloads = rowDl[primary.id].length > 0;
-  if (Object.values(rowDl).some((d) => d.length)) {
-    if (!/^[a-z0-9_]+$/.test(level)) throw new Error(`row id "${level}" is not a plain file name for /layer-dl/`);
-    rowDownloads.set(level, rowDl);
-  }
-
-  // Iterate the full layer list (primary stays in its natural slot) and tag
-  // the primary row inline so we don't rebuild the array. Each layer's links
-  // fill its data-dl slot when the row opens.
-  const altSection = hasOthers
-    ? `<details class="alt">
-        <summary>compare sources: ${layersForLevel.map((o) => esc(o.source)).join(' · ')}</summary>
-        <div class="alt__list">
-          ${layersForLevel
-            .map((o) => {
-              const isPrimary = o === primary;
-              return `<div class="alt__row${isPrimary ? ' alt__row--primary' : ''}">
-                <span class="src">${esc(o.source)}${isPrimary ? ' <span class="tag">primary</span>' : ''}</span>
-                <span class="meta">${[esc(rowsText(o, meta)), esc(o.notes || '')].filter(Boolean).join(' · ')}</span>
-                <span class="links" data-dl="${esc(o.id)}"></span>
-              </div>`;
-            })
-            .join('')}
-        </div>
-      </details>`
-    : '';
-
-  const nc = layerIsNonCommercial(primary);
-  const reqTag = requestedByTagHtml(primary); // "Requested by <name>", or '' (shared/requested-by.mjs)
-
-  // Viewer-hint message adapts to what's already on the card:
-  // - If geojson/kml/shp are baked whole-layer, the hint is just about state slicing.
-  // - Otherwise it still advertises the in-viewer instant-convert path.
-  const hasBakedDerivative = !!(primary.geojson?.url || primary.kml?.url || primary.shapefile?.url);
-  const viewerHint = filterable
-    ? (hasBakedDerivative
-      ? `<p class="row__viewer-hint">↳ Inside the viewer: slice by state for a single-state subset (full-layer downloads above are India-wide)</p>`
-      : `<p class="row__viewer-hint">↳ Inside the viewer: slice by state · instant download as <strong>GeoJSON</strong> (QGIS, web) or <strong>KML</strong> (Google Earth & Maps)</p>`)
-    : '';
-
-  // Show alternate sources for the same level inline. This signals plurality
-  // at-a-glance — no single source is "the truth" for boundaries / names.
-  // Clicking jumps to /view/<id> for that source's version. See terms.html
-  // "Limitation of liability" for the editorial position on disputed depictions.
-  //
-  // Filter to map-renderable sources only (pmtiles or geojson). Parquet-only
-  // alternates (some SOI / Bhuvan layers) still exist in the data; their
-  // downloads surface in the <details class="alt"> "compare sources" block
-  // below. The inline "also:" list is exclusively for "you can view this".
-  const altSources = layersForLevel
-    .filter((l) => l !== primary && (l.pmtiles?.url || l.geojson?.url))
-    .map((l) => inlineMapLink(`/view/${l.id}`, wholeFileBytes(l), l.source));
-  const sourceText = primary.attribution?.primary
-    ? `Per <a href="${esc(primary.attribution.primary.url)}" target="_blank" rel="noopener">${esc(primary.attribution.primary.name)}</a>${altSources.length ? ` <span class="row__alts">also: ${altSources.join(', ')}</span>` : ''}`
-    : '';
-  const sourceLine = sourceText ? `<p class="row__source">${sourceText}</p>` : '';
 
   // Two haystacks so the client filter can do high-signal title matching
   // first, then fall back to body. Without the split, "villages" surfaced
@@ -270,52 +194,10 @@ function renderRow(level, layersForLevel, opts = {}) {
   });
 
   const sub = [rowsText(primary, meta), primary.source].filter(Boolean).join(' · ');
-  layerIndex.push({ i: primary.id, p: primaryHaystack, b: bodyHaystack, t: meta.label, s: sub, h: viewable ? `/view/${primary.id}` : `/layers#${level}`, n: layersForLevel.length });
-  const dataAttrs = [
-    `data-id="${esc(primary.id)}"`,
-    `data-layers="${layersForLevel.length}"`,
-  ].join(' ');
-
-  // Compact list layout — one-line entry per layer. Description, source,
-  // licence, freshness, alt sources reveal on click via <details>.
-  // Summary: title · source · count+unit · actions. All columns are
-  // fixed-width except actions; the title column is capped so source/count
-  // line up vertically across rows.
-  const countDisplay = primary.rows != null
-    ? `<span class="row__num">${fmtInt(primary.rows)}</span><span class="row__unit">${esc(meta.unit || '')}</span>`
-    : '<span class="row__num">n/a</span>';
-  const updated = primary.fetched_at?.slice(0, 10);
-  // row__actions lives OUTSIDE <summary> so the interactive <a> links inside
-  // don't violate HTML semantics (interactive descendants of an interactive
-  // element). row__head is the visible grid: details on the left, actions on
-  // the right. Click on title → toggles details. Click on actions → navigates
-  // / downloads without toggling. See task #65 background for full rationale.
-  return `<section class="row row--curated row--compact${collapsed}" id="${esc(level)}" ${dataAttrs}>
-      <div class="row__head">
-        <details class="row__details">
-          <summary class="row__summary">
-            <span class="row__title"${titleTip(meta.label, nc || reqTag)}><span class="row__name">${esc(meta.label)}</span>${nc ? ` <span class="badge lic-badge lic-badge--nc">${NC_LABEL}</span>` : ''}${reqTag ? ` ${reqTag}` : ''}</span>
-            <span class="row__source" title="${esc(primary.attribution?.primary?.name || primary.source)}">${esc(primary.source)}</span>
-            <span class="row__count">${countDisplay}</span>
-          </summary>
-          <div class="row__expand">
-            <p class="row__desc">${esc(meta.description)}</p>
-            ${sourceLine}
-            ${primary.licence ? `<p class="row__lic-line">Licence: ${licenceBadgeHtml(primary.licence, nc)}</p>` : ''}
-            ${updated ? `<p class="row__updated">Updated: <time datetime="${esc(updated)}">${esc(updated)}</time></p>` : ''}
-            ${hasDownloads ? `<p class="row__downloads"><a href="/view/${esc(primary.id)}">Downloads on the map page</a></p>` : ''}
-            ${viewerHint}
-            ${altSection}
-          </div>
-        </details>
-        <div class="row__actions">
-          ${viewBtn}
-        </div>
-      </div>
-    </section>`;
+  layerIndex.push({ i: primary.id, p: primaryHaystack, b: bodyHaystack, t: meta.label, s: sub, h: `/view/${primary.id}`, n: layersForLevel.length });
 }
 
-// Group layers by level (used by renderRow's primary + alternates logic).
+// Group layers by level (a level's primary layer and its other sources).
 const byLevel = {};
 for (const l of catalog.layers) {
   // Community-baked layers (c_<id>, provenance:'community') render via the
@@ -334,8 +216,6 @@ for (const lvl of Object.keys(byLevel)) {
   categoryByLevel[lvl] = catOf(primary.category);
   realmByLevel[lvl] = realmOf(primary);
 }
-
-
 
 // SEO head for the home page: WebSite + SearchAction. Each layer's Dataset
 // JSON-LD lives on its own /view/<id> page (functions/lib/view-dataset.ts).
@@ -448,22 +328,9 @@ function fetchCommunitySubmissions() {
 }
 const community = fetchCommunitySubmissions();
 
-// Submissions a maintainer has baked into the catalog (scripts/bake_community.py)
-// carry a c_<id> provenance:'community' entry with parquet/pmtiles/geojson/kml
-// blocks. Those graduate from the lightweight /preview path to the full
-// /view/<id> curated viewer + multi-format downloads. Key by submission id.
-const bakedCommunity = new Map(
-  catalog.layers
-    .filter((l) => l.provenance === 'community')
-    .map((l) => [String(l.id).replace(/^c_/, ''), l]),
-);
-
-function renderCommunityCard(s, opts = {}) {
-  // Single-direction "Useful" voting (task #61). Display + sort key both
-  // use up_count only; existing down_count rows in D1 are ignored here.
-  const useful = s.up_count;
+/** A community layer's line in the search index. */
+function indexCommunity(s) {
   const cat = catOf(s.category);
-  const collapsed = opts.collapsed ? ' row--collapsed' : '';
   // Two-tier haystack (matches curated cards). Title is the only field
   // we trust as "this card is about X"; the rest is body. We also lift
   // 'community' and 'submission' into primary so searching either word
@@ -474,28 +341,6 @@ function renderCommunityCard(s, opts = {}) {
     [s.description || '', s.attribution || '', cat, s.format || ''].join(' '),
   ).toLowerCase();
   layerIndex.push({ i: s.id, p: primaryHaystack, b: bodyHaystack, t: s.name, s: `community · ${s.format}`, h: `/c/${s.id}` });
-  const dataAttrs = [
-    `data-id="${esc(s.id)}"`,
-    `data-useful="${useful}"`,
-  ].join(' ');
-  const credit = s.is_original ? `original work by ${esc(s.attribution)}` : `source: ${esc(s.attribution)}`;
-  // View map + Download. The action targets depend on whether the submission
-  // has been baked (communityCardActions decides):
-  //   unbaked → /preview on the raw R2 file + a single raw download.
-  //   baked   → /view/c_<id> (the identical full curated viewer) + the curated
-  //             multi-format strip from the catalog entry.
-  // /api/r2/community/... is the allowlisted same-origin proxy that streams
-  // the R2 object (PR-A locked the prefix down to community/*).
-  const baked = bakedCommunity.get(s.id);
-  return `<article class="comm-card${collapsed}${baked ? ' comm-card--baked' : ''}" ${dataAttrs}>
-    <div class="comm-card__head">
-      <div class="comm-card__title"><a href="/c/${esc(s.id)}">${esc(s.name)}</a><span class="badge badge--community">community</span></div>
-      ${usefulButtonHtml(s.id, useful)}
-    </div>
-    ${s.description ? `<p class="comm-card__desc">${esc(s.description)}</p>` : ''}
-    <div class="comm-card__meta">${esc(s.format)} · ${s.feature_count != null ? fmtInt(s.feature_count) + ' features · ' : ''}${credit} · <span class="comm-card__via">${esc(CHANNEL_LABEL[channelOf(s)])}</span></div>
-    ${renderCommunityActions(s, baked)}
-  </article>`;
 }
 
 // Group community submissions by category — they slot into their topic's
@@ -530,21 +375,14 @@ const legendGlyph = (id) => {
 };
 // Cities with a ward map (a city's vintages and alternates count once).
 const WARD_CITY_COUNT = new Set(Object.values(WARD_PLACES).map((p) => p.city)).size;
-// A theme card links to its section on /layers; `describe` adds the theme's line.
-const themeCard = (id, name, n, href, describe = true) =>
+// A theme card links to its theme on /layers, with the theme's line.
+const themeCard = (id, name, n, href) =>
   `<a class="theme-card" href="${href}">` +
   legendGlyph(id) +
   `<span class="theme-card__name">${esc(name)}</span><span class="theme-card__n"><span class="count">${n}</span> layer${n === 1 ? '' : 's'}</span>` +
-  (describe && THEME_DESC[id] ? `<span class="theme-card__desc">${esc(themeDesc(id, WARD_CITY_COUNT))}</span>` : '') +
+  (THEME_DESC[id] ? `<span class="theme-card__desc">${esc(themeDesc(id, WARD_CITY_COUNT))}</span>` : '') +
   `</a>`;
 
-// /layers renders one section per realm and non-empty category. Inside each:
-// curated level rows first (in LEVEL_ORDER), then community cards (newest
-// first). Both are searchable via /layer-index.json.
-//
-// Density management: sections with > VISIBLE_LIMIT layers collapse the
-// overflow under a "show all N" toggle that layers.ts wires. Per-layer
-// `.row--collapsed` class hides them by default.
 // Quick links under the search: the most downloaded curated layers, one per
 // level (the alternates of a level would read as duplicates).
 const POPULAR_N = 8;
@@ -671,146 +509,59 @@ const updatedHtml = newestFetch
   ? `<time datetime="${newestFetch}">${fmtDate(newestFetch)}</time>`
   : '';
 
-const VISIBLE_LIMIT = 6;
-
-// One theme's layers within one realm: curated levels (LEVEL_ORDER) and community cards.
-const sectionContent = (realm, cat) => {
-  // A level holding a requested layer opens its section, so it is never folded under "Show all".
-  const levelsInCat = requestedFirst(
-    LEVEL_ORDER.filter((lvl) => byLevel[lvl]?.length && categoryByLevel[lvl] === cat && realmByLevel[lvl] === realm),
-    byLevel,
-  );
-  const commInCat = (communityByCategory[cat] || []).filter((s) => realmOf({ id: s.id, category: cat }) === realm);
-  return { levelsInCat, commInCat, total: levelsInCat.reduce((n, lvl) => n + byLevel[lvl].length, 0) + commInCat.length };
-};
-
-// A theme's section within a realm, id "<realm>-<theme>". The theme's largest
-// section also carries the plain theme id on its heading, so /layers#water
-// (home theme cards, the sitemap, old links) still lands.
-function renderCategorySection(realm, cat, { levelsInCat, commInCat, total }, plainId) {
-  const catLabel = (catalog.categories || {})[cat] || cat;
-  const overflows = levelsInCat.length + commInCat.length > VISIBLE_LIMIT;
-
-  // Tag rows beyond VISIBLE_LIMIT with `row--collapsed`; main.ts toggles
-  // the section's `.expanded` state to reveal them. Search + category-pill
-  // filters bypass this (visible regardless of overflow state).
-  const rowsHtml = levelsInCat
-    .map((lvl, i) => renderRow(lvl, byLevel[lvl], { collapsed: overflows && i >= VISIBLE_LIMIT }))
-    .join('\n');
-  const commHtml = commInCat
-    .map((s, i) => renderCommunityCard(s, { collapsed: overflows && (levelsInCat.length + i) >= VISIBLE_LIMIT }))
-    .join('\n');
-
-  const showMore = overflows
-    ? `<button type="button" class="show-more" data-show-more aria-expanded="false">Show all ${total} ${esc(catLabel.toLowerCase())} layers</button>`
-    : '';
-
-  const html = `<section class="category-section" id="${realm}-${esc(cat)}" data-category="${esc(cat)}">
-      <header class="category-section__head">
-        <h3 class="category-section__title"${plainId ? ` id="${esc(cat)}"` : ''}>${esc(catLabel)}</h3>
-        <span class="category-section__count">${total} layer${total === 1 ? '' : 's'}</span>
-      </header>
-      <div class="category-section__body">
-        ${rowsHtml}
-        ${commHtml}
-        ${showMore}
-      </div>
-      <a href="/preview?category=${esc(cat)}" class="category-cta">Add a map to ${esc(catLabel)}</a>
-    </section>`;
-  return { html, total, label: catLabel };
-}
-
 const allCategories = new Set([
   ...Object.values(categoryByLevel),
   ...Object.keys(communityByCategory),
 ]);
 const sortedCats = [...new Set([...CATEGORY_ORDER, 'other'])].filter((c) => allCategories.has(c));
 
-// /layers (Option B, then realms): three realms (shared/realms.json), each
-// with a section per theme that has layers there, and an index beside them
-// grouped the same way. Rendered in page order: renderRow fills the search
-// index (/layer-index.json) as it goes, and it must follow the rows.
-const planned = REALMS.map((realm) => ({
-  realm,
-  parts: sortedCats.map((cat) => ({ cat, realm: realm.id, c: sectionContent(realm.id, cat) })).filter(({ c }) => c.total),
+// A theme's parts on /layers (layers-list.mjs): in each place, its curated levels (LEVEL_ORDER, a requested one
+// first), then its community layers. The search index (/layer-index.json) is filled in the same order.
+const themePart = (realm, cat) => {
+  const levels = requestedFirst(
+    LEVEL_ORDER.filter((lvl) => byLevel[lvl]?.length && categoryByLevel[lvl] === cat && realmByLevel[lvl] === realm.id),
+    byLevel,
+  );
+  const comm = (communityByCategory[cat] || []).filter((s) => realmOf({ id: s.id, category: cat }) === realm.id);
+  levels.forEach(indexLevel);
+  comm.forEach(indexCommunity);
+  return { realm, items: [...levels.map(levelItem), ...comm.map(communityItem)] };
+};
+const themes = sortedCats.map((id) => ({
+  id,
+  label: catalog.categories?.[id] || id,
+  glyph: legendGlyph(id),
+  parts: PARTS.map((realm) => themePart(realm, id)).filter((p) => p.items.length),
 }));
-// Each theme's largest section (the first on a tie) takes the plain anchor.
-const largest = new Map();
-for (const { parts } of planned) {
-  for (const p of parts) if (!largest.has(p.cat) || p.c.total > largest.get(p.cat).c.total) largest.set(p.cat, p);
-}
-const realmBlocks = planned
-  .filter(({ parts }) => parts.length)
-  .map(({ realm, parts }) => {
-    const sections = parts.map((p) => ({ cat: p.cat, ...renderCategorySection(realm.id, p.cat, p.c, largest.get(p.cat) === p) }));
-    return { ...realm, sections, total: sections.reduce((n, s) => n + s.total, 0) };
-  });
 
 // In the air: the live sky over a place is mugilu's job, not a layer.
-const MUGILU = 'For live air quality, heat, rain and weather warnings over any place in India, see';
-const MUGILU_HREF = 'https://mugilu.live';
-const MUGILU_CARD = `<aside class="sister-card" aria-label="Sister site">
-        <p>${MUGILU} mugilu, our sister site.</p>
-        <a class="btn btn--line" href="${MUGILU_HREF}" target="_blank" rel="noopener">Open mugilu</a>
-      </aside>`;
-
-const categorySections = realmBlocks
-  .map((r) => `<section class="realm" id="${r.id}" aria-labelledby="${r.id}-title">
-      <header class="realm__head">
-        <h2 class="realm__title" id="${r.id}-title">${esc(r.name)}</h2>
-        <p class="realm__desc">${esc(r.desc)}</p>
-      </header>
-      ${r.sections.map((s) => s.html).join('\n')}
-      ${r.id === 'air' ? MUGILU_CARD : ''}
-    </section>`)
+const MUGILU_NOTE = 'For live air quality, heat, rain and weather warnings over any place in India, see ' +
+  '<a href="https://mugilu.live" target="_blank" rel="noopener">mugilu</a>, our sister site.';
+const themesHtml = themes
+  .map((t) => themeSection({ ...t, notes: { air: `<p class="part__note">${MUGILU_NOTE}</p>` } }))
   .join('\n');
-
-const indexLink = (href, inner, n, cls = '') =>
-  `<a${cls ? ` class="${cls}"` : ''} href="#${href}">${inner}<span class="theme-index__n">${n}</span></a>`;
-const themeIndexHtml = realmBlocks
-  .map((r) => `<div class="theme-index__group">${indexLink(r.id, `<span>${esc(r.name)}</span>`, r.total, 'theme-index__realm')}${r.sections
-    .map((s) => indexLink(`${r.id}-${esc(s.cat)}`, `${legendGlyph(s.cat)}<span>${esc(s.label)}</span>`, s.total))
-    .join('')}</div>`)
+const requestedHtml = requestedBox([...curatedById.values()], (l) => levelItem(l.level), (l) => legendGlyph(catOf(l.category)));
+const whereHtml = [{ id: 'all', name: 'All' }, ...PARTS]
+  .map(({ id, name }) => `<button type="button" data-where="${id}" aria-pressed="${id === 'all'}">${esc(name)}</button>`)
   .join('');
-const sectionCats = [...largest.keys()];
 
-// Home "Browse by theme": the same realms and sections as /layers, a card per
-// section (no "All layers" card: the "See all N layers" button does that).
-// Community layers sit on the ground by default, so their card (/layers
-// filtered to them) joins that realm. A theme in two realms describes itself
-// once: on its card in the theme's own realm (realms.json default), where the
-// line fits, else on its largest card.
-const placed = new Set(realmBlocks.flatMap((r) => r.sections.map((s) => `${r.id}-${s.cat}`)));
-const describedIn = (cat) => {
-  const home = realmOf({ category: cat });
-  return placed.has(`${home}-${cat}`) ? home : largest.get(cat).realm;
-};
-const homeRealmsHtml = realmBlocks
-  .map((r) => {
-    const cards = r.sections.map((s) => themeCard(s.cat, s.label, s.total, `/layers#${r.id}-${s.cat}`, describedIn(s.cat) === r.id));
-    if (r.id === 'ground' && community.length) cards.push(themeCard('community', 'Community', community.length, '/layers?q=community'));
-    const note = r.id === 'air'
-      ? `<p class="realm-group__note">${MUGILU} <a href="${MUGILU_HREF}" target="_blank" rel="noopener">mugilu</a>, our sister site.</p>`
-      : '';
-    return `<div class="realm-group">
-        <h3 class="realm-group__title"><a href="/layers#${r.id}">${esc(r.name)}</a></h3>
-        <p class="realm-group__desc">${esc(r.desc)}</p>
-        <nav class="theme-grid" aria-label="${esc(r.name)} themes">${cards.join('')}</nav>${note}
-      </div>`;
-  })
-  .join('\n');
+// Home "Browse by theme": a card per theme, as on /layers (no "All layers" card: the "See all N layers" button does
+// that), and one for the community layers (/layers filtered to them).
+const homeThemesHtml = `<nav class="theme-grid" aria-label="Themes">${[
+  ...themes.map((t) => themeCard(t.id, t.label, layersIn(itemsOf(t.parts)), `/layers#${t.id}`)),
+  ...(community.length ? [themeCard('community', 'Community', community.length, '/layers?q=community')] : []),
+].join('')}</nav><p class="theme-note">${MUGILU_NOTE}</p>`;
 
 const tmpl = await readFile(resolve(WEB, 'index.template.html'), 'utf8');
 const homeDownloads = dlCounts.total;
-// API/MCP totals for the home line and the /layers block (shown once past API_SHOW_MIN).
+// API/MCP totals for the home line (shown once past API_SHOW_MIN).
 const apiUse = (await fetchUsageTotals()) ?? { api: 0, mcp: 0 };
-const siteUse = { downloads: homeDownloads, ...apiUse };
 // Turnstile site key: the test key locally and on pull requests; a deploy build without the real one fails here.
 // The map's problem report (layer-feedback.ts), /preview and the /take-part form use it.
 const TURNSTILE_SITEKEY = turnstileSiteKey(process.env);
 const out = fillTemplate(tmpl, {
   TURNSTILE_SITEKEY,
-  REALM_GROUPS: homeRealmsHtml,
+  THEME_CARDS: homeThemesHtml,
   SEO_HEAD: homeSeo,
   HEAD_ICONS,
   TOKENS: MAP_TOKENS,
@@ -852,11 +603,11 @@ await writeFile(
     TOKENS,
     NAV: renderNav('layers', { trail: LAYERS_TRAIL }),
     FOOTER,
-    THEME_INDEX: themeIndexHtml,
-    CATEGORY_SECTIONS: categorySections,
+    WHERE: whereHtml,
+    REQUESTED: requestedHtml,
+    THEMES: themesHtml,
     LAYER_TOTAL: String(totalLayers),
-    THEME_TOTAL: String(sectionCats.length),
-    USAGE_BLOCK: usageBlockHtml(siteUse),
+    THEME_TOTAL: String(themes.length),
   }))),
 );
 await writeFile(resolve(WEB, 'public', 'layer-index.json'), JSON.stringify(layerIndex));
@@ -886,12 +637,7 @@ for (const [dir, files] of [['ward-search', wardShards], ['town-wards', TOWN_WAR
   await mkdir(resolve(WEB, 'public', dir), { recursive: true });
   for (const [name, body] of Object.entries(files)) await writeFile(resolve(WEB, 'public', dir, `${name}.json`), JSON.stringify(body));
 }
-// Each row's downloads, fetched when the row opens; rebuilt whole so a retired row leaves no file.
-const LAYER_DL = resolve(WEB, 'public', 'layer-dl');
-await rm(LAYER_DL, { recursive: true, force: true });
-await mkdir(LAYER_DL);
-await Promise.all([...rowDownloads].map(([row, dl]) => writeFile(resolve(LAYER_DL, `${row}.json`), JSON.stringify(dl))));
-console.log(`prerendered /layers: ${sectionCats.length} themes, ${layerIndex.length} rows in the search index, ` +
+console.log(`prerendered /layers: ${themes.length} themes, ${layerIndex.length} rows in the search index, ` +
   `${wardNames.wards.length} ward names from ${wardNames.layers.length} cities`);
 console.log(`prerendered home: ${sortedCats.length} categories, ${LEVEL_ORDER.filter((l) => byLevel[l]?.length).length} curated levels, ${community.length} community`);
 
@@ -989,7 +735,9 @@ const ABOUT_REALM_TEXT = {
   ground: 'Every admin level from state to village, Fifth and Sixth Schedule Areas, constituencies, pincodes, municipal wards, forests and wildlife areas, rivers, wetlands and dams, floods and landslides, highways, railways, metro, bus and ferry stops, hospitals, schools, power plants, and scheme lists mapped to districts and villages.',
   air: 'The tracks of past cyclones. For live air quality, heat and rain over any place, see <a href="https://mugilu.live" target="_blank" rel="noopener">mugilu</a>, our sister site.',
 };
-const aboutRealmsHtml = realmBlocks
+const layersInRealm = (id) => layersIn(themes.flatMap((t) => itemsOf(t.parts.filter((p) => p.realm.id === id))));
+const aboutRealmsHtml = REALMS
+  .map((r) => ({ ...r, total: layersInRealm(r.id) })).filter((r) => r.total)
   .map((r) => `      <li><span class="k">${esc(r.name)} (${r.total})</span> <span>${ABOUT_REALM_TEXT[r.id] ?? esc(r.desc)}</span></li>`)
   .join('\n');
 const ncLayers = catalog.layers.filter(layerIsNonCommercial);
@@ -1035,7 +783,7 @@ await renderPage('about', {
 }, {
   ABOUT_FAQ: aboutFaqHtml,
   ABOUT_LAYERS: String(totalLayers),
-  ABOUT_THEMES: String(sectionCats.length),
+  ABOUT_THEMES: String(themes.length),
   ABOUT_REALMS: aboutRealmsHtml,
   ABOUT_COMMUNITY: community.length ? ` It includes ${plural(community.length, 'layer')} added by the community and approved by a curator.` : '',
   ABOUT_WARD_CITIES: String(WARD_CITY_COUNT),

@@ -13,8 +13,8 @@ Per layer:
   2. one GeoJSON, KML and shapefile per state (the source's state column),
      each checked to hold exactly that state's rows; the states add up to
      the national total
-  3. one zip per format holding the per-state files (the /layers row and
-     the map's download menu list them like any other download: no new UI)
+  3. one zip per format holding the per-state files (the
+     map's download menu lists them like any other download: no new UI)
   4. national map tiles from the parquet with scripts/rebake_tiles.py
      (popup fields only, decoded checks at low, mid and max zoom, and the
      audit_tiles rule)

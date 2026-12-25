@@ -107,10 +107,6 @@ describe('hero actions', () => {
     expect(actions).toMatch(/<a class="btn btn--line" id="open-file"/);
     expect(html).toMatch(/<a class="btn btn--fill" href="\/mcp">Connect via MCP<\/a><a class="btn btn--line" href="\/docs">/);
     expect(readFileSync(resolve(web, 'src', 'ward-answer.ts'), 'utf8')).toContain('class="btn btn--fill ward-answer__go"');
-    const layers = readFileSync(resolve(web, 'layers.html'), 'utf8');
-    const views = [...layers.matchAll(/<a [^>]*class="([^"]*btn-primary[^"]*)"/g)].map((m) => m[1]);
-    expect(views.length).toBeGreaterThan(10);
-    for (const c of views) expect(c).toMatch(/^btn btn--line btn-primary/);
   });
 
   it('says a file can be dropped anywhere, and which formats, as /preview does', () => {

@@ -144,6 +144,14 @@ export function requestedFirst(levels, byLevel, now = new Date()) {
   return [0, 1, 2].flatMap((r) => levels.filter((lvl) => rank(lvl) === r));
 }
 
+/** The layers that open /layers: supported ones, then requested ones, newest first within each by the date the data
+ *  was fetched (owner, 2026-12-09; back at the top of the page 2026-12-25). Layers of one day keep their order. */
+export function requestedLayers(layers, now = new Date()) {
+  const rank = (l) => (supportedBy(l, now).length ? 0 : requestedBy(l) ? 1 : 2);
+  return (layers || []).filter((l) => rank(l) < 2)
+    .sort((a, b) => rank(a) - rank(b) || str(b.fetched_at).localeCompare(str(a.fetched_at)));
+}
+
 /** Ids of supported layers (any term, past or present) that are non-commercial or a community layer: must
  *  always be empty. Support needs sources that allow any use, and a community layer belongs to its author. */
 export function supportedLayersThatAreNotOpen(layers) {

@@ -39,9 +39,9 @@ describe('3, 5, 6, 8. labels are sentence case (no all-caps)', () => {
 });
 
 describe('3, 5, 6. touch targets', () => {
-  it('View map buttons and download links are tall enough', () => {
-    expect(read('layers.template.html')).toMatch(/\.btn-primary \{[^}]*min-height: 44px/);
-    expect(read('layers.template.html')).toMatch(/\.dl-inline a \{[^}]*min-height: 44px/);
+  it('the links and theme rows of /layers are tall enough', () => {
+    expect(read('layers.template.html')).toMatch(/\.lyr__a \{[^}]*min-height: 44px/);
+    expect(read('layers.template.html')).toMatch(/\.lyr__alts a \{[^}]*min-height: 44px/);
   });
   it('docs section links and the contribute paste toggle are 44 px', () => {
     expect(read('docs.template.html')).toMatch(/min-height: 44px/);
@@ -188,20 +188,13 @@ describe('quick wins', () => {
     expect(home).not.toMatch(/over \d+ cities|over villages/);
   });
   it('map links all say "View map"', () => {
-    const sources = ['functions/lib/render-view.ts', 'src/ward-answer.ts', 'scripts/community-card.mjs'].map(read).join('\n');
+    const sources = ['functions/lib/render-view.ts', 'src/ward-answer.ts'].map(read).join('\n');
     expect(sources).not.toMatch(/>View on map</);
     expect(read('functions/lib/render-view.ts')).toContain('>View map</a>');
     expect(read('src/ward-answer.ts')).toContain('>View map</a>');
   });
-  it('/layers titles wrap to two lines so the year stays visible', () => {
-    expect(tmplLayers).toMatch(/\.row__title > \.row__name \{[^}]*-webkit-line-clamp: 2;/);
-    expect(tmplLayers).not.toMatch(/\.row__summary > \.row__title \{[^}]*white-space: nowrap/);
-    // The clamp is on the name alone: a badge inside it falls on a clipped third line.
-    expect(tmplLayers).not.toMatch(/\.row__summary > \.row__title \{[^}]*line-clamp/);
-  });
   it('/layers counts use tabular figures', () => {
-    expect(tmplLayers).toMatch(/\.theme-index__n \{[^}]*tabular-nums/);
-    expect(tmplLayers).toMatch(/\.category-section__count \{[^}]*tabular-nums/);
+    expect(tmplLayers).toMatch(/\.theme__n \{[^}]*tabular-nums/);
   });
 });
 
