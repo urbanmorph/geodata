@@ -11,13 +11,15 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import list_challenge_entries as lc  # noqa: E402
 
-ROW = {'id': 'prb_abcdefghij', 'created_at': '2027-01-04T09:00:00Z', 'kind': 'problem', 'status': 'new', 'name': 'Asha', 'org': 'Example CSO',
-       'contact': '98000 00000', 'details': json.dumps({'need': 'A map', 'tell': 'Ponds', 'have': ['A survey', 'Photos'], 'place': '', 'ok': True})}
+ROW = {'id': 'prb_abcdefghij', 'created_at': '2027-01-04T09:00:00Z', 'kind': 'problem', 'status': 'new',
+       'name': 'Asha', 'org': 'Example CSO', 'contact': '98000 00000',
+       'details': json.dumps({'need': 'A map', 'tell': 'Ponds', 'have': ['A survey', 'Photos'], 'place': '', 'ok': True})}
 
 
 def test_each_entry_shows_who_sent_it_and_every_answer_given():
     out = lc.table([ROW])
-    for words in ('prb_abcdefghij', '[new] problem', 'Asha', 'Example CSO', '98000 00000', 'need: A map', 'have: A survey, Photos'):
+    for words in ('prb_abcdefghij', '[new] problem', 'Asha', 'Example CSO', '98000 00000',
+                  'need: A map', 'have: A survey, Photos'):
         assert words in out
     assert 'place:' not in out and 'ok:' not in out
 
