@@ -63,7 +63,7 @@
   "wards_kanpur": {"name": "Ward Name", "also": ["Ward No"]},
   "wards_patna": {"name": "wardname"},
   "wards_surat": {"name": "wardname", "also": ["wardcode"]},
-  "wards_vadodara": {"name": "ward_name", "also": ["ward_no"]},
+  "wards_vadodara": {"name": "ward_no", "label": "Ward", "context": ["villages"]},
   "wards_faridabad": {"name": "Ward_No", "label": "Ward"},
   "wards_pcmc": {"name": "name", "also": ["wardnum"], "context": ["zone"]},
   "wards_vijayawada": {"name": "WARD_NO", "label": "Ward"},

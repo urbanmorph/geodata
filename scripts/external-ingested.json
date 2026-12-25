@@ -589,25 +589,6 @@
     "notes": ""
   },
   {
-    "id": "wards_vadodara",
-    "name": "Vadodara (VMC) Wards",
-    "level": "wards_vadodara",
-    "category": "city-wards",
-    "source": "DataMeet",
-    "description": "Vadodara Municipal Corporation \u2014 12 administrative ward boundaries.",
-    "unit": "wards",
-    "features": 12,
-    "license": "CC-BY-4.0",
-    "r2_prefix": "admin/wards-vadodara",
-    "parquet_file": "wards_vadodara.3c1d74b2.parquet",
-    "parquet_bytes": 22428,
-    "pmtiles_file": "wards_vadodara.pmtiles",
-    "pmtiles_bytes": 13863,
-    "source_url": "https://github.com/datameet/Municipal_Spatial_Data/tree/master/Vadodara",
-    "source_org": "DataMeet",
-    "notes": ""
-  },
-  {
     "id": "wards_faridabad",
     "name": "Faridabad (MCF) Wards",
     "level": "wards_faridabad",
