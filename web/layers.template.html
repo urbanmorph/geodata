@@ -11,333 +11,116 @@
     <style>
       <!-- TOKENS -->
 
-      /* All layers: an index beside three realms, each with a section per theme. */
+      /* All layers: the requested layers, then each theme once; a theme opens to its layers, on the ground, below
+         ground and in the air (scripts/layers-list.mjs writes them, src/layers.ts opens and filters). */
       .layers-head { margin: var(--sp-6) 0 var(--sp-5); }
+      .layers-bar { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); align-items: center; }
       .layers-search {
-        display: flex; align-items: center; gap: var(--sp-2-5); max-width: 640px; min-height: 52px; margin: 0 0 var(--sp-2); padding: 0 var(--sp-3-5);
+        display: flex; align-items: center; gap: var(--sp-2-5); flex: 1 1 340px; min-height: 52px; padding: 0 var(--sp-3-5);
         background: var(--bg-elevated); border: var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow);
       }
       .layers-search:focus-within { outline: var(--border-focus); outline-offset: 2px; box-shadow: var(--shadow), var(--shadow-halo); }
+      .where { display: flex; border: var(--border-edge); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-elevated); }
+      .where button { min-height: 48px; padding: var(--sp-1) var(--sp-3-5); border: 0; background: none; color: var(--fg); font: inherit; font-size: var(--fs-base); font-weight: 650; line-height: 1.2; cursor: pointer; }
+      .where button + button { border-left: var(--border-line); }
+      .where button:hover { background: var(--land); }
+      .where button[aria-pressed="true"] { background: var(--fg); color: var(--bg-elevated); }
+      .where button:focus-visible { outline-offset: -4px; }
       .search-meta { margin: var(--sp-2) 0 0; }
-      .layers-body { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 28px; }
-      .theme-index { position: sticky; top: calc(var(--header-h) + 16px); max-height: calc(100vh - var(--header-h) - 32px); overflow-y: auto; display: flex; flex-direction: column; border: var(--border-edge); background: var(--bg-elevated); }
-      .theme-index__group + .theme-index__group { border-top: var(--border-edge); }
-      /* Desktop, with JS and no search: every realm, but only the themes of the one in view (layers.ts). */
-      @media (min-width: 901px) { .theme-index.is-following .theme-index__group:not(.is-active) a:not(.theme-index__realm) { display: none; } }
-      .theme-index a.theme-index__realm { grid-template-columns: 1fr auto; font-weight: 800; background: var(--land); }
-      .theme-index a {
-        display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--sp-2-5); min-height: 44px; padding: var(--sp-1-5) var(--sp-3);
-        color: var(--fg); font-weight: 650; text-decoration: none; border-bottom: var(--border-line);
-      }
-      .theme-index a:last-child { border-bottom: 0; }
-      .theme-index a:hover { background: var(--land); }
-      .theme-index__n { font: 600 var(--fs-xs) var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-      /* While filtering: a theme with no matching layer (its section is hidden). */
-      .theme-index a.is-empty { opacity: .45; pointer-events: none; }
-      @media (max-width: 900px) {
-        /* Phones and tablets: the index becomes a row of chips that scrolls sideways. */
-        .layers-body { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
-        .theme-index { position: static; max-height: none; flex-direction: row; overflow-x: auto; scrollbar-width: none; border: 0; background: none; gap: var(--sp-2); }
-        .theme-index__group { display: contents; }
-        .theme-index a { flex: none; border: var(--border-edge); background: var(--bg-elevated); border-radius: var(--radius-sm); }
-        .theme-index a:last-child { border-bottom: var(--border-edge); }
-        /* A realm reads as a label before its themes' chips. */
-        .theme-index a.theme-index__realm { border-color: transparent; background: none; padding-left: var(--sp-1); }
-        .theme-index__group + .theme-index__group .theme-index__realm { margin-left: var(--sp-3); }
-        /* The row scrolls: its right edge fades until the end is reached (layers.ts sets .is-end). */
-        .theme-index:not(.is-end) { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
-      }
-      /* Realms: below ground, on the ground, in the air. A realm heading sits a level above its themes. */
-      .realm { padding: 0 0 36px; scroll-margin-top: 16px; }
-      .realm + .realm { padding-top: 28px; border-top: 3px solid var(--edge); }
-      .realm__head { margin: 0 0 var(--sp-4-5); }
-      .realm__title { margin: 0; font-size: var(--fs-3xl); line-height: 1.1; font-weight: 850; letter-spacing: -.025em; color: var(--fg); }
-      .realm__desc { margin: var(--sp-1-5) 0 0; max-width: 640px; color: var(--muted); font-size: var(--fs-md); }
-      .sister-card {
-        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-5); margin: var(--sp-2) 0 0; padding: var(--sp-4) var(--sp-4-5);
-        background: var(--bg-elevated); border: var(--border-edge); border-left: 4px solid var(--brand-green); border-radius: var(--radius-sm);
-      }
-      .sister-card p { margin: 0; max-width: 520px; }
+      .search-meta:empty { display: none; }
+      /* A button that reads as a link, with a 44 px hit area. */
+      .link-btn { font: inherit; font-size: var(--fs-base); color: var(--fg); background: none; border: 0; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
-      .catalog-empty { color: var(--muted); font-size: var(--fs-base); text-align: center; padding: var(--sp-7) 0; }
+      .catalog-empty { color: var(--muted); font-size: var(--fs-base); padding: var(--sp-4) 0; }
       .catalog-empty__offer { display: block; margin-top: var(--sp-2); }
       .catalog-empty__offer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; color: var(--fg); }
       .catalog-empty__offer small { display: block; font-size: var(--fs-xs); }
-      /* "clear the search": a button that reads as a link, with a 44 px hit area. */
-      .link-btn { font: inherit; color: var(--accent); background: none; border: 0; padding: 11px 0; margin: -11px 0; text-decoration: underline; cursor: pointer; }
 
-      .catalog { margin-top: var(--sp-2); }
-      .category-section { padding: var(--sp-1) 0 28px; scroll-margin-top: 16px; }
-      /* A rule only after a visible section, so a search that hides a realm's first theme leaves none on top. */
-      .category-section:not(.hidden) ~ .category-section { padding-top: var(--sp-6); border-top: var(--border-edge); }
-      .category-section.hidden { display: none; }
-      .category-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin: 0 0 var(--sp-3); }
-      .category-section__title { margin: 0; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -.015em; color: var(--fg); scroll-margin-top: 16px; }
-      @media (max-width: 640px) {
-        .realm__title { font-size: var(--fs-2xl); }
-        .category-section__title { font-size: var(--fs-lg); }
-      }
-      .category-section__count { color: var(--muted); font: 600 var(--fs-sm) var(--font-mono); font-variant-numeric: tabular-nums; }
-      .category-section__body { display: flex; flex-direction: column; }
-      .category-cta {
-        display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--sp-3-5);
-        padding: var(--sp-1-5) var(--sp-3-5);
-        color: var(--muted); font-size: var(--fs-xs);
-        text-decoration: none;
-        border: var(--border-dashed); border-radius: var(--radius-pill);
-        transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
-      }
-      .category-cta:hover { color: var(--accent); border-color: var(--accent); border-style: solid; }
-
-      .comm-card { background: var(--bg-elevated); border: var(--border-edge); border-left-width: 4px; border-left-color: var(--accent-fill); padding: var(--sp-3-5) var(--sp-4); border-radius: var(--radius-sm); margin: var(--sp-2-5) 0; }
-      .comm-card.hidden { display: none; }
-      .comm-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2-5); flex-wrap: wrap; }
-      .comm-card__title { font-weight: 600; font-size: var(--fs-base); }
-      .comm-card__title a { color: inherit; text-decoration: none; }
-      .comm-card__title a:hover { color: var(--accent); }
-      .comm-card__desc { color: var(--muted); font-size: var(--fs-sm); margin: var(--sp-1-5) 0 var(--sp-2); }
-      .comm-card__meta { color: var(--muted); font-size: var(--fs-xs); }
-      .comm-card__actions { display: flex; gap: var(--sp-4); margin-top: var(--sp-2-5); flex-wrap: wrap; align-items: center; }
-      .comm-card__actions .btn { font-size: var(--fs-sm); padding: var(--sp-1-5) var(--sp-3); }
-      .comm-card__dl .size { color: var(--muted); margin-left: var(--sp-1-5); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
-
-      /* row--collapsed: hidden by default; section's .expanded class reveals.
-         Search/filter then hides non-matches with .row.hidden — bumped to
-         .category-section .row.hidden so it matches the expanded rule's
-         (0,3,0) specificity, and placed after it so source-order also
-         tips ties its way. Without this, collapsed rows below the cap
-         stay visible when search expands their section. */
-      .row__updated { color: var(--muted); font-size: var(--fs-sm); margin: var(--sp-1) 0 0; }
-      .row__updated time { font-variant-numeric: tabular-nums; }
-      .row--collapsed { display: none; }
-      .category-section.expanded .row--collapsed { display: block; }
-      .category-section .row.hidden { display: none; }
-      /* Pre-paint the expanded state when the URL has ?q=… so main.ts's
-         apply() doesn't have to mutate every section after first paint
-         (was the CLS source attributed to .category-section.expanded).
-         /q-precheck.js sets html.has-query before paint. */
-      html.has-query .row--collapsed { display: block; }
-
-      .row {
-        padding: var(--sp-1) 0;
-        border-bottom: var(--border-line);
-      }
-      .row:last-child { border-bottom: none; }
-
-      /* === Compact list layout (Option B) =========================== */
-      .row--compact .row__details { width: 100%; min-width: 0; }
-      /* row__head is the outer grid: details (title/source/count + expand) on
-         the left, actions on the right. row__actions used to live inside
-         <summary> but that violated HTML semantics (interactive descendants
-         of an interactive element). Moving actions out of <summary> fixes
-         the a11y issue without changing the visual layout. */
-      .row--compact .row__head {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: var(--sp-3-5);
-      }
-      .row--compact .row__summary {
-        display: grid;
-        /* Title flexes (1fr) — downloads moved into row__expand so we no
-           longer compete for horizontal space in the action column. Source
-           is fixed-width to keep it aligned across rows; count is wide
-           enough for the longest unit text ("community-development blocks").
-           Actions (now just the View map button) sits in the row__head
-           grid as a sibling. */
-        grid-template-columns: minmax(0, 1fr) 80px 240px;
-        align-items: baseline;
-        gap: var(--sp-3-5);
-        padding: var(--sp-2-5) var(--sp-1);
-        font-size: var(--fs-sm);
-        cursor: pointer;
-      }
-      .row--compact .row__summary::-webkit-details-marker { display: none; }
-      .row--compact .row__summary:hover { background: var(--bg-card); }
-      /* Two lines, so the year or source that tells sibling layers apart stays visible.
-         The clamp is on the name alone: badges follow it, so a long title cannot push them onto a clipped line. */
-      .row--compact .row__summary > .row__title { min-width: 0; }
-      .row--compact .row__title > .row__name { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-      .row--compact .row__summary > .row__source { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      /* display: block so text-overflow ellipsis applies to the combined
-         num + unit text flow (spans inside default to inline; inline elems
-         ignore overflow:hidden + text-overflow:ellipsis). */
-      .row--compact .row__summary > .row__count { display: block; color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-      .row--compact .row__summary > .row__count .row__num { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 500; margin-right: var(--sp-1-5); }
-      @media (min-width: 641px) { .row--compact .row__summary > .row__count .row__num { display: inline-block; min-width: 6ch; text-align: right; } }
-      .row--compact .row__head > .row__actions { gap: var(--sp-2-5); min-width: 0; padding: var(--sp-2-5) var(--sp-1); }
-      /* Download links live inside row__expand (under "Download:") instead
-         of the action column — frees horizontal space for the title. */
-      .row--compact .row__expand .row__downloads { font-size: var(--fs-sm); margin: 0 0 var(--sp-2); color: var(--muted); }
-      /* "Download:" and the formats flow as one wrapping line (dl-inline adds no box of its own), so the label
-         never sits alone; each format's link, size and count (.dl-item) wrap together. */
-      .row--compact .row__expand .row__downloads { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-1-5); }
-      .row--compact .row__expand .row__downloads .dl-inline { --dl-gap: var(--sp-1-5); display: contents; }
-      .row--compact .row__expand .row__downloads .dl-inline a { font-weight: 500; }
-      .row--compact .row__expand {
-        padding: var(--sp-2-5) var(--sp-1) var(--sp-3-5);
-        border-top: var(--border-dashed);
-        margin-top: var(--sp-1);
-      }
-      .row--compact .row__expand .row__desc { margin: 0 0 var(--sp-2); }
-      .row--compact .row__lic-line { font-size: var(--fs-xs); color: var(--muted); margin: 0 0 var(--sp-1-5); }
-      .row--compact .row__lic-line code { font-size: var(--fs-xs); }
-
-      /* Tablet: drop source column, count keeps room. Downloads are already
-         in row__expand so nothing to hide in the action area. */
-      @media (max-width: 900px) {
-        .row--compact .row__summary {
-          grid-template-columns: minmax(0, 1fr) auto;
-          gap: var(--sp-2-5);
-        }
-        .row--compact .row__summary > .row__source { display: none; }
-      }
-
-      /* Mobile: title + count + View map. Tighter type and padding. */
-      @media (max-width: 640px) {
-        .row--compact .row__summary {
-          gap: var(--sp-1-5) var(--sp-2-5);
-          font-size: var(--fs-xs);
-          padding: var(--sp-2) var(--sp-1);
-        }
-        .row--compact .row__head { gap: var(--sp-2); }
-      }
-
-      /* Phones: View map sits at the summary's right, out of the flow, so an opened row's
-         description, downloads and compare sources get the full width (not a column beside
-         the button for the row's whole height). The summary keeps room for the button. */
-      @media (max-width: 640px) {
-        .row--compact .row__head { display: block; position: relative; }
-        .row--compact .row__summary { min-height: 60px; padding-right: calc(var(--sp-8) * 2 + var(--sp-4)); }
-        .row--compact .row__head:has(.btn-primary--large) .row__summary { padding-right: calc(var(--sp-8) * 3 + var(--sp-6)); }
-        .row--compact .row__head > .row__actions { position: absolute; top: 0; right: 0; padding: var(--sp-2) 0; }
-        /* Downloads wrap as a list with a gap: no "·" left leading a line. */
-        .row--compact .row__expand .row__downloads { column-gap: var(--sp-4); }
-        .row__downloads .dl-item + .dl-item::before, .alt__row .links .dot { display: none; }
-        .alt__row .links { display: flex; flex-wrap: wrap; column-gap: var(--sp-3); }
-        details.alt > summary { display: flex; align-items: center; min-height: 44px; }
-        /* Compare sources: each part wraps inside its row. */
-        .alt__list { padding-left: 0; }
-        .alt__row > * { min-width: 0; overflow-wrap: anywhere; }
-      }
-
-      /* Very narrow: count drops to its own row so View map keeps room */
-      @media (max-width: 420px) {
-        .row--compact .row__summary {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .row--compact .row__summary > .row__count {
-          grid-column: 1;
-          padding-top: var(--sp-0-5);
-        }
-      }
-
-      /* "show all N" toggle at the bottom of a dense category */
-      .show-more {
-        display: block;
-        width: 100%;
-        min-height: 44px;
-        margin: var(--sp-2-5) 0 0;
-        padding: var(--sp-2) var(--sp-3);
-        background: transparent;
-        border: var(--border-dashed);
-        border-radius: var(--radius-md);
-        color: var(--muted);
-        font: inherit;
-        font-size: var(--fs-xs);
-        cursor: pointer;
-        transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
-      }
-      .show-more:hover { color: var(--accent); border-color: var(--accent); }
-      .category-section.expanded .show-more { display: none; }
-      .row__head { margin-bottom: var(--sp-1-5); }
-      .row__title {
-        font-size: var(--fs-md);
-        font-weight: 600;
-        letter-spacing: -.005em;
-        color: var(--fg);
-      }
-      .row__desc { color: var(--muted); font-size: var(--fs-sm); margin: 0 0 var(--sp-1-5); max-width: 640px; line-height: 1.5; }
-      .row__source { color: var(--muted); font-size: var(--fs-xs); margin: 0 0 var(--sp-2-5); }
-      .row__source a { color: var(--fg); }
-      .row__source .dot { color: var(--line); }
-      /* Alternative sources for the same level. Signals plurality without
-         claiming any single source as canonical. Lighter than the primary
-         attribution; lifts on hover so they read as clickable. */
-      .row__alts { color: var(--muted); }
-      .row__alts a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
-      .row__alts a:hover { color: var(--accent); }
-      .badge--community { margin-left: var(--sp-1); background: color-mix(in srgb, var(--accent-fill) 22%, var(--bg-elevated)); }
-      .row__actions {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-      }
-      /* View map: the shared line button (.btn .btn--line), sized for a row.
-         Outlined: a column of solid buttons outweighs the layers they open. */
-      .btn-primary {
-        display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3-5);
-        font-size: var(--fs-sm); font-weight: 650;
-        white-space: nowrap;
-      }
-      /* Opens a map that downloads one large file (shared/large-load.mjs): warning edge + hourglass. */
-      .btn-primary--large { gap: var(--sp-1-5); border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--bg-elevated)); }
-      .btn-primary--large .large-icon { flex: none; color: var(--warn); }
+      /* A layer: its name, what it holds and its labels, in the lists and the requested boxes. */
+      .lyr__name { display: block; font-size: var(--fs-md); font-weight: 650; line-height: 1.3; }
+      .lyr__facts { display: block; margin-top: var(--sp-0-5); font-size: var(--fs-sm); line-height: 1.4; color: var(--muted); }
+      .lyr__tags { display: flex; flex-wrap: wrap; gap: var(--sp-1-5); margin-top: var(--sp-1-5); }
+      .lyr__a:hover .lyr__name, .req__a:hover .lyr__name { text-decoration: underline; text-underline-offset: 2px; }
+      /* Opens a map that downloads one large file (shared/large-load.mjs). */
+      .badge--large { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, var(--bg-elevated)); }
+      .large-icon { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; color: var(--warn); }
       .link--large { white-space: nowrap; }
-      .link--large .large-icon { width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; color: var(--warn); }
-      .btn-primary.disabled { background: transparent; color: var(--muted); border: var(--border-dashed); cursor: not-allowed; }
 
-      /* Wraps on a phone: three formats with sizes are wider than 360 px. */
-      .dl-inline { --dl-gap: var(--sp-4); display: inline-flex; flex-wrap: wrap; column-gap: var(--dl-gap); max-width: 100%; align-items: center; font-size: var(--fs-sm); color: var(--muted); }
-      .dl-inline a { color: var(--fg); display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: var(--sp-2-5) var(--sp-1); }
-      .dl-inline .size { color: var(--muted); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); margin-left: var(--sp-0-5); }
-      /* The separator between formats, drawn here so no row carries it; the '' alt text keeps it out of the link's name. */
-      .dl-inline > a:not(:first-child)::before, .dl-item + .dl-item::before { content: '·' / ''; display: inline-block; color: var(--line); margin-right: var(--dl-gap); }
-      .dl-item { display: inline-flex; align-items: baseline; white-space: nowrap; }
-      .dl-inline .count {
-        font-variant-numeric: tabular-nums;
-        font-size: var(--fs-xs);
-        padding: 1px 5px;
-        margin-left: var(--sp-1);
-        border-radius: var(--radius-pill);
-        background: color-mix(in srgb, var(--accent) 14%, transparent);
-        color: var(--accent);
-        cursor: help;
-      }
-      .row__viewer-hint {
-        margin: var(--sp-2) 0 0;
-        padding-left: var(--sp-1);
-        font-size: var(--fs-xs);
-        color: var(--muted);
-        line-height: 1.5;
-      }
-      .row__viewer-hint strong { color: var(--fg); font-weight: 500; }
-      .row__source a, .row__downloads a { text-decoration: none; }
+      /* These lists are grids, not reading text: past the site's reading width. */
+      .page main :is(.req__list, .part__list) { max-width: none; }
 
-      details.alt { margin-top: var(--sp-2-5); font-size: var(--fs-xs); }
-      details.alt > summary {
-        list-style: none;
-        cursor: pointer;
-        color: var(--muted);
-        user-select: none;
-        padding: var(--sp-0-5) 0;
+      .req { margin: 0 0 var(--sp-6); }
+      .req__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; }
+      .req__title { margin: 0; font-size: var(--fs-lg); }
+      .req__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: 0; padding: 0 var(--sp-1) var(--sp-1) 0; list-style: none; }
+      .req__a {
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-3-5); align-items: center; height: 100%; min-height: 76px; padding: var(--sp-3) var(--sp-4-5);
+        color: var(--fg); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); text-decoration: none;
       }
-      details.alt > summary::-webkit-details-marker { display: none; }
-      details.alt > summary::before { content: "⤳ "; opacity: .6; }
-      details.alt[open] > summary::before { content: "⤴ "; }
-      .alt__list { margin-top: var(--sp-2); padding-left: var(--sp-4); display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-xs); }
-      .alt__row { display: flex; gap: var(--sp-2-5); flex-wrap: wrap; align-items: baseline; }
-      .alt__row .src { font-weight: 500; color: var(--fg); min-width: 80px; }
-      .alt__row .meta, .alt__row .links { color: var(--muted); }
-      .alt__row .links a { color: var(--fg); display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
-      .alt__row .links .dot { color: var(--line); margin: 0 var(--sp-1); }
-      .alt__row--primary { padding-bottom: var(--sp-1-5); border-bottom: var(--border-dashed); margin-bottom: var(--sp-1); }
-      .alt__row .tag { font-size: var(--fs-xs); padding: 1px var(--sp-1-5); background: var(--accent-fill); color: var(--on-accent-fill); border-radius: var(--radius-pill); margin-left: var(--sp-1); vertical-align: middle; letter-spacing: .04em; }
-      /* Site-wide use (scripts/usage-totals.mjs): downloads, and API queries once past the threshold. */
-      .usage-block { list-style: none; margin: 0 0 var(--sp-3-5); padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1-5) 22px; }
-      .usage-block__item { display: flex; align-items: baseline; gap: var(--sp-1-5); color: var(--muted); font-size: var(--fs-sm); }
-      .usage-block__item strong { color: var(--brand-green); font: 700 var(--fs-lg) var(--font-mono); }
-      .usage-block__item small { font-size: var(--fs-xs); }
+      .req__a:hover { background: var(--land); text-decoration: none; }
+      .req__a:active { box-shadow: none; transform: translate(3px, 3px); }
+      .req__a::after { content: ""; width: 9px; height: 9px; border: solid var(--fg); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+      .js:not(.has-query) .req:not(.all) .req--more { display: none; }
+      .has-query .req { display: none; }
+
+      .themes { border: var(--border-edge); border-radius: var(--radius-md); background: var(--bg-elevated); overflow: clip; }
+      .theme + .theme { border-top: var(--border-line); }
+      .theme__title { margin: 0; font-size: inherit; }
+      .theme__toggle {
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--sp-3-5); align-items: center; width: 100%; min-height: 68px; padding: var(--sp-2-5) var(--sp-4-5);
+        border: 0; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+      }
+      .theme__toggle:hover { background: var(--land); }
+      .theme__toggle:focus-visible { outline-offset: -3px; }
+      .theme__toggle::after { content: ""; width: 9px; height: 9px; border: solid var(--fg); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+      .theme.open .theme__toggle::after { transform: rotate(-135deg); }
+      /* An open theme's row stays in sight over its list, to close it from anywhere. */
+      .theme.open .theme__title { position: sticky; top: var(--header-h); z-index: var(--z-raised); background: var(--land); border-bottom: var(--border-line); }
+      .theme__name { display: block; font-size: var(--fs-lg); font-weight: 750; line-height: 1.25; }
+      .theme__eg { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .theme__count { text-align: right; font-size: var(--fs-sm); font-weight: 400; line-height: 1.35; color: var(--muted); }
+      .theme__n { display: block; font-size: var(--fs-lg); font-weight: 750; color: var(--fg); font-variant-numeric: tabular-nums; }
+      /* While filtering, the first layers named in the row may not be among those that match. */
+      .is-filtered .theme__eg { display: none; }
+
+      /* q-precheck.js sets .js, and .has-query for ?q=, before first paint: without JS, and until a ?q= search has
+         its index, every layer shows. */
+      .js:not(.has-query) .theme:not(.open) .theme__body { display: none; }
+      .js:not(.has-query) .themes:not(.is-filtered) .part:not(.full) .lyr--more { display: none; }
+      .themes.is-filtered [data-show-more], .part.full [data-show-more], .has-query [data-show-more] { display: none; }
+      html:not(.js) :is([data-show-more], [data-req-more], .where) { display: none; }
+
+      .part { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: var(--sp-2) var(--sp-5); padding: var(--sp-4) var(--sp-4-5); }
+      .part[hidden] { display: none; }
+      .part:not([hidden]) ~ .part { border-top: var(--border-dashed); }
+      .part__title { margin: var(--sp-2) 0 0; font-size: var(--fs-md); }
+      .part__n, .part__note { margin: var(--sp-0-5) 0 0; font-size: var(--fs-sm); color: var(--muted); }
+      .part__note a { display: inline-block; padding: var(--sp-3) 0; margin: calc(var(--sp-3) * -1) 0; color: var(--fg); text-decoration: underline; }
+      .part__list { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: var(--sp-6); }
+      /* A link to a part or a layer lands under the open theme's sticky row. */
+      .part, .lyr { scroll-margin-top: 80px; }
+      .lyr { break-inside: avoid; border-bottom: var(--border-line); }
+      .lyr__a { display: block; min-height: 44px; padding: var(--sp-2-5) var(--sp-1-5); color: var(--fg); text-decoration: none; }
+      .lyr__a:hover { background: var(--land); text-decoration: none; }
+      /* A level's other sources: no single source is "the truth" for a boundary or a name. */
+      .lyr__alts { margin: calc(var(--sp-3) * -1) 0 0; padding: 0 var(--sp-1-5); font-size: var(--fs-sm); color: var(--muted); }
+      .lyr__alts a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
+
+      .part .link-btn { padding: 0 var(--sp-1-5); }
+
+      @media (max-width: 760px) {
+        .where { flex: 1 1 100%; }
+        .where button { flex: 1; padding: var(--sp-1) var(--sp-1-5); font-size: var(--fs-sm); }
+        .req__list { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2-5); }
+        .req__a { padding: var(--sp-2-5) var(--sp-3-5); gap: var(--sp-3); }
+        /* Two on a phone, so the themes start on the first screen. */
+        .js:not(.has-query) .req:not(.all) li:nth-child(n + 3) { display: none; }
+        .theme__toggle { padding: var(--sp-2-5) var(--sp-3-5); gap: var(--sp-3); }
+        .theme__split { display: none; }
+        .part { grid-template-columns: minmax(0, 1fr); padding: var(--sp-3) var(--sp-3-5); }
+        .part__title { margin-top: 0; }
+        .part__list { columns: 1; }
+      }
 
     </style>
   </head>
@@ -347,28 +130,23 @@
       <div class="layers-head">
         <p class="sheet-note"><!-- LAYER_TOTAL --> layers · <!-- THEME_TOTAL --> themes</p>
         <h1 class="page-title">All layers</h1>
-        <!-- USAGE_BLOCK -->
-        <label class="layers-search">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" id="catalog-search" class="catalog-search" aria-label="Filter layers" placeholder="Filter by name, place or source" autocomplete="off" />
-        </label>
+        <div class="layers-bar">
+          <label class="layers-search">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="catalog-search" class="catalog-search" aria-label="Filter layers" placeholder="Filter by name, place or source" autocomplete="off" />
+          </label>
+          <div class="where" id="where" role="group" aria-label="Where the layer is"><!-- WHERE --></div>
+        </div>
         <p class="search-meta" id="search-meta" aria-live="polite"></p>
       </div>
-      <div class="layers-body">
-        <nav class="theme-index" aria-label="Themes">
-          <!-- THEME_INDEX -->
-        </nav>
-        <div>
-          <p class="catalog-empty" id="catalog-empty" aria-live="polite" hidden></p>
-          <div class="catalog" id="catalog-grid">
-            <!-- CATEGORY_SECTIONS -->
-          </div>
-        </div>
+      <!-- REQUESTED -->
+      <p class="catalog-empty" id="catalog-empty" aria-live="polite" hidden></p>
+      <div class="themes" id="catalog-grid">
+        <!-- THEMES -->
       </div>
       <p class="back-to-top"><a href="#main">Back to top</a></p>
     </main>
     <!-- FOOTER -->
     <script type="module" src="/src/layers.ts"></script>
-    <script src="/c-vote.js" defer></script>
   </body>
 </html>

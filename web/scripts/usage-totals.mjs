@@ -27,20 +27,6 @@ export async function fetchUsageTotals(fetchImpl = fetch) {
 const queries = ({ api, mcp }) => api + mcp;
 const showApi = (u) => queries(u) >= API_SHOW_MIN;
 
-/** The /layers usage block, or '' when there is nothing to show. */
-export function usageBlockHtml(u) {
-  const items = [];
-  if (u.downloads > 0) items.push(['downloads', fmtCount(u.downloads), 'downloads']);
-  if (showApi(u)) {
-    const via = u.mcp ? `, ${fmtCount(u.mcp)} via MCP` : '';
-    items.push(['api', fmtCount(queries(u)), `API queries <small>(since ${API_SINCE}${via})</small>`]);
-  }
-  if (!items.length) return '';
-  return `<ul class="usage-block" aria-label="How the layers are used">${items
-    .map(([k, n, label]) => `<li class="usage-block__item usage-block__item--${esc(k)}"><strong>${n}</strong> <span>${label}</span></li>`)
-    .join('')}</ul>`;
-}
-
 /** Appended to the home line after the download total: ' · 1.5k API queries', or ''. */
 export function homeUsageSuffix(u) {
   return showApi(u) ? ` · <span class="search-meta__count">${fmtCount(queries(u))}</span> API queries` : '';

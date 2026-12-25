@@ -1,30 +1,8 @@
-// The usage block on /layers (and the home line): downloads always; API and
-// MCP queries only once they pass API_SHOW_MIN, so a counter that started on
+// The home line: downloads always; API and MCP queries only once they pass API_SHOW_MIN, so a counter that started on
 // 17 Nov 2026 doesn't read as "nobody uses the API". Numbers come from
 // /api/v1/usage at build time; nothing new is stored.
 import { describe, it, expect, vi } from 'vitest';
-import { usageBlockHtml, homeUsageSuffix, fetchUsageTotals, API_SHOW_MIN } from '../scripts/usage-totals.mjs';
-
-describe('usageBlockHtml', () => {
-  it('shows downloads alone while API queries are under the threshold', () => {
-    const html = usageBlockHtml({ downloads: 38001, api: 191, mcp: 5 });
-    expect(html).toContain('38k');
-    expect(html).toContain('downloads');
-    expect(html).not.toMatch(/API|MCP/);
-  });
-  it('adds API queries (with the MCP share) once they pass the threshold', () => {
-    const html = usageBlockHtml({ downloads: 38001, api: API_SHOW_MIN, mcp: 400 });
-    expect(html).toMatch(/1\.4k<\/[a-z]+>\s*<[^>]+>API queries/);
-    expect(html).toContain('400 via MCP');
-    expect(html).toContain('since 17 Nov 2026');
-  });
-  it('renders nothing when there is nothing to show', () => {
-    expect(usageBlockHtml({ downloads: 0, api: 0, mcp: 0 })).toBe('');
-  });
-  it('has no em-dashes', () => {
-    expect(usageBlockHtml({ downloads: 5, api: 5000, mcp: 5 })).not.toContain('—');
-  });
-});
+import { homeUsageSuffix, fetchUsageTotals } from '../scripts/usage-totals.mjs';
 
 describe('homeUsageSuffix', () => {
   it('is empty under the threshold and " · N API queries" over it', () => {

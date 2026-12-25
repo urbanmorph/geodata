@@ -1,14 +1,9 @@
-// Pre-paint URL state, so CSS can render the search/category-filtered
-// view directly instead of main.ts mutating the DOM after hydration.
-// The mutation path was producing a CLS shift attributed to
-// `.category-section.expanded` (forceExpand → reveal collapsed rows).
-//
-// Synchronous (no defer/async) and loaded from <head> so it runs
-// before first paint. The CSS rule `html.has-query .row--collapsed
-// { display: block }` then matches immediately. main.ts still
-// runs its full apply() later; the DOM state already matches so
-// no layout-changing toggles fire.
+// /layers, before first paint, so nothing moves once it shows. Synchronous (no defer
+// or async), from <head>. The page's CSS reads two classes on <html>:
+//   .js         themes start closed (without JS every layer shows)
+//   .has-query  ?q=: every layer shows until layers.ts has the index and filters
 (function () {
+  document.documentElement.classList.add('js');
   try {
     if (new URLSearchParams(location.search).get('q')) {
       document.documentElement.classList.add('has-query');

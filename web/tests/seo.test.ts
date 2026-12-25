@@ -174,78 +174,9 @@ describe('CLS regression guards (Web Vitals)', () => {
     expect(tag![0]).not.toMatch(/\bdefer\b|\basync\b/);
   });
 
-  it('CSS preempts the expand on html.has-query (no JS mutation needed)', () => {
+  it('CSS keeps every theme open on html.has-query (no JS mutation needed)', () => {
     const html = readFileSync(resolve(__dirname, '..', 'layers.html'), 'utf8');
-    expect(html).toMatch(/html\.has-query[^{]*\.row--collapsed\s*{[^}]*display:\s*block/);
-  });
-});
-
-describe('Community cards have parity with curated rows (View + Download)', () => {
-  // Community cards carry inline "View map" + Download. The targets depend on
-  // whether the submission has been baked (scripts/bake_community.py):
-  //   unbaked → /preview on the raw R2 file + a single raw download.
-  //   baked   → /view/c_<id> (the full curated viewer, comm-card--baked class)
-  //             + the curated multi-format /api/dl strip.
-  // Both link to the same .btn-primary "View map" pill as curated rows.
-  it('every comm-card has a "View map" link (baked → /view/c_<id>, else /preview)', ({ skip }) => {
-    const html = readFileSync(resolve(__dirname, '..', 'layers.html'), 'utf8');
-    const cards = html.match(/<article class="comm-card[^>]+>[\s\S]*?<\/article>/g) || [];
-    if (cards.length === 0) skip(); // no community submissions yet: shown as skipped, not passed
-    for (const card of cards) {
-      const id = card.match(/data-id="([^"]+)"/)![1];
-      if (/comm-card--baked/.test(card)) {
-        expect(card, `baked comm-card ${id} → /view/c_<id>`).toMatch(
-          new RegExp(`href="/view/c_${id}"`),
-        );
-      } else {
-        expect(card, `comm-card ${id} missing /preview View link`).toMatch(
-          /href="\/preview\?url=[^"]*%2Fapi%2Fr2%2Fcommunity%2F[^"]+"/,
-        );
-      }
-      // Visual parity: same pill class as curated rows.
-      expect(card, `comm-card ${id} uses .btn-primary View pill`).toMatch(/class="btn btn--line btn-primary comm-card__view"/);
-      expect(card, `comm-card ${id} View map text`).toMatch(/View map/);
-    }
-  });
-
-  it('every comm-card has inline downloads (baked → /api/dl multi-format, else single /api/r2)', ({ skip }) => {
-    const html = readFileSync(resolve(__dirname, '..', 'layers.html'), 'utf8');
-    const cards = html.match(/<article class="comm-card[^>]+>[\s\S]*?<\/article>/g) || [];
-    if (cards.length === 0) skip();
-    for (const card of cards) {
-      const id = card.match(/data-id="([^"]+)"/)![1];
-      if (/comm-card--baked/.test(card)) {
-        expect(card, `baked comm-card ${id} multi-format downloads`).toMatch(
-          /href="\/api\/dl\/community\/[^"]+"/,
-        );
-      } else {
-        expect(card, `comm-card ${id} missing inline Download link`).toMatch(
-          /href="\/api\/r2\/community\/[^"]+"[^>]*download/,
-        );
-      }
-    }
-  });
-});
-
-describe('SEO/AEO — curated cards expose data vintage on the home grid', () => {
-  // Every curated card SHOULD surface either a "fetched" or "vintage"
-  // line so users (and AEO consumers) can judge freshness. Today only
-  // the ~37 yashveer-republished layers carry fetched_at in catalog.json;
-  // ramSeraph + own-baked + city-ward layers don't yet (older bake
-  // scripts didn't set it). New layers MUST set it — see memory rule
-  // "new-layers-need-fetched-at". Threshold reflects the honest state
-  // and ratchets up as ingest scripts get the backfill.
-  it('at least 25% of visible rows have a date string in the description', () => {
-    const html = readFileSync(resolve(__dirname, '..', 'layers.html'), 'utf8');
-    const sections = html.match(/<section class="row row--curated[^>]+>[\s\S]*?<\/section>/g) || [];
-    expect(sections.length).toBeGreaterThan(0);
-    let withDate = 0;
-    for (const sec of sections) {
-      // Match the "Updated:" + ISO date pattern emitted by prerender,
-      // tolerant of intervening HTML (the date is wrapped in <time>).
-      if (/(updated|vintage|fetched)[\s\S]*?\d{4}-\d{2}-\d{2}/i.test(sec)) withDate++;
-    }
-    expect(withDate / sections.length).toBeGreaterThanOrEqual(0.25);
+    expect(html).toContain('.js:not(.has-query) .theme:not(.open) .theme__body');
   });
 });
 

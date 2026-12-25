@@ -263,14 +263,6 @@ describe('Turnstile site key at build', () => {
   });
 });
 
-describe('download links carry their format', () => {
-  it('/layers links name the counted format, so live counts need no text hack', () => {
-    // The rows load their links on open (src/layer-downloads.ts; tests/layers-lazy-downloads).
-    expect(code('src/layer-downloads.ts')).toContain('download data-fmt="${');
-    expect(code('src/live-counts.ts')).not.toContain("=== 'shp'");
-  });
-});
-
 describe('dead code', () => {
   it('large-load.ts re-exports nothing for tests only', () => {
     expect(code('src/large-load.ts')).not.toMatch(/^export \{[^}]*LARGE_BYTES/m);

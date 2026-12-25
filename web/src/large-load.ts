@@ -1,9 +1,9 @@
 // The browser side of shared/large-load.mjs: the card the map shows before a
-// large whole-file load, and the speed rule on View map buttons. Speed comes from
+// large whole-file load, and the speed rule on links to a map. Speed comes from
 // navigator.connection where the browser reports it (Chrome, Android); Safari
 // reports none, so there the size rule alone applies.
 import { escapeHtml as esc, fmtBytes } from '../../shared/format.mjs';
-import { loadCost, LARGE_ICON, LARGE_VIEW_LABEL, largeViewNote, type LoadCost } from '../../shared/large-load.mjs';
+import { loadCost, largeMapTag, largeViewNote, type LoadCost } from '../../shared/large-load.mjs';
 
 const fmtTime = (s: number) => (s < 60 ? `about ${Math.max(1, Math.round(s))} s` : `about ${Math.round(s / 60)} min`);
 
@@ -40,20 +40,15 @@ export function clearLargeLoad(container: Document | Element): void {
   container.querySelectorAll('.large-load').forEach((el) => el.remove());
 }
 
-/** The speed rule on View map links the build marked with data-load-bytes: a file
- *  small enough for the size rule can still be slow on this connection. */
+/** The speed rule on /layers links the build marked with data-load-bytes: a file small enough for the size rule can
+ *  still be slow on this connection. Other sources' inline links keep their text. */
 export function markLargeViews(root: Document | Element): void {
   const mbps = downlink();
   if (!mbps) return;
-  // Buttons only: inline links (alternate sources) keep their own text.
-  for (const a of root.querySelectorAll<HTMLAnchorElement>('a.btn-primary[data-load-bytes]')) {
+  for (const a of root.querySelectorAll<HTMLAnchorElement>('a:is(.lyr__a, .req__a)[data-load-bytes]')) {
     const bytes = Number(a.dataset.loadBytes);
-    const base = a.classList[0];
-    if (!base || a.classList.contains(`${base}--large`) || !loadCost(bytes, mbps).large) continue;
-    a.classList.add(`${base}--large`);
-    const note = largeViewNote(bytes);
-    a.title = note;
-    a.setAttribute('aria-label', `${LARGE_VIEW_LABEL}: ${note.charAt(0).toLowerCase()}${note.slice(1)}`);
-    a.innerHTML = LARGE_ICON + LARGE_VIEW_LABEL;
+    if (a.querySelector('.badge--large') || !loadCost(bytes, mbps).large) continue;
+    a.title = largeViewNote(bytes);
+    a.querySelector('.lyr__name')?.parentElement?.insertAdjacentHTML('beforeend', `<span class="lyr__tags">${largeMapTag(bytes, true)}</span>`);
   }
 }

@@ -61,7 +61,7 @@ describe('buttons use the button classes', () => {
   // Phase 2 folds these into .btn / chips. Shrink only.
   const LEGACY = new Set([
     'filter-panel__btn', 'filter-panel__btn--primary', 'filter-bool__btn', 'map-popover__item--btn',
-    'pop-btn', 'pop-btn--approve', 'pop-btn--reject', 'category-cta', 'locate-btn', 'btn-primary',
+    'pop-btn', 'pop-btn--approve', 'pop-btn--reject', 'locate-btn',
   ]);
   it('no other button-like class is defined or used', () => {
     const found = new Set<string>();
@@ -159,9 +159,7 @@ const BORDER_EXCEPTIONS: Record<string, string> = {
   '2px solid var(--accent)': 'the locate ping ring',
   '3px solid var(--accent)': 'an accent bar on one side',
   '3px solid var(--warn)': 'a warning bar on one side',
-  '3px solid var(--edge)': 'the rule between realms on /layers',
   '3px solid var(--accent-fill)': 'the saffron ring on a collect vertex handle',
-  '4px solid var(--brand-green)': 'the green bar on the sister-site card on /layers',
   '4px dashed var(--accent)': 'the whole-page drop overlay',
   '2px dashed var(--edge)': 'the contribute drop zone',
   '1px dashed var(--line-bright)': 'the collect empty state',

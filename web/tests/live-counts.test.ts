@@ -31,44 +31,6 @@ describe('live download total on the home line', () => {
   });
 });
 
-describe('per-format counts on /layers rows', () => {
-  it("patches a row's own links, not its compare-sources links (those are other layers)", async () => {
-    vi.resetModules();
-    const { patchDownloadCounts } = await import('../src/live-counts');
-    document.body.innerHTML =
-      '<section class="row" data-id="a"><p class="row__downloads"><span class="dl-inline"><a href="/x" download data-fmt="parquet">parquet</a><span class="size">1 KB</span></span></p>' +
-      '<details class="alt"><span class="links"><a href="/y" download data-fmt="parquet">parquet</a><span class="dot">·</span><a href="/z" download data-fmt="kml">kml</a></span></details></section>';
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ a: { parquet: 7, kml: 3 } }))));
-    await patchDownloadCounts(document.querySelector<HTMLElement>('.row')!);
-    expect(document.querySelector('.row__downloads .count')!.textContent).toBe('7');
-    expect(document.querySelector('.alt .count')).toBeNull();
-  });
-});
-
-describe('a failed counts fetch', () => {
-  it('is not kept for the page: the next row that loads its links tries again', async () => {
-    vi.resetModules();
-    const { patchDownloadCounts } = await import('../src/live-counts');
-    const row = () => {
-      document.body.innerHTML = '<section class="row" data-id="a"><p><a href="/x" download data-fmt="parquet">parquet</a><span class="size">1 KB</span></p></section>';
-      return document.querySelector<HTMLElement>('.row')!;
-    };
-    const fetchMock = vi.fn()
-      .mockRejectedValueOnce(new Error('offline'))
-      .mockResolvedValueOnce(new Response('', { status: 503 }))
-      .mockResolvedValue(new Response(JSON.stringify({ a: { parquet: 7 } })));
-    vi.stubGlobal('fetch', fetchMock);
-    await patchDownloadCounts(row());
-    expect(document.querySelector('.count')).toBeNull();
-    await patchDownloadCounts(row());
-    expect(document.querySelector('.count')).toBeNull();
-    await patchDownloadCounts(row());
-    expect(document.querySelector('.count')!.textContent).toBe('7');
-    await patchDownloadCounts(row());
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-  });
-});
-
 describe('the search match line', () => {
   it('has its own slot; the idle line is hidden, never swapped out and restored', () => {
     expect(read('index.template.html')).toMatch(/<span id="search-meta-idle">[\s\S]*<\/span><span id="search-meta-match" hidden><\/span><\/p>/);
@@ -78,28 +40,7 @@ describe('the search match line', () => {
   });
 });
 
-// Owner, 2026-12-10: home and /layers must show the same total, rounded the same way. Both now take the live
-// total and the one shared formatter (fmtCount), so they can't drift apart between deploys.
-describe('live download total on /layers', () => {
-  it('replaces the usage block total with the live one, formatted as the home line formats it', async () => {
-    vi.resetModules();
-    const { refreshLiveCounts: refresh } = await import('../src/live-counts');
-    const { fmtCount } = await import('../../shared/format.mjs');
-    document.body.innerHTML =
-      '<ul class="usage-block"><li class="usage-block__item usage-block__item--downloads"><strong>41.2k</strong> <span>downloads</span></li>' +
-      '<li class="usage-block__item usage-block__item--api"><strong>22.9k</strong> <span>API queries</span></li></ul>';
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ _total: 53342 }))));
-    refresh();
-    await new Promise((r) => setTimeout(r, 0));
-    await new Promise((r) => setTimeout(r, 0));
-    const dl = document.querySelector('.usage-block__item--downloads strong')!.textContent;
-    expect(dl).toBe(fmtCount(53342));
-    expect(dl).toBe('53.3k');
-    expect(document.querySelector('.usage-block__item--api strong')!.textContent).toBe('22.9k');
-  });
-});
-
-// Owner, 2026-12-10: /docs's "N downloads so far." matches home and /layers: the compact format (53.3k, not
+// Owner, 2026-12-10: /docs's "N downloads so far." matches home: the compact format (53.3k, not
 // 53,342), baked into its own slot and patched live with the same total and formatter.
 describe('live download total on /docs', () => {
   it('replaces the /docs total with the live one, formatted as the home line formats it', async () => {

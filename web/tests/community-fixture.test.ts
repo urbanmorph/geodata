@@ -19,11 +19,11 @@ describe('npm test uses the fixture', () => {
 // The output checks run only on a fixture build: `npm run build` (CI's deploy
 // step) prerenders from D1 and runs the suite again over that output.
 describe.runIf(process.env.COMMUNITY_FROM === 'fixture')('test builds include community layers (fixture)', () => {
-  it('every fixture submission is a card on /layers and an entry in the search index', () => {
+  it('every fixture submission is a layer on /layers and an entry in the search index', () => {
     const layers = read('layers.html');
     const index = JSON.parse(read('public/layer-index.json')) as { h: string }[];
     for (const s of fixture) {
-      expect(layers, s.id).toMatch(new RegExp(`<article class="comm-card[^"]*" data-id="${s.id}"`));
+      expect(layers, s.id).toMatch(new RegExp(`<li class="lyr[^"]*" data-id="${s.id}"[^>]*><a class="lyr__a" href="/c/${s.id}"`));
       expect(index.map((e) => e.h), s.id).toContain(`/c/${s.id}`);
     }
   });

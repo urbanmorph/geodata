@@ -138,7 +138,7 @@
       .searching .home-browse { display: none; }
       .home-section .section-title { margin: 0 0 var(--sp-4-5); }
       /* Theme cards read as a map legend: symbol, name, count; ruled cells. */
-      /* Each card has its own ruled box, overlapping its neighbours' rules, so a short last row (one card in a realm) leaves no stray line. */
+      /* Each card has its own ruled box, overlapping its neighbours' rules, so a short last row leaves no stray line. */
       .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); padding: 0 1.5px 1.5px 0; }
       .theme-card {
         display: grid; grid-template-columns: auto 1fr auto; gap: var(--sp-1) var(--sp-3); align-items: center; text-align: left;
@@ -153,14 +153,8 @@
       .see-all__req { margin: var(--sp-3) 0 0; color: var(--muted); }
       .see-all__req a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); text-decoration: underline; text-underline-offset: 2px; }
       .theme-card__desc { grid-column: 2 / -1; font-size: var(--fs-sm); line-height: 1.45; color: var(--muted); }
-      /* Themes grouped by realm (shared/realms.json), as on /layers. */
-      .realm-group + .realm-group { margin-top: 28px; }
-      .realm-group__title { margin: 0; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -.015em; }
-      .realm-group__title a { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg); }
-      .realm-group__title a:hover { text-decoration: underline; text-underline-offset: 3px; }
-      .realm-group__desc { margin: 0 0 var(--sp-3); color: var(--muted); font-size: var(--fs-base); }
-      .realm-group__note { margin: var(--sp-3) 0 0; color: var(--muted); font-size: var(--fs-sm); }
-      .realm-group__note a { display: inline-block; padding: var(--sp-3) 0; margin: calc(var(--sp-3) * -1) 0; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+      .theme-note { margin: var(--sp-3) 0 0; color: var(--muted); font-size: var(--fs-sm); }
+      .theme-note a { display: inline-block; padding: var(--sp-3) 0; margin: calc(var(--sp-3) * -1) 0; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
       .popular-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); border: var(--border-line); border-radius: var(--radius-xl); overflow: hidden; }
       .popular-item { display: flex; flex-direction: column; gap: var(--sp-0-5); padding: var(--sp-3-5) var(--sp-4-5); border-bottom: var(--border-line); color: var(--fg); text-decoration: none !important; }
       .popular-item:hover { background: var(--bg-card); }
@@ -207,7 +201,7 @@
         .hero-actions .btn { flex: 1 1 0; min-height: 52px; padding: 0 var(--sp-3); }
         .search-bar__key { display: none; }
         .ask-ai { padding: var(--sp-5); }
-        /* Two cards a row, the count under the name, so three realms stay short. */
+        /* Two cards a row, the count under the name. */
         .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .theme-card { min-height: 56px; padding: var(--sp-2) var(--sp-2-5); grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--sp-2); }
         .theme-card__name { font-size: var(--fs-sm); line-height: 1.25; }
@@ -1008,7 +1002,7 @@
 
     <section class="home-section home-browse" id="themes" aria-labelledby="themes-title">
       <h2 class="section-title" id="themes-title">Browse by theme</h2>
-      <!-- REALM_GROUPS -->
+      <!-- THEME_CARDS -->
       <p class="see-all"><a class="btn btn--line" href="/layers">See all <!-- LAYER_TOTAL --> layers</a></p>
       <p class="see-all__req">Need a layer that isn’t here? <a href="/take-part#request">Request one</a></p>
     </section>
