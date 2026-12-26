@@ -8,7 +8,10 @@ import { onRequestPost } from '../functions/api/challenge';
 import { check, NEEDS, AGREE } from '../../shared/challenge';
 import { STATIC_PAGES as SITEMAP } from '../../shared/sitemap.mjs';
 // @ts-expect-error: plain .mjs
-import { problemPages, problemList, solutionList, layerTable, dataErrors } from '../scripts/challenge-page.mjs';
+import { problemPages, problemList, solutionList, layerTable, dataErrors, exampleList, ideaList } from '../scripts/challenge-page.mjs';
+// @ts-expect-error: plain .mjs
+import { IDEAS } from '../scripts/challenge-ideas.mjs';
+import { layerIsNonCommercial } from '../../shared/licences.mjs';
 
 const web = resolve(__dirname, '..');
 const read = (f: string) => readFileSync(resolve(web, f), 'utf8');
@@ -139,6 +142,44 @@ describe('the problems and solutions on the page', () => {
   });
 });
 
+type Idea = { ask: string; why: string; bring: string; shows: string; names: string[]; layers: string[] };
+describe('the ideas', () => {
+  const all: Idea[] = IDEAS.flatMap((s: { lists: Idea[]; questions: Idea[] }) => [...s.lists, ...s.questions]);
+  const layers = JSON.parse(read('../catalog.json')).layers;
+  it('are each asked once, and say why, what to bring and what each side adds', () => {
+    expect(new Set(all.map((i) => i.ask)).size).toBe(all.length);
+    for (const i of all) for (const k of ['ask', 'why', 'bring', 'shows'] as const) expect(i[k], `${i.ask}: ${k}`).toMatch(/\S.*[.?]$/);
+    for (const i of all) expect(i.names.length + i.layers.length, i.ask).toBeGreaterThan(1);
+  });
+  it('never point to a map that a solution may not use', () => {
+    for (const i of all) for (const id of i.layers) {
+      const layer = layers.find((l: { id: string }) => l.id === id);
+      expect(layer, `${i.ask}: ${id}`).toBeTruthy();
+      expect(layerIsNonCommercial(layer), `${i.ask}: ${id}`).toBe(false);
+    }
+    expect(() => ideaList([{ id: 'x', about: 'X', lists: [{ ...all[0], layers: ['not_a_layer'] }], questions: [] }], { layers: [] }, () => '')).toThrow(/not_a_layer/);
+  });
+  it('are all on the page, one part for each subject', () => {
+    const html = read('challenge.html');
+    for (const s of IDEAS) expect(html).toContain(`id="ideas-${s.id}"`);
+    expect(html.match(/<details class="idea"/g)).toHaveLength(all.length);
+  });
+});
+
+const E = { title: 'Ponds <near> us', by: 'Ravi', link: 'https://example.org/e', licence: 'CC BY 4.0', what: 'What it shows.', care: 'What to check.' };
+describe('the examples', () => {
+  it('show only when there are some, with who made each one, its licence and what to be careful about', () => {
+    expect(exampleList([])).toBe('');
+    const html = exampleList([E]);
+    for (const w of ['Ponds &lt;near&gt; us', 'Ravi', 'CC BY 4.0', 'What to check.']) expect(html).toContain(w);
+  });
+  it('need every field, a licence among them, before the page builds', () => {
+    const errs = dataErrors({ problems: [], solutions: [], examples: [{ ...E, licence: '', link: 'x' }] }).join('\n');
+    expect(errs).toMatch(/licence is missing/);
+    expect(errs).toMatch(/link must start/);
+  });
+});
+
 describe('the page', () => {
   const html = read('challenge.html');
   const visible = html.replace(/<(style|script)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
@@ -146,6 +187,10 @@ describe('the page', () => {
     expect(html).not.toMatch(/<!-- [A-Z_]+ -->/);
     expect(visible).not.toMatch(/mock-up|to be agreed|to confirm|undefined|Bharatlas/);
     expect(visible).not.toContain('—');
+  });
+  it('has no last date and no prizes, as CoRE Stack says on its page (owner, 2026-12-26)', () => {
+    expect(visible).toContain('There is no last date.');
+    expect(visible).not.toMatch(/prize|judges|March 2027/i);
   });
   it('shows both logos at the top of the first page, each with its name', () => {
     const hero = html.match(/<div class="hero">[\s\S]*?<div class="two">/)?.[0] ?? '';

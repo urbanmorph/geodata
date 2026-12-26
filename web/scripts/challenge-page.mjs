@@ -1,5 +1,6 @@
 // The parts of /challenge built from data: the form choices (shared/challenge.ts), the problems and solutions we have
-// accepted (web/challenge.json, edited by hand), the layers worth starting from (catalog.json), and the four sketches.
+// accepted (web/challenge.json, edited by hand), the ideas (challenge-ideas.mjs), the layers worth starting from (catalog.json),
+// and the four sketches.
 import { escapeHtml as esc } from '../../shared/format.mjs';
 import { layerIsNonCommercial, NC_LABEL } from '../../shared/licences.mjs';
 import { AGREE, HAVES, MADE, NEEDS, STATES, TEAMS } from '../../shared/challenge.ts';
@@ -22,7 +23,7 @@ const STATE_CLASS = { Open: ' open', 'Being worked on': '', Answered: ' done' };
 const LINK = /^https?:\/\/[^\s"<>]+\.[^\s"<>]+$/;
 
 /** What is wrong in web/challenge.json, in words; [] when nothing is. The build stops on any. */
-export function dataErrors({ problems, solutions }) {
+export function dataErrors({ problems, solutions, examples = [] }) {
   const errs = [], ids = new Set();
   const need = (e, name, keys) => { for (const k of keys) if (typeof e[k] !== 'string' || !e[k].trim()) errs.push(`${name}: ${k} is missing`); };
   for (const p of problems) {
@@ -42,6 +43,11 @@ export function dataErrors({ problems, solutions }) {
     if (!TEAMS.includes(s.on)) errs.push(`${name}: on must be ${TEAMS.join(' or ')}`);
     if (s.problem && !ids.has(s.problem)) errs.push(`${name}: there is no problem ${s.problem}`);
   }
+  for (const e of examples) {
+    const name = `example ${e.title}`;
+    need(e, name, ['title', 'by', 'link', 'licence', 'what', 'care']);
+    if (!LINK.test(e.link)) errs.push(`${name}: link must start with https://`);
+  }
   return errs;
 }
 
@@ -49,7 +55,7 @@ const tag = (state) => `<span class="tag${STATE_CLASS[state]}">${esc(state)}</sp
 
 export const problemList = (problems) => problems.length
   ? problems.map((p) => `<a class="prob" href="#problem/${p.id}"><b>${esc(p.title)}</b><span>${esc(p.topic)}. ${esc(p.place)}. ${esc(p.from)}.</span>${tag(p.state)}</a>`).join('\n')
-  : '<p class="note">No problems yet. Yours can be the first.</p>';
+  : '<p class="note">No problems yet. Yours can be the first. If you want to build something now, <a href="#ideas">start with an idea</a>.</p>';
 
 export const solutionList = (solutions, problems) => solutions.length
   ? solutions.map((s) => {
@@ -58,6 +64,11 @@ export const solutionList = (solutions, problems) => solutions.length
       `<span>On ${esc(s.on)}. ${p ? `Answers: <a href="#problem/${p.id}">${esc(p.title)}</a>` : 'The maker’s own question.'}</span></div>`;
   }).join('\n')
   : '<p class="note">No solutions yet. Yours can be the first.</p>';
+
+/** Finished work to learn from. Nothing at all until there is one we may show (its maker agreed, with a licence). */
+export const exampleList = (examples) => examples.length ? `<h2 id="ideas-examples">Examples</h2>
+  <p>Look at how others did it. Read what each one says it cannot show.</p>
+  ${examples.map((e) => `<div class="prob"><b><a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.title)}</a></b><span>${esc(e.what)}</span><span>Be careful: ${esc(e.care)}</span><span>Made by ${esc(e.by)}. Licence: ${esc(e.licence)}.</span></div>`).join('\n')}` : '';
 
 export const problemOptions = (problems) => `<option value="own">My own problem, not on the list</option>${problems.map((p) => `<option value="${p.id}">${esc(p.title)}</option>`).join('')}`;
 
@@ -106,12 +117,26 @@ export const START_LAYERS = [
   ['Areas under a law or a scheme', ['scheduled_areas_fifth', 'scheduled_areas_sixth', 'aspirational_districts', 'dajgua_villages', 'wgesa_villages']],
 ];
 
-/** The table of layers, with each layer's own title. A layer that has gone from the catalog stops the build. */
-export const layerTable = (groups, catalog, labelOf) => groups.map(([about, ids]) => `<tr><td><strong>${esc(about)}</strong></td><td>${ids.map((id) => {
+/** Links to layers, with each layer's own title. A layer that has gone from the catalog stops the build. */
+const layerLinks = (ids, catalog, labelOf) => ids.map((id) => {
   const layer = catalog.layers.find((l) => l.id === id);
   if (!layer) throw new Error(`/challenge names a layer the catalog does not have: ${id}`);
   return `<a href="/view/${id}">${esc(labelOf(layer))}</a>${layerIsNonCommercial(layer) ? ` (${NC_LABEL})` : ''}`;
-}).join('<br>')}</td></tr>`).join('\n');
+}).join('<br>');
+
+export const layerTable = (groups, catalog, labelOf) =>
+  groups.map(([about, ids]) => `<tr><td><strong>${esc(about)}</strong></td><td>${layerLinks(ids, catalog, labelOf)}</td></tr>`).join('\n');
+
+// ---- ideas ------------------------------------------------------------------------------------------------------
+export const ideaSubjects = (ideas) => ideas.map((s) => `<li><a href="#ideas/${s.id}">${esc(s.about)}</a></li>`).join('');
+
+/** One part for each subject: what a list can answer on the left, questions to study on the right. Each idea opens. */
+export const ideaList = (ideas, catalog, labelOf) => {
+  const one = (i) => `<details class="idea"><summary>${esc(i.ask)}</summary><p>${esc(i.why)}</p><dl class="sum">` +
+    [['You bring', esc(i.bring)], ['The data can show', esc(i.shows)], ['From bharatlas', layerLinks(i.layers, catalog, labelOf)], ['From CoRE Stack', i.names.map((n) => `<code>${esc(n)}</code>`).join(', ')]]
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</dl></details>';
+  return ideas.map((s) => `<section id="ideas-${s.id}"><h2>${esc(s.about)}</h2><div class="cols"><div><h3>If you have a list</h3>${s.lists.map(one).join('\n')}</div><div><h3>Questions to study</h3>${s.questions.map(one).join('\n')}</div></div></section>`).join('\n');
+};
 
 // ---- the four sketches ------------------------------------------------------------------------------------------
 const box = (x, y, w, h, c = 'b') => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;

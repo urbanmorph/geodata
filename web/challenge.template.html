@@ -16,7 +16,7 @@
       [data-page] h2 { font-size: var(--fs-xl); margin-top: var(--sp-7); }
       [data-page] :is(ul, ol):not([class]) { padding-left: var(--sp-6); }
       [data-page] :is(ul, ol):not([class]) > li { margin-bottom: var(--sp-2); }
-      [id^=try-], [id^=rules-], [id^=build-], [id^=home-] { scroll-margin-top: var(--sp-4); }
+      [id^=try-], [id^=rules-], [id^=build-], [id^=home-], [id^=ideas-] { scroll-margin-top: var(--sp-4); }
       small { display: block; font-size: var(--fs-base); font-weight: 400; color: var(--muted); }
 
       /* The two names, and the parts of this page. */
@@ -116,7 +116,13 @@
       .guide summary { display: flex; align-items: center; min-height: 48px; font-size: var(--fs-md); font-weight: var(--fw-medium); cursor: pointer; }
       .guide summary::after { content: "+" / ""; margin-left: auto; padding: 0 var(--sp-2); font-size: var(--fs-xl); }
       .guide details[open] summary::after { content: "\2212" / ""; }
-      .guide td a { text-decoration: underline; text-underline-offset: 2px; }
+      .page .subjects { display: flex; flex-wrap: wrap; gap: 0 var(--sp-6); max-width: none; margin: 0; padding: 0; list-style: none; }
+      .subjects a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+      .idea summary { padding: var(--sp-2) 0; line-height: 1.35; }
+      .idea .sum { margin-top: 0; }
+      .idea .sum > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--sp-3); }
+      .idea code { overflow-wrap: anywhere; }
+      .guide :is(td, dd) a { text-decoration: underline; text-underline-offset: 2px; }
       .prompt { padding: var(--sp-4); background: var(--land); border: var(--border-line); border-radius: var(--radius-sm); }
       .copy { min-height: 44px; margin: 0 0 var(--sp-4); font-size: var(--fs-base); }
       pre + .copy { margin-top: var(--sp-3); }
@@ -171,6 +177,7 @@
         .use { grid-column: 1; }
         .panel { padding: var(--sp-4); }
         .ask .panel { min-height: 0; }
+        .idea .sum > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
         .facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
         .door { flex-direction: column; align-items: flex-start; }
         /* Wide tables become a list, a row at a time. */
@@ -187,7 +194,7 @@
     <!-- NAV -->
     <main id="main">
 <p class="note draft">This page is a draft. bharatlas and CoRE Stack are still checking it, and some details may change.</p>
-<nav class="tabs" aria-label="The challenge"><a href="#home">The challenge</a><a href="#try">Try it</a><a href="#plan">Plan</a><a href="#problems">Problems</a><a href="#solutions">Solutions</a><a href="#rules">Rules</a><a href="#build">How to build</a></nav>
+<nav class="tabs" aria-label="The challenge"><a href="#home">The challenge</a><a href="#try">Try it</a><a href="#ideas">Ideas</a><a href="#plan">Plan</a><a href="#problems">Problems</a><a href="#solutions">Solutions</a><a href="#rules">Rules</a><a href="#build">How to build</a></nav>
 
 <div data-page="home">
   <div class="hero">
@@ -202,7 +209,7 @@
   </div>
   <div class="two">
     <section class="panel"><h2>I have a problem I want solved</h2><p>For CSOs, panchayats, and anyone who works with a community. Answer five short questions. You do not need any technical skills.</p><a class="btn btn--fill" href="#send">Send a problem</a><a class="more" href="#solutions">See what others have solved</a></section>
-    <section class="panel"><h2>I want to help solve a problem</h2><p>For researchers, students, CSO teams, journalists and volunteers. Choose a problem from the list, or work on one of your own. Then send us your solution.</p><a class="btn btn--fill" href="#problems">Choose a problem</a><a class="more" href="#share">Send a solution</a></section>
+    <section class="panel"><h2>I want to help solve a problem</h2><p>For researchers, students, CSO teams, journalists and volunteers. Choose a problem from the list, start with one of our <a href="#ideas">ideas</a>, or work on one of your own. Then send us your solution.</p><a class="btn btn--fill" href="#problems">Choose a problem</a><a class="more" href="#share">Send a solution</a></section>
   </div>
   <h2>Not sure yet? Try it first</h2>
   <div>
@@ -211,6 +218,19 @@
     <a class="prob" href="#plan"><b>I am starting work in a new area</b><span>Which tool to use at each step, from choosing the area to checking if the work helped.</span><span class="tag">Six steps</span></a>
     <a class="prob" href="#build"><b>I want to build something</b><span>How to connect your AI app, the data you can use, and a recipe to start with.</span><span class="tag">For builders</span></a>
   </div>
+  <h2>What you can send</h2>
+  <div class="cols">
+  <dl class="facts">
+    <div><dt>An answer</dt><dd>Use public data to test something that people often say. For example: does the groundwater fall where farmers grow more crops? <a href="#ideas">See the questions</a></dd></div>
+    <div><dt>Your own list on a map</dt><dd>Your ponds, trees, wells or surveys, next to the water, crops and forests around them. <a href="#ideas">See what a list can show</a></dd></div>
+    <div><dt>A report or a story</dt><dd>What your work changed, where to work next, or the story of a place. <a href="#build/reports">See what to put in it</a></dd></div>
+  </dl>
+  <dl class="facts">
+    <div><dt>A plan</dt><dd>For a panchayat, a block or a river. What to do in each part, and what to do first. <a href="#build/reports">See what to put in it</a></dd></div>
+    <div><dt>A new map</dt><dd>A map that India does not have yet, from field records, public lists or news reports. <a href="#build/newmap">Three ways to make one</a></dd></div>
+    <div><dt>Work on wildlife</dt><dd>Birds, plants, insects, fish or animals, next to water, trees and crops. We would like to see more of this. <a href="#ideas/forests">See the ideas</a></dd></div>
+  </dl>
+  </div>
   <h2>What happens next</h2>
   <div class="two">
     <div><h3>When you send a problem</h3><p>We check it and put it on a public list, without your name. Then anyone can work on it. Our two teams may work on it too.</p><p><strong>We cannot promise that someone will.</strong> A clear problem has a better chance.</p></div>
@@ -218,9 +238,9 @@
   </div>
   <h2 id="home-help">Dates and help</h2>
   <dl class="facts long">
-    <div><dt>Open</dt><dd>January to March 2027. Send it at any time.</dd></div>
+    <div><dt>Open</dt><dd>There is no last date. Send it at any time. You can make it better later, and send it again.</dd></div>
     <div><dt>Need help?</dt><dd>Join our call on any Friday at 3 pm. The link to the call is shared in the <a href="https://groups.google.com/g/core-stack-nrm/">core-stack-nrm</a> group. For technical questions, join <a href="https://groups.google.com/g/core-stack-dev/">core-stack-dev</a>.</dd></div>
-    <div><dt>Prizes</dt><dd>CoRE Stack will announce the prizes and the judges in the core-stack-nrm group.</dd></div>
+    <div><dt>News</dt><dd>CoRE Stack shares news about the challenge, and about good work that people send, in the core-stack-nrm group.</dd></div>
     <div><dt>Who we are</dt><dd>bharatlas finds public information about India and puts it on maps. <a href="https://core-stack.org">CoRE Stack</a> shows how the water, crops and trees of a place have changed, and helps communities plan with it.</dd></div>
   </dl>
 </div>
@@ -303,6 +323,25 @@
   </div>
   <h2>What next?</h2>
   <p>If you found an answer, <a href="#share">send it as a solution</a>. If you are stuck, <a href="#send">send the problem</a>, or bring it to the call on any Friday at 3 pm.</p>
+  </div>
+</div>
+
+<div data-page="ideas" hidden>
+  <h1 class="page-title" tabindex="-1">Ideas to start with</h1>
+  <p class="page-lead">Take one of these, change it for your place, or bring your own. CoRE Stack’s team wrote the ideas, and we put them in simple words.</p>
+  <p>These are not problems that a community sent us. For those, see <a href="#problems">Problems</a>.</p>
+  <div class="guide wide">
+  <ul class="subjects"><!-- CH_IDEA_SUBJECTS --></ul>
+  <!-- CH_EXAMPLES -->
+  <!-- CH_IDEAS -->
+  <h2>Before you start</h2>
+  <ul>
+    <li><strong>Check that your place has the data.</strong> Ask your AI assistant which data CoRE Stack has for your tehsil.</li>
+    <li><strong>You do not need to give the final answer.</strong> It is useful to show where something is true, where it is not, and why.</li>
+    <li><strong>Data on its own cannot prove the reason.</strong> Compare with similar places, and ask the people who live there.</li>
+  </ul>
+  <p>Read <a href="#build/recipe">how to do it in eight steps</a>, and <a href="#build/care">what to be careful about</a>.</p>
+  <p><a class="btn btn--fill" href="#share">Send a solution</a></p>
   </div>
 </div>
 
@@ -453,7 +492,7 @@
   <p class="page-lead">Connect an AI assistant to both sides, join the data to what you know, and share the result. You do not need to know how to code.</p>
   <div class="guide">
   <ul>
-    <li><a href="#build/connect">Connect your AI app</a></li><li><a href="#build/tools">What you can ask</a></li><li><a href="#build/data">The data</a></li><li><a href="#build/join">Join your own data</a></li><li><a href="#build/recipe">From a spreadsheet to a page, in eight steps</a></li><li><a href="#build/sketches">Four things you could make</a></li><li><a href="#build/newmap">Make a new map</a></li><li><a href="#build/api">Use the API, without an AI app</a></li><li><a href="#build/care">Be careful about</a></li>
+    <li><a href="#build/connect">Connect your AI app</a></li><li><a href="#build/tools">What you can ask</a></li><li><a href="#build/data">The data</a></li><li><a href="#build/join">Join your own data</a></li><li><a href="#build/recipe">From a spreadsheet to a page, in eight steps</a></li><li><a href="#build/sketches">Four things you could make</a></li><li><a href="#build/reports">What to put in a report, a story or a plan</a></li><li><a href="#build/newmap">Make a new map</a></li><li><a href="#build/api">Use the API, without an AI app</a></li><li><a href="#build/care">Be careful about</a></li>
   </ul>
 
   <h2>Two sides that work together</h2>
@@ -607,6 +646,39 @@ gemini mcp add --transport http core-stack https://mcp.core-stack.org/mcp \
 <!-- CH_SKETCHES -->
   </div>
 
+  <h2 id="build-reports">What to put in a report, a story or a plan</h2>
+  <details><summary>A report for a donor</summary>
+    <p>It shows what changed where you worked, and what you cannot be sure about.</p>
+    <ul>
+      <li><strong>Start with:</strong> the places, the dates and the money spent, your survey results from before and after, and the number of people you reached.</li>
+      <li><strong>Add from the data:</strong> water, crops, trees and ponds for each year, before and after the work. Do the same for similar places nearby where you did not work.</li>
+      <li><strong>Show:</strong> the main result and what you compare it with, a map of the work, three to five charts, and what your survey says about the numbers.</li>
+      <li><strong>Say what you cannot show:</strong> for example, years with more rain, or other programmes in the same area.</li>
+    </ul></details>
+  <details><summary>A proposal for funds</summary>
+    <p>It shows where you should work next, and why.</p>
+    <ul>
+      <li><strong>Start with:</strong> where you work now, what you have done, and the new area.</li>
+      <li><strong>Add from the data:</strong> which tehsils have the most stress, and which areas come under a programme, such as Aspirational Districts or Scheduled Areas.</li>
+      <li><strong>Show:</strong> why you chose this area, what you will do in each part, what you will measure, and how things are today.</li>
+    </ul></details>
+  <details><summary>The story of a place</summary>
+    <p>It tells how a village, a stream or a tank has changed, in the words of the people and in numbers.</p>
+    <ul>
+      <li><strong>Start with:</strong> photos, interviews, the local names of tanks and fields, and what people remember. For example: “The well went dry in March for the first time in 2019.”</li>
+      <li><strong>Add from the data:</strong> the same years. Rain and drought, water in the tank, crops, and trees on the hill.</li>
+      <li><strong>Show:</strong> one page with parts. Each part has a photo or the words of a person next to a chart or a map. Say where they agree and where they do not. If they do not agree, that is useful to know.</li>
+      <li><strong>Ask first:</strong> get permission for every photo and every person’s words. Leave out anything that can put a person at risk.</li>
+    </ul></details>
+  <details><summary>A three-year plan for a panchayat</summary>
+    <p>It puts the land into a few groups, and says what to do first in each. It can help with the panchayat’s development plan, or with a project report for a watershed.</p>
+    <ul>
+      <li><strong>Start with:</strong> your household survey, the Gram Sabha’s decisions, who owns the land, and who uses which water.</li>
+      <li><strong>Add from the data:</strong> groundwater, drought, crops, slope, trees and ponds for each small watershed. Ask for up to five groups of similar places, and name each group by its main problem.</li>
+      <li><strong>Show:</strong> the works that suit each group, the scheme that can pay for each one, and what to do in each of the three years.</li>
+      <li><strong>Check with people:</strong> show where the survey and the data agree, and where they do not. The <a href="#plan">Plan</a> page has the steps.</li>
+    </ul></details>
+
   <h2 id="build-newmap">Make a new map</h2>
   <p>Some maps of India do not exist yet. For example: sacred groves, grazing routes, community wells, or news reports of floods and droughts. You can make one in three ways.</p>
   <div class="table-wrap"><table><tbody>
@@ -636,6 +708,9 @@ curl "https://bharatlas.com/api/v1/layers/lgd_villages/schema"</code></pre>
     <li><strong>Groundwater in CoRE Stack is an estimate</strong> made from rain, water use and run-off. Show if it goes up or down, not an exact depth. Check it against real well readings.</li>
     <li><strong>The years are different.</strong> For example, the water bodies census is from 2017-18, and the groundwater use of each block is from 2020. Write the year next to every number.</li>
     <li><strong>Some places have less data.</strong> Check your area before you start.</li>
+    <li><strong>How green the plants are (NDVI) is not there for every tehsil.</strong> CoRE Stack has it only for the places in its app. Ask for <code>get_active_locations</code> to see them.</li>
+    <li><strong>In CoRE Stack’s tables on land use, plantations are counted as forest.</strong> So these tables cannot tell you if new trees are natural forest.</li>
+    <li><strong>Names of places are from different years.</strong> CoRE Stack’s states, districts and tehsils are from about 2020. If your district is newer, look for the old one.</li>
     <li><strong>Mild drought is marked in most weeks in some areas.</strong> Look at the moderate and severe weeks.</li>
     <li><strong>Both sides have maps of small watersheds, and their codes can differ.</strong> Use the codes from one side only.</li>
     <li><strong>An assistant can be wrong.</strong> Ask it to show the rows behind a number, and check some yourself.</li>
