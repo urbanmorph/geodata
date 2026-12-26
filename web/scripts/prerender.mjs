@@ -38,7 +38,8 @@ import { publicCatalogJson } from './public-catalog.mjs';
 import { buildWardNames } from '../src/ward-names.ts';
 import { buildTownIndex, buildWardShards } from '../src/town-names.ts';
 import { turnstileSiteKey } from './turnstile-key.mjs';
-import { dataErrors, formParts, layerTable, problemList, problemOptions, problemPages, sendPart, sketchesHtml, solutionList, START_LAYERS } from './challenge-page.mjs';
+import { dataErrors, exampleList, formParts, ideaList, ideaSubjects, layerTable, problemList, problemOptions, problemPages, sendPart, sketchesHtml, solutionList, START_LAYERS } from './challenge-page.mjs';
+import { IDEAS } from './challenge-ideas.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const WEB = resolve(HERE, '..');
@@ -845,6 +846,7 @@ await renderPage('take-part', {
 const challenge = JSON.parse(await readFile(resolve(WEB, 'challenge.json'), 'utf8'));
 const challengeErrors = dataErrors(challenge);
 if (challengeErrors.length) throw new Error(`web/challenge.json:\n${challengeErrors.join('\n')}`);
+const layerLabel = (l) => LEVEL_META[l.level]?.label || l.id;
 await renderPage('challenge', {
   title: 'CoRE Stack and bharatlas challenge',
   description: 'Send a problem you want solved, about water, farming, forests or land in India. Or help solve one with CoRE Stack and bharatlas.',
@@ -858,7 +860,10 @@ await renderPage('challenge', {
   CH_PROBLEM_OPTIONS: problemOptions(challenge.problems),
   CH_SOLUTIONS: solutionList(challenge.solutions, challenge.problems),
   CH_LAYER_TOTAL: String(totalLayers),
-  CH_LAYERS: layerTable(START_LAYERS, catalog, (l) => LEVEL_META[l.level]?.label || l.id),
+  CH_LAYERS: layerTable(START_LAYERS, catalog, layerLabel),
+  CH_IDEA_SUBJECTS: ideaSubjects(IDEAS),
+  CH_IDEAS: ideaList(IDEAS, catalog, layerLabel),
+  CH_EXAMPLES: exampleList(challenge.examples),
   CH_SKETCHES: sketchesHtml,
 });
 
