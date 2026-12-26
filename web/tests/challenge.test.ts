@@ -147,6 +147,12 @@ describe('the page', () => {
     expect(visible).not.toMatch(/mock-up|to be agreed|to confirm|undefined|Bharatlas/);
     expect(visible).not.toContain('—');
   });
+  it('shows both logos at the top of the first page, each with its name', () => {
+    const hero = html.match(/<div class="hero">[\s\S]*?<div class="two">/)?.[0] ?? '';
+    expect(hero).toMatch(/<img src="\/corestack-logo\.webp" alt="CoRE Stack"/);
+    expect(hero).toMatch(/<img src="\/favicon\.svg" alt=""[^>]*>bharatlas</);
+    for (const f of ['corestack-logo.webp', 'favicon.svg']) expect(statSync(resolve(web, 'public', f)).size).toBeGreaterThan(0);
+  });
   it('has a page or a part for every link inside it', () => {
     const pages = new Set([...html.matchAll(/data-page="([^"]+)"/g)].map((m) => m[1]));
     const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));

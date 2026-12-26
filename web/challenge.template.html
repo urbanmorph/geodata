@@ -26,6 +26,12 @@
       .tabs a:first-child { font-weight: var(--fw-bold); }
       .tabs a[aria-current] { box-shadow: inset 0 -3px 0 var(--accent-fill); font-weight: var(--fw-medium); }
 
+      /* Both logos, in the space beside the title. CoRE Stack's has its own cream ground (#fcf5ea) and black name, so both sit on it. */
+      .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-6); align-items: center; }
+      .logos { display: flex; gap: var(--sp-5); }
+      .logos span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); width: 180px; aspect-ratio: 300 / 371; overflow: hidden; font-size: 1.625rem; font-weight: 800; line-height: 1; letter-spacing: -.025em; color: #0B1B3F; background: #fcf5ea; border: var(--border-edge); border-radius: var(--radius-sm); }
+      .logos img[alt="CoRE Stack"] { width: 100%; height: auto; }
+
       .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-6); }
       .two .panel { display: flex; flex-direction: column; align-items: flex-start; }
       .two .panel .btn { margin-top: auto; }
@@ -135,6 +141,11 @@
       .sketch path.s { stroke: var(--muted); stroke-width: 3; fill: none; }
       .sketch path.g2 { stroke: var(--brand-green); }
 
+      @media (max-width: 1000px) {
+        /* No space beside the title: the text names both. */
+        .hero { display: block; }
+        .logos { display: none; }
+      }
       @media (max-width: 860px) {
         .ask, .detail { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
         /* The form comes before the side notes. */
@@ -171,8 +182,16 @@
 <nav class="tabs" aria-label="The challenge"><a href="#home">The challenge</a><a href="#try">Try it</a><a href="#plan">Plan</a><a href="#problems">Problems</a><a href="#solutions">Solutions</a><a href="#rules">Rules</a><a href="#build">How to build</a></nav>
 
 <div data-page="home">
+  <div class="hero">
+  <div>
   <h1 class="page-title" tabindex="-1">Do you have a problem you want solved, or do you want to help solve one?</h1>
   <p class="page-lead">This challenge is about water, farming, forests and land in India. Tell us about a problem you want solved. Or help solve one with CoRE Stack and bharatlas, and share your solution with everyone.</p>
+  </div>
+  <div class="logos">
+    <span><img src="/corestack-logo.webp" alt="CoRE Stack" width="300" height="371" loading="lazy" /></span>
+    <span><img src="/favicon.svg" alt="" width="104" height="104" loading="lazy" />bharatlas</span>
+  </div>
+  </div>
   <div class="two">
     <section class="panel"><h2>I have a problem I want solved</h2><p>For CSOs, panchayats, and anyone who works with a community. Answer five short questions. You do not need any technical skills.</p><a class="btn btn--fill" href="#send">Send a problem</a><a class="more" href="#solutions">See what others have solved</a></section>
     <section class="panel"><h2>I want to help solve a problem</h2><p>For researchers, students, CSO teams, journalists and volunteers. Choose a problem from the list, or work on one of your own. Then send us your solution.</p><a class="btn btn--fill" href="#problems">Choose a problem</a><a class="more" href="#share">Send a solution</a></section>
