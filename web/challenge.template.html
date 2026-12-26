@@ -103,6 +103,12 @@
 
       /* Guides. */
       .guide { max-width: 860px; }
+      /* Try it and Rules use the whole width: parts side by side, so lines stay short. */
+      .guide.wide { max-width: none; }
+      .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-7); align-items: start; }
+      .cols > :is(p, .table-wrap), .cols > div > :is(p, ul):first-child { margin-top: 0; }
+      .table-wrap + .cols { margin-top: var(--sp-5); }
+      .guide .two .panel { display: block; }
       .guide td { color: var(--fg); }
       .guide td:first-child { min-width: 9rem; }
       .guide details { border-top: var(--border-line); }
@@ -148,6 +154,8 @@
       }
       @media (max-width: 860px) {
         .ask, .detail { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+        .cols, .guide .two { grid-template-columns: minmax(0, 1fr); }
+        .cols > div + div { margin-top: var(--sp-5); }
         /* The form comes before the side notes. */
         .ask > div { display: contents; }
         .ask .facts { order: 1; }
@@ -267,7 +275,9 @@
 <div data-page="try" hidden>
   <h1 class="page-title" tabindex="-1">Try it first</h1>
   <p class="page-lead">Start with a place you know well. You can then judge for yourself if the maps are right.</p>
-  <div class="guide">
+  <div class="guide wide">
+  <div class="two">
+  <section class="panel">
   <h2 id="try-place">I know a place</h2>
   <ol>
     <li>Open <a href="/">bharatlas</a> and search for your village or town. See what is there.</li>
@@ -276,6 +286,8 @@
   </ol>
   <p>If you use an AI assistant, <a href="#build/connect">connect it to bharatlas</a> and ask this:</p>
   <p class="prompt">Use bharatlas. Tell me about [village], [block], [district], [state]. What is the soil, and the rock below? Where are the nearest wells, and is their water level going up or down? Which rivers, forests and schemes are there? Give the source and the year for each answer. Tell me what you could not find.</p>
+  </section>
+  <section class="panel">
   <h2 id="try-list">I have a list</h2>
   <ol>
     <li>Take a copy of your list. Remove people’s names, phone numbers and other personal details.</li>
@@ -287,6 +299,8 @@
     <li>Check five rows that you know. If they are wrong, tell the assistant what is wrong.</li>
     <li>To see how each place has changed since 2017, connect CoRE Stack too. It needs a key. The <a href="#build/connect">steps</a> say how to get one.</li>
   </ol>
+  </section>
+  </div>
   <h2>What next?</h2>
   <p>If you found an answer, <a href="#share">send it as a solution</a>. If you are stuck, <a href="#send">send the problem</a>, or bring it to the call on any Friday at 3 pm.</p>
   </div>
@@ -355,7 +369,9 @@
 <div data-page="rules" hidden>
   <h1 class="page-title" tabindex="-1">Rules</h1>
   <p class="page-lead">What to send, what is allowed, which licences to use, and how we judge.</p>
-  <div class="guide">
+  <div class="guide wide">
+  <div class="cols">
+  <div>
   <h2>What to send</h2>
   <ol>
     <li><strong>A link to your work.</strong> It must open without signing in.</li>
@@ -363,6 +379,10 @@
     <li><strong>A short note, about half a page.</strong> Who is it for? What decision does it help with? What did you learn? What would you do next?</li>
     <li><strong>What you asked the AI assistant,</strong> if you used one, so that others can do the same for their place.</li>
   </ol>
+  <h2>Your details</h2>
+  <p>We keep what you write in our forms so that both teams, bharatlas and CoRE Stack, can read it and reply. We never show your phone number or email. We delete the forms after 12 months. What we publish stays: a problem without your name, and a solution with the name you gave. To have something removed sooner, write to <a href="mailto:sathya@urbanmorph.com">sathya@urbanmorph.com</a> with your reference.</p>
+  </div>
+  <div>
   <h2>Rules</h2>
   <ul>
     <li>Answer a clear question, or help with a clear decision. It can be a problem from the list, or your own.</li>
@@ -373,6 +393,8 @@
     <li>You can enter alone or as a team. One team can send up to two solutions.</li>
     <li>A map that only shows one public data set, with nothing new to say, is not enough.</li>
   </ul>
+  </div>
+  </div>
   <section id="rules-licences">
   <h2>Licences</h2>
   <p>A licence says what you can do with someone’s work. There are two to think about: the licence of the data you use, and the licence of what you make.</p>
@@ -385,17 +407,23 @@
     <tr><td><strong>Non-commercial only</strong> (for example, many NRSC and Bhuvan maps)</td><td><strong>Do not use it in a solution</strong></td><td>Solutions are open for everyone, also for paid work, and this data is not. You may look at it to check your answer.</td></tr>
     <tr><td><strong>Something else</strong></td><td>Read the terms first</td><td>Open the link on the map’s page. If you are not sure, ask on the Friday call.</td></tr>
   </tbody></table></div>
+  <div class="cols">
+  <div>
   <p>With an AI assistant, add this to your question:</p>
   <p class="prompt">Leave out all data that is for non-commercial use only. At the end, list each data set you used, with its publisher, its year and its licence.</p>
+  </div>
   <p><strong>CoRE Stack data:</strong> name CoRE Stack (core-stack.org) as the source. We are asking CoRE Stack to put the licence of its data in writing. Until then, ask them before you use it in paid work. Its software has a different licence, AGPL version 3. If you change that software and run it for others, you must share your code.</p>
   <p><strong>Records of birds, plants and animals:</strong> many have terms of their own. For example, eBird does not allow paid use of its data, and on iNaturalist each person chooses the licence of their own records. Read the terms, and leave out records that do not allow paid use.</p>
   <p><strong>Your own data, and data from others:</strong> use it only if you have the right to share it. A website that shows data does not always allow you to copy it. Ask people before you use their photos or their words.</p>
+  </div>
   <h3>What you make</h3>
+  <div class="cols">
   <div class="table-wrap"><table><thead><tr><th>You made</th><th>Its licence</th></tr></thead><tbody>
     <tr><td>A report, a plan, a story or a dashboard</td><td>CC BY 4.0. Anyone can use it, change it and share it, also for paid work. They must give your name.</td></tr>
     <tr><td>A new map or a list of places</td><td>CC0 or CC BY 4.0, if your sources allow it. If you used CC BY-SA or ODbL data, use that same licence.</td></tr>
     <tr><td>Code</td><td>MIT. If you changed CoRE Stack’s own code, use AGPL version 3.</td></tr>
   </tbody></table></div>
+  <div>
   <ul>
     <li>You still own your work. You give bharatlas and CoRE Stack permission to publish it, keep a copy and improve it.</li>
     <li>You cannot take an open licence back. People who already have a copy can keep using it. We can hide your work from our sites if you ask.</li>
@@ -404,6 +432,8 @@
   <h3>How to write the credit</h3>
   <p>Write one line for each source: the name, the publisher, the year and the licence. For example:</p>
   <p class="prompt">Water Bodies Census, 2017-18, Minor Irrigation (Statistics) Wing, Ministry of Jal Shakti. GODL-India. From bharatlas.com. I joined it with my own list of tanks.</p>
+  </div>
+  </div>
   </section>
   <h2>How we judge</h2>
   <div class="table-wrap"><table><tbody>
@@ -414,8 +444,6 @@
     <tr><td><strong>Others can use it</strong></td><td>Another team can do the same for their district.</td></tr>
   </tbody></table></div>
   <p>New open maps that India does not have yet are especially welcome. So is work with data on birds, plants and animals.</p>
-  <h2>Your details</h2>
-  <p>We keep what you write in our forms so that both teams, bharatlas and CoRE Stack, can read it and reply. We never show your phone number or email. We delete the forms after 12 months. What we publish stays: a problem without your name, and a solution with the name you gave. To have something removed sooner, write to <a href="mailto:sathya@urbanmorph.com">sathya@urbanmorph.com</a> with your reference.</p>
   <p><a class="btn btn--fill" href="#share">Send a solution</a></p>
   </div>
 </div>
