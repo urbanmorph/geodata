@@ -32,6 +32,11 @@
       .logos span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); width: 180px; aspect-ratio: 300 / 371; overflow: hidden; font-size: 1.625rem; font-weight: 800; line-height: 1; letter-spacing: -.025em; color: #0B1B3F; background: #fcf5ea; border: var(--border-edge); border-radius: var(--radius-sm); }
       .logos img[alt="CoRE Stack"] { width: 100%; height: auto; }
 
+      .watch { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: var(--sp-6); align-items: center; margin: var(--sp-5) 0 var(--sp-6); }
+      .watch video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0B1B3F; border: var(--border-edge); border-radius: var(--radius-sm); }
+      .page .watch h2 { margin-top: 0; }
+      .watch .when { color: var(--muted); }
+
       .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-6); }
       .two .panel { display: flex; flex-direction: column; align-items: flex-start; }
       .two .panel .btn { margin-top: auto; }
@@ -160,7 +165,7 @@
       }
       @media (max-width: 860px) {
         .ask, .detail { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
-        .cols, .guide .two { grid-template-columns: minmax(0, 1fr); }
+        .watch, .cols, .guide .two { grid-template-columns: minmax(0, 1fr); }
         .cols > div + div { margin-top: var(--sp-5); }
         /* The form comes before the side notes. */
         .ask > div { display: contents; }
@@ -175,6 +180,8 @@
         .page .steps { grid-template-columns: minmax(0, 1fr); }
         .prob .tag { grid-column: 1; grid-row: auto; justify-self: start; margin-top: var(--sp-2); }
         .use { grid-column: 1; }
+        /* The upright video, no taller than the screen. */
+        .watch video { aspect-ratio: 9 / 16; width: min(100%, 44svh, 360px); margin: 0 auto; }
         .panel { padding: var(--sp-4); }
         .ask .panel { min-height: 0; }
         .idea .sum > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -207,6 +214,14 @@
     <span><img src="/favicon.svg" alt="" width="104" height="104" loading="lazy" />bharatlas</span>
   </div>
   </div>
+  <section class="watch">
+    <video controls controlslist="nodownload" disablepictureinpicture playsinline preload="none" width="1280" height="720" poster="/challenge-video/cover-wide.76e1588f.webp" data-upright="/challenge-video/cover.6c63276f.webp" aria-label="Video about the challenge, in English">
+      <source media="(max-width: 640px)" src="https://data.bharatlas.com/site/challenge/upright.a2925055.mp4" type="video/mp4" />
+      <source src="https://data.bharatlas.com/site/challenge/wide.b1850ace.mp4" type="video/mp4" />
+      <track kind="captions" srclang="en" label="English" src="/challenge-video/captions-en.b8475df9.vtt" />
+    </video>
+    <div><h2>Watch an example</h2><p>One tank in Kolar district was almost empty for three years. Then it filled up. Did it fill the wells around it too?</p><p>The video looks for the answer on bharatlas and CoRE Stack. Then it shows how you can take part.</p><p class="when">2 and a half minutes, in English. This is a draft with a test voice.</p></div>
+  </section>
   <div class="two">
     <section class="panel"><h2>I have a problem I want solved</h2><p>For CSOs, panchayats, and anyone who works with a community. Answer five short questions. You do not need any technical skills.</p><a class="btn btn--fill" href="#send">Send a problem</a><a class="more" href="#solutions">See what others have solved</a></section>
     <section class="panel"><h2>I want to help solve a problem</h2><p>For researchers, students, CSO teams, journalists and volunteers. Choose a problem from the list, start with one of our <a href="#ideas">ideas</a>, or work on one of your own. Then send us your solution.</p><a class="btn btn--fill" href="#problems">Choose a problem</a><a class="more" href="#share">Send a solution</a></section>

@@ -60,6 +60,7 @@ const CSP_DIRECTIVES: Array<[directive: string, sources: string[]]> = [
   ]],
   ['style-src', ["'self'", "'unsafe-inline'"]],   // inline <style> in prerendered HTML
   ['font-src', ["'self'"]],
+  ['media-src', ["'self'", 'https://data.bharatlas.com']],
   ['frame-src', ['https://challenges.cloudflare.com']],  // Turnstile iframe
   ['object-src', ["'none'"]],
   ['base-uri', ["'self'"]],

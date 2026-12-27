@@ -195,11 +195,17 @@ export function start(): void {
   }
   wireCopyButtons(document);
 
+  // The browser picks the wide or the upright video by itself, but not its cover.
+  const video = document.querySelector('video')!;
+  if (matchMedia('(max-width: 640px)').matches) video.poster = video.dataset.upright!;
+  video.addEventListener('contextmenu', (e) => e.preventDefault());   // no "Save video as" (owner, 2026-12-27)
+
   let last = '';
   const route = (first = false) => {
     const { page, at } = pageOf(location.hash, names);
     pages.forEach((p) => { p.hidden = p.dataset.page !== page; });
     const now = pages[names.indexOf(page)], h1 = now.querySelector<HTMLElement>('h1')!;
+    if (page !== 'home') video.pause();
     document.title = page === 'home' ? title : `${h1.textContent} · bharatlas`;
     if (last.startsWith('problem/') && page === 'share') {   // "Send a solution" on a problem's page answers that problem
       const pick = share.querySelector('[name=problem]') as HTMLSelectElement | null;

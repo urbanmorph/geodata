@@ -213,6 +213,31 @@ describe('the page', () => {
   });
 });
 
+describe('the video', () => {
+  const page = read('challenge.template.html'), video = page.match(/<video[\s\S]*?<\/video>/)?.[0] ?? '';
+  it('loads nothing until it is played, starts only when asked, and has captions that are off', () => {
+    expect(video).toMatch(/<video controls controlslist="nodownload" disablepictureinpicture playsinline\b[^>]*preload="none"/);
+    expect(video).not.toMatch(/autoplay|<track[^>]*\bdefault\b/);
+    expect(video).toMatch(/<track kind="captions" srclang="en"/);
+  });
+  it('gives phones the upright one, and every file has its version in its name', () => {
+    expect(video).toMatch(/<source media="\(max-width: 640px\)" src="https:\/\/data\.bharatlas\.com\/site\/challenge\/upright\.[0-9a-f]{8}\.mp4"/);
+    const files = [...video.matchAll(/(?:src|poster|data-upright)="([^"]+)"/g)].map((m) => m[1]);
+    expect(files).toHaveLength(5);
+    for (const f of files) {
+      expect(f).toMatch(/\.[0-9a-f]{8}\.(mp4|webp|vtt)$/);
+      if (f.startsWith('/')) expect(statSync(resolve(web, 'public', f.slice(1))).size, f).toBeGreaterThan(0);
+    }
+  });
+  it('offers no download (owner, 2026-12-27)', () => {
+    expect(page).not.toMatch(/<a [^>]*\.mp4/);
+    expect(read('src/challenge.ts')).toMatch(/video\.addEventListener\('contextmenu', \(e\) => e\.preventDefault\(\)\)/);
+  });
+  it('may play from our own file store', () => {
+    expect(read('public/_headers')).toMatch(/Content-Security-Policy:[^\n]*; media-src 'self' https:\/\/data\.bharatlas\.com;/);
+  });
+});
+
 describe('what we say about personal data', () => {
   it('the privacy page covers these forms, who sees them and the Turnstile check', () => {
     const p = read('privacy.html');
