@@ -27,6 +27,7 @@ describe('resolveLocateConfig', () => {
   it('enables point layers as nearest (1c)', () => {
     expect(resolveLocateConfig({ id: 'nic_health', level: 'health_facility' })).toEqual({ label: 'Health nearby', mode: 'nearest' });
     expect(resolveLocateConfig({ id: 'airports', level: 'airport' })).toEqual({ label: 'Nearest airport', mode: 'nearest' });
+    expect(resolveLocateConfig({ id: 'mandis', level: 'mandis' })).toEqual({ label: 'Nearest mandi', mode: 'nearest' });
   });
 
   it('does NOT enable state (too obvious) or unmapped levels', () => {

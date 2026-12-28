@@ -822,6 +822,8 @@
           border: none; background: transparent; padding: var(--sp-1) var(--sp-0-5);
           font-size: var(--fs-xs); color: var(--fg); white-space: nowrap;
         }
+        /* the flex above also beats the rule that hides a button this map does not use (Locate, Filter) */
+        #map-overlay .map-actions button.tbtn:not(.shown) { display: none; }
         #map-overlay .map-actions button.tbtn .tb-ico { display: grid; place-items: center; position: relative; }
         #map-overlay .map-actions button.tbtn .tb-ico svg { color: var(--muted); }
         #map-overlay .map-actions button.tbtn:hover { background: var(--card-bg); }
