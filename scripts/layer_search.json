@@ -221,5 +221,6 @@
   "gaez_crop_suitability_districts": {"name": "district", "also": ["dist_lgd"], "context": ["state"]},
   "gaez_crop_suitability_blocks": {"name": "block_name", "also": ["block_lgd"], "context": ["district", "state"]},
   "crop_apy_districts": {"name": "district", "also": ["dist_lgd"], "context": ["state"]},
-  "bengaluru_lake_drain_buffers": {"name": "name"}
+  "bengaluru_lake_drain_buffers": {"name": "name"},
+  "mandis": {"name": "name", "also": ["also_written"], "context": ["district", "state"]}
 }

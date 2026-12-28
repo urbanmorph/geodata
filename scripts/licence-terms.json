@@ -26,7 +26,8 @@
     "ndem_landslide_hazard",
     "ndem_cyclone_tracks",
     "landslide_districts",
-    "ndem_landslides"
+    "ndem_landslides",
+    "mandis"
    ],
    "sha256": "bd43270e8da1cbf82da9e9cb23a466aafe15a2c731d0ff2019cc05035c0cc8e3",
    "labels": {

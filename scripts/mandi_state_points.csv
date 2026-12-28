@@ -1,0 +1,485 @@
+state,name,type,district,lat,lon,source
+Himachal Pradesh,SMY Palampur,Sub Market Yard,Kangra,32.110542,76.536224,https://hpsamb.hp.gov.in/kangra_market
+Himachal Pradesh,SMY Jaisinghpur,Sub Market Yard,Kangra,31.8979322,76.5995811,https://hpsamb.hp.gov.in/kangra_market
+Himachal Pradesh,SMY Fatehpur,Sub Market Yard,Kangra,32.1956,76.3565,https://hpsamb.hp.gov.in/kangra_market
+Himachal Pradesh,SMY Jassur,Sub Market Yard,Kangra,32.2817,75.8512,https://hpsamb.hp.gov.in/kangra_market
+Himachal Pradesh,SMY Dharamshala,Sub Market Yard,Kangra,32.219,76.3234,https://hpsamb.hp.gov.in/kangra_market
+Himachal Pradesh,PMY Kangra,Principal Market Yard,Kangra,32.0998,76.2691,https://hpsamb.hp.gov.in/kangra_market
+Himachal Pradesh,SMY Nagrota Bagwan,Sub Market Yard,Kangra,32.1054,76.3789,https://hpsamb.hp.gov.in/kangra_market
+Himachal Pradesh,SMY Baijnath,Sub Market Yard,Kangra,32.0521,76.6493,https://hpsamb.hp.gov.in/kangra_market
+Himachal Pradesh,SMY Jawalaji,Sub Market Yard,Kangra,31.8752,76.3203,https://hpsamb.hp.gov.in/kangra_market
+Himachal Pradesh,Kullu,Sub Market Yard,Kullu,31.964575,77.1144028,https://hpsamb.hp.gov.in/kullu_market
+Himachal Pradesh,Bhunter,Principal Market Yard,Kullu,31.8880556,77.1466667,https://hpsamb.hp.gov.in/kullu_market
+Himachal Pradesh,Chauribihal,Sub Market Yard,Kullu,32.2028889,77.1882222,https://hpsamb.hp.gov.in/kullu_market
+Himachal Pradesh,Khegsu,Sub Market Yard,Kullu,31.3467778,77.4466111,https://hpsamb.hp.gov.in/kullu_market
+Himachal Pradesh,Nirmand,Sub Market Yard,Kullu,31.4091667,77.5827778,https://hpsamb.hp.gov.in/kullu_market
+Himachal Pradesh,Patlikuhal Phase-I,Sub Market Yard,Kullu,32.2013889,77.1883333,https://hpsamb.hp.gov.in/kullu_market
+Himachal Pradesh,Bandrol,Sub Market Yard,Kullu,32.0208333,77.1277778,https://hpsamb.hp.gov.in/kullu_market
+Himachal Pradesh,Shaat,Sub Market Yard,Kullu,31.9722222,77.2125,https://hpsamb.hp.gov.in/kullu_market
+Himachal Pradesh,Banjar,Sub Market Yard,Kullu,31.6469444,77.3458333,https://hpsamb.hp.gov.in/kullu_market
+Himachal Pradesh,Kargah (L&S),,Lahaul and Spiti,32.5528611,76.9828,https://hpsamb.hp.gov.in/kullu_market
+Himachal Pradesh,Regulated Market Yard Hamirpur,Regulated Market Yard,Hamirpur,31.6751,76.5292,https://hpsamb.hp.gov.in/hamirpur_market
+Himachal Pradesh,Sub Market Yard Nadaun,Sub Market Yard,Hamirpur,31.7786389,76.3444722,https://hpsamb.hp.gov.in/hamirpur_market
+Himachal Pradesh,Sub Market Yard Jahu,Sub Market Yard,Hamirpur,31.62165,76.70925,https://hpsamb.hp.gov.in/hamirpur_market
+Himachal Pradesh,Sub Market Yard Sujanpur,Sub Market Yard,Hamirpur,31.83652,76.51972,https://hpsamb.hp.gov.in/hamirpur_market
+Himachal Pradesh,Principal Market Yard Baloo,Principal Market Yard,Chamba,32.5534,76.1258,https://hpsamb.hp.gov.in/chamba_market
+Himachal Pradesh,Principal Market Yard Bilaspur,Principal Market Yard,Bilaspur,31.3453361,76.7567444,https://hpsamb.hp.gov.in/bilaspur_market
+Himachal Pradesh,Sub Market Yard Namhol,Sub Market Yard,Bilaspur,31.2585556,76.8579111,https://hpsamb.hp.gov.in/bilaspur_market
+Himachal Pradesh,Sub Market Yard Sahtalai,Sub Market Yard,Bilaspur,31.4523917,76.5175806,https://hpsamb.hp.gov.in/bilaspur_market
+Himachal Pradesh,Sub Market Yard Ghumarwin,Sub Market Yard,Bilaspur,31.4359139,76.719,https://hpsamb.hp.gov.in/bilaspur_market
+Himachal Pradesh,SMY Takoli,Sub Market Yard,Mandi,31.795817,77.189426,https://hpsamb.hp.gov.in/mandi_market
+Tamil Nadu,Anaimalai,Regulated Market,Coimbatore,10.5823,76.9347,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Karamadai,Regulated Market,Coimbatore,11.23846,76.96283,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Sulur,Regulated Market,Coimbatore,11.027378,77.140015,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thondamuthur,Regulated Market,Coimbatore,10.99662,76.849237,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kattumannarkoil,Regulated Market,Cuddalore,11.266713,79.555298,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kurunchipadi,Regulated Market,Cuddalore,11.5641811,79.5960322,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Panruti,Regulated Market,Cuddalore,11.774128,79.546194,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Veppur,Regulated Market,Cuddalore,11.53796,79.14187,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Virudhachalam,Regulated Market,Cuddalore,11.515931,79.332392,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Dharmapuri,Regulated Market,Dharmapuri,12.144397,78.167046,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Harur,Regulated Market,Dharmapuri,12.061529,78.476082,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Palacode,Regulated Market,Dharmapuri,12.302052,78.076491,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Pennagaram,Regulated Market,Dharmapuri,12.13325,77.903113,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Pochampalli,Regulated Market,Dharmapuri,12.328352,78.36065,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Uthangarai,Regulated Market,Dharmapuri,12.265652,78.5364,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Dindigul,Regulated Market,Dindigul,10.352831,77.950236,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Gopalpatti,Regulated Market,Dindigul,10.255299,78.130645,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Vadamadurai,Regulated Market,Dindigul,10.4999,78.191532,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Anthiyur,Regulated Market,Erode,11.575232,77.58635,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Avalpoonthurai,Regulated Market,Erode,11.232409,77.704976,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Bhavani,Regulated Market,Erode,11.4286732,77.6434808,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Boothapadi,Regulated Market,Erode,11.612118,77.708901,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Elumathur,Regulated Market,Erode,11.432245,77.835083,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Gobichettipalayam,Regulated Market,Erode,11.455939,77.422401,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kavundhampadi,Regulated Market,Erode,11.4286217,77.5438562,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kodumudi,Regulated Market,Erode,11.057936,77.880858,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Mylampadi,Regulated Market,Erode,11.526841,77.677903,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Perundurai,Regulated Market,Erode,11.290973,77.564246,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Punjai Pulliyampatti,Regulated Market,Erode,11.359311,77.169901,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Sathyamangalam,Regulated Market,Erode,11.492403,77.231292,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Sivagiri,Regulated Market,Erode,11.131056,77.806523,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Vellankoil,Regulated Market,Erode,11.380296,77.480761,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kancheepuram,Regulated Market,Kancheepuram,12.8341735,79.7036402,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kivalur,Regulated Market,Nagapattinam,10.777643,79.732543,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kuttalam,Regulated Market,Nagapattinam,11.066721,79.549601,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Mayiladuthurai,Regulated Market,Nagapattinam,11.089946,79.634041,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Sembanarkoil,Regulated Market,Nagapattinam,11.116935,79.744444,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Vedaranayam,Regulated Market,Nagapattinam,10.412686,79.848015,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Cholakkadu,Regulated Market,Namakkal,11.310484,78.349355,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Namagiripettai,Regulated Market,Namakkal,11.45655,78.255719,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thiruchengodu,Regulated Market,Namakkal,11.381449,77.902441,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Velur,Regulated Market,Namakkal,11.111996,78.002339,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Alangudi,Regulated Market,Pudukkottai,10.459309,78.70273,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Illuppur,Regulated Market,Pudukkottai,10.512194,78.623923,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Mudukulathur,Regulated Market,Ramanathapuram,9.354933,78.517293,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Ramanathapuram,Regulated Market,Ramanathapuram,9.364837,78.831543,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Athur,Regulated Market,Salem,11.590446,78.65849,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Gangavalli,Regulated Market,Salem,11.546668,78.644266,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Karumanthurai,Regulated Market,Salem,11.823586,78.625897,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Konganapuram,Regulated Market,Salem,11.564078,77.896048,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Meicheri,Regulated Market,Salem,11.736668,78.033996,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Salem,Regulated Market,Salem,11.6072,78.093356,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thammampatti,Regulated Market,Salem,11.437358,78.481387,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Vazhapadi,Regulated Market,Salem,11.668235,78.169447,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Devakkottai,Regulated Market,Sivagangai,9.933387,78.83084,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Manamadurai,Regulated Market,Sivagangai,9.689936,78.449963,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Sivaganga,Regulated Market,Sivagangai,9.851469,78.5035561,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Budalur,Regulated Market,Thanjavur,10.7968,78.9769,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kumbakonam,Regulated Market,Thanjavur,10.9617,79.388,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Orathanadu,Regulated Market,Thanjavur,10.628,79.2531,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Papanasam,Regulated Market,Thanjavur,10.9252,79.2708,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Pattukottai,Regulated Market,Thanjavur,10.425,79.314,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thanjavur,Regulated Market,Thanjavur,10.787,79.1378,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Vallam,Regulated Market,Thanjavur,10.714,79.702,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Andipatti,Regulated Market,Theni,9.159387,78.066277,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Bodinayakanur,Regulated Market,Theni,9.981637,77.350874,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Chinnamanur,Regulated Market,Theni,9.842918,77.381987,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Cumbum,Regulated Market,Theni,9.742051,77.284348,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Theni,Regulated Market,Theni,10.042047,77.491706,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Ambasamudram,Regulated Market,Tirunelveli,8.711251,77.456333,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Ettayapuram,Regulated Market,Tirunelveli,9.153656,77.978409,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kadambur,Regulated Market,Tirunelveli,8.992102,77.862633,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kadayanallur,Regulated Market,Tirunelveli,9.064199,77.346785,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kalugumalai,Regulated Market,Tirunelveli,9.148686,77.693228,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kovilpatti,Regulated Market,Tirunelveli,9.185541,77.881552,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Pavurchatram,Regulated Market,Tirunelveli,8.91382,77.379228,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Pudur,Regulated Market,Tirunelveli,9.291139,78.132961,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Sankarankoil,Regulated Market,Tirunelveli,9.175902,77.535054,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thenkasi,Regulated Market,Tirunelveli,8.974012,77.300195,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thirunelveli,Regulated Market,Tirunelveli,8.756082,77.687665,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thisayanvilai,Regulated Market,Tirunelveli,8.351065,77.824791,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thoothukudi,Regulated Market,Tirunelveli,8.824704,78.129258,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Valliyur,Regulated Market,Tirunelveli,8.415239,77.624766,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Vilathikulam,Regulated Market,Tirunelveli,9.139302,78.165079,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kangayam,Regulated Market,Tiruppur,10.946116,77.707287,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Alangiam,Regulated Market,Tiruppur,10.653288,77.497481,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Avinashi,Regulated Market,Tiruppur,11.17059,77.239707,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Madathukkulam,Regulated Market,Tiruppur,10.560376,77.364188,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Moolanur,Regulated Market,Tiruppur,10.784222,77.696539,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Muthur,Regulated Market,Tiruppur,11.049623,77.242895,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Palladam,Regulated Market,Tiruppur,11.005131,77.285398,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Pethappampatti,Regulated Market,Tiruppur,11.110942,79.750573,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Pongalur,Regulated Market,Tiruppur,10.969316,77.379785,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Sevur,Regulated Market,Tiruppur,11.250748,77.235065,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thiruppur,Regulated Market,Tiruppur,11.108524,77.341066,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Udumalpettai,Regulated Market,Tiruppur,10.589759,77.240853,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Avalurpet,Regulated Market,Villupuram,12.250306,79.416535,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Chinnasalem,Regulated Market,Villupuram,11.765187,78.867895,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Kallakkurichi,Regulated Market,Villupuram,11.738187,78.963882,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Manalurpet,Regulated Market,Villupuram,12.003627,79.08771,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Sankarapuram,Regulated Market,Villupuram,11.895662,78.909716,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thiagadurgam,Regulated Market,Villupuram,11.745845,79.083303,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Thirukoilur,Regulated Market,Villupuram,11.967401,79.202742,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Tindivanam,Regulated Market,Villupuram,12.236884,79.64995,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Ulundurpet,Regulated Market,Villupuram,11.690842,79.29207,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Valathi,Regulated Market,Villupuram,12.346714,79.376027,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Vikaravandi,Regulated Market,Villupuram,12.037222,79.545763,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Villupuram,Regulated Market,Villupuram,11.94596,79.497414,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Aruppukottai,Regulated Market,Virudhunagar,9.494549,78.09801,https://agrimark.tn.gov.in/index.php/Infra
+Tamil Nadu,Tiruthani,Uzhavar Sandhai (farmers' market),Tiruvallur,13.17143,79.61462,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tiruvallur,Uzhavar Sandhai (farmers' market),Tiruvallur,13.13945,79.907021,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Ambattur,Uzhavar Sandhai (farmers' market),Tiruvallur,13.113272,80.148911,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Paruthipattu,Uzhavar Sandhai (farmers' market),Tiruvallur,13.11632,80.10409,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Naravarikuppam,Uzhavar Sandhai (farmers' market),Tiruvallur,13.1934,80.161,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Perambakkam,Uzhavar Sandhai (farmers' market),Tiruvallur,13.03674,79.81355,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Nagapattinam,Uzhavar Sandhai (farmers' market),Nagapattinam,10.7723989,79.8436261,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Mayiladuthurai,Uzhavar Sandhai (farmers' market),Nagapattinam,11.1069895,79.6552187,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sirkali,Uzhavar Sandhai (farmers' market),Nagapattinam,11.2345682,79.7380596,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kambam,Uzhavar Sandhai (farmers' market),Theni,9.73471,77.281754,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Dharmapuri,Uzhavar Sandhai (farmers' market),Dharmapuri,12.139418,78.163203,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Devaram,Uzhavar Sandhai (farmers' market),Theni,9.894553,77.279782,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tindivanam,Uzhavar Sandhai (farmers' market),Villupuram,12.23715,79.647815,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Pennagaram,Uzhavar Sandhai (farmers' market),Dharmapuri,12.132564,77.90287,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Dindigul,Uzhavar Sandhai (farmers' market),Dindigul,10.374351,77.993032,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Periyakulam,Uzhavar Sandhai (farmers' market),Theni,10.123711,77.54206,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Villupuram,Uzhavar Sandhai (farmers' market),Villupuram,11.940053,79.497842,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Namakkal,Uzhavar Sandhai (farmers' market),Namakkal,11.219487,78.16416,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kallakurichi,Uzhavar Sandhai (farmers' market),Kallakurichi,11.737441,78.965176,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sundarapuram,Uzhavar Sandhai (farmers' market),Coimbatore,10.950935,76.972137,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Ulundurpettai,Uzhavar Sandhai (farmers' market),Kallakurichi,11.691551,79.285068,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tiruchengode,Uzhavar Sandhai (farmers' market),Namakkal,11.383572,77.89658,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Palani,Uzhavar Sandhai (farmers' market),Dindigul,10.449448,77.520563,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Udhagamandalam,Uzhavar Sandhai (farmers' market),TheNilgiris,11.4121016,76.7094883,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Rasipuram,Uzhavar Sandhai (farmers' market),Namakkal,11.456181,78.190979,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Gingee,Uzhavar Sandhai (farmers' market),Villupuram,12.248794,79.412645,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sankarapuram,Uzhavar Sandhai (farmers' market),Kallakurichi,11.887364,78.914822,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Chinnalapatti,Uzhavar Sandhai (farmers' market),Dindigul,10.28779,77.91868,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Batlagundu,Uzhavar Sandhai (farmers' market),Dindigul,10.162232,77.759649,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kumarapalayam,Uzhavar Sandhai (farmers' market),Namakkal,11.448848,77.69553,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Coonoor,Uzhavar Sandhai (farmers' market),TheNilgiris,11.3481613755166,76.79897859,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kodaikkanal,Uzhavar Sandhai (farmers' market),Dindigul,10.239174,77.499771,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Paramathivelur,Uzhavar Sandhai (farmers' market),Namakkal,11.112843,78.009208,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Devakottai,Uzhavar Sandhai (farmers' market),Sivagangai,9.965969,78.802233,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Mohanur,Uzhavar Sandhai (farmers' market),Namakkal,11.06274,78.137318,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Palacode,Uzhavar Sandhai (farmers' market),Dharmapuri,12.06096,78.477814,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Harur,Uzhavar Sandhai (farmers' market),Dharmapuri,12.061019,78.477292,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tirupatthur,Uzhavar Sandhai (farmers' market),Sivagangai,10.290833,78.600555,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sivagangai,Uzhavar Sandhai (farmers' market),Sivagangai,9.851614,78.48964,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kothagiri,Uzhavar Sandhai (farmers' market),TheNilgiris,11.42169276,76.85915999,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,R.S.Puram,Uzhavar Sandhai (farmers' market),Coimbatore,11.01412287,76.94433488,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Gudalur,Uzhavar Sandhai (farmers' market),TheNilgiris,11.50661666,76.49231333,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,A.Jattihalli,Uzhavar Sandhai (farmers' market),Dharmapuri,12.094154,78.136182,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Singanallur,Uzhavar Sandhai (farmers' market),Coimbatore,11.0001858,77.02616438,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Mettupalayam,Uzhavar Sandhai (farmers' market),Coimbatore,11.301231,76.937386,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vadavalli,Uzhavar Sandhai (farmers' market),Coimbatore,11.028341,76.906387,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Ammapet,Uzhavar Sandhai (farmers' market),Salem,11.661088,78.19803,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kurichi,Uzhavar Sandhai (farmers' market),Coimbatore,10.960318,76.978664,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sulur,Uzhavar Sandhai (farmers' market),Coimbatore,11.027402,77.130225,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tiruppur (North),Uzhavar Sandhai (farmers' market),Tiruppur,11.132237,77.341936,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tiruppur (South),Uzhavar Sandhai (farmers' market),Tiruppur,11.088872,77.345034,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Udumalpet,Uzhavar Sandhai (farmers' market),Tiruppur,10.579507,77.248194,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tuticorin,Uzhavar Sandhai (farmers' market),Thoothukudi,8.810094,78.137023,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tamarainagar,Uzhavar Sandhai (farmers' market),Thiruvannamalai,12.219241,79.060334,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Keelpennathur,Uzhavar Sandhai (farmers' market),Thiruvannamalai,13.248979,79.223591,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Palladam,Uzhavar Sandhai (farmers' market),Tiruppur,10.995125,77.28264,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Chengam,Uzhavar Sandhai (farmers' market),Thiruvannamalai,12.313905,78.792874,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Polur,Uzhavar Sandhai (farmers' market),Thiruvannamalai,12.509358,79.127504,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Arani,Uzhavar Sandhai (farmers' market),Thiruvannamalai,12.673339,79.283722,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vandavasi,Uzhavar Sandhai (farmers' market),Thiruvannamalai,12.50592,79.604161,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Cheyyar,Uzhavar Sandhai (farmers' market),Thiruvannamalai,12.667965,79.539424,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Thalavaipuram,Uzhavar Sandhai (farmers' market),Virudhunagar,9.23378204,77.29470292,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kovilpatti,Uzhavar Sandhai (farmers' market),Thoothukudi,9.17382333,77.86474166,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Pudukottai,Uzhavar Sandhai (farmers' market),Pudukkottai,10.384307,78.815201,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sivakasi,Uzhavar Sandhai (farmers' market),Virudhunagar,9.279,77.472,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Aranthangi,Uzhavar Sandhai (farmers' market),Pudukkottai,10.175465,78.993944,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Usilampatti,Uzhavar Sandhai (farmers' market),Madurai,9.57505116,77.4711566,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Thathakapatti,Uzhavar Sandhai (farmers' market),Salem,11.381081,78.892842,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Viralimalai,Uzhavar Sandhai (farmers' market),Pudukkottai,10.723611,78.75277,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Anna nagar,Uzhavar Sandhai (farmers' market),Madurai,9.924347,78.147849,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Palanganatham,Uzhavar Sandhai (farmers' market),Madurai,9.905068,78.093597,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Chokkikulam,Uzhavar Sandhai (farmers' market),Madurai,9.946675,78.129214,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Edapadi,Uzhavar Sandhai (farmers' market),Salem,11.5842,77.838852,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Thirumangalam,Uzhavar Sandhai (farmers' market),Madurai,9.8253992,77.980264,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Anaiyur,Uzhavar Sandhai (farmers' market),Madurai,9.961923,78.102122,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Athur,Uzhavar Sandhai (farmers' market),Salem,11.59435,78.610773,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sooramangalam,Uzhavar Sandhai (farmers' market),Salem,11.670244,78.116096,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Srivilliputhur,Uzhavar Sandhai (farmers' market),Virudhunagar,9.514207,77.633654,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Attayampatti,Uzhavar Sandhai (farmers' market),Salem,11.533955,78.049487,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Mettur,Uzhavar Sandhai (farmers' market),Salem,11.786073,77.79673,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Hasthampatti,Uzhavar Sandhai (farmers' market),Salem,11.67563,78.1614,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Melur,Uzhavar Sandhai (farmers' market),Madurai,10.034886,78.343941,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Elampillai,Uzhavar Sandhai (farmers' market),Salem,11.603903,78.00493,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Thammampatti,Uzhavar Sandhai (farmers' market),Salem,11.445794,78.484382,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Jalagandapuram,Uzhavar Sandhai (farmers' market),Salem,11.694738,78.875738,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Thanjavur,Uzhavar Sandhai (farmers' market),Thanjavur,10.765014,79.140756,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tiruvannamalai,Uzhavar Sandhai (farmers' market),Thiruvannamalai,12.236686,79.07503,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Anna Nagar,Uzhavar Sandhai (farmers' market),Tiruchirapalli,10.813334,78.683348,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,K.K.Nagar,Uzhavar Sandhai (farmers' market),Tiruchirapalli,10.758225,78.681718,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Thiruverumbur,Uzhavar Sandhai (farmers' market),Tiruchirapalli,10.769522,78.797497,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Musiri,Uzhavar Sandhai (farmers' market),Tiruchirapalli,10.979713,78.445991,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Thuraiyur,Uzhavar Sandhai (farmers' market),Tiruchirapalli,11.137061,78.591865,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kulithalai,Uzhavar Sandhai (farmers' market),Karur,10.567702,78.257809,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Pallapatti.,Uzhavar Sandhai (farmers' market),Karur,10.354372,77.523416,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vengamedu,Uzhavar Sandhai (farmers' market),Karur,10.972852,77.523416,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Velayuthampalayam,Uzhavar Sandhai (farmers' market),Karur,11.074372,78.003416,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vaniyampadi,Uzhavar Sandhai (farmers' market),Tirupattur,12.680753,78.616815,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tirupathur,Uzhavar Sandhai (farmers' market),Tirupattur,12.486677,78.561993,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Natrampalli,Uzhavar Sandhai (farmers' market),Tirupattur,12.591989,78.515387,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Palayamkottai,Uzhavar Sandhai (farmers' market),Tirunelveli,8.70812,77.74759,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Melapalayam,Uzhavar Sandhai (farmers' market),Tirunelveli,8.702851,77.714502,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vellore,Uzhavar Sandhai (farmers' market),Vellore,12.897573,79.131492,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kandiyaperi,Uzhavar Sandhai (farmers' market),Tirunelveli,8.73091,77.68247,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Gudiyatham,Uzhavar Sandhai (farmers' market),Vellore,12.947427,78.869621,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Ambasamudram,Uzhavar Sandhai (farmers' market),Tirunelveli,8.71118,77.456566,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kahithapattarai,Uzhavar Sandhai (farmers' market),Vellore,12.933333,79.148611,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Aruppukottai,Uzhavar Sandhai (farmers' market),Virudhunagar,9.508706,78.090737,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tenkasi,Uzhavar Sandhai (farmers' market),Tenkasi,8.974149,77.301364,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Katpadi,Uzhavar Sandhai (farmers' market),Vellore,12.973549,79.137159,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kariyapatti,Uzhavar Sandhai (farmers' market),Virudhunagar,9.674824,78.103513,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vadaseri,Uzhavar Sandhai (farmers' market),Kanniyakumari,8.19049,77.43156,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Myladi,Uzhavar Sandhai (farmers' market),Kanniyakumari,8.15386,77.50523,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Ramanathapuram,Uzhavar Sandhai (farmers' market),Ramanathapuram,9.36407,78.837412,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Perambalur,Uzhavar Sandhai (farmers' market),Perambalur,11.24177,78.866254,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Veppanthattai,Uzhavar Sandhai (farmers' market),Perambalur,11.332761,78.821068,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Ariyalur,Uzhavar Sandhai (farmers' market),Ariyalur,11.131657,79.078843,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Jeyankondam,Uzhavar Sandhai (farmers' market),Ariyalur,11.21123,79.353007,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Medavakkam,Uzhavar Sandhai (farmers' market),Chengalpattu,12.91728,80.19497,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Nanganallur,Uzhavar Sandhai (farmers' market),Chengalpattu,12.97749,80.18128,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Madhuranthagam,Uzhavar Sandhai (farmers' market),Chengalpattu,12.50455,79.88973,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Keelkattalai,Uzhavar Sandhai (farmers' market),Chengalpattu,12.95658,80.1817,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Jameenrayapettai,Uzhavar Sandhai (farmers' market),Chengalpattu,12.94876,80.15305,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Guduvancheri,Uzhavar Sandhai (farmers' market),Chengalpattu,12.846854,80.063111,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Padappai,Uzhavar Sandhai (farmers' market),Kancheepuram,12.88703,80.02183,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sunguvarchatram,Uzhavar Sandhai (farmers' market),Kancheepuram,12.89303,80.0268,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kundrathur,Uzhavar Sandhai (farmers' market),Kancheepuram,12.99698,80.09144,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Thirukalukundram,Uzhavar Sandhai (farmers' market),Chengalpattu,12.60342,80.05744,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sankarankoil,Uzhavar Sandhai (farmers' market),Tenkasi,9.182768,77.535881,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kumbakonam,Uzhavar Sandhai (farmers' market),Thanjavur,10.958352,79.382896,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Pattukottai,Uzhavar Sandhai (farmers' market),Thanjavur,10.457328,79.138676,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tirukattupalli,Uzhavar Sandhai (farmers' market),Thanjavur,10.848288,79.954138,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Papanasam,Uzhavar Sandhai (farmers' market),Thanjavur,10.890206,79.392884,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sathiyamagalam,Uzhavar Sandhai (farmers' market),Erode,11.492795,77.244655,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Sampath Nagar,Uzhavar Sandhai (farmers' market),Erode,11.339775,77.710159,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Periyar Nagar,Uzhavar Sandhai (farmers' market),Erode,11.334928,77.725128,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Gobichettipalayam,Uzhavar Sandhai (farmers' market),Erode,11.4448306,77.4338014,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Perundurai,Uzhavar Sandhai (farmers' market),Erode,11.283144,77.590103,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Dharapuram,Uzhavar Sandhai (farmers' market),Tiruppur,10.734678,77.521705,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kangayam,Uzhavar Sandhai (farmers' market),Tiruppur,11.007667,77.559864,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Arcot,Uzhavar Sandhai (farmers' market),Ranipet,12.905141,79.313531,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Ranipettai,Uzhavar Sandhai (farmers' market),Ranipet,12.928361,79.32992,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Bodinayakanur,Uzhavar Sandhai (farmers' market),Theni,10.017236,77.350021,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Theni,Uzhavar Sandhai (farmers' market),Theni,10.020151,77.477762,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Chengalpet,Uzhavar Sandhai (farmers' market),Chengalpattu,12.41811,79.58546,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Andipatti,Uzhavar Sandhai (farmers' market),Theni,9.992183,77.619778,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Chinnamanur,Uzhavar Sandhai (farmers' market),Theni,9.839366,77.383568,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kancheepuram,Uzhavar Sandhai (farmers' market),Kancheepuram,12.8321,79.7146,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Chidambaram,Uzhavar Sandhai (farmers' market),Cuddalore,11.398194,79.695359,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Viruthachalam,Uzhavar Sandhai (farmers' market),Cuddalore,11.519588,79.325158,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vadalur,Uzhavar Sandhai (farmers' market),Cuddalore,11.560762,79.55696,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tiruthuraipoondi,Uzhavar Sandhai (farmers' market),Tiruvarur,10.53817,79.63812,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Mannargudi I,Uzhavar Sandhai (farmers' market),Tiruvarur,10.665724,79.447197,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Tiruvarur,Uzhavar Sandhai (farmers' market),Tiruvarur,10.76589406,79.635602,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Needamangalam,Uzhavar Sandhai (farmers' market),Tiruvarur,10.7733144,79.416933,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Muthupettai,Uzhavar Sandhai (farmers' market),Tiruvarur,10.4025,79.50143,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Panruti,Uzhavar Sandhai (farmers' market),Cuddalore,11.781906,79.55424,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Mannargudi II,Uzhavar Sandhai (farmers' market),Tiruvarur,10.659738,79.455067,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Valangaiman,Uzhavar Sandhai (farmers' market),Tiruvarur,10.89055014,79.3929382,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Karambakkudi,Uzhavar Sandhai (farmers' market),Pudukkottai,10.457542,79.139564,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Alangudi,Uzhavar Sandhai (farmers' market),Pudukkottai,10.358826,78.976936,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Gandarvakottai,Uzhavar Sandhai (farmers' market),Pudukkottai,10.578416,79.015237,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Pallavaram,Uzhavar Sandhai (farmers' market),Chengalpattu,12.970976,80.147839,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Singampunari,Uzhavar Sandhai (farmers' market),Sivagangai,10.185088,78.417298,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Thalavadi,Uzhavar Sandhai (farmers' market),Erode,11.77732,77.00396,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,NGO Colony,Uzhavar Sandhai (farmers' market),Tirunelveli,8.686918,77.741158,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vedasandur,Uzhavar Sandhai (farmers' market),Dindigul,10.53481,77.94837,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Manachanullur,Uzhavar Sandhai (farmers' market),Tiruchirapalli,10.914396,78.700347,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Pallikonda,Uzhavar Sandhai (farmers' market),Vellore,12.90434,78.93926,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Ponnamaravathi,Uzhavar Sandhai (farmers' market),Pudukkottai,10.269473,78.538562,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Kattumannarkoil,Uzhavar Sandhai (farmers' market),Cuddalore,11.295178,79.550675,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Karimangalam,Uzhavar Sandhai (farmers' market),Dharmapuri,12.312645,78.202808,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vedharanyam,Uzhavar Sandhai (farmers' market),Nagapattinam,10.384932,79.848857,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Mecheri,Uzhavar Sandhai (farmers' market),Salem,11.831579,77.945118,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vazhapadi,Uzhavar Sandhai (farmers' market),Salem,11.657541,78.410359,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Gandhigramam,Uzhavar Sandhai (farmers' market),Karur,10.944674,78.102143,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Peravurani,Uzhavar Sandhai (farmers' market),Thanjavur,10.294642,79.207848,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Tamil Nadu,Vikravandi,Uzhavar Sandhai (farmers' market),Villupuram,12.037445,79.542974,https://agrimark.tn.gov.in/index.php/Infra/us_details
+Telangana,Sardarnagar,Primary Market Yard,Rangareddy,15.88899,80.7931336,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Pebbair,Primary Market Yard,Wanaparthy,16.206104,77.990399,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Wanaparthy Town,Primary Market Yard,Wanaparthy,16.360095,78.059636,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Wanaparthy Road,Primary Market Yard,Wanaparthy,16.382969,77.890369,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Atmakur,Primary Market Yard,Wanaparthy,16.383034,77.890293,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Achampet,Primary Market Yard,Nagarkurnool,16.403224,78.635664,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nagarkurnool,Primary Market Yard,Nagarkurnool,16.489689,78.310338,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Makthal,Primary Market Yard,Mahabubnagar,16.507281,77.508833,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Neraducherla,Primary Market Yard,Suryapet,16.52508,79.41146,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Devarakadra,Primary Market Yard,Mahabubnagar,16.62367,77.838382,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kalwakurthy,Primary Market Yard,Nagarkurnool,16.66929,78.49488,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Devarakonda,Primary Market Yard,Nalgonda,16.68698,78.914941,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Narayanpet,Primary Market Yard,Mahabubnagar,16.7357,77.506849,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Badepally,Primary Market Yard,Mahabubnagar,16.753541,78.146049,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Mahabubnagar,Primary Market Yard,Mahabubnagar,16.755381,77.990358,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Haliya,Primary Market Yard,Nalgonda,16.780863,79.311546,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nidmanoor,Primary Market Yard,Nalgonda,16.820323,79.362476,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Miryalgluda,Primary Market Yard,Nalgonda,16.865727,79.619033,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nawabpet,Primary Market Yard,Mahabubnagar,16.894315,78.03004,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Huzurnagar,Primary Market Yard,Suryapet,16.904924,79.870571,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Madhira,Primary Market Yard,Khammam,16.914803,80.366762,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Venkateswara nagar,Primary Market Yard,Nalgonda,16.972998,78.733324,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Chandur,Primary Market Yard,Nalgonda,16.979755,79.064088,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kosgi,Primary Market Yard,Mahabubnagar,16.987985,77.711189,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nalgoda,Primary Market Yard,Nalgonda,17.06457,79.265835,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nelakondapally,Primary Market Yard,Khammam,17.1009,80.050698,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Suryapet,Primary Market Yard,Suryapet,17.137618,79.640225,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Choutuppal,Primary Market Yard,Yadadri Bhuvanagiri,17.15146,78.53328,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nakrekal,Primary Market Yard,Nalgonda,17.171986,79.422354,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Wyra,Primary Market Yard,Khammam,17.183629,80.357705,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Ibrahimpatnam,Primary Market Yard,Jagtial,17.192065,78.646635,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kallur,Primary Market Yard,Khammam,17.19929,80.561745,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Sattupalli,Primary Market Yard,Khammam,17.20681,80.807153,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Basheerabad,Primary Market Yard,Vikarabad,17.2169065,77.4257319,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Valigonda,Primary Market Yard,Yadadri Bhuvanagiri,17.22508,79.01147,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Chityal,Primary Market Yard,Nalgonda,17.233005,79.123465,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Khammam,Primary Market Yard,Khammam,17.238005,80.133687,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Tandur,Primary Market Yard,Vikarabad,17.259646,77.584847,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Dammapeta,Primary Market Yard,Bhadradri Kothgudem,17.2673509,81.0052892,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Mothkur,Primary Market Yard,Yadadri Bhuvanagiri,17.27262,79.15297,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Old Market Yard - Gunj Bhongir,Primary Market Yard,Yadadri Bhuvanagiri,17.31131,78.53349,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,New Main Yard - Bhongir,Primary Market Yard,Yadadri Bhuvanagiri,17.3118,78.52443,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Chevella,Primary Market Yard,Rangareddy,17.3123703,78.138541,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Dharur,Primary Market Yard,Vikarabad,17.316397,77.770117,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Enkoor,Primary Market Yard,Khammam,17.335683,80.446331,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Miralam Mandi Maket,Primary Market Yard,Hyderabad,17.365708,78.478679,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Gaddiannaram,Primary Market Yard,Hyderabad,17.368917,78.536397,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,"Sri Krupa Market, Malakpet (MMC)",Primary Market Yard,Hyderabad,17.370458,78.504033,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Alair,Primary Market Yard,Yadadri Bhuvanagiri,17.38399,79.0313,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Patancheru,Primary Market Yard,Sangareddy,17.527553,78.267419,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kothagudem,Primary Market Yard,Bhadradri Kothgudem,17.53987,80.62645,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Yellandu,Primary Market Yard,Bhadradri Kothgudem,17.58667,80.33019,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Sangareddy,Primary Market Yard,Sangareddy,17.617576,78.07997,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Sadashivpet,Primary Market Yard,Sangareddy,17.620435,77.958504,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Burgampahad,Primary Market Yard,Bhadradri Kothgudem,17.64656,80.86279,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Bhadrachalam,Primary Market Yard,Bhadradri Kothgudem,17.67159,80.895029,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Zaheerabad,Primary Market Yard,Sangareddy,17.678321,77.611546,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Vantimamidi,Primary Market Yard,Siddipet,17.707235,78.613447,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Narsapur,Primary Market Yard,Medak,17.74828,78.2879,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Cherial,Primary Market Yard,Siddipet,17.79235,79.04838,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Wardhannapet,Primary Market Yard,Warangal (Rural),17.79642,79.59505,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nekkonda,Primary Market Yard,Warangal (Rural),17.80041,79.80612,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Jogipet,Primary Market Yard,Sangareddy,17.830686,78.0724833,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Raikode,Primary Market Yard,Sangareddy,17.84157168,77.74602862,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Gajwel,Primary Market Yard,Siddipet,17.847981,78.671378,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Vatpally,Primary Market Yard,Sangareddy,17.907646,77.88093,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Narsampet,Primary Market Yard,Warangal (Rural),17.92011,79.89688,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Madannapet Market,Primary Market Yard,Hyderabad,17.968365,79.887082,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Chegunta,Primary Market Yard,Medak,17.97959,78.4559,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kondapak,Primary Market Yard,Siddipet,17.980723,78.868612,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Doulthabad,Primary Market Yard,Siddipet,17.990231,78.567565,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Warangal,Primary Market Yard,Warangal (Urban),17.992563,79.633368,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Thoguta,Primary Market Yard,Siddipet,18.00849,78.72019,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Papannapet,Primary Market Yard,Medak,18.027179,78.071594,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Medak,Primary Market Yard,Medak,18.039219,78.2582894,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Narayankhed,Primary Market Yard,Sangareddy,18.050349,77.814827,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nugurcherla,Primary Market Yard,Bhadradri Kothgudem,18.064671,80.832917,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Mirudoddi,Primary Market Yard,Siddipet,18.068542,78.673526,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Athmakur,Primary Market Yard,Warangal (Rural),18.07184,79.71364,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nangnoor,Primary Market Yard,Siddipet,18.07463894,79.02729489,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Ramayampet,Primary Market Yard,Medak,18.10438,78.43485,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Siddipet,Primary Market Yard,Siddipet,18.121352,78.871851,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Husnabad,Primary Market Yard,Siddipet,18.127191,79.216473,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Koheda,Primary Market Yard,Siddipet,18.1283361,79.101284,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Chinnakodur,Primary Market Yard,Siddipet,18.1595824,78.8991185,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Dubbak,Primary Market Yard,Siddipet,18.180718,78.671841,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Parkal,Primary Market Yard,Warangal (Rural),18.18633,79.70798,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Mulugu,Primary Market Yard,Jayashankar Bhoopalalpally,18.19151,79.92227,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Huzurabad,Primary Market Yard,Karimnagar,18.201894,79.396708,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Bejjanki,Primary Market Yard,Siddipet,18.251008,79.013465,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Pothgal,Primary Market Yard,Rajanna Siricilla,18.28957,78.708115,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Ellanthakunta,Primary Market Yard,Rajanna Siricilla,18.301008,78.955027,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Jammikunta,Primary Market Yard,Karimnagar,18.304235,79.469334,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Gambhiraopeta,Primary Market Yard,Rajanna Siricilla,18.306128,78.576789,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Varni,Primary Market Yard,Nizambad,18.31584,77.53163,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kamareddy,Primary Market Yard,Kamareddy,18.325,78.341,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Racharla Boppapur,Primary Market Yard,Rajanna Siricilla,18.383671,78.634531,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Siricilla,Primary Market Yard,Rajanna Siricilla,18.383749,78.796912,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Bodhan,Primary Market Yard,Nizambad,18.3852,77.5308,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Mankondur,Primary Market Yard,Karimnagar,18.395849,79.193016,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nizamabad,Primary Market Yard,Nizambad,18.40547606,78.53124875,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Karimnagar,Primary Market Yard,Karimnagar,18.445639,79.136993,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Vemulawada,Primary Market Yard,Rajanna Siricilla,18.475816,78.859253,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Srirampur,Primary Market Yard,Peddapally,18.47829,79.53313,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Sultanabad,Primary Market Yard,Peddapally,18.517307,79.319642,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Gopalraopet,Primary Market Yard,Karimnagar,18.556024,79.050381,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kotagiri,Primary Market Yard,Nizambad,18.564964,77.814751,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Gangadhara,Primary Market Yard,Karimnagar,18.57766,79.00994,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Choppadandi,Primary Market Yard,Karimnagar,18.58917,79.169044,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Peddapally,Primary Market Yard,Peddapally,18.61353,79.381,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kataram,Primary Market Yard,Jayashankar Bhoopalalpally,18.621175,79.92074,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Rudrangi,Primary Market Yard,Rajanna Siricilla,18.625947,78.691104,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Julapally,Primary Market Yard,Peddapally,18.63089,79.24854,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Manthani,Primary Market Yard,Peddapally,18.64488,79.66422,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Mallial,Primary Market Yard,Jagtial,18.699542,78.965465,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Dharmaram,Primary Market Yard,Peddapally,18.73144,79.19241,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Pegadapally,Primary Market Yard,Jagtial,18.73858,77.888175,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kathalapur,Primary Market Yard,Jagtial,18.749495,78.686673,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Gollapally,Primary Market Yard,Jagtial,18.787192,79.046958,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Armoor,Primary Market Yard,Nizambad,18.787399,78.289634,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Jagtial,Primary Market Yard,Jagtial,18.790894,78.911851,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Medipally,Primary Market Yard,Jagtial,18.799971,78.818487,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Velpoor,Primary Market Yard,Nizambad,18.800264,78.36315,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Korutla,Primary Market Yard,Jagtial,18.827954,78.699034,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kammarpally,Primary Market Yard,Nizambad,18.837424,78.524218,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Velgatoor,Primary Market Yard,Jagtial,18.843315,79.174433,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Metpally,Primary Market Yard,Jagtial,18.849233,78.626158,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Chennur,Primary Market Yard,Mancherial,18.854447,79.790392,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Mancherial,Primary Market Yard,Mancherial,18.865184,79.445838,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Luxettipet,Primary Market Yard,Mancherial,18.893957,79.205891,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Raikal,Primary Market Yard,Jagtial,18.905013,78.812779,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Mallapur,Primary Market Yard,Jagtial,18.965093,78.712939,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Khanapur,Primary Market Yard,Nirmal,19.048357,78.644097,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Bellampally,Primary Market Yard,Mancherial,19.086752,79.476486,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Bhainsa,Primary Market Yard,Nirmal,19.108784,77.961854,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Jannaram,Primary Market Yard,Mancherial,19.114551,78.992628,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Nirmal,Primary Market Yard,Nirmal,19.118855,78.337731,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Sarangapur,Primary Market Yard,Nirmal,19.212342,78.255529,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kubeer,Primary Market Yard,Nirmal,19.265996,77.94422,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kaghaznagar,Primary Market Yard,Komrambheem Asifabad,19.342006,79.490392,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Boath,Primary Market Yard,Adilabad,19.347071,78.319396,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Asifabad,Primary Market Yard,Komrambheem Asifabad,19.3661,79.288028,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Jainoor,Primary Market Yard,Komrambheem Asifabad,19.375382,78.905981,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Echoda,Primary Market Yard,Adilabad,19.439956,78.45705,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Indervelly,Primary Market Yard,Adilabad,19.490764,78.675474,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Adilabad,Primary Market Yard,Adilabad,19.678072,78.527361,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Jainath,Primary Market Yard,Adilabad,19.727644,78.642833,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Amangal,Primary Market Yard,Rangareddy,16.84597222,78.53027778,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kulkacherla,Primary Market Yard,Vikarabad,17.02174,77.869191,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Parigi,Primary Market Yard,Vikarabad,17.176,77.8767,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Ibrahimpatnam,Primary Market Yard,Rangareddy,17.189,78.647386,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Kodakandla,Primary Market Yard,Jangaon,17.527083,79.506046,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Jangaon,Primary Market Yard,Jangaon,17.73012,79.15741,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Ghanpur (Stn.),Primary Market Yard,Jangaon,17.84476,79.3753,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Shadanagar,Primary Market Yard,Rangareddy,17.04172222,78.20166667,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Maheshwaram,Primary Market Yard,Rangareddy,17.20052778,78.47555556,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Vikarabad,Primary Market Yard,Vikarabad,17.34058333,77.90583333,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Shankarpally,Primary Market Yard,Rangareddy,17.45188889,78.13277778,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Marpally,Primary Market Yard,Vikarabad,17.54008333,77.7655555,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Medchal,Primary Market Yard,Medchal,17.59605556,78.49583333,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Gandhari,Primary Market Yard,Kamareddy,18.113,78.131,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Bhiknoor,Primary Market Yard,Kamareddy,18.187,78.398,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Yellareddy,Primary Market Yard,Kamareddy,18.188,78.022,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Birkur,Primary Market Yard,Kamareddy,18.281,77.482,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Pitlam,Primary Market Yard,Kamareddy,18.299,77.824,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Banswada,Primary Market Yard,Kamareddy,18.377,77.878,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Bichkunda,Primary Market Yard,Kamareddy,18.4,77.699,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Sadashivnagar,Primary Market Yard,Kamareddy,18.41,78.261,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
+Telangana,Madnoor,Primary Market Yard,Kamareddy,18.509,77.62,https://data.telangana.gov.in/sites/default/files/Primary%20Market%20Yard%20Geo-Locations.csv
