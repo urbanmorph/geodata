@@ -9,9 +9,12 @@ Points:  idp     India Data Portal, APMC arrivals and prices, new and old file (
                  hand from the pages named in it; points already seen to be wrong are left out)
          bhuvan  NRSC's Bhuvan mandis, ramSeraph's copy (NRSC terms: non-commercial, with credit)
 
-A point is used only when it falls in the market's district (within 2 km), has two decimals or more, is not shared
-by a market of another name in the same source, and is not over 10 km from the town or village of the market's name.
-When sources differ, the one at that town wins, then two that agree, then the order above; `location` says which.
+A point is used only when it falls in the market's district (within 2 km, or up to 40 km when it is at a town or
+village of the market's name: districts get split), has two decimals or more, is not shared by a market of another name in the
+same source, and is not over 10 km from the town or village of the market's name, where one is known. When sources
+differ, the one at that town wins, then two that agree, then one well inside the district, then the order above;
+over 20 km apart with no town to settle it, none is used. `location` says which it was. A name Agmarknet does not
+list needs a second check too: its town, a second source, or a state board that places it.
 A market with no such point is left out and counted in the summary.
 
     python3 -u scripts/bake_mandis.py fetch      # inputs, cached; the two large files continue where they stopped
@@ -30,6 +33,7 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from math import cos, hypot, radians
 from pathlib import Path
 
@@ -55,18 +59,22 @@ BHUVAN = 'https://github.com/ramSeraph/indian_facilities/releases/download/agric
 GRAMHAL = ('https://raw.githubusercontent.com/Gramhal-Foundation/bolbhav-data/main/'
            'Agmark%20Mandis%20and%20locations.csv')
 
+METRES = "ST_Transform({}, 'EPSG:4326', 'EPSG:7755', always_xy := true)"
 NEAR_KM = 5            # two points this close are the same place
 DISTRICT_KM = 2        # how far outside its district's line a point may fall
+SPLIT_KM = 40          # how far outside it a point at a place of its name may fall: the district was split since
+LAST_2011_DISTRICT = 640   # the 2011 census numbered its districts 1 to 640
+DIFFER_KM = 20         # sources further apart than this, with no town to settle it, are not used
 TOWN_KM = 10           # further than this from the town of its name, a point is refused
 DOUBLE_KM = 1          # an older name this close to a listed market of a like name is that market
 ORDER = ('idp', 'state', 'bhuvan')
 SOURCE_NAME = {'idp': 'India Data Portal', 'state': 'State marketing board', 'bhuvan': 'Bhuvan (NRSC, ISRO)'}
-POINT_LICENCE = {'idp': 'ODC-By-1.0', 'state': 'Credit the state board',
+POINT_LICENCE = {'idp': 'ODC-By-1.0', 'state': 'All rights reserved by the state board; used with credit',
                  'bhuvan': 'NRSC terms (non-commercial, with credit)'}
 LOCATIONS = ('at the town', 'two sources agree', 'one source', 'sources differ')
 PHONE = re.compile(r'(?<![\d.])[6-9]\d{9}(?!\d)')
 YARD_WORDS = re.compile(r'\b(apmc|amc|rmc|smy|pmy|market|yard|mandi|sub|principal|primary|the|veg|vegetable|fruit|'
-                        r'fruits|grain)\b')
+                        r'fruits|grain|agricultural|produce|committee)\b')
 YARD_BRACKET = re.compile(r'\((?:f&v|grain|veg[^)]*|fruit[^)]*)\)')
 # In a market's name but not in its town's: Kerala's VFPCK, Tamil Nadu's uzhavar sandhai, Andhra's rythu bazar.
 SCHEME_WORDS = re.compile(r'\b(vfpck|uzhavar|santhai|sandhai|rythu|bazar|bazaar|rbz|farmers?|new|old)\b')
@@ -100,6 +108,11 @@ def town_names(name: str) -> list[str]:
     return list(dict.fromkeys(k for p in parts if (k := letters(SCHEME_WORDS.sub(' ', base(p))))))
 
 
+def outer_names(name: str) -> list[str]:
+    """town_names, and the name with its brackets left out ('Babai (Makhan Nagar)' -> babai)."""
+    return town_names(name) + town_names(re.sub(r'\([^)]*\)', ' ', name))
+
+
 def alike(a: str, b: str, need: float) -> float:
     """How alike two names are, or 0 when under `need`."""
     m = difflib.SequenceMatcher(None, a, b)
@@ -109,10 +122,21 @@ def alike(a: str, b: str, need: float) -> float:
     return r if r >= need else 0
 
 
-class Book:
-    """The markets, found by name: exactly, or by a near spelling that starts with the same letter."""
+def marks(name: str) -> tuple[str, frozenset]:
+    """What tells two markets of one town apart: the place in brackets, and a number (I, II, 1, 2)."""
+    inside = letters(base(' '.join(re.findall(r'\(([^)]*)\)', name))))
+    return inside, frozenset(re.findall(r'\b(?:\d+|i{1,3}|iv|v)\b', name.lower()))
 
-    def __init__(self):
+
+class Book:
+    """The markets, found by name: exactly, or by a near spelling that starts with the same letter. `real`: the
+    (state, district) names as LGD spells them; two different real districts are never the same market,
+    unless one was split from the other (`kin`, see split_families)."""
+
+    def __init__(self, real: set[tuple[str, str]] = frozenset(), kin: dict[tuple, set[str]] | None = None):
+        self.real = real
+        self.split = kin or {}
+        self.kin = {k: {letters(d) for d in v} for k, v in (kin or {}).items()}
         self.rows: list[dict] = []
         self.exact: dict[tuple, list[dict]] = defaultdict(list)
         self.initial: dict[tuple, list[dict]] = defaultdict(list)
@@ -130,17 +154,25 @@ class Book:
         key, sk, dk = base(name), state_key(state), letters(district)
         if not key:
             return None, 'blank'
+
+        def possible(h: dict) -> bool:
+            return (h['dk'] == dk or (sk, dk) not in self.real or (sk, h['dk']) not in self.real
+                    or h['dk'] in self.kin.get((sk, dk), ()) or dk in self.kin.get((sk, h['dk']), ()))
         hits = self.exact.get((key, sk), [])
-        if len(hits) == 1:
-            return hits[0], 'exact'
         same = next((h for h in hits if h['dk'] == dk), None)
         if same:
             return same, 'exact'
         if hits:
-            return None, 'none'
-        best = max(((alike(key, h['key'], .84 if h['dk'] == dk else .93), -i, h)
-                    for i, h in enumerate(self.initial.get((sk, key[0]), []))), key=lambda x: x[:2], default=(0, 0, None))
-        return (best[2], 'near') if best[0] else (None, 'none')
+            return (hits[0], 'exact') if len(hits) == 1 and possible(hits[0]) else (None, 'none')
+        mine, best, score = marks(name), None, 0
+        for h in self.initial.get((sk, key[0]), []):
+            if possible(h) and marks(h['name'])[1] == mine[1]:
+                theirs = marks(h['name'])[0]
+                if theirs == mine[0] or (theirs and mine[0] and alike(theirs, mine[0], .8)):
+                    r = alike(key, h['key'], .84 if h['dk'] == dk else .93)
+                    if r > score:
+                        best, score = h, r
+        return (best, 'near') if best else (None, 'none')
 
 
 # ── points ───────────────────────────────────────────────────────────────────
@@ -168,7 +200,8 @@ def refusal(c: dict) -> str | None:
     if c['shared']:
         return 'shared with another market'
     if c['district_known']:
-        if c['district_km'] is None or c['district_km'] > DISTRICT_KM:
+        at_name = c['name_km'] is not None and c['name_km'] <= 1
+        if c['district_km'] is None or c['district_km'] > (SPLIT_KM if at_name else DISTRICT_KM):
             return 'outside the district'
     elif c['town_km'] is None or c['town_km'] > NEAR_KM:
         return 'district not known'
@@ -187,15 +220,31 @@ def is_shared(name: str, users: dict[str, str], town_km: float | None) -> bool:
     return not all(o.startswith(me) for o in others)
 
 
-def learn_districts(falls: dict[tuple, dict[str, int]]) -> dict[tuple, set[str]]:
-    """(state, district as the lists spell it) -> the districts most of its points fall in. It covers other spellings
-    (Bhatinda, Bathinda), new names (Osmanabad, Dharashiv) and districts split since: each needs three points and a
-    fifth of them, so a few wrong points teach nothing."""
+def learn_districts(falls: dict[tuple, dict[str, int]], real: set[tuple[str, str]]) -> dict[tuple, set[str]]:
+    """(state, district as the lists spell it) -> the districts most of its points fall in, for spellings LGD does
+    not have (Bhatinda, Bathinda; Osmanabad, Dharashiv). Each needs three points and a fifth of them. A district
+    under its real name is only itself: wrong points must not widen it."""
     out = {}
     for key, counts in falls.items():
+        if key in real:
+            continue
         total = sum(counts.values())
         if found := {d for d, n in counts.items() if n >= 3 and n >= total / 5}:
             out[key] = found
+    return out
+
+
+def split_families(rows: Iterable[tuple[str, str, str, int]]) -> dict[tuple, set[str]]:
+    """(state, district) -> itself and the districts split from it since 2011: those with a fifth or more of their
+    villages under its main 2011 census code. Rows: state, district today, 2011 code, villages."""
+    by: dict[tuple, Counter] = defaultdict(Counter)
+    for sk, district, code, n in rows:
+        by[sk, district][code] += n
+    out = {}
+    for (sk, district), codes in by.items():
+        main = max(sorted(codes), key=codes.get)
+        out[sk, letters(district)] = {district} | {
+            d for (s, d), c in by.items() if s == sk and c[main] >= sum(c.values()) / 5}
     return out
 
 
@@ -210,24 +259,44 @@ def choose(cands: list[dict]) -> dict | None:
 
     def agrees(c: dict) -> bool:
         return any(o['source'] != c['source'] and km_between(c, o) <= NEAR_KM for o in good)
-    best = min(good, key=lambda c: (not at_town(c), not agrees(c)))
+    best = min(good, key=lambda c: (not at_town(c), not agrees(c), (c['district_km'] or 0) > 0))
     others = [km_between(best, o) for o in good if o['source'] != best['source']]
+    if others and max(others) > DIFFER_KM and not at_town(best) and not agrees(best):
+        return None
     where = ('at the town' if at_town(best) else 'two sources agree' if agrees(best) else
              'sources differ' if others else 'one source')
     return {**best, 'location': where, 'differ_km': round(max(others), 1) if others else None}
 
 
+def trusted(r: dict, p: dict) -> bool:
+    """May this market be on the map? One Agmarknet lists may; an older name needs a second check of its point."""
+    return bool(r['agmarknet_id']) or p['source'] == 'state' or p['location'] in ('at the town', 'two sources agree')
+
+
 def drop_doubles(rows: list[dict]) -> list[dict]:
-    """Without the older names that are a listed market spelt another way: like names within DOUBLE_KM."""
-    listed = defaultdict(list)
+    """Without the older names that are a market already there, spelt another way: within DOUBLE_KM, a like name or
+    one named after the same place; within NEAR_KM, the very same name. Markets Agmarknet lists all stay."""
+    kept: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         if r['agmarknet_id']:
-            listed[state_key(r['state'])].append(r)
+            kept[state_key(r['state'])].append(r)
 
-    def double(r: dict) -> bool:
-        return any(abs(r['lat'] - x['lat']) < .02 and km_between(r, x) <= DOUBLE_KM
-                   and alike(base(r['name']), base(x['name']), .7) for x in listed[state_key(r['state'])])
-    return [r for r in rows if r['agmarknet_id'] or not double(r)]
+    def double(r: dict, x: dict) -> bool:
+        if abs(r['lat'] - x['lat']) > .05 or (km := km_between(r, x)) > NEAR_KM:
+            return False
+        a, b = base(r['name']), base(x['name'])
+        return a == b or km <= DOUBLE_KM and bool(
+            alike(a, b, .7) or set(town_names(r['name'])) & set(outer_names(x['name']))
+            or set(outer_names(r['name'])) & set(town_names(x['name'])))
+    out = []
+    for r in rows:
+        if not r['agmarknet_id']:
+            there = kept[state_key(r['state'])]
+            if any(double(r, x) for x in there):
+                continue
+            there.append(r)
+        out.append(r)
+    return out
 
 
 def read_state_points(path: Path = STATE_POINTS) -> list[dict]:
@@ -240,12 +309,13 @@ def read_state_points(path: Path = STATE_POINTS) -> list[dict]:
 def fetch() -> None:
     listing = RAW / 'agmarknet' / 'list.json'
     if not listing.exists():
+        # the record first: a stop between the two leaves no list, so the next run fetches it again
         data = pipeline.get_json(AGMARKNET_LIST, headers={'User-Agent': 'Mozilla/5.0'})
         if len((data.get('data') or data).get('market_data') or []) < 3000:
             raise SystemExit('Agmarknet answered with too few markets')
         listing.parent.mkdir(parents=True, exist_ok=True)
-        pipeline.write_json(listing, data)
         pipeline.write_json(listing.with_name('pull.json'), {'pulled_at': pipeline.now_iso()})
+        pipeline.write_json(listing, data)
     for url, dest in ((BHUVAN, RAW / 'bhuvan' / 'm.parquet'), (GRAMHAL, RAW / 'gramhal' / 'agmark.csv')):
         if not dest.exists():
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -260,6 +330,8 @@ def fetch() -> None:
         dest = RAW / 'idp' / f'{kind}.csv'
         if dest.exists() and dest.stat().st_size == size:
             continue
+        if dest.exists():      # not whole: go on from it
+            dest.replace(pipeline.part_path(dest))
         try:
             pipeline.download(url, dest)
         except Exception as e:   # the portal is often down: what is here is kept, and the bake says it is partial
@@ -306,9 +378,40 @@ def read_idp(con, kind: str) -> tuple[list[dict], bool]:
     return [dict(zip(keys, r)) for r in cur.fetchall()], whole
 
 
+def districts(con) -> dict[tuple, set[str]]:
+    """Table d, today's districts in metres; and each district with those split from it since 2011. The villages layer
+    gives new districts new codes, but its 2011 village codes run district by district, so a village of a new district
+    was in the district its nearest code belongs to. Kept, as it only changes with the two layers."""
+    names = con.execute(f"SELECT dist_lgd, stname FROM '{RAW / 'lgd' / 'd.parquet'}'").fetchall()
+    con.execute('CREATE OR REPLACE TEMP TABLE k (dist_lgd INTEGER, sk VARCHAR)')
+    con.execute('INSERT INTO k SELECT unnest(?), unnest(?)', [[n[0] for n in names], [state_key(n[1]) for n in names]])
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE d AS SELECT k.*, x.dtname, x.stname,
+        ST_Simplify({METRES.format('ST_GeomFromWKB(ST_AsWKB(x.geometry))')}, 50) AS g
+        FROM k JOIN '{RAW / 'lgd' / 'd.parquet'}' x USING (dist_lgd)""")
+    out, villages = WORK / 'cache' / 'districts_2011.parquet', RAW / 'lgd' / 'v.parquet'
+    if not pipeline.is_fresh(out, villages, RAW / 'lgd' / 'd.parquet'):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with pipeline.atomic_output(out) as tmp:
+            con.execute(f"""COPY (WITH v AS (
+                    SELECT try_cast(vilcode11 AS INTEGER) AS vil, try_cast(dtcode11 AS INTEGER) AS dt,
+                           {METRES.format('ST_Point((xmin + xmax) / 2, (ymin + ymax) / 2)')} AS g
+                    FROM '{villages}' WHERE length(vilcode11) = 6),
+                old AS (SELECT vil, min(dt) AS dt FROM v WHERE dt <= {LAST_2011_DISTRICT} GROUP BY vil),
+                near AS (SELECT v.g, CASE WHEN v.dt <= {LAST_2011_DISTRICT} THEN v.dt
+                                          WHEN b.vil IS NULL OR a.vil - v.vil < v.vil - b.vil THEN a.dt
+                                          ELSE b.dt END AS code
+                         FROM v ASOF LEFT JOIN old b ON v.vil >= b.vil ASOF LEFT JOIN old a ON v.vil <= a.vil)
+                SELECT d.sk, d.dtname, near.code, count(*) n FROM near JOIN d ON ST_Intersects(d.g, near.g)
+                WHERE near.code IS NOT NULL GROUP BY ALL) TO '{tmp}' (FORMAT PARQUET)""")
+    return split_families(con.execute(f"SELECT * FROM '{out}' ORDER BY ALL").fetchall())
+
+
 def gather(con) -> tuple[Book, dict]:
     """Every market by name, each with the points its sources give."""
-    book, listing = Book(), read_listing()
+    listing = read_listing()
+    kin = districts(con)
+    real = {(sk, letters(d)) for sk, d in con.execute('SELECT sk, dtname FROM d').fetchall()}
+    book = Book(real, kin)
     by_id = {}
     for r in listing[0]:
         by_id[r['id']] = book.add(r['name'], r['state'], r['district'], agmarknet_id=r['id'], type=r['type'])
@@ -326,9 +429,9 @@ def gather(con) -> tuple[Book, dict]:
         if how == 'near':
             row['also'].add(' '.join(x['name'].split()))
         row['sources'].add(label)
-        # one point a source: the first, as each source is read best first
-        if source and x.get('lat') and x.get('lon') and not any(p['source'] == source for p in row['points']):
-            row['points'].append({'source': source, 'lat': x['lat'], 'lon': x['lon']})
+        point = {'source': source, 'lat': x.get('lat'), 'lon': x.get('lon')}
+        if source and point['lat'] and point['lon'] and point not in row['points']:
+            row['points'].append(point)
 
     whole = True
     for kind in ('new', 'old'):
@@ -376,28 +479,33 @@ def check_points(con, book: Book) -> None:
     and does another market of the same source share it."""
     pts = [(i, j, p['lat'], p['lon'], r['sk'], r['dk']) for i, r in enumerate(book.rows)
            for j, p in enumerate(r['points'])]
-    metres = "ST_Transform({}, 'EPSG:4326', 'EPSG:7755', always_xy := true)"
     con.execute('CREATE OR REPLACE TEMP TABLE p (i INTEGER, j INTEGER, lat DOUBLE, lon DOUBLE, sk VARCHAR, dk VARCHAR)')
     con.execute('INSERT INTO p SELECT ' + ', '.join(['unnest(?)'] * 6), [list(z) for z in zip(*pts)])
-    names = con.execute(f"SELECT dist_lgd, dtname, stname FROM '{RAW / 'lgd' / 'd.parquet'}'").fetchall()
-    con.execute('CREATE OR REPLACE TEMP TABLE k (dist_lgd INTEGER, dk VARCHAR, sk VARCHAR)')
-    con.execute('INSERT INTO k SELECT unnest(?), unnest(?), unnest(?)',
-                [[n[0] for n in names], [letters(n[1]) for n in names], [state_key(n[2]) for n in names]])
-    con.execute(f"""CREATE OR REPLACE TEMP TABLE d AS SELECT k.*, x.dtname, x.stname,
-        ST_Simplify({metres.format('ST_GeomFromWKB(ST_AsWKB(x.geometry))')}, 50) AS g
-        FROM k JOIN '{RAW / 'lgd' / 'd.parquet'}' x USING (dist_lgd)""")
-    con.execute(f"""CREATE OR REPLACE TEMP TABLE m AS SELECT *, {metres.format('ST_Point(lon, lat)')} AS g FROM p
+    names = con.execute('SELECT dist_lgd, dtname, stname FROM d').fetchall()
+    con.execute(f"""CREATE OR REPLACE TEMP TABLE m AS SELECT *, {METRES.format('ST_Point(lon, lat)')} AS g FROM p
         WHERE lat BETWEEN 6 AND 37.5 AND lon BETWEEN 68 AND 98""")
     inside = {(i, j): rest for i, j, *rest in con.execute(
-        """SELECT m.i, m.j, any_value(d.sk), any_value(d.dtname), any_value(d.stname), any_value(d.dist_lgd)
-           FROM m JOIN d ON ST_Intersects(d.g, m.g) GROUP BY ALL""").fetchall()}
-    falls: dict[tuple, Counter] = defaultdict(Counter)
-    for i, j, _lat, _lon, sk, dk in pts:
-        if (at := inside.get((i, j))) and at[0] == sk:
-            falls[sk, dk][at[1]] += 1
+        """SELECT m.i, m.j, arg_min(d.sk, d.dist_lgd), arg_min(d.dtname, d.dist_lgd),
+                  arg_min(d.stname, d.dist_lgd), min(d.dist_lgd)
+           FROM m JOIN d ON ST_Intersects(d.g, m.g) GROUP BY m.i, m.j""").fetchall()}
+    users: dict[tuple, dict] = defaultdict(dict)
+    for r in book.rows:
+        for p in r['points']:
+            users[p['source'], p['lat'], p['lon']][r['key']] = r['name']
+    # what a district's points teach: each point once, none that is rounded or given to several markets
+    taught = defaultdict(lambda: defaultdict(set))
+    for i, r in enumerate(book.rows):
+        for j, p in enumerate(r['points']):
+            at = inside.get((i, j))
+            if (at and at[0] == r['sk'] and min(decimals(p['lat']), decimals(p['lon'])) >= 2
+                    and not is_shared(r['name'], users[p['source'], p['lat'], p['lon']], None)):
+                taught[r['sk'], r['dk']][at[1]].add((p['lat'], p['lon']))
+    falls = {k: {d: len(v) for d, v in by.items()} for k, by in taught.items()}
     named = {(state_key(n[2]), letters(n[1])): {n[1]} for n in names}
-    for key, found in learn_districts(falls).items():
-        named[key] = named.get(key, set()) | found
+    for key, found in learn_districts(falls, set(named)).items():
+        named[key] = found
+    for (sk, dk), found in list(named.items()):
+        named[sk, dk] = found.union(*(book.split.get((sk, letters(d)), set()) for d in found))
     for sk, dk in {(r['sk'], r['dk']) for r in book.rows if letters(r['sk']) == r['dk']}:   # Delhi, Chandigarh
         named[sk, dk] = {n[1] for n in names if state_key(n[2]) == sk}
     pairs = [(sk, dk, d) for (sk, dk), found in sorted(named.items()) for d in sorted(found)]
@@ -406,20 +514,20 @@ def check_points(con, book: Book) -> None:
     away = {(i, j): km for i, j, km in con.execute(
         """SELECT m.i, m.j, min(ST_Distance(d.g, m.g)) / 1000 FROM m JOIN a ON a.sk = m.sk AND a.dk = m.dk
            JOIN d ON d.sk = a.sk AND d.dtname = a.dtname GROUP BY ALL""").fetchall()}
-    users: dict[tuple, dict] = defaultdict(dict)
-    for r in book.rows:
-        for p in r['points']:
-            users[p['source'], p['lat'], p['lon']][r['key']] = r['name']
     places = towns(con)
     allowed = {k: {letters(d) for d in v} | {k[1]} for k, v in named.items()}
     for i, r in enumerate(book.rows):
         here = allowed.get((r['sk'], r['dk']), {r['dk']})
-        boxes = [b for t in town_names(r['name']) for b, dk in places.get((t, r['sk']), []) if dk is None or dk in here]
+        named_so = [x for t in town_names(r['name']) for x in places.get((t, r['sk']), [])]
         for j, p in enumerate(r['points']):
             sk, dtname, stname, dist = inside.get((i, j), (None,) * 4)
-            town_km = min((km_to_box(p['lat'], p['lon'], b) for b in boxes), default=None)
+            far = [(km_to_box(p['lat'], p['lon'], b), dk is None or dk in here) for b, dk in named_so]
+            name_km = min((k for k, _ in far), default=None)
+            town_km = min((k for k, ours in far if ours), default=None)
+            if town_km is None and name_km is not None and name_km <= 1:
+                town_km = name_km
             p.update(in_state=sk == r['sk'], dtname=dtname, stname=stname, dist_lgd=dist, town_km=town_km,
-                     district_known=(r['sk'], r['dk']) in named, district_km=away.get((i, j)),
+                     name_km=name_km, district_km=away.get((i, j)), district_known=(r['sk'], r['dk']) in named,
                      shared=is_shared(r['name'], users[p['source'], p['lat'], p['lon']], town_km))
 
 
@@ -450,7 +558,7 @@ def bake() -> dict:
     log(f'{len(book.rows)} names; matched {facts["matched"]}')
     check_points(con, book)
     refused = Counter(f"{p['source']}: {why}" for r in book.rows for p in r['points'] if (why := refusal(p)))
-    placed = [layer_row(r, p) for r in book.rows if (p := choose(r['points']))]
+    placed = [layer_row(r, p) for r in book.rows if (p := choose(r['points'])) and trusted(r, p)]
     rows = drop_doubles(placed)
     rows.sort(key=lambda r: (r['state'], r['district'], r['name'], r['agmarknet_id'] or 0, r['lat'], r['lon']))
     listed_by_state = Counter(state_key(r['state']) for r in book.rows if r['agmarknet_id'])
@@ -467,7 +575,8 @@ def bake() -> dict:
     n, prop_cols = pipeline.rebake_flatten_bbox(joined, path['parquet'], con=con)
     files = bake_formats.write_all_formats(con, path, LAYER_ID, prop_cols, TILE_FIELDS, keep_all=True)
     summary = {'rows': n, **facts, 'all_names': len(book.rows),
-               'on_agmarknet': sum(on_map.values()), 'doubles_dropped': len(placed) - len(rows),
+               'on_agmarknet': sum(on_map.values()), 'town_checked': sum(r['town_km'] is not None for r in rows),
+               'doubles_dropped': len(placed) - len(rows),
                'by_source': dict(Counter(next(k for k, v in SOURCE_NAME.items() if v == r['point_from'])
                                          for r in rows)),
                'by_location': dict(Counter(r['location'] for r in rows)), 'refused': dict(refused.most_common()),
@@ -485,9 +594,9 @@ TAGS = ['mandi', 'mandis', 'APMC', 'agricultural market', 'krishi upaj mandi', '
         'Agmarknet', 'agriculture', 'farmers']
 SPEC = pipeline.LayerSpec(
     LAYER_ID, 'Mandis (agricultural markets)', 'mandis',
-    "Where India's mandis are: wholesale and farmers' markets for farm produce, with type, district, how sure the "
-    'location is, and whether Agmarknet, the government price site, lists the mandi.',
-    'agriculture', 'Agmarknet, India Data Portal and Bhuvan', 'NRSC terms', ATTRIBUTION, 'Mandis',
+    "Where India's mandis are: wholesale and farmers' markets for farm produce, and which of them you can look up on "
+    'Agmarknet, the government price site.',
+    'agriculture', 'Agmarknet, India Data Portal, Bhuvan and state boards', 'NRSC terms', ATTRIBUTION, 'Mandis',
     'agriculture/mandis', TAGS, source_url=AGMARKNET,
     source_org='Agmarknet (DMI), India Data Portal, NRSC Bhuvan and state marketing boards', as_built=True)
 
@@ -499,16 +608,20 @@ def notes(s: dict) -> str:
     return (f"{s['rows']:,} mandis with a location we could check. {s['on_agmarknet']:,} of them are among the "
             f"{s['listed']:,} markets Agmarknet listed on {s['pulled_at'][:10]}; the rest are names from older lists or "
             'state boards and may be closed or renamed (on_agmarknet says which). This is not every mandi in India: '
-            'those with no location we could trust are left out. '
+            'those with no location we could trust are left out, and so are older names with nothing to confirm '
+            'them. '
             'The map holds no prices, because they change every day: look a mandi up by its name on Agmarknet '
             '(https://agmarknet.gov.in/). '
             f"Locations: {src.get('idp', 0):,} from India Data Portal (APMC arrivals and prices, ODC-By), "
-            f"{src.get('state', 0):,} from the state marketing boards of Himachal Pradesh, Tamil Nadu and Telangana, "
+            f"{src.get('state', 0):,} published by the state marketing boards of Himachal Pradesh and Tamil Nadu (All "
+            'rights reserved on their sites) and by Telangana\'s open data site (no licence stated), used with credit, '
             f"and {src.get('bhuvan', 0):,} from Bhuvan (Source: NRSC, ISRO/DOS), compiled by ramSeraph (DataMeet) and "
             'used under the NRSC terms: non-commercial only. point_from and point_licence say which applies to each '
             f'mandi.{partial} Older names also come from Gramhal (CC0). '
-            f'A location is used only when it is in the mandi\'s district and not more than {TOWN_KM} km from the town or '
-            f"village of its name. location says how sure it is: at the town ({loc.get('at the town', 0):,}, within "
+            "A location is used only when it is in the mandi's district (or one split off from it) and agrees with "
+            "the town or village of its "
+            f"name, within {TOWN_KM} km, where we could find one: {s['town_checked']:,} of them had that second check. "
+            f"location says how sure it is: at the town ({loc.get('at the town', 0):,}, within "
             f"{NEAR_KM} km of a town or village of that name), two sources agree ({loc.get('two sources agree', 0):,}), "
             f"one source ({loc.get('one source', 0):,}), sources differ ({loc.get('sources differ', 0):,}, by "
             'differ_km).')
