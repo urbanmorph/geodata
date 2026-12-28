@@ -51,6 +51,7 @@ HEAVY_BYTES = 480_000
 LOW_ZOOMS = range(6)
 LOW_ZOOM = 5          # the zoom the drop rule reads: India fills the screen
 KEEP_SHARE = 0.5
+COARSE_ZOOM = 5       # tiles that stop here or before draw a point up to 200 m or more off
 WORKERS = 8           # layers read in parallel
 UA = 'Mozilla/5.0 (compatible; bharatlas-tile-audit)'
 GEOM = {1: 'point', 2: 'line', 3: 'polygon'}
@@ -296,6 +297,8 @@ def archive_fields(read: Callable[[int, int], bytes]) -> list[str]:
 def flag(audit: dict, rows: int | None) -> list[str]:
     """Reasons a layer's low-zoom tiles need a rebake ([] when fine)."""
     reasons = []
+    if audit['max_zoom'] <= COARSE_ZOOM:
+        reasons.append(f"coarse: tiles stop at z{audit['max_zoom']}, too few steps to place a point")
     for z, zs in audit['zooms'].items():
         if int(z) <= max(LOW_ZOOMS) and zs['max_bytes'] > HEAVY_BYTES:
             reasons.append(f"heavy: z{z} tile {zs['heaviest']} is {zs['max_bytes'] / 1024:,.0f} KB")
