@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/mandis.6e07755f.idx",
+  "bytes": 110934,
+  "dir": [
+    110799,
+    110934
+  ],
+  "entries": 5108,
+  "blocks": 6,
+  "places": 3434,
+  "search": {
+    "name": "name",
+    "also": [
+      "also_written"
+    ],
+    "context": [
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.1e81b4b4.parquet",
+    "bytes": 196713
+  }
+}

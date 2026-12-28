@@ -26,6 +26,13 @@ describe('map toolbar toggles', () => {
     });
   }
 
+  it('a button the map does not use stays hidden in the phone bar too (Locate did nothing on most maps, 2026-12-28)', () => {
+    const bar = html.indexOf('#map-overlay .map-actions button.tbtn {');
+    const hide = html.indexOf('#map-overlay .map-actions button.tbtn:not(.shown) { display: none; }');
+    expect(bar).toBeGreaterThan(0);
+    expect(hide).toBeGreaterThan(bar);
+  });
+
   it('the panels built in script carry the ids the buttons point at', () => {
     expect(read('src/map-toolbar.ts')).toMatch(/panel\.id = 'map-about-panel'/);
     expect(read('src/filter.ts')).toMatch(/panel\.id = 'map-filter-panel'/);

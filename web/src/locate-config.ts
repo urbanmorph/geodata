@@ -22,7 +22,7 @@ export type LocateLevelMeta =
 const LEVEL_ZOOM: Record<string, number> = {
   state: 6, district: 9, subdistrict: 10, block: 11, panchayat: 12, village: 13,
   assembly_constituency: 9, parliament_constituency: 8, seismic_zone: 7, eco_zone: 7,
-  health_facility: 14, airport: 11,
+  health_facility: 14, airport: 11, mandis: 13,
 };
 
 export function arrivalZoom(level: string | null): number {
@@ -52,6 +52,7 @@ const LEVEL_LOCATE: Record<string, LocateConfig> = {
   // endpoint returns the closest feature + distance + bearing.
   health_facility: { label: 'Health nearby', mode: 'nearest' },
   airport: { label: 'Nearest airport', mode: 'nearest' },
+  mandis: { label: 'Nearest mandi', mode: 'nearest' },
 };
 
 export function resolveLocateConfig(layer: LocateLayer, levelMeta?: LocateLevelMeta): LocateConfig | null {
