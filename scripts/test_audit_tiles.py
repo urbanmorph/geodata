@@ -74,6 +74,12 @@ def test_flag_light_layer_passes():
     assert at.flag(audit(), rows=150) == []
 
 
+def test_flag_tiles_too_coarse_to_place_a_point():
+    assert at.flag(audit(max_zoom=0), rows=101)[0].startswith('coarse: ')
+    assert at.flag(audit(max_zoom=5), rows=150)[0].startswith('coarse: ')
+    assert at.flag(audit(max_zoom=7), rows=150) == []   # 30 m: a dot's width at street level
+
+
 def test_flag_heavy_low_zoom_tile():
     assert at.flag(audit(max_bytes=at.HEAVY_BYTES + 1), rows=150)[0].startswith('heavy: z3 tile 3/5/3')
 

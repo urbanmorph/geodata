@@ -87,16 +87,23 @@ def geojson_popup_fields(geojson: Path) -> list[str]:
     return plain_popup_fields([(r[0], r[1]) for r in rows], gis_artefact_columns())
 
 
+# tippecanoe's -zg guesses from how far apart the features are: zoom 0 for 101 cities, so each was drawn 3.7 km off.
+# At zoom 10 a point is drawn within about 7 m of its true place.
+MIN_MAX_ZOOM = 10
+
+
 def pmtiles_args(src: Path, out: Path, layer: str, fields: Iterable[str],
-                 parallel: bool = False, max_zoom: int | None = None, keep_all: bool = False) -> list[str]:
+                 parallel: bool = False, max_zoom: int | None = None, keep_all: bool = False,
+                 min_max_zoom: int = MIN_MAX_ZOOM) -> list[str]:
     """tippecanoe args keeping only `fields` (popup fields): every extra tile
     attribute makes tippecanoe drop more features at low zoom; no fields keeps
     them all. `parallel` reads line-delimited GeoJSON with -P. `max_zoom`
-    fixes z0..max_zoom (locate tests points at the max zoom) instead of -zg.
+    fixes z0..max_zoom (locate tests points at the max zoom) instead of -zg,
+    which never guesses below `min_max_zoom`.
     `keep_all` keeps every feature at every zoom (drop rate 1, no dropping to
     fit): for a few hundred points that should all show on the map of India."""
     # -n: tippecanoe otherwise names the tileset after the input file path.
-    zoom = ['-Z0', f'-z{max_zoom}'] if max_zoom is not None else ['-zg']
+    zoom = ['-Z0', f'-z{max_zoom}'] if max_zoom is not None else ['-zg', f'--smallest-maximum-zoom-guess={min_max_zoom}']
     args = ['tippecanoe', '-o', str(out), '-l', layer, '-n', layer, *zoom]
     if parallel:
         args.append('-P')

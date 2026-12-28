@@ -56,6 +56,7 @@ from pipeline import log  # noqa: E402
 import audit_tiles as at  # noqa: E402
 from bake_formats import (  # noqa: E402
     BBOX,
+    MIN_MAX_ZOOM,
     gis_artefact_columns,
     pmtiles_args,
     plain_popup_fields,
@@ -107,8 +108,7 @@ TILE_TRIES = ((LOW_DETAIL, MAX_TILE_BYTES, '', ()), (None, MAX_TILE_BYTES, '.ful
               (None, None, '.default-budget', ()),
               (None, MAX_TILE_BYTES, '.unsimplified', ('--no-line-simplification',)))
 # Never bake fewer zooms than the tiles being replaced had (locate tests a
-# point at the max zoom), nor fewer than this for a layer that had none.
-MIN_MAX_ZOOM = 10
+# point at the max zoom), nor fewer than bake_formats.MIN_MAX_ZOOM.
 STEP_TIMEOUT_S = 4 * 3600
 COVER_AT_MAX = (0.98, 1.02)     # polygon area in a decoded tile / the parquet's
 COVER_BELOW_MAX = (0.9, 1.15)
@@ -189,7 +189,7 @@ def tippecanoe_args(src: Path, out: Path, layer: str, fields: list[str], kind: s
     max zoom; polygons coalesce instead of dropping, so low zooms keep
     covering the ground. Lines and points thin out at low zoom: merging
     lines keeps every vertex, so it cannot shrink a tile of dense roads."""
-    args = pmtiles_args(src, out, layer, fields, parallel=True)
+    args = pmtiles_args(src, out, layer, fields, parallel=True, min_max_zoom=min_max_zoom)
     if kind == 'polygon':
         args[args.index('--drop-densest-as-needed')] = '--coalesce-densest-as-needed'
     if kind in ('point', 'polygon'):
@@ -199,7 +199,7 @@ def tippecanoe_args(src: Path, out: Path, layer: str, fields: list[str], kind: s
         args.insert(args.index('--force'), '-r1')
     if not fields:
         args.insert(args.index('--force'), '-X')  # no attributes at all (-y with none keeps every one)
-    more = [f'--smallest-maximum-zoom-guess={min_max_zoom}', *extra]
+    more = list(extra)
     if max_tile_bytes is not None:
         more.insert(0, f'--maximum-tile-bytes={max_tile_bytes}')
     if low_detail is not None:

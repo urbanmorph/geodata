@@ -14,10 +14,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bake_formats as f  # noqa: E402
 
 
+def test_a_guessed_zoom_is_never_too_coarse_to_place_a_point():
+    # tippecanoe guessed zoom 0 for 101 cities: drawn 3.7 km off (found 28 Dec 2026)
+    args = f.pmtiles_args(Path('i'), Path('o.pmtiles'), 'l', [])
+    assert '--smallest-maximum-zoom-guess=10' in args
+    assert not [a for a in f.pmtiles_args(Path('i'), Path('o.pmtiles'), 'l', [], max_zoom=12) if 'guess' in a]
+
+
 def test_pmtiles_args_keeps_only_named_fields_in_order():
     args = f.pmtiles_args(Path('in.geojson'), Path('out.pmtiles'), 'my_layer', ('a', 'b'))
     assert args == ['tippecanoe', '-o', 'out.pmtiles', '-l', 'my_layer', '-n', 'my_layer', '-zg',
-                    '--drop-densest-as-needed', '--extend-zooms-if-still-dropping',
+                    '--smallest-maximum-zoom-guess=10', '--drop-densest-as-needed', '--extend-zooms-if-still-dropping',
                     '-y', 'a', '-y', 'b', '--force', '--no-progress-indicator', 'in.geojson']
 
 
@@ -31,7 +38,7 @@ def test_tile_fields_add_the_filter_columns_to_the_popup_fields():
 
 def test_pmtiles_args_parallel_reads_line_delimited_input():
     args = f.pmtiles_args(Path('in.geojsons'), Path('o.pmtiles'), 'l', ('a',), parallel=True)
-    assert args[:9] == ['tippecanoe', '-o', 'o.pmtiles', '-l', 'l', '-n', 'l', '-zg', '-P']
+    assert args[:8] == ['tippecanoe', '-o', 'o.pmtiles', '-l', 'l', '-n', 'l', '-zg'] and '-P' in args
 
 
 def test_zip_with_key_writes_columns_txt_and_every_file(tmp_path):
