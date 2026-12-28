@@ -102,7 +102,7 @@
     "lgd_villages": "LGD_Villages.98c202d0.pmtiles",
     "livingatlas_wards": "LivingAtlas_Wards.783afc0d.pmtiles",
     "lwe_districts": "lwe_districts.0fdc5161.pmtiles",
-    "mandis": "Mandis.4fcc7094.pmtiles",
+    "mandis": "Mandis.66ae6be7.pmtiles",
     "marine_police_stations": "NCOG_Marine_Police_Boundaries.pmtiles",
     "mgnrega_districts": "MGNREGA_Districts_2025_26.57e1171b.pmtiles",
     "mh_industrial_zones": "mh_industrial_zones.78f92f59.pmtiles",
@@ -839,7 +839,7 @@
     ],
     "mandis": [
       69.267,
-      8.154,
+      8.126,
       96.174,
       34.448
     ],

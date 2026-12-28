@@ -156,6 +156,14 @@ def test_an_older_name_inside_a_listed_name_at_the_same_spot_is_dropped():
     assert m.drop_doubles(both) == both      # two markets Agmarknet lists stay two
 
 
+def test_the_map_tiles_are_fine_enough_to_place_a_market():
+    # a tile is 4096 steps wide: at the last zoom a step must be a few metres, not a kilometre
+    assert 40_075_000 / 2 ** m.TILE_ZOOM / 4096 < 5
+    tiles = m.SPEC.out_dir / 'Mandis.pmtiles'
+    if tiles.exists():
+        assert tiles.read_bytes()[101] == m.TILE_ZOOM
+
+
 def test_an_older_name_needs_a_second_check():
     def p(location, source='idp'):
         return {'location': location, 'source': source}

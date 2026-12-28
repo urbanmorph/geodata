@@ -1,14 +1,14 @@
 {
   "version": 2,
-  "url": "https://data.bharatlas.com/name-index/mandis.96bab690.idx",
-  "bytes": 115084,
+  "url": "https://data.bharatlas.com/name-index/mandis.6e07755f.idx",
+  "bytes": 110934,
   "dir": [
-    114944,
-    115084
+    110799,
+    110934
   ],
-  "entries": 5246,
-  "blocks": 7,
-  "places": 3489,
+  "entries": 5108,
+  "blocks": 6,
+  "places": 3434,
   "search": {
     "name": "name",
     "also": [
@@ -20,7 +20,7 @@
     ]
   },
   "parquet": {
-    "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.e323fab7.parquet",
-    "bytes": 200940
+    "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.1e81b4b4.parquet",
+    "bytes": 196713
   }
 }

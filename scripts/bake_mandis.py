@@ -22,7 +22,8 @@ A market with no such point is left out and counted in the summary.
     python3 -u scripts/bake_mandis.py upload     # versioned keys, unchanged files skipped
     python3 -u scripts/bake_mandis.py register   # patch catalog + manifest, and the filter, search and extent files
 
-India Data Portal goes down at times: the bake reads a part-downloaded file and the summary says so. Same inputs,
+India Data Portal goes down at times and its old file is 3.6 GB (markets repeat daily: the first 1 GB names nearly all
+of them), so the bake reads a part-downloaded file too, and the summary and notes say so. Same inputs,
 same output.
 """
 from __future__ import annotations
@@ -54,7 +55,7 @@ IDP = 'https://ckan.indiadataportal.com/dataset/1749d812-35b4-4635-ac29-dd3116ed
 IDP_FILES = {'new': (f'{IDP}/resource/13f9964a-9398-4d49-a7b8-2f57c2396c48/download/'
                      'apmc-arrivals-and-prices-new-source.csv', 802731921),
              'old': (f'{IDP}/resource/08eb465c-258c-4792-9abb-fe55b70bf2ac/download/'
-                     'apmc-arrivals-and-prices-old-data.csv', 1055186973)}
+                     'apmc-arrivals-and-prices-old-data.csv', 3645190613)}
 BHUVAN = 'https://github.com/ramSeraph/indian_facilities/releases/download/agriculture/Bhuvan_Mandis.parquet'
 GRAMHAL = ('https://raw.githubusercontent.com/Gramhal-Foundation/bolbhav-data/main/'
            'Agmark%20Mandis%20and%20locations.csv')
@@ -537,6 +538,7 @@ COLUMNS = {'name': 'VARCHAR', 'also_written': 'VARCHAR', 'type': 'VARCHAR', 'dis
            'dist_lgd': 'INTEGER', 'on_agmarknet': 'VARCHAR', 'agmarknet_id': 'INTEGER', 'location': 'VARCHAR',
            'point_from': 'VARCHAR', 'point_licence': 'VARCHAR', 'town_km': 'DOUBLE', 'differ_km': 'DOUBLE',
            'named_in': 'VARCHAR'}
+TILE_ZOOM = 12     # points within 3 m; left to itself the tile tool stops at zoom 3 for this few points, a kilometre off
 TILE_FIELDS = ('name', 'type', 'district', 'state', 'on_agmarknet', 'location', 'point_from')
 
 
@@ -573,7 +575,7 @@ def bake() -> dict:
     con.execute(f"""COPY (SELECT {', '.join(COLUMNS)}, ST_Point(lon, lat) AS geometry
         FROM read_json('{flat}', format = 'array', columns = {{{schema}}})) TO '{joined}' (FORMAT PARQUET)""")
     n, prop_cols = pipeline.rebake_flatten_bbox(joined, path['parquet'], con=con)
-    files = bake_formats.write_all_formats(con, path, LAYER_ID, prop_cols, TILE_FIELDS, keep_all=True)
+    files = bake_formats.write_all_formats(con, path, LAYER_ID, prop_cols, TILE_FIELDS, keep_all=True, max_zoom=TILE_ZOOM)
     summary = {'rows': n, **facts, 'all_names': len(book.rows),
                'on_agmarknet': sum(on_map.values()), 'town_checked': sum(r['town_km'] is not None for r in rows),
                'doubles_dropped': len(placed) - len(rows),
@@ -603,7 +605,7 @@ SPEC = pipeline.LayerSpec(
 
 def notes(s: dict) -> str:
     src, loc = s['by_source'], s['by_location']
-    partial = ('' if s['idp_complete'] else ' India Data Portal was down for part of the download, so its files were '
+    partial = ('' if s['idp_complete'] else " India Data Portal's older price file (2021 onwards) is very large and was "
                'read in part.')
     return (f"{s['rows']:,} mandis with a location we could check. {s['on_agmarknet']:,} of them are among the "
             f"{s['listed']:,} markets Agmarknet listed on {s['pulled_at'][:10]}; the rest are names from older lists or "

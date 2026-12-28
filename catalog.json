@@ -1513,7 +1513,7 @@
     "mandis": {
       "label": "Mandis (agricultural markets)",
       "unit": "mandis",
-      "description": "Where India's mandis are: wholesale and farmers' markets for farm produce, with type, district, how sure the location is, and whether Agmarknet, the government price site, lists the mandi."
+      "description": "Where India's mandis are: wholesale and farmers' markets for farm produce, and which of them you can look up on Agmarknet, the government price site."
     }
   },
   "level_order": [
@@ -16565,27 +16565,27 @@
     {
       "id": "mandis",
       "level": "mandis",
-      "source": "Agmarknet, India Data Portal and Bhuvan",
-      "rows": 3490,
+      "source": "Agmarknet, India Data Portal, Bhuvan and state boards",
+      "rows": 3434,
       "parquet": {
-        "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.e323fab7.parquet",
-        "bytes": 200940
+        "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.1e81b4b4.parquet",
+        "bytes": 196713
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.4fcc7094.pmtiles",
-        "bytes": 234211
+        "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.66ae6be7.pmtiles",
+        "bytes": 2713252
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.9001a2ef.geojson",
-        "bytes": 1977470
+        "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.db2a891d.geojson",
+        "bytes": 1944120
       },
       "kml": {
-        "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.46929dd7.kml",
-        "bytes": 3507530
+        "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.e5c7baec.kml",
+        "bytes": 3477160
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.8bb4c369.shp.zip",
-        "bytes": 218727
+        "url": "https://data.bharatlas.com/agriculture/mandis/Mandis.c8a4ec14.shp.zip",
+        "bytes": 214959
       },
       "licence": "NRSC terms",
       "non_commercial": true,
@@ -16601,7 +16601,7 @@
       },
       "category": "agriculture",
       "provenance": "curated",
-      "notes": "3,490 mandis with a location we could check. 2,971 of them are among the 4,179 markets Agmarknet listed on 2026-12-27; the rest are names from older lists or state boards and may be closed or renamed (on_agmarknet says which). This is not every mandi in India: those with no location we could trust are left out. The map holds no prices, because they change every day: look a mandi up by its name on Agmarknet (https://agmarknet.gov.in/). Locations: 2,562 from India Data Portal (APMC arrivals and prices, ODC-By), 214 from the state marketing boards of Himachal Pradesh, Tamil Nadu and Telangana, and 714 from Bhuvan (Source: NRSC, ISRO/DOS), compiled by ramSeraph (DataMeet) and used under the NRSC terms: non-commercial only. point_from and point_licence say which applies to each mandi. India Data Portal was down for part of the download, so its files were read in part. Older names also come from Gramhal (CC0). A location is used only when it is in the mandi's district and not more than 10 km from the town or village of its name. location says how sure it is: at the town (1,767, within 5 km of a town or village of that name), two sources agree (611), one source (993), sources differ (119, by differ_km).",
+      "notes": "3,434 mandis with a location we could check. 3,051 of them are among the 4,179 markets Agmarknet listed on 2026-12-27; the rest are names from older lists or state boards and may be closed or renamed (on_agmarknet says which). This is not every mandi in India: those with no location we could trust are left out, and so are older names with nothing to confirm them. The map holds no prices, because they change every day: look a mandi up by its name on Agmarknet (https://agmarknet.gov.in/). Locations: 2,840 from India Data Portal (APMC arrivals and prices, ODC-By), 164 published by the state marketing boards of Himachal Pradesh and Tamil Nadu (All rights reserved on their sites) and by Telangana's open data site (no licence stated), used with credit, and 430 from Bhuvan (Source: NRSC, ISRO/DOS), compiled by ramSeraph (DataMeet) and used under the NRSC terms: non-commercial only. point_from and point_licence say which applies to each mandi. India Data Portal's older price file (2021 onwards) is very large and was read in part. Older names also come from Gramhal (CC0). A location is used only when it is in the mandi's district (or one split off from it) and agrees with the town or village of its name, within 10 km, where we could find one: 1,900 of them had that second check. location says how sure it is: at the town (1,895, within 5 km of a town or village of that name), two sources agree (716), one source (790), sources differ (33, by differ_km).",
       "tags": [
         "mandi",
         "mandis",
@@ -19263,6 +19263,10 @@
       "url": "https://kgis.ksrsac.in/kgis/"
     },
     "Agmarknet, India Data Portal and Bhuvan": {
+      "name": "NRSC, ISRO/DOS",
+      "url": "https://www.nrsc.gov.in/"
+    },
+    "Agmarknet, India Data Portal, Bhuvan and state boards": {
       "name": "NRSC, ISRO/DOS",
       "url": "https://www.nrsc.gov.in/"
     }
