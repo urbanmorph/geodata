@@ -23,6 +23,12 @@ export function popupValueHtml(v: unknown): string {
     `<a href="${escapeHtml(u)}" target="_blank" rel="noopener"><img src="${escapeHtml(u)}" alt="Photo ${i + 1}" loading="lazy" width="72" height="72"></a>`).join('')}</span>`;
 }
 
+/** One name and value of a pop-up or details card. A long column name may break after its underscores. */
+export function popupRowHtml(k: string, v: unknown): string {
+  const name = escapeHtml(k).replace(/_+/g, '$&<wbr>');
+  return `<div class="geo-popup__row"><span class="geo-popup__k">${name}</span><span class="geo-popup__v">${popupValueHtml(v)}</span></div>`;
+}
+
 /** A spare row id beside the layer's own (id2). */
 const SPARE_ID_RX = /^id\d$/i;
 

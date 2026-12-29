@@ -958,9 +958,10 @@
         font: var(--fs-xs)/1.35 var(--font-sans);
       }
       .geo-popup .maplibregl-popup-tip { border-top-color: #ffffff; border-bottom-color: #ffffff; }
-      .geo-popup__row { display: flex; gap: var(--sp-2-5); justify-content: space-between; align-items: baseline; padding: var(--sp-0-5) 0; }
-      .geo-popup__k { color: #6b7280; font-size: var(--fs-xs); text-transform: lowercase; letter-spacing: .02em; white-space: nowrap; }
-      .geo-popup__v { color: #111; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; word-break: break-word; }
+      /* auto auto: the shorter side keeps its own width, a long name or value wraps in what is left */
+      .geo-popup__row { display: grid; grid-template-columns: auto auto; gap: var(--sp-2-5); justify-content: space-between; align-items: baseline; padding: var(--sp-0-5) 0; }
+      .geo-popup__k { color: #6b7280; font-size: var(--fs-xs); text-transform: lowercase; letter-spacing: .02em; overflow-wrap: anywhere; }
+      .geo-popup__v { color: #111; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
       /* the search card follows the theme; the map's own pop-up stays white */
       .map-find__rows .geo-popup__k { color: var(--muted); }
       .map-find__rows .geo-popup__v { color: var(--fg); }

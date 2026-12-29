@@ -6,8 +6,7 @@ import { Protocol, PMTiles } from 'pmtiles';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { overlayLoader, VERBS_MAP } from './loading';
 import { catalogHolding, type Layer } from './catalog';
-import { escapeHtml } from './util';
-import { popupValueHtml, popupEntries, popupFeatureId } from './popup-value';
+import { popupRowHtml, popupEntries, popupFeatureId } from './popup-value';
 import {
   BASEMAPS, baseStyle, basemapById, basemapInsertBefore, basemapLayers, getStoredBasemap, minimalPaint, setStoredBasemap,
   type BasemapId,
@@ -567,7 +566,7 @@ let popupWards: WardIndexFile | null = null;
 function popupRowsHtml(props: Record<string, unknown> | null | undefined): string {
   const rows = popupEntries(props, MAX_POPUP_PROPS);
   return [...wardPopupRows(props, popupWards, rows), ...rows]
-    .map(([k, v]) => `<div class="geo-popup__row"><span class="geo-popup__k">${escapeHtml(k)}</span><span class="geo-popup__v">${popupValueHtml(v)}</span></div>`)
+    .map(([k, v]) => popupRowHtml(k, v))
     .join('');
 }
 
