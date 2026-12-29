@@ -66,6 +66,17 @@ describe('publish', () => {
     expect((await publishAttempts())[0]).toMatchObject({ outcome: 'ok', attempt_id: r.body.attempt_id, submission_id: r.body.submission_id });
   });
 
+  it('keeps both files in one random folder, which the reply does not name', async () => {
+    const r = await publish(await mapWithAPoint());
+    const sid = r.body.submission_id as string;
+    const { r2_key } = (await env.DB.prepare('SELECT r2_key FROM submissions').first()) as { r2_key: string };
+    const folder = r2_key.split('/')[2];
+    expect(folder).toMatch(/^[\w-]{22}$/);
+    expect([...objects.keys()].sort()).toEqual([`community/${sid}/${folder}/${sid}.geojson`, `community/${sid}/${folder}/contributors.json`].sort());
+    expect(((await env.DB.prepare('SELECT r2_key FROM publications').first()) as { r2_key: string }).r2_key).toBe(r2_key);
+    expect(JSON.stringify(r.body)).not.toContain(folder);
+  });
+
   it('tells the owner in plain words that a person reviews it first (no em-dash, says bharatlas)', async () => {
     const r = await publish(await mapWithAPoint());
     expect(r.body.message).toMatch(/bharatlas/);

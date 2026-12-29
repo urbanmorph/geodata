@@ -23,7 +23,7 @@ import { persistSubmission } from '../lib/persist-submission';
 import { mimeFor } from '../../../shared/mime.mjs';
 import { generateToken, hashToken, tokenPrefix } from '../lib/tokens';
 import {
-  nanoid, sha256Hex, sanitizeFilename, ipHashFor, submitterSalt, parseDataYear, parseContactEmail, parseClientKey,
+  nanoid, secretName, sha256Hex, sanitizeFilename, ipHashFor, submitterSalt, parseDataYear, parseContactEmail, parseClientKey,
 } from '../lib/submit-helpers';
 import { normaliseFC } from '../../src/validate';
 import {
@@ -74,7 +74,8 @@ function savedBody(origin: string, id: string, status: string, adminToken: strin
     status,
     message: 'Submitted for review. A curator approves it before it appears on bharatlas; the link works once it is live.',
     share_url: `${origin}/c/${id}`,
-    admin_url: `${origin}/c/${id}?key=${adminToken}`,
+    // After a #, which a browser never sends to a server, so the token stays out of logs.
+    admin_url: `${origin}/c/${id}#key=${adminToken}`,
     admin_token: adminToken,
     expires_at: null,
     report,
@@ -294,7 +295,7 @@ async function handleSubmit(
 
   const id = nanoid(10);
   const adminToken = generateToken('admin');
-  const r2Key = `community/${id}/${filename}`;
+  const r2Key = `community/${id}/${secretName()}/${filename}`; // private until accepted (secretName)
   const byType = (result.report.geometry?.info?.byType as Record<string, number>) || {};
   const geometryTypes = Object.keys(byType).join(',');
 

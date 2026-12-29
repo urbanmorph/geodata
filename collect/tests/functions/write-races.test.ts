@@ -310,6 +310,18 @@ describe('a create sent again (its reply lost) returns the same map', () => {
     expect((await create(`${KEY}-new`)).status).toBe(429);
   });
 
+  it('a day after the map was made, the key makes no more links', async () => {
+    const first = await create(KEY);
+    const links = count('SELECT COUNT(*) AS n FROM collection_tokens');
+    env.DB.raw.prepare('UPDATE collections SET created_at = ?').run(new Date(Date.now() - 25 * 3_600_000).toISOString());
+    const late = await create(KEY);
+    expect(late.status).toBe(409);
+    expect(late.body.error).toMatch(/more than a day ago/);
+    expect(JSON.stringify(late.body)).not.toContain(first.body.id);
+    expect(count('SELECT COUNT(*) AS n FROM collection_tokens')).toBe(links);
+    expect(count('SELECT COUNT(*) AS n FROM collections')).toBe(1);
+  });
+
   it('two repeats racing past the lookup still make one map', async () => {
     const [a, b] = await Promise.all([create(KEY), create(KEY)]);
     expect(a.body.id).toBe(b.body.id);
@@ -375,7 +387,8 @@ describe('a point and its photo rows change together, before the files go', () =
     await settle();
     expect(r.status).toBe(200);
     expect(photoRows(a.body.id)).toEqual([p2]);
-    expect([...objects.keys()].some((key) => key.includes(p1))).toBe(false);
+    const left = env.DB.raw.prepare('SELECT r2_key FROM collect_photos').all() as { r2_key: string }[];
+    expect([...objects.keys()]).toEqual(left.map((r) => r.r2_key)); // the new photo's file only
   });
 
   it('a failed file delete leaves the point consistent (rows gone, failure logged)', async () => {
@@ -407,7 +420,8 @@ describe('a point and its photo rows change together, before the files go', () =
     expect(r.status).toBe(409);
     expect(JSON.parse(rowOf(a.body.id).properties).pic).toEqual([p1]);
     expect(photoRows(a.body.id)).toEqual([p1]);
-    expect([...objects.keys()].some((key) => key.includes(p1))).toBe(true);
+    const kept = env.DB.raw.prepare('SELECT r2_key FROM collect_photos WHERE id = ?').get(p1) as { r2_key: string };
+    expect(objects.has(kept.r2_key)).toBe(true);
   });
 
   it('delete removes the record and its photo rows together, then the files; a second delete is 404', async () => {

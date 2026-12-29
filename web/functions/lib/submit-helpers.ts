@@ -80,3 +80,9 @@ export function parseClientKey(raw: string): string | null | Error {
   if (!raw) return null;
   return CLIENT_KEY.test(raw) ? raw : new Error('client_key must be 16 to 64 letters, digits or dashes');
 }
+
+/** A random name for a stored file's folder (or a photo's file). The bucket is
+ *  public, so whoever knows a file's key can open it: a file waiting for review,
+ *  or rejected, is private only because this part of its key is kept in the
+ *  database and never sent to anyone. 22 characters, about 130 bits. */
+export const secretName = (): string => nanoid(22);

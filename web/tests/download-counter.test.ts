@@ -35,6 +35,8 @@ describe('classifyDownload', () => {
     expect(classifyDownload('extracts/villages/07/villages_dl.shp.zip', catalog)).toEqual({ layer_id: 'lgd_villages', state_code: '07', format: 'shapefile' });
     const cat = { layers: [...catalog.layers, { id: 'c_Xa9Kp7nB' }] };
     expect(classifyDownload('community/Xa9Kp7nB/bike_lanes.csv', cat)).toEqual({ layer_id: 'c_Xa9Kp7nB', state_code: '', format: 'csv' });
+    // an upload's own file, under its random folder
+    expect(classifyDownload('community/Xa9Kp7nB/aB3_dE6-gH9jK2mN5pQ8sT/bike_lanes.csv', cat)).toEqual({ layer_id: 'c_Xa9Kp7nB', state_code: '', format: 'csv' });
   });
   it('made-up community ids and extract paths are not counted (no junk rows)', () => {
     for (const k of [

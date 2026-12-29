@@ -6,22 +6,31 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { saveOwnedMap, myMaps } from '../src/maps-store';
 
 const LINKS = { admin: 'https://collect.bharatlas.com/c/mapabc/admin#adm_1' };
-beforeEach(() => { localStorage.clear(); vi.restoreAllMocks(); });
+// A stand-in for storage, so a test can say when it is full.
+const store = new Map<string, string>();
+let full = (_key: string): boolean => false;
+vi.stubGlobal('localStorage', {
+  get length() { return store.size; },
+  key: (i: number) => [...store.keys()][i] ?? null,
+  getItem: (k: string) => store.get(k) ?? null,
+  removeItem: (k: string) => { store.delete(k); },
+  setItem: (k: string, v: string) => {
+    if (full(k)) throw new DOMException('full', 'QuotaExceededError');
+    store.set(k, String(v));
+  },
+});
+beforeEach(() => { store.clear(); full = () => false; });
 
 describe('saveOwnedMap when storage is full', () => {
   it('drops offline copies of maps to make room, then saves', () => {
     localStorage.setItem('collect:records:other', 'x'.repeat(100));
-    const real = localStorage.setItem.bind(localStorage);
-    vi.spyOn(localStorage, 'setItem').mockImplementation((k: string, v: string) => {
-      if (k === 'collect:maps' && localStorage.getItem('collect:records:other') !== null) throw new DOMException('full', 'QuotaExceededError');
-      return real(k, v);
-    });
+    full = (k) => k === 'collect:maps' && store.has('collect:records:other');
     expect(saveOwnedMap('mapabc', 'Trees', LINKS)).toBe(true);
     expect(myMaps()[0].links).toEqual(LINKS);
     expect(localStorage.getItem('collect:records:other')).toBeNull();
   });
   it('says so when it still cannot save', () => {
-    vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new DOMException('full', 'QuotaExceededError'); });
+    full = () => true;
     expect(saveOwnedMap('mapabc', 'Trees', LINKS)).toBe(false);
   });
 });

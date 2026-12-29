@@ -9,11 +9,13 @@ Run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest scripts/test_moderate_su
 """
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from botocore.exceptions import ClientError
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import moderate_submission as m  # noqa: E402
@@ -72,6 +74,7 @@ def fake_d1(monkeypatch):
             return [] if calls.lost else [{'id': 'abc'}]
         return []
     monkeypatch.setattr(m, 'd1', d1)
+    monkeypatch.setattr(m, 'hide_file', lambda row: calls.append(f"hide {row['id']} {row['status']}"))
     return calls
 
 
@@ -103,6 +106,15 @@ def test_reject_sets_no_accepted_at(fake_d1):
     assert 'accepted_at' not in update
 
 
+def test_reject_hides_the_file_after_the_status_and_accept_does_not(fake_d1, monkeypatch):
+    m.set_status('abc', 'rejected')
+    assert fake_d1[-1] == 'hide abc rejected'
+    monkeypatch.setattr(m, 'r2_size', lambda key: 1000)
+    fake_d1.clear()
+    m.set_status('abc', 'accepted')
+    assert not any(c.startswith('hide') for c in fake_d1)
+
+
 def test_reject_records_the_reason(fake_d1):
     m.set_status('abc', 'rejected', reason="upload failed; file was not stored (contributor's error)")
     update = next(sql for sql in fake_d1 if sql.startswith('UPDATE'))
@@ -114,6 +126,108 @@ def test_status_change_is_conditional_on_the_status_just_read(fake_d1, monkeypat
     m.set_status('abc', 'accepted')
     update = next(sql for sql in fake_d1 if sql.startswith('UPDATE'))
     assert update.endswith("WHERE id='abc' AND status='pending' RETURNING id")
+
+
+# ── a rejected file loses its public address ──────────────────────────────
+
+class FakeS3:
+    def __init__(self, *keys, short=False):
+        self.objects, self.calls, self.short = {k: 1000 for k in keys}, [], short
+
+    def copy_object(self, Bucket, Key, CopySource, **kw):
+        self.calls.append(('copy', CopySource['Key'], Key))
+        self.objects[Key] = 1 if self.short else self.objects[CopySource['Key']]
+
+    class exceptions:
+        ClientError = ClientError
+
+    def head_object(self, Bucket, Key):
+        if Key not in self.objects:
+            raise ClientError({'Error': {'Code': '404'}, 'ResponseMetadata': {'HTTPStatusCode': 404}}, 'HeadObject')
+        return {'ContentLength': self.objects[Key]}
+
+    def delete_object(self, Bucket, Key):
+        self.calls.append(('delete', Key))
+        self.objects.pop(Key, None)
+
+
+def hide(monkeypatch, s3, row, lost=False, linked=()):
+    sql = []
+    monkeypatch.setattr(m, 'linked_keys', lambda: set(linked))
+    monkeypatch.setattr(m, '_s3', lambda: s3)
+    monkeypatch.setattr(m, 'd1', lambda q: sql.append(q) or ([] if lost else [{'id': 'abc'}]))
+    return m.hide_file(row), sql
+
+
+def test_reject_moves_the_file_to_a_random_address(monkeypatch):
+    old = 'community/abc/my wards.geojson'
+    s3 = FakeS3(old)
+    new, sql = hide(monkeypatch, s3, dict(ROW, status='rejected', r2_key=old))
+    assert re.fullmatch(r'community/abc/[\w-]{22}/my wards\.geojson', new)
+    assert list(s3.objects) == [new]                       # the file is kept, only its address changes
+    assert [c[0] for c in s3.calls] == ['copy', 'delete']  # deleted only after the copy and the row
+    assert f"r2_key='{new}'" in sql[0] and f"r2_key='{old}'" in sql[0] and "status='rejected'" in sql[0]
+
+
+def test_a_published_maps_contributors_file_moves_with_it(monkeypatch):
+    s3 = FakeS3('community/abc/abc.geojson', 'community/abc/contributors.json')
+    new, sql = hide(monkeypatch, s3, dict(ROW, status='rejected', r2_key='community/abc/abc.geojson'))
+    folder = new.rsplit('/', 1)[0]
+    assert sorted(s3.objects) == [f'{folder}/abc.geojson', f'{folder}/contributors.json']
+    assert sql[1].startswith('UPDATE publications') and f"r2_key='{new}'" in sql[1]
+
+
+def test_a_file_the_site_or_a_release_links_to_is_never_moved(monkeypatch):
+    s3 = FakeS3(ROW['r2_key'])
+    with pytest.raises(SystemExit, match='links to it'):
+        hide(monkeypatch, s3, dict(ROW, status='rejected'), linked=[ROW['r2_key']])
+    assert s3.calls == [] and list(s3.objects) == [ROW['r2_key']]
+
+
+def test_linked_keys_reads_the_real_catalog_and_releases():
+    keys = m.linked_keys()
+    assert len(keys) > 100 and not any(k.startswith('http') for k in keys)
+
+
+def test_an_old_copy_that_cannot_be_deleted_is_named(monkeypatch):
+    s3 = FakeS3(ROW['r2_key'])
+    monkeypatch.setattr(s3, 'delete_object', lambda **kw: (_ for _ in ()).throw(OSError('offline')))
+    with pytest.raises(SystemExit, match='still opens'):
+        hide(monkeypatch, s3, dict(ROW, status='rejected'))
+
+
+def test_a_rejected_submission_with_no_file_changes_nothing(monkeypatch, capsys):
+    s3 = FakeS3()
+    new, sql = hide(monkeypatch, s3, dict(ROW, status='rejected'))
+    assert new is None and sql == [] and s3.calls == []
+    assert 'nothing to hide' in capsys.readouterr().out
+
+
+def test_a_waiting_file_already_at_a_random_address_stays_put(fake_d1, monkeypatch):
+    monkeypatch.setitem(ROW, 'r2_key', 'community/abc/aB3_dE6-gH9jK2mN5pQ8sT/w.geojson')
+    m.set_status('abc', 'rejected')
+    assert not any(c.startswith('hide') for c in fake_d1)
+
+
+def test_an_accepted_submission_is_never_moved(monkeypatch):
+    s3 = FakeS3(ROW['r2_key'])
+    with pytest.raises(SystemExit, match='not rejected'):
+        hide(monkeypatch, s3, dict(ROW, status='accepted'))
+    assert s3.calls == []
+
+
+def test_a_bad_copy_leaves_the_original_and_the_row(monkeypatch):
+    s3 = FakeS3(ROW['r2_key'], short=True)
+    with pytest.raises(SystemExit, match='was not moved'):
+        hide(monkeypatch, s3, dict(ROW, status='rejected'))
+    assert list(s3.objects) == [ROW['r2_key']]
+
+
+def test_a_row_changed_meanwhile_keeps_the_original_file(monkeypatch):
+    s3 = FakeS3(ROW['r2_key'])
+    with pytest.raises(SystemExit, match='was not moved'):
+        hide(monkeypatch, s3, dict(ROW, status='rejected'), lost=True)
+    assert list(s3.objects) == [ROW['r2_key']]
 
 
 @pytest.mark.parametrize('status', ['accepted', 'rejected'])

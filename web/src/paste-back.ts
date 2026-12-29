@@ -1,8 +1,8 @@
-// Parse a pasted admin URL (e.g. https://bharatlas.com/c/Xa9Kp7n?key=adm_xxx)
+// Parse a pasted admin URL (e.g. https://bharatlas.com/c/Xa9Kp7n#key=adm_xxx)
 // into { id, key } for the paste-back recovery flow on /preview.
 //
 // Accepts: absolute http(s) URLs, scheme-less hosts (bharatlas.com/c/…),
-// and bare paths (/c/<id>?key=…). Validates the id shape and that the key
+// and bare paths (/c/<id>#key=…), with the key after a ? too (links made before 29 Dec 2026). Validates the id shape and that the key
 // looks like an admin token. Domain is intentionally not whitelisted —
 // users may run their own forks or paste from preview deployments.
 import { TOKEN_PREFIX } from '../../shared/token-scope.mjs';
@@ -19,13 +19,13 @@ export function parseAdminUrl(input: string): ParseResult {
   if (!raw) return { ok: false, reason: "couldn't read that URL" };
 
   let path: string;
-  let query: URLSearchParams;
+  let key: string;
   try {
     const u = raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')
       ? new URL(raw, 'https://bharatlas.com')
       : new URL('https://' + raw);
     path = u.pathname;
-    query = u.searchParams;
+    key = new URLSearchParams(u.hash.slice(1)).get('key') ?? u.searchParams.get('key') ?? '';
   } catch {
     return { ok: false, reason: "couldn't read that URL" };
   }
@@ -36,7 +36,6 @@ export function parseAdminUrl(input: string): ParseResult {
   const id = m[1];
   if (!ID_RX.test(id)) return { ok: false, reason: 'not a submission URL' };
 
-  const key = query.get('key') ?? '';
   if (!key) return { ok: false, reason: 'missing key: paste the full admin URL' };
   if (!KEY_RX.test(key)) return { ok: false, reason: 'key does not look like an admin token' };
 

@@ -74,7 +74,10 @@ describe('uploading a photo', () => {
     expect(row).toMatchObject({ collection_id: m.id, record_id: null, lat: 12.97, lng: 77.59, source: 'camera', bytes: JPEG.byteLength });
     expect(row.taken_at).toBe('2026-10-24T03:30:00.000Z');
     expect(objects.get(row.r2_key)).toEqual(JPEG);
-    expect(row.r2_key).toBe(`collect/${m.id}/photos/${r.body.id}.jpg`);
+    // The bucket is public: the file's name is random and is not the photo's id, which the phone knows.
+    expect(row.r2_key).toMatch(new RegExp(`^collect/${m.id}/photos/[\\w-]{22}\\.jpg$`));
+    expect(row.r2_key).not.toContain(r.body.id.slice(3));
+    expect(JSON.stringify(r.body)).not.toContain(row.r2_key.split('/').pop());
   });
 
   it('drops the GPS from the stored file unless the point was put where the photo was taken', async () => {
@@ -91,6 +94,18 @@ describe('uploading a photo', () => {
     const placed = await upload(m, { lat: 12.97, lng: 77.59, placed: true }, undefined, JPEG);
     const prow = env.DB.raw.prepare('SELECT * FROM collect_photos WHERE id = ?').get(placed.body.id) as Record<string, any>;
     expect(readExif(objects.get(prow.r2_key)!)).toMatchObject({ lat: expect.closeTo(12.97, 4), lng: expect.closeTo(77.59, 4) });
+  });
+
+  it('stops reading a photo that is too large, even when its length is not declared', async () => {
+    const m = await newMap();
+    let pulled = 0;
+    const endless = new ReadableStream<Uint8Array>({ pull(c) { pulled += 500_000; c.enqueue(new Uint8Array(500_000)); if (pulled > 50_000_000) c.close(); } });
+    const request = new Request(`https://collect.test/api/collect/v1/collections/${m.id}/photos`, {
+      method: 'POST', body: endless, duplex: 'half', headers: { authorization: `Bearer ${m.edit}`, 'x-client-id': 'endless-photo-xxxxxxxx' },
+    } as RequestInit);
+    expect((await ph.uploadPhoto(env, request, m.id)).status).toBe(413);
+    expect(pulled).toBeLessThan(5_000_000);
+    expect(objects.size).toBe(0);
   });
 
   it('a repeated upload (lost reply) returns the same photo', async () => {

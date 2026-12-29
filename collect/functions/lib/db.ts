@@ -58,9 +58,8 @@ export function collectionInsert(db: DB, c: NewCollectionRow): D1PreparedStateme
 }
 
 /** The map an earlier create with this client key made, if any. */
-export async function collectionIdByClientKey(db: DB, clientKeyHash: string): Promise<string | null> {
-  const row = (await db.prepare(`SELECT id FROM collections WHERE client_key_hash = ?`).bind(clientKeyHash).first()) as { id: string } | null;
-  return row?.id ?? null;
+export async function collectionByClientKey(db: DB, clientKeyHash: string): Promise<{ id: string; created_at: string } | null> {
+  return (await db.prepare(`SELECT id, created_at FROM collections WHERE client_key_hash = ?`).bind(clientKeyHash).first()) as { id: string; created_at: string } | null;
 }
 
 export async function getCollection(db: DB, id: string): Promise<CollectionRow | null> {

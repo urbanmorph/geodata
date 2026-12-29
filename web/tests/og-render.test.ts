@@ -10,7 +10,7 @@ const m = vi.hoisted(() => {
   const freeImage = vi.fn();
   const freeResvg = vi.fn();
   const render = vi.fn().mockReturnValue({ asPng, free: freeImage });
-  const ResvgCtor = vi.fn().mockImplementation(() => ({ render, free: freeResvg }));
+  const ResvgCtor = vi.fn().mockImplementation(function () { return { render, free: freeResvg }; }); // called with `new`
   return { initWasm, ResvgCtor, render, asPng, freeImage, freeResvg };
 });
 

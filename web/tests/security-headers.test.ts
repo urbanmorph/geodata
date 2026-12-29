@@ -306,3 +306,16 @@ describe('API responses carry the shared security headers', () => {
     expect(r.headers.get('access-control-allow-origin')).toBe('*');
   });
 });
+
+describe('Security headers: pages with a form or a search box cannot be framed by another site', () => {
+  const headersFile = readFileSync(resolve(__dirname, '..', 'public', '_headers'), 'utf8');
+  const block = (path: string) => headersFile.split(/\n(?=\/)/).filter((b) => b.split('\n')[0].trim() === path).join('\n');
+
+  it.each(['/', '/index.html', '/preview'])('%s', (path) => {
+    expect(block(path)).toMatch(/X-Frame-Options: SAMEORIGIN/);
+  });
+
+  it('/embed/<layer> stays open to other sites: it is made to be embedded', () => {
+    expect(block('/*')).not.toMatch(/X-Frame-Options|frame-ancestors/);
+  });
+});

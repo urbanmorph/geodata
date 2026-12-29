@@ -72,7 +72,7 @@ function start(input: HTMLInputElement, grid: HTMLElement): void {
     empty.hidden = query == null;
     if (query == null) return;
     if (elsewhere) {
-      empty.innerHTML = `No layers ${placeName(where)} match "${escapeHtml(query)}", but you can ` +
+      empty.innerHTML = `No layers ${escapeHtml(placeName(where))} match "${escapeHtml(query)}", but you can ` +
         `<button type="button" class="link-btn" data-any-place>show all ${plural(elsewhere, 'layer')} that match</button>.`;
       return;
     }

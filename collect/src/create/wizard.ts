@@ -70,7 +70,7 @@ export function startCreate(host: WizardHost): void {
   const s = fresh();
   // One key per run of the wizard, sent with every try of Create: a try whose
   // reply was lost and is sent again gets the same map back, not a second one.
-  const clientKey = newClientId();
+  let clientKey = newClientId();
   let builder: { getFields: () => BuilderField[] } | null = null;
 
   // Leaving step 3 keeps the questions as they stand.
@@ -317,6 +317,8 @@ export function startCreate(host: WizardHost): void {
       ready(host, { id: res.id, name, links: res.links, admin: res.tokens.admin, report, unsaved: !saved });
     } catch (e) {
       btn.disabled = false;
+      // This key's map was made more than a day ago: the next try is a new map.
+      if ((e as { status?: number }).status === 409) clientKey = newClientId();
       stop((e as Error).message);
     }
   }

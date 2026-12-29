@@ -196,12 +196,13 @@ def test_load_manifests_reads_every_release_folder(tmp_path):
     assert rp.load_manifests(tmp_path) == [{'code': 'bharatlas-a-2026.11'}]
 
 
-def test_only_r2_prune_deletes_from_r2():
-    """Rule: a published URL never breaks; r2_prune.py is the one script that deletes R2 objects."""
+def test_only_two_scripts_delete_from_r2():
+    """Rule: a published URL never breaks. r2_prune.py deletes old tiles; moderate_submission.py deletes the old
+    copy of a rejected file it has just moved, and refuses a file the site or a release links to."""
     here = Path(__file__).resolve().parent
     deleters = sorted(p.relative_to(here).as_posix() for p in here.rglob('*.py')
                       if not p.name.startswith('test_') and 'delete_object' in p.read_text())
-    assert deleters == ['r2_prune.py']
+    assert deleters == ['moderate_submission.py', 'r2_prune.py']
 
 
 def test_a_release_pinned_r2_dev_url_and_its_data_domain_url_are_the_same_key():

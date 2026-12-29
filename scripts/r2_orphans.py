@@ -104,9 +104,8 @@ def compare(objects: list[dict], d1: dict[str, list[dict]], referenced: set[str]
     R2 key the catalogs and release manifests link to."""
     subs, pubs, photos = d1['submissions'], d1['publications'], d1['photos']
     sub_ids = {s['id'] for s in subs}
-    published = {p['submission_id'] for p in pubs}
     named = ({s['r2_key'] for s in subs} | {p['r2_key'] for p in pubs} | {p['r2_key'] for p in photos}
-             | {f'community/{sid}/contributors.json' for sid in published} | referenced)
+             | {f"{p['r2_key'].rsplit('/', 1)[0]}/contributors.json" for p in pubs} | referenced)
     cutoff = now - timedelta(days=min_age_days)
     r = Report()
     for o in objects:

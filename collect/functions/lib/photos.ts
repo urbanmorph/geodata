@@ -7,10 +7,10 @@
 // Deleting a point deletes its photos; photos never claimed are cleared after two
 // weeks, and a map takes at most MAX_UNCLAIMED_PHOTOS_PER_DAY of them a day.
 import type { Env } from '../types';
-import { bad, json } from './http';
+import { bad, json, readBytes, TooLarge } from './http';
 import { bearer, linkFor, atLeast } from './auth';
 import { hashToken, verifyToken } from './tokens';
-import { nanoid, collectIpHash } from './reuse';
+import { nanoid, secretName, collectIpHash } from './reuse';
 import { checkPhotoRate } from './ratelimit';
 import { schemaOf } from './db';
 import { isInIndia } from '../../src/geo/bounds';
@@ -29,7 +29,9 @@ const ORPHAN_AGE_MS = 14 * 86_400_000;
 // is stopped before it fills storage.
 export const MAX_UNCLAIMED_PHOTOS_PER_DAY = 300;
 
-const r2Key = (collectionId: string, id: string) => `collect/${collectionId}/photos/${id}.jpg`;
+/** Named at random, not by the photo's id (which the phone knows): the bucket is public, and only getPhoto
+ *  decides who may see a photo. */
+const r2Key = (collectionId: string) => `collect/${collectionId}/photos/${secretName()}.jpg`;
 export const photoUrl = (origin: string, id: string) => `${origin}/api/collect/v1/photos/${id}`;
 
 /** What the camera recorded, kept only when it makes sense. */
@@ -91,10 +93,8 @@ async function storePhoto(env: Env, req: Request, collectionId: string, defer: D
     }
   }
 
-  const declared = Number(req.headers.get('content-length') || 0);
-  if (declared > MAX_PHOTO_BYTES) return bad(413, 'photo too large');
-  const sent = new Uint8Array(await req.arrayBuffer());
-  if (sent.byteLength > MAX_PHOTO_BYTES) return bad(413, 'photo too large');
+  const sent = await readBytes(req, MAX_PHOTO_BYTES);
+  if (sent instanceof TooLarge) return bad(413, 'photo too large');
   if (sent.byteLength < 4 || sent[0] !== 0xff || sent[1] !== 0xd8 || sent[2] !== 0xff) return bad(400, 'a photo must be a JPEG');
   // Only when it was taken is kept, as the phone does (prepare.ts): a photo from
   // any other client loses its camera details here too. Its place stays in the
@@ -114,7 +114,7 @@ async function storePhoto(env: Env, req: Request, collectionId: string, defer: D
   if (!(await checkPhotoRate(env.DB, ipHash))) return bad(429, 'rate limit: too many photos this hour');
 
   const id = `ph_${nanoid(16)}`;
-  const key = r2Key(collectionId, id);
+  const key = r2Key(collectionId);
   try {
     await env.DB.prepare(
       `INSERT INTO collect_photos (id, collection_id, record_id, r2_key, bytes, lat, lng, taken_at, source, client_key_hash, ip_hash, created_at)

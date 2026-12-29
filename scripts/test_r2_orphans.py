@@ -41,6 +41,14 @@ def test_a_published_maps_contributors_file_belongs_to_its_publication() -> None
     assert r.orphans == []
 
 
+def test_a_contributors_file_beside_a_publication_in_its_random_folder_is_not_an_orphan() -> None:
+    folder = 'community/s1/aB3_dE6-gH9jK2mN5pQ8sT'
+    r = report([obj(f'{folder}/s1.geojson'), obj(f'{folder}/contributors.json')],
+               subs=[{'id': 's1', 'r2_key': f'{folder}/s1.geojson', 'created_at': OLD}],
+               pubs=[{'submission_id': 's1', 'r2_key': f'{folder}/s1.geojson'}])
+    assert r.orphans == [] and r.checked == 2
+
+
 def test_files_with_no_row_and_unreferenced_files_are_orphans_with_why() -> None:
     r = report([obj('community/gone/x.geojson', size=99), obj('community/abc/abc.00000000.parquet'),
                 obj('community/abc/contributors.json'), obj('collect/m1/photos/ph_9.jpg')],
