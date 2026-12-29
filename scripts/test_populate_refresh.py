@@ -239,3 +239,37 @@ def test_a_bake_s_refresh_block_keeps_the_audit_date_and_dates_the_next_rebuild_
     got = pr.refresh_block(lyr, {'refresh': {'audited_at': '2026-03-03'}}, '2026-11-22T00:00:00+00:00')
     assert got == {**block, 'audited_at': '2026-03-03', 'next_due': pr.next_due(block['rebuild'], '2026-11-22')}
     assert pr.refresh_block(lyr, {}, '2026-11-22')['audited_at'] is None   # a new layer
+
+
+BY_HAND = {'class': 'regular', 'check': 'monthly', 'rebuild': 'monthly_if_changed', 'release': 'on_rebuild',
+           'audit': 'row count within 2% of the previous version; seat count per district equals the order'}
+
+
+def test_a_block_written_by_hand_is_kept_and_only_its_due_date_is_worked_out():
+    # 29 Dec 2026: a run put the standard text over the checks written for three layers
+    lyr = layer('seats', refresh={**BY_HAND, 'audited_at': '2026-05-19', 'next_due': None})
+    out = pr.populate({'layers': [lyr]}, None)['layers'][0]['refresh']
+    assert out == {**BY_HAND, 'audited_at': '2026-05-19', 'next_due': '2026-06-19'}
+    assert pr.counts({'layers': [{**lyr, 'refresh': out}]})[0] == {'regular': 1}
+
+
+def test_a_block_this_tool_wrote_follows_the_rules_again():
+    old = pr.populate({'layers': [layer('x', 'transport')]}, None)['layers'][0]['refresh']
+    out = pr.populate({'layers': [layer('x', 'boundaries', refresh=old)]}, None)['layers'][0]['refresh']
+    assert out['class'] == 'slow' and out['audit'].startswith('row count within 2%')
+
+
+def test_no_audit_this_tool_writes_is_taken_for_one_written_by_hand():
+    for klass in pr.CLASSES:
+        for own in (None, 'stops per city'):
+            assert not pr.by_hand({'audit': pr.audit_text(klass, pr.TOLERANCE.get(klass), own)})
+    assert not pr.by_hand({}) and not pr.by_hand(None)
+
+
+def test_the_real_catalog_s_hand_written_checks_survive_a_run():
+    catalog = json.loads(pr.CATALOG.read_text())
+    mine = {lyr['id']: lyr['refresh'] for lyr in catalog['layers'] if pr.by_hand(lyr.get('refresh'))}
+    assert {'district_geology', 'geoheritage_sites', 'gujarat_dp_seats_2026'} <= set(mine)
+    after = {lyr['id']: lyr['refresh'] for lyr in pr.populate(copy.deepcopy(catalog), None)['layers']}
+    for lid, block in mine.items():
+        assert {**after[lid], 'next_due': None} == {**block, 'next_due': None}, lid
