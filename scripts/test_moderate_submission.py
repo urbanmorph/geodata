@@ -265,6 +265,7 @@ def test_a_status_moved_meanwhile_fails_loudly(fake_d1, monkeypatch, capsys, sta
 
 
 def test_a_submission_deleted_meanwhile_fails_loudly(monkeypatch, capsys):
+    monkeypatch.setattr(m, 'r2_size', lambda key: 1000)
     reads = []
 
     def d1(sql):
