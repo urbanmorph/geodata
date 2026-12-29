@@ -75,9 +75,10 @@ PERSONAL = re.compile(r'owner_?name|person|phone|mobile|e-?mail|aadha|contact|fa
 INDIA_BBOX = (68.0, 6.0, 97.5, 37.5)                 # lon/lat bounds used for the notes' point counts
 TILE_MAX_ZOOM = 13
 # Popup fields only: many tile attributes make tippecanoe drop points at low zoom.
-TILE_FIELDS = ('water_body_name', 'unique_id', STATE, 'District Name', 'Village Name',
+TILE_FIELDS = (STATE, 'District Name', 'Village Name', 'water_body_name',
                'ref_water_body_type_id_name', 'water_body_ownership_name', 'ref_water_body_in_use_id_name',
-               'ref_selection_id_water_body_encroached_name', 'water_spread_area_of_water_body')
+               'scheme_status_reason_name', 'water_spread_area_of_water_body',
+               'ref_selection_id_water_body_encroached_name', 'unique_id')
 
 # 1st census report, Vol I (All-India), water bodies per State/UT, for the
 # States/UTs whose data.gov.in API copy is checked against it.

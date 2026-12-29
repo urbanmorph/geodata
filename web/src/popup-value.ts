@@ -1,6 +1,7 @@
 // One value in a map pop-up. Photos from a collect map (published as links to
 // collect.bharatlas.com) show as small pictures that open the full photo; every
 // other value is escaped text.
+import { knownLabel } from './column-label';
 import { SHAPE_STAT_RX } from './shape-fields';
 import { escapeHtml } from './util';
 
@@ -23,10 +24,12 @@ export function popupValueHtml(v: unknown): string {
     `<a href="${escapeHtml(u)}" target="_blank" rel="noopener"><img src="${escapeHtml(u)}" alt="Photo ${i + 1}" loading="lazy" width="72" height="72"></a>`).join('')}</span>`;
 }
 
-/** One name and value of a pop-up or details card. A long column name may break after its underscores. */
+/** One name and value of a pop-up or details card: the plain name when we have one, as the filter asks it, with the
+ *  data's own on hover; else the data's own, which may break after its underscores. */
 export function popupRowHtml(k: string, v: unknown): string {
-  const name = escapeHtml(k).replace(/_+/g, '$&<wbr>');
-  return `<div class="geo-popup__row"><span class="geo-popup__k">${name}</span><span class="geo-popup__v">${popupValueHtml(v)}</span></div>`;
+  const plain = knownLabel(k);
+  const name = plain ? escapeHtml(plain) : escapeHtml(k).replace(/_+/g, '$&<wbr>');
+  return `<div class="geo-popup__row"><span class="geo-popup__k"${plain ? ` title="${escapeHtml(k)}"` : ''}>${name}</span><span class="geo-popup__v">${popupValueHtml(v)}</span></div>`;
 }
 
 /** A spare row id beside the layer's own (id2). */

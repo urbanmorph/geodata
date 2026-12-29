@@ -11,13 +11,24 @@ const KNOWN: Record<string, string> = {
   stcode11: 'State code (Census 2011)', dtcode11: 'District code (Census 2011)', sdtcode11: 'Sub-district code (Census 2011)', vilcode11: 'Village code (Census 2011)',
   ac_name: 'Assembly seat', pc_name: 'Lok Sabha seat', ac_no: 'Assembly seat number', pc_no: 'Lok Sabha seat number',
   ulbname: 'Town', ulbnm: 'Town', wardname: 'Ward', ward_lgd_name: 'Ward', sttnname: 'Station', stn_code: 'Station code', sttntype: 'Station type',
+  // the 1st Census of Water Bodies: its form's field names
+  water_body_name: 'Water body name', ref_water_body_in_use_id_name: 'In use', scheme_status_reason_name: 'Why not in use', ref_water_body_type_id_name: 'Type of water body',
+  water_body_ownership_name: 'Owned by', water_body_nature_name: 'Natural or man-made', manmade_water_body_type_name: 'Built of',
+  ref_reason_water_body_in_use_id1_name: 'Used for', reason_water_body_in_use_name2: 'Used for (second)', reason_water_body_in_use_name3: 'Used for (third)',
+  ref_selection_id_water_body_encroached_name: 'Encroached', ref_selection_id_encroachment_assessed_name: 'Encroachment assessed', area_encroached_percentage: 'Area encroached (%)',
+  ref_water_body_under_repair_renovation_restoration_id_name: 'Under repair, renovation or restoration',
+  ref_selection_id_dip_sip_exists_name: 'In a district or state irrigation plan', ref_selection_id_wua_exists_name: 'Has a water users\' association',
+  water_spread_area_of_water_body: 'Water spread area', filled_up_storage_name: 'How full', filled_up_storage_space_name: 'How often it fills up', construcion_year: 'Year built', si_no_of_water_body_within_village_town: 'Number within the village or town',
   createdate: 'Created', updateddate: 'Updated', school_nam: 'School', sch_mgmt: 'Run by', sch_cate_1: 'School type', wdpa: 'WDPA', iso_region: 'ISO region', stac_state: 'State', stac_district: 'District', stac_tehsil: 'Tehsil',
 };
 const UNITS: Record<string, string> = { ha: 'hectares', pct: '%', km: 'km', sqkm: 'sq km', sqm: 'sq m', mm: 'mm', ft: 'ft', kw: 'kW', mw: 'MW' };
 const UPPER = new Set(['lgd', 'id', 'iso', 'iata', 'icao', 'gps', 'sc', 'st', 'gp', 'ulb', 'tds', 'ph', 'lulc', 'mws', 'gst', 'goi', 'pmgsy', 'osm', 'url', 'nrld', 'crz', 'rf', 'ndvi']);
 
+/** The plain name we have written for a column, or undefined. */
+export const knownLabel = (name: string): string | undefined => KNOWN[name.toLowerCase()];
+
 export function columnLabel(name: string): string {
-  const known = KNOWN[name.toLowerCase()];
+  const known = knownLabel(name);
   if (known) return known;
   if (/\s/.test(name.trim())) return name.trim(); // already written for people
   const words = name.replace(/([a-z\d])([A-Z])/g, '$1 $2').split(/[_\s]+/).filter(Boolean).map((w) => w.toLowerCase());

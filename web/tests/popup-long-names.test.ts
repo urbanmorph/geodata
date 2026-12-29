@@ -12,6 +12,9 @@ describe('a details row', () => {
     expect(popupRowHtml('goi_funds___claimed', 5)).toBe(
       '<div class="geo-popup__row"><span class="geo-popup__k">goi_<wbr>funds___<wbr>claimed</span><span class="geo-popup__v">5</span></div>');
   });
+  it('uses the plain name when we have one, with the data\'s own name on hover', () => {
+    expect(popupRowHtml('scheme_status_reason_name', 'Others')).toContain('<span class="geo-popup__k" title="scheme_status_reason_name">Why not in use</span>');
+  });
   it('leaves a name without underscores alone, and escapes both sides', () => {
     expect(popupRowHtml('Site <Name>', '<b>')).toContain('>Site &lt;Name&gt;</span><span class="geo-popup__v">&lt;b&gt;<');
   });

@@ -5,6 +5,8 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { mountFilterPanel, yesNoFilter } from '../src/filter';
 import { arrangeColumns, type ColumnStats } from '../src/filter-schema';
 import { atLeast, quickPicks } from '../src/filter-bins';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { columnLabel } from '../src/column-label';
 import { amount, drawKeyOf, keySQL, keysFilter, whereClause } from '../src/filter-where';
 
@@ -107,6 +109,19 @@ describe('labels', () => {
   it('reads a column name as a person would, and leaves one written for people alone', () => {
     expect(['cropping_intensity_index', 'one_ha', 'mapped_pct', 'dtname', 'dist_lgd', 'KGISWardName', 'Chloride (mg/L)', 'Shape', 'ha'].map(columnLabel))
       .toEqual(['Cropping intensity index', 'One (hectares)', 'Mapped (%)', 'District', 'District code (LGD)', 'Kgisward name', 'Chloride (mg/L)', 'Shape', 'Ha']);
+  });
+});
+
+describe('the water bodies census', () => {
+  // The film on /challenge sends people to this map: its column names meant nothing to a newcomer (29 Dec 2026).
+  it('asks in plain words', () => {
+    expect(['ref_water_body_in_use_id_name', 'scheme_status_reason_name', 'ref_water_body_type_id_name', 'water_body_ownership_name',
+      'ref_selection_id_water_body_encroached_name'].map(columnLabel))
+      .toEqual(['In use', 'Why not in use', 'Type of water body', 'Owned by', 'Encroached']);
+  });
+  it('has no column left that starts with "Ref" or ends with "ID name"', () => {
+    const stats = JSON.parse(readFileSync(resolve(__dirname, '../public/api-data/filter-stats/wbc1_water_bodies.json'), 'utf8'));
+    expect(stats.columns.map((c: { name: string }) => columnLabel(c.name)).filter((l: string) => /^Ref\b|\bID\d? name/i.test(l))).toEqual([]);
   });
 });
 

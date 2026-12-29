@@ -249,6 +249,18 @@ async function placeAnswer(raw: string, live: () => boolean, showLayersFor: (q: 
   return { html: h.homeAnswerHtml(a, raw, t && towns ? wardsOf(t, towns) : undefined), near };
 }
 
+/** The states and districts of the name searched, as a list; '' for none, or when they could not be read. */
+async function bigPlaces(raw: string, live: () => boolean): Promise<string> {
+  await new Promise((r) => setTimeout(r, HOME_WAIT_MS));
+  if (!live()) return '';
+  try {
+    const [h, p] = await Promise.all([import('./home-search'), import('./place-search')]);
+    return await h.bigPlacesHtml(raw, await p.fetchPlaces());
+  } catch {
+    return '';
+  }
+}
+
 async function showWardAnswer(raw: string, showLayersFor: (q: string) => void = () => {}): Promise<void> {
   if (!wardBox) return;
   const seq = ++wardSeq;
@@ -304,7 +316,13 @@ async function showWardAnswer(raw: string, showLayersFor: (q: string) => void = 
         const places = await p.fetchPlaces().then((ps) => h.placeInAddress(raw, ps)).catch(() => []);
         if (places.length) html = h.homeAnswerHtml({ kind: 'places', read: raw, places }, raw);
       }
-      html ||= a.searchAnswerHtml(wards, found, townWards);
+      if (!html && (html = a.searchAnswerHtml(wards, found, townWards))) {
+        // the towns and wards show at once; a state or district of the same name is added below them
+        wardBox.innerHTML = html;
+        wardBox.removeAttribute('data-near');
+        wardBox.hidden = false;
+        html += await bigPlaces(raw, () => seq === wardSeq);
+      }
     }
     if (!html && !point && seq === wardSeq) {
       wardBox.hidden = true; // no older answer while this one is looked for
