@@ -97,6 +97,11 @@ describe('finding the page', () => {
     expect(SITEMAP.some((p: { loc: string }) => p.loc.endsWith('/challenge'))).toBe(true);
     expect(read('take-part.html')).toMatch(/href="\/challenge"/);
   });
+  it('the front page has one small card for it, above the map', () => {
+    const home = read('index.html');
+    expect(home.match(/href="\/challenge"/g)).toHaveLength(2);   // the card and the footer
+    expect(home).toMatch(/<a class="teaser" href="\/challenge">[\s\S]*?<\/a>\s*<figure class="india-map"/);
+  });
   it('shows CoRE Stack\'s logo with its name', () => {
     expect(html).toMatch(/<img src="\/corestack-logo\.webp" alt="CoRE Stack"/);
     expect(statSync(resolve(web, 'public/corestack-logo.webp')).size).toBeGreaterThan(0);

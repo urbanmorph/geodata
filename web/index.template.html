@@ -21,7 +21,12 @@
         margin: calc(var(--sp-6) * -1) calc(50% - 50vw) 0; padding: 64px max(var(--sp-6), calc(50vw - var(--page-max) / 2 + var(--sp-6))) var(--sp-8);
         border-bottom: var(--border-edge);
       }
-      .home-hero__inner { min-width: 0; }
+      .home-hero__inner, .home-hero__side { min-width: 0; }
+      /* The challenge, in the space above the map. The whole card is the link. */
+      .teaser { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-5); padding: var(--sp-4) var(--sp-5); font-size: var(--fs-md); line-height: 1.5; color: var(--fg); background: var(--accent-tint); border: var(--border-edge); }
+      .teaser:hover { text-decoration: none; }
+      .teaser strong { font-size: var(--fs-lg); line-height: 1.3; }
+      .teaser__go { font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 3px; }
       .hero__title { font-size: var(--fs-display); line-height: .98; font-weight: 850; letter-spacing: -.035em; margin: 0 0 var(--sp-5); text-wrap: balance; }
       .hero__sub { color: var(--muted); margin: 0; max-width: 560px; font-size: var(--fs-lg); line-height: 1.55; }
       /* Google My Maps' limit beside the maps here, as a small block under the pills (prerender FULL_LAYERS_BLOCK). */
@@ -1001,7 +1006,10 @@
         <p class="search-meta" id="search-meta"><span id="search-meta-idle"><span class="search-meta__layers"><!-- LAYER_TOTAL --> layers</span><span id="dl-total"><!-- DOWNLOAD_TOTAL --></span><span id="api-total"><!-- API_TOTAL --></span> · <span class="search-meta__updated">updated <!-- UPDATED --></span></span><span id="search-meta-match" hidden></span></p>
         <aside class="limits" aria-label="How big a map can be" data-pool="<!-- FULL_LAYERS_POOL -->"><!-- FULL_LAYERS_BLOCK --></aside>
       </div>
-      <!-- INDIA_MAP -->
+      <div class="home-hero__side">
+        <a class="teaser" href="/challenge"><strong>What do you want to know about your place?</strong> <span>Find the answer with open maps, and join our challenge with CoRE Stack. There is no last date.</span> <span class="teaser__go">See how to start</span></a>
+        <!-- INDIA_MAP -->
+      </div>
     </section>
 
     <section class="home-section home-browse" id="themes" aria-labelledby="themes-title">
