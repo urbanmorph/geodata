@@ -26,13 +26,15 @@ LAYERS = {lyr['id']: lyr for lyr in json.load(open(f'{ROOT}/catalog.json'))['lay
 
 def fetch(name, sql, layer):
     """One small area of a layer, kept as a local file."""
-    path = f'{D}{name}.parquet'
-    if os.path.exists(path):
+    path, url = f'{D}{name}.parquet', LAYERS[layer]['parquet']['url']
+    done = f'{path}.{hashlib.md5((url + sql).encode()).hexdigest()[:8]}'  # a refreshed layer has a new address
+    if os.path.exists(path) and os.path.exists(done):
         return
     con = duckdb.connect()
     con.execute('INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs')
-    con.execute(f"COPY ({sql.format(t=repr(LAYERS[layer]['parquet']['url']))}) TO '{path}.part' (FORMAT parquet)")
+    con.execute(f"COPY ({sql.format(t=repr(url))}) TO '{path}.part' (FORMAT parquet)")
     os.replace(f'{path}.part', path)
+    open(done, 'w').close()
     print('fetched', name, flush=True)
 
 
@@ -146,7 +148,7 @@ p.poly('parks', fill=GREEN)
 p.poly('dist', line=LINE)
 c.execute('SET geometry_always_xy = true')
 c.execute(f"""create table v as select v.x, v.y, exists(select 1 from '{D}parks.parquet' k where
-    ST_Distance(ST_GeomFromWKB(k.g), ST_Point(v.x, v.y)) between 0.00001 and .047) near from '{D}vill.parquet' v""")
+    ST_Distance(ST_GeomFromWKB(k.g), ST_Point(v.x, v.y)) <= .047) near from '{D}vill.parquet' v""")
 p.dots('select x, y from v where not near', GREY, 1)
 p.dots('select x, y from v where near', ORANGE, 2)  # .047 degrees is about 5 km here
 p.save('parks')

@@ -52,6 +52,7 @@ describe('the questions to start with', () => {
     }
     for (const { layers: [first], pic } of QUESTIONS) {
       expect(html).toContain(`href="/view/${first}"`);
+      expect(html, pic).toMatch(new RegExp(`/challenge-media/${pic}\\.[^>]*alt="Map: [^"]+\\. [^"]+\\."`));
       const src = html.match(new RegExp(`/challenge-media/${pic}\\.[0-9a-f]{8}\\.webp`))?.[0] ?? '';
       expect(statSync(resolve(web, 'public', src.slice(1))).size, pic).toBeLessThan(100_000);
     }
