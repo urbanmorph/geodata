@@ -14,8 +14,9 @@ import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-import duckdb
 from PIL import Image, ImageDraw
+
+from pipeline import make_con
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = f'{ROOT}/web/public/challenge-media'
@@ -30,8 +31,7 @@ def fetch(name, sql, layer):
     done = f'{path}.{hashlib.md5((url + sql).encode()).hexdigest()[:8]}'  # a refreshed layer has a new address
     if os.path.exists(path) and os.path.exists(done):
         return
-    con = duckdb.connect()
-    con.execute('INSTALL spatial; LOAD spatial; INSTALL httpfs; LOAD httpfs')
+    con = make_con()
     con.execute(f"COPY ({sql.format(t=repr(url))}) TO '{path}.part' (FORMAT parquet)")
     os.replace(f'{path}.part', path)
     open(done, 'w').close()
@@ -63,8 +63,7 @@ os.makedirs(D, exist_ok=True)
 os.makedirs(OUT, exist_ok=True)
 with ThreadPoolExecutor(5) as pool:
     list(pool.map(lambda j: fetch(*j), JOBS))
-c = duckdb.connect()
-c.execute('LOAD spatial')
+c = make_con()
 W, H, K = 720, 480, 3  # drawn K times larger, then made smaller, so that edges are smooth
 GROUND, LINE, EDGE, GREY, PALE = '#EEF3EC', '#B9C4BE', '#0B1B3F', '#8A97A0', '#A9D3BB'
 ORANGE, GREEN = '#F28C28', '#12804A'
@@ -146,7 +145,6 @@ p.save('sched')
 p = Pic(80.1, 22.15, 1.55)
 p.poly('parks', fill=GREEN)
 p.poly('dist', line=LINE)
-c.execute('SET geometry_always_xy = true')
 c.execute(f"""create table v as select v.x, v.y, exists(select 1 from '{D}parks.parquet' k where
     ST_Distance(ST_GeomFromWKB(k.g), ST_Point(v.x, v.y)) <= .047) near from '{D}vill.parquet' v""")
 p.dots('select x, y from v where not near', GREY, 1)
