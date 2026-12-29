@@ -16,3 +16,20 @@ export async function listLayers(): Promise<RefLayer[]> {
     .map((l) => ({ id: l.id, label: l.id, category: l.category || 'other', pmtiles_url: l.downloads!.pmtiles!.url! }))
     .sort((a, b) => a.category.localeCompare(b.category) || a.id.localeCompare(b.id));
 }
+
+/** Where a map's background layer is read from: the address its tiles have now, since a rebuild moves them to a new
+ *  one. The address saved with the map serves when that can't be had (offline, slow, layer gone). Never throws. */
+export async function currentTilesUrl(ref: Pick<RefLayer, 'id' | 'pmtiles_url'>): Promise<string> {
+  const ctl = new AbortController();   // by hand: AbortSignal.timeout is missing on older phones
+  const timer = setTimeout(() => ctl.abort(), 4000);
+  try {
+    const res = await fetch(`${BHARATLAS}/api/v1/layers/${encodeURIComponent(ref.id)}`, { signal: ctl.signal });
+    const body = res.ok ? (await res.json()) as { data?: { downloads?: { pmtiles?: { url?: unknown } } } } : null;
+    const url = body?.data?.downloads?.pmtiles?.url;
+    return typeof url === 'string' && url.startsWith('https://') ? url : ref.pmtiles_url;
+  } catch {
+    return ref.pmtiles_url;
+  } finally {
+    clearTimeout(timer);
+  }
+}
