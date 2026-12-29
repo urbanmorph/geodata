@@ -13,6 +13,7 @@ import { checkRateLimit, refundRateLimit } from '../lib/ratelimit';
 import { json, logFailure, logOutcome } from '../lib/http';
 import { EMAIL, ipHashFor, nanoid, submitterSalt } from '../lib/submit-helpers';
 import { SUPPORT_COST } from '../../../shared/requested-by.mjs';
+import { MAX_FORM_BYTES, readJson, TooLarge } from '../../../shared/read-body';
 
 const LIMITS = { what: 2000, place: 200, source: 500, use: 1000, name: 80, email: 200, q: 200 } as const;
 const LAYER_ID = /^[a-z0-9_]{1,80}$/;
@@ -76,8 +77,12 @@ export function nextStep(r: LayerRequest): string {
 
 export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   const note = (fields: Parameters<typeof logOutcome>[1]) => logOutcome('request_layer', fields);
-  const body = (await ctx.request.json().catch(() => null)) as Record<string, unknown> | null;
-  if (!body || typeof body !== 'object') {   // not JSON, or JSON null / a number
+  const body = await readJson(ctx.request, MAX_FORM_BYTES);
+  if (body instanceof TooLarge) {
+    note({ outcome: 'rejected', status: 413, reason: 'too_large' });
+    return json(413, { error: body.error });
+  }
+  if (!body) {   // not JSON, or JSON that is not an object
     note({ outcome: 'rejected', status: 400, reason: 'not_json' });
     return json(400, { error: 'send the request as JSON' });
   }

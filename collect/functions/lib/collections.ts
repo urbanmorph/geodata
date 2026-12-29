@@ -49,7 +49,7 @@ export async function createCollection(env: Env, req: Request, defer?: Defer): P
   }
   const origin = new URL(req.url).origin;
   // A repeat (after the gate, before the rate limits: a retry spends no budget).
-  const made = clientKey && (await db.collectionIdByClientKey(env.DB, clientKey));
+  const made = clientKey && (await db.collectionByClientKey(env.DB, clientKey));
   if (made) return repeatedCreate(env, defer, made, ipHash, origin);
   if (k ? !(await checkKeyDayRate(env.DB, k.hash, k.daily_limit)) : !(await checkCreateRate(env.DB, ipHash))) {
     return reject(429, 'rateLimit', k ? `API key daily limit (${k.daily_limit}) reached` : 'rate limit: 5 collections per day');
@@ -66,7 +66,7 @@ export async function createCollection(env: Env, req: Request, defer?: Defer): P
     await env.DB.batch([db.collectionInsert(env.DB, { id, ...v.value, moderation, ip_hash: ipHash, client_key_hash: clientKey }), ...links.stmts]);
   } catch (e) {
     // Two repeats raced past the lookup; the unique index kept one map. Return it.
-    const raced = clientKey && (await db.collectionIdByClientKey(env.DB, clientKey));
+    const raced = clientKey && (await db.collectionByClientKey(env.DB, clientKey));
     if (raced) return repeatedCreate(env, defer, raced, ipHash, origin);
     throw e;
   }
@@ -95,8 +95,16 @@ const createdReply = (origin: string, id: string, tokens: MapTokens) => ({
   tokens, // shown once
 });
 
+/** A create sent again later than this is refused: a key that leaked cannot make admin links for ever. */
+const REPLAY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 /** The answer to a create sent again: the map it made, with new links. */
-async function repeatedCreate(env: Env, defer: Defer | undefined, id: string, ipHash: string, origin: string): Promise<Response> {
+async function repeatedCreate(env: Env, defer: Defer | undefined, made: { id: string; created_at: string }, ipHash: string, origin: string): Promise<Response> {
+  const { id } = made;
+  if (!(Date.now() - Date.parse(made.created_at) <= REPLAY_WINDOW_MS)) {
+    deferLog(defer, env.DB, { event: 'create', outcome: 'rejected', gate: 'client_key', collection_id: id, ip_hash: ipHash, detail: 'repeat after the window: no new links' });
+    return bad(409, 'This map was first made more than a day ago. Open it with its own link, or start a new map.');
+  }
   const links = await newLinks(env, id);
   await env.DB.batch(links.stmts);
   deferLog(defer, env.DB, { event: 'create', outcome: 'ok', collection_id: id, ip_hash: ipHash, detail: 'repeat: same client key, new links' });

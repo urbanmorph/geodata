@@ -70,10 +70,15 @@
 # (scripts/purge-cache.mjs), so the long stale window lives at the edge only. Hourly cron + per-submission rebuild trigger
 # means catalog changes propagate within ~5 min worst case. Repeat
 # visits get ~30 ms TTFB instead of ~1 s.
+#
+# X-Frame-Options: the pages with a form or the search cannot be shown inside another
+# site's page. Not under /*: /embed/<layer> is made to be embedded.
 /
+  X-Frame-Options: SAMEORIGIN
   Cache-Control: public, max-age=60, stale-while-revalidate=60
   CDN-Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /index.html
+  X-Frame-Options: SAMEORIGIN
   Cache-Control: public, max-age=60, stale-while-revalidate=60
   CDN-Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /layers
@@ -86,6 +91,7 @@
   Cache-Control: public, max-age=60, stale-while-revalidate=60
   CDN-Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /preview
+  X-Frame-Options: SAMEORIGIN
   Cache-Control: public, max-age=60, stale-while-revalidate=60
   CDN-Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /docs

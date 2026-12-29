@@ -19,11 +19,15 @@ import { validateNewCollection } from '../src/schema/validate-collection';
 const LINKS = { edit: 'https://collect.bharatlas.com/c/map0000001#edt_x', admin: 'https://collect.bharatlas.com/c/map0000001/admin#adm_x', view: 'https://collect.bharatlas.com/c/map0000001/view#viw_x' };
 let imports: Array<{ records: Array<{ client_id?: string }> }> = [];
 let savedWhenImportStarted: boolean | null = null;
+let createKeys: string[] = [];
+let refuseCreate = false;
 
 beforeAll(async () => {
   document.body.innerHTML = '<div id="app"></div>';
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     if (url.endsWith('/collections') && init?.method === 'POST') {
+      createKeys.push(JSON.parse(String(init.body)).client_key);
+      if (refuseCreate) return new Response(JSON.stringify({ error: 'This map was first made more than a day ago.' }), { status: 409 });
       return new Response(JSON.stringify({ id: 'map0000001', links: LINKS, tokens: { admin: 'adm_x' } }));
     }
     if (url.endsWith('/import')) {
@@ -111,5 +115,16 @@ describe('creating a map from a spreadsheet', () => {
     expect(app().textContent).not.toMatch(/Saved to Your maps/);
     expect(app().querySelector('.warn')?.textContent).toMatch(/couldn't save this map/i);
     expect(app().querySelector('.share-item code')?.textContent).toBe(LINKS.admin);
+  });
+  it('says why when its map was made more than a day ago, and the next try is a new map', async () => {
+    $<HTMLAnchorElement>('#rd-home').click();
+    [createKeys, refuseCreate] = [[], true];
+    await createFromCsv();
+    expect($('#wz-err').textContent).toMatch(/more than a day ago/);
+    refuseCreate = false;
+    $<HTMLButtonElement>('#create').click();
+    await flush();
+    expect(createKeys).toHaveLength(2);
+    expect(createKeys[1]).not.toBe(createKeys[0]);
   });
 });

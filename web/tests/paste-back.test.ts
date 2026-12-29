@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { parseAdminUrl } from '../src/paste-back';
 
 describe('parseAdminUrl — happy paths', () => {
+  it('reads the token after a # (links made since 29 Dec 2026: a browser never sends that part to a server)', () => {
+    expect(parseAdminUrl('https://bharatlas.com/c/Xa9Kp7nQ#key=adm_abcd1234efgh')).toEqual({ ok: true, id: 'Xa9Kp7nQ', key: 'adm_abcd1234efgh' });
+  });
+
   it('parses an absolute bharatlas.com admin URL', () => {
     const r = parseAdminUrl('https://bharatlas.com/c/Xa9Kp7nQ?key=adm_abcd1234efgh');
     expect(r).toEqual({ ok: true, id: 'Xa9Kp7nQ', key: 'adm_abcd1234efgh' });

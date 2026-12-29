@@ -158,7 +158,16 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - name: install
-        run: npm ci
+        run: npm ci --ignore-scripts
+
+      # The deploy tool with every package it uses locked (tools/deploy). No package's install
+      # script runs in this job: it holds the Cloudflare key.
+      - name: install the deploy tool
+        working-directory: tools/deploy
+        run: |
+          npm ci --ignore-scripts
+          # The build reads D1 with the `wrangler` on the PATH: this one, never a fresh download.
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: vitest
         run: npm test
@@ -227,8 +236,7 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        # wrangler is not in the lockfile: pin it, so a new release never deploys untested.
-        run: npx --yes wrangler@4.165.0 pages deploy dist/ --project-name=geodata --branch=main
+        run: ../tools/deploy/node_modules/.bin/wrangler pages deploy dist/ --project-name=geodata --branch=main
 
       - name: record the deploy mark
         # Only after a successful deploy (steps stop at the first failure): the hourly gate

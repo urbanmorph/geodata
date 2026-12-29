@@ -14,6 +14,7 @@ import {
   castVote, feedbackAllowed, feedbackFor, layerExists, saveProblem, validateProblem, type Channel,
 } from '../../lib/layer-feedback';
 import { CACHE_CONTROL } from '../../lib/edge-cache';
+import { MAX_FORM_BYTES, readJson, TooLarge } from '../../../../shared/read-body';
 
 type Ctx = EventContext<Env, 'id', Record<string, unknown>>;
 
@@ -31,7 +32,8 @@ export const onRequestGet = async (ctx: Ctx): Promise<Response> => {
 
 export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
   const id = String(ctx.params.id);
-  const body = (await ctx.request.json().catch(() => null)) as Record<string, unknown> | null;
+  const read = await readJson(ctx.request, MAX_FORM_BYTES);
+  const body = read instanceof TooLarge ? null : read;
   const channel: Channel = body?.channel === 'mcp' ? 'mcp' : 'web';
   const kind = body?.kind;
   // One line per outcome: codes and field names only, never the report's text or email.
@@ -41,7 +43,8 @@ export const onRequestPost = async (ctx: Ctx): Promise<Response> => {
     note({ outcome: 'rejected', status, reason, ...(field ? { field } : {}) });
     return res;
   };
-  if (!body || typeof body !== 'object') return refuse(400, 'not_json', json(400, { error: 'send JSON' }));
+  if (read instanceof TooLarge) return refuse(413, 'too_large', json(413, { error: read.error }));
+  if (!body) return refuse(400, 'not_json', json(400, { error: 'send JSON' }));
   if (kind !== 'useful' && kind !== 'problem') {
     return refuse(400, 'kind', json(400, { error: "kind must be 'useful' or 'problem'" }));
   }

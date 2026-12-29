@@ -25,7 +25,7 @@ export type Classified = {
 // classifyDownload: the counter's answer. The catalog lists every download file
 // with its layer and format, so a requested key is looked up there. Per-state
 // extracts (extracts/<plural>/<NN>/<file>) and a baked community layer's other
-// files (community/<id>/<file>) aren't listed, so their key shapes apply, but
+// files (community/<id>/[<random>/]<file>) aren't listed, so their key shapes apply, but
 // only for a real state code and a layer the catalog has: anything else
 // (scanner probes, made-up paths) is not a download and makes no counter row.
 
@@ -37,7 +37,7 @@ const EXTRA_FORMATS: Record<string, string> = { parquet: 'parquet', geojson: 'ge
 /** LGD state codes run 1 to 38 (two digits in extract keys). */
 const MAX_STATE_CODE = 38;
 const EXTRACT = /^extracts\/([a-z]+)\/(\d{2})\/[^/]+?\.(?:shp\.)?([a-z0-9]+)$/;
-const COMMUNITY = /^community\/([^/]+)\/[^/]+?\.(?:shp\.)?([a-z0-9]+)$/;
+const COMMUNITY = /^community\/([^/]+)\/(?:[\w-]{22}\/)?[^/]+?\.(?:shp\.)?([a-z0-9]+)$/;
 
 type Index = { files: Map<string, Classified>; ids: Set<string> };
 const byCatalog = new WeakMap<object, Index>();

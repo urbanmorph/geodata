@@ -157,6 +157,16 @@ describe('/layers filter', () => {
     expect(shown()).toHaveLength(4);
     expect($('#catalog-empty').hidden).toBe(true);
   });
+  it('a place name is shown as text, never read as HTML', async () => {
+    release();
+    page('/layers#below');
+    $('[data-where="below"]').textContent = '<b id="injected">below</b>';
+    await import('../src/layers');
+    await type('district');
+    expect($('#catalog-empty').textContent).toContain('No layers <b id="injected">below</b> match');
+    expect(document.querySelector('#catalog-empty #injected')).toBeNull();
+  });
+
   it('nothing in the chosen place but some elsewhere: says so, shows them all, and asks for no new layer', async () => {
     release();
     await start('/layers#below');

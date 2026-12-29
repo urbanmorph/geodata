@@ -8,6 +8,7 @@ import { acceptedSubmission } from '../../../lib/submissions';
 import { castVote, COMMUNITY_PREFIX, feedbackFor } from '../../../lib/layer-feedback';
 import { json as j } from '../../../lib/http';
 import { CACHE_CONTROL } from '../../../lib/edge-cache';
+import { MAX_FORM_BYTES, readJson, TooLarge } from '../../../../../shared/read-body';
 
 type Params = { id: string };
 type Ctx = Parameters<PagesFunction<Env, keyof Params>>[0];
@@ -27,13 +28,10 @@ export const onRequestGet: PagesFunction<Env, keyof Params> = async (ctx) => {
 };
 
 export const onRequestPost: PagesFunction<Env, keyof Params> = async (ctx) => {
-  let body: { vote?: unknown };
-  try {
-    body = (await ctx.request.json()) as { vote?: unknown };
-  } catch {
-    return j(400, { error: 'invalid JSON body' });
-  }
-  const vote = body?.vote;
+  const body = await readJson(ctx.request, MAX_FORM_BYTES);
+  if (body instanceof TooLarge) return j(413, { error: body.error });
+  if (!body) return j(400, { error: 'invalid JSON body' });
+  const vote = body.vote;
   if (vote !== 1 && vote !== 0) return j(400, { error: 'vote must be 1 (useful) or 0 (clear)' });
   const layer = await layerOf(ctx);
   if (!layer) return j(404, { error: 'not found' });

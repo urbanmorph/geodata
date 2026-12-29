@@ -5,7 +5,7 @@
 import type { Env } from '../types';
 import { ipHashFor, ipSalt } from '../../../web/functions/lib/submit-helpers';
 
-export { nanoid, sha256Hex } from '../../../web/functions/lib/submit-helpers';
+export { nanoid, secretName, sha256Hex } from '../../../web/functions/lib/submit-helpers';
 export { verifyTurnstile } from '../../../web/functions/lib/turnstile';
 export { persistSubmission } from '../../../web/functions/lib/persist-submission';
 export { tokenInsert } from '../../../web/functions/lib/submissions';

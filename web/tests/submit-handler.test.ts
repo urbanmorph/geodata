@@ -300,6 +300,22 @@ describe('/api/submit', () => {
   });
 });
 
+describe('/api/submit: a file waiting for review has no address the sender could work out', () => {
+  // The bucket is public, so whoever knows a key can open its file. A waiting or
+  // rejected file stays private because its key is known to the database alone.
+  it('stores it under a random folder, and the reply does not say which', async () => {
+    const db = sqliteD1();
+    const r2 = fakeR2();
+    const { status, body } = await call(form(), { DB: db, R2: r2 });
+    expect(status).toBe(200);
+    const [key] = [...r2.objects.keys()];
+    const secret = new RegExp(`^community/${body.id}/([\\w-]{22})/yavatmal_bus_stands\\.geojson$`).exec(key)?.[1];
+    expect(secret).toBeTruthy();
+    expect(JSON.stringify(body)).not.toContain(secret);
+    expect(await db.prepare('SELECT r2_key FROM submissions').first()).toEqual({ r2_key: key });
+  });
+});
+
 describe('/api/submit: a retried submission (client_key)', () => {
   // A submit whose reply is lost and is sent again must not make a second
   // pending submission, and must give the contributor a working admin token.
@@ -321,7 +337,7 @@ describe('/api/submit: a retried submission (client_key)', () => {
     expect(retry.body).toMatchObject({ id: first.body.id, status: 'pending', replayed: true, expires_at: null });
     expect(retry.body.share_url).toBe(first.body.share_url);
     expect(retry.body.admin_token).not.toBe(first.body.admin_token);
-    expect(retry.body.admin_url).toBe(`https://bharatlas.com/c/${first.body.id}?key=${retry.body.admin_token}`);
+    expect(retry.body.admin_url).toBe(`https://bharatlas.com/c/${first.body.id}#key=${retry.body.admin_token}`);
     expect(retry.body.report).toEqual(first.body.report);
     expect(await count(db, 'submissions')).toBe(1);
     expect(r2.objects.size).toBe(1);
@@ -421,7 +437,7 @@ describe('/api/submit: a retried submission (client_key)', () => {
     expect(loser.status).toBe(200);
     expect(loser.body).toMatchObject({ id: winner.body.id, replayed: true });
     expect(await count(db, 'submissions')).toBe(1);
-    expect([...r2.objects.keys()]).toEqual([`community/${winner.body.id}/yavatmal_bus_stands.geojson`]);
+    expect([...r2.objects.keys()]).toEqual([expect.stringMatching(new RegExp(`^community/${winner.body.id}/[\\w-]{22}/yavatmal_bus_stands\\.geojson$`))]);
     expect(await adminHashes(db, winner.body.id)).toContain(await sha(String(loser.body.admin_token)));
     const [, a] = await attempts(db);
     expect(a).toMatchObject({ outcome: 'replayed', step: 'replay_race', cleanup: 'deleted 1 file(s)', submission_id: winner.body.id });

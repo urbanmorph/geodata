@@ -4,7 +4,7 @@ import type { Env } from '../types';
 import { json } from './http';
 import { generateToken, tokenPrefix, hashToken } from './tokens';
 import { adminMap } from './auth';
-import { nanoid, sha256Hex, persistSubmission, tokenInsert } from './reuse';
+import { nanoid, secretName, sha256Hex, persistSubmission, tokenInsert } from './reuse';
 import * as db from './db';
 import type { Field } from '../../src/schema/validate-record';
 import { withoutHidden } from '../../src/schema/hidden';
@@ -151,8 +151,9 @@ async function publishMap(env: Env, req: Request, id: string, { attemptId, log, 
   const attribution = composeAttribution(c.name, c.license, built.contributors, built.sources);
 
   const submissionId = nanoid(10);
-  const r2Key = `community/${submissionId}/${submissionId}.geojson`;
-  const contributorsKey = `community/${submissionId}/contributors.json`;
+  const folder = `community/${submissionId}/${secretName()}`; // private until accepted (secretName)
+  const r2Key = `${folder}/${submissionId}.geojson`;
+  const contributorsKey = `${folder}/contributors.json`;
   const adminToken = generateToken('admin');
 
   // Everything or nothing: both files, then the submission, its admin token,
