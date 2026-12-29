@@ -64,7 +64,7 @@ describe('personal data is deleted one year after it was given', () => {
     }
   });
 
-  it('deletes a year-old entry to the challenge whole: what we published is in web/challenge.json', () => {
+  it('deletes a year-old entry to the challenge whole', () => {
     const db = fresh();
     put(db, 'challenge_entries', { id: 'old', created_at: OLD, client_key: 'a' });
     put(db, 'challenge_entries', { id: 'new', created_at: NEW, client_key: 'b' });

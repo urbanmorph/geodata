@@ -117,6 +117,7 @@ describe('every way in points at /take-part, or straight at the upload', () => {
       'Request a layer': '/take-part#request',
       'Support layers': '/take-part#support',
       'Grants': '/take-part#grants',
+      'Challenge': '/challenge',
     });
   });
   it('an empty search: Request this layer opens the request card with the search filled in', () => {
