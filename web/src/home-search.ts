@@ -209,6 +209,16 @@ export function homeAnswerHtml(a: HomeAnswer | null, raw: string, wardsOf: Wards
       `<p class="ward-answer__meta">${esc([p.label, p.context].filter(Boolean).join(', '))}</p>` +
       `<a class="btn btn--fill ward-answer__go" href="${esc(ownMap(p, wardsOf))}">View map</a>`;
   }
-  return note + '<ul class="ward-answer__list">' + a.places.map((p) =>
-    `<li><a href="${esc(ownMap(p, wardsOf))}">${esc(nameAnd(p))}</a> <span class="ward-answer__kind">${esc(p.label)}</span></li>`).join('') + '</ul>';
+  return note + placesHtml(a.places, wardsOf);
+}
+
+const placesHtml = (places: PlaceHit[], wardsOf: WardsOf): string => '<ul class="ward-answer__list">' + places.map((p) =>
+  `<li><a href="${esc(ownMap(p, wardsOf))}">${esc(nameAnd(p))}</a> <span class="ward-answer__kind">${esc(p.label)}</span></li>`).join('') + '</ul>';
+
+/** The states and districts of the very name searched, to list under the towns and wards of that name ("Kolar" is
+ *  a town, a ward of Bhopal and a district); '' for none. */
+export async function bigPlacesHtml(raw: string, places: Places): Promise<string> {
+  const found = (await places.find(raw, { bigOnly: true, only: (p) => p.layer === 'lgd_states' || p.layer === 'lgd_districts' }))
+    .filter((p) => p.exact && nameKey(raw).includes(nameKey(p.name)));
+  return found.length ? placesHtml(found, () => null) : '';
 }

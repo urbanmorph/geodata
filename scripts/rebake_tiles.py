@@ -133,6 +133,11 @@ POPUP_FIELDS: dict[str, list[str]] = {
                         'length_m', 'width_m', 'height_m', 'area_sqm'],
     'gsi_landslide_polygons': ['landslide_', 'material_t', 'data_type', 'geom_', 'lulc', 'state', 'district',
                                'toposheet', 'id'],
+    # The first ten show in the pop-up: with why a water body is not in use, its long id goes last.
+    'wbc1_water_bodies': ['State Name', 'District Name', 'Village Name', 'water_body_name',
+                          'ref_water_body_type_id_name', 'water_body_ownership_name', 'ref_water_body_in_use_id_name',
+                          'scheme_status_reason_name', 'water_spread_area_of_water_body',
+                          'ref_selection_id_water_body_encroached_name', 'unique_id'],
     'slusi_soil_health': ['VILLAGE', 'DISTRICT', 'STATE', 'cycle', 'N', 'P', 'K', 'pH', 'EC', 'OC'],
     # LGD layers with bake_lgd_status.py's columns: the fields their tiles carried, plus each unit's LGD standing.
     'lgd_blocks': ['block_name', 'block_lgd', 'block_ver', 'b_pan_code', 'blkcode11', 'code2011', 'district',

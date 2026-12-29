@@ -1,6 +1,6 @@
 // What the home search says when no layer, ward or town answers (home-search.ts, place-search.ts).
 import { describe, it, expect } from 'vitest';
-import { homeAnswer, homeAnswerHtml, placeInAddress, spellingOf, type HomeDeps, type LayerRow } from '../src/home-search';
+import { homeAnswer, homeAnswerHtml, bigPlacesHtml, placeInAddress, spellingOf, type HomeDeps, type LayerRow } from '../src/home-search';
 import { placesOf, type Spot } from './helpers/place-files';
 
 const spots: Spot[] = [
@@ -124,5 +124,19 @@ describe('the nearest thing known', () => {
   });
   it('escapes what was typed', () => {
     expect(homeAnswerHtml({ kind: 'near', read: 'x', place: { name: '<b>', context: '', bbox: [1, 1, 1, 1], via: '', layer: 'l', label: 'District', where: true } }, '<i>')).not.toMatch(/<b>|<i>/);
+  });
+});
+
+describe('a state or district beside a town or ward of its name', () => {
+  // "Kolar" gave a Bhopal ward and Kolar town, and no way to the district (29 Dec 2026).
+  it('is listed, opening the district on its map', async () => {
+    const html = await bigPlacesHtml('Lucknow', places);
+    expect(html).toContain('href="/view/lgd_districts?find=Lucknow');
+    expect(html).toContain('Lucknow, Uttar Pradesh</a> <span class="ward-answer__kind">District</span>');
+    expect(html.match(/<li>/g)).toHaveLength(1); // not its taluka
+  });
+  it('says nothing for a name that only starts like one, or is none', async () => {
+    expect(await bigPlacesHtml('luck', places)).toBe('');
+    expect(await bigPlacesHtml('Hussainabad', places)).toBe('');
   });
 });
