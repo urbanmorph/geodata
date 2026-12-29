@@ -23,9 +23,13 @@
       }
       .home-hero__inner, .home-hero__side { min-width: 0; }
       /* The challenge, in the space above the map. The whole card is the link. */
-      .teaser { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-5); padding: var(--sp-4) var(--sp-5); font-size: var(--fs-md); line-height: 1.5; color: var(--fg); background: var(--accent-tint); border: var(--border-edge); }
+      .teaser { display: flex; align-items: center; gap: var(--sp-5); margin-bottom: var(--sp-5); padding: var(--sp-3) var(--sp-5) var(--sp-3) var(--sp-3); font-size: var(--fs-md); color: var(--fg); background: var(--accent-tint); border: var(--border-edge); }
       .teaser:hover { text-decoration: none; }
-      .teaser strong { font-size: var(--fs-lg); line-height: 1.3; }
+      /* CoRE Stack's logo has its own cream ground (#fcf5ea), so both sit on it. */
+      .teaser__logos { flex: none; display: flex; gap: var(--sp-2); }
+      .teaser__logos img { box-sizing: border-box; width: 84px; height: 104px; object-fit: contain; background: #fcf5ea; border: var(--border-line); border-radius: var(--radius-sm); }
+      .teaser__logos img + img { padding: var(--sp-3); }
+      .teaser strong { display: block; margin-bottom: var(--sp-1); font-size: var(--fs-xl); font-weight: 850; line-height: 1.2; }
       .teaser__go { font-weight: var(--fw-bold); text-decoration: underline; text-underline-offset: 3px; }
       .hero__title { font-size: var(--fs-display); line-height: .98; font-weight: 850; letter-spacing: -.035em; margin: 0 0 var(--sp-5); text-wrap: balance; }
       .hero__sub { color: var(--muted); margin: 0; max-width: 560px; font-size: var(--fs-lg); line-height: 1.55; }
@@ -200,6 +204,9 @@
         .home-hero { margin-top: calc(var(--sp-4) * -1); padding: 28px var(--sp-4) var(--sp-7); }
         .hero__title { font-size: var(--fs-4xl); }
         .hero__sub { font-size: var(--fs-md); }
+        .teaser { gap: var(--sp-3); padding-right: var(--sp-3); }
+        .teaser__logos img { width: 68px; height: 84px; }
+        .teaser strong { font-size: var(--fs-lg); }
         .search-bar { height: 56px; padding: 0 var(--sp-3-5); }
         /* Phone: the two actions share a row, each half wide and thumb sized;
            Find my ward (the thumb's main job) on the left, under the bar. */
@@ -1007,7 +1014,7 @@
         <aside class="limits" aria-label="How big a map can be" data-pool="<!-- FULL_LAYERS_POOL -->"><!-- FULL_LAYERS_BLOCK --></aside>
       </div>
       <div class="home-hero__side">
-        <a class="teaser" href="/challenge"><strong>What do you want to know about your place?</strong> <span>Find the answer with open maps, and join our challenge with CoRE Stack. There is no last date.</span> <span class="teaser__go">See how to start</span></a>
+        <a class="teaser" href="/challenge"><span class="teaser__logos"><img src="/corestack-logo.webp" alt="" width="300" height="371" /><img src="/favicon.svg" alt="" width="104" height="104" /></span><span><strong>CoRE Stack and bharatlas challenge</strong> <span class="teaser__go">Click to know more</span></span></a>
         <!-- INDIA_MAP -->
       </div>
     </section>
