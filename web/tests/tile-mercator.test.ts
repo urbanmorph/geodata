@@ -5,9 +5,9 @@
 // the merged-index measurement (24 Nov 2026) found 99 wrong locate answers in 64,665.
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error no types
-import geojsonvt from 'geojson-vt';
+import { GeoJSONVT } from '@maplibre/geojson-vt';
 // @ts-expect-error no types
-import vtpbf from 'vt-pbf';
+import { fromGeojsonVt } from '@maplibre/vt-pbf';
 import { lngLatToTile, tilePointToLngLat } from '../functions/lib/tile-math';
 import { findFeaturesAtPoint } from '../functions/lib/mvt-locate';
 import { nearestInTiles } from '../functions/lib/nearby-tiles';
@@ -37,9 +37,9 @@ const { x: TX, y: TY } = lngLatToTile(77.2, 28.6, Z);
 const MID = tilePointToLngLat(Z, TX, TY, 2048, 2048, 4096)[1];
 const DLAT = 0.1 / 111.2; // 100 m
 function tileOf(geometry: unknown) {
-  const index = geojsonvt({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'square' }, geometry }] },
+  const index = new GeoJSONVT({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'square' }, geometry }] },
     { maxZoom: Z, indexMaxZoom: Z, buffer: 64, tolerance: 0 });
-  const buf: Uint8Array = vtpbf.fromGeojsonVt({ layer: index.getTile(Z, TX, TY) });
+  const buf: Uint8Array = fromGeojsonVt({ layer: index.getTile(Z, TX, TY) });
   return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
 }
 

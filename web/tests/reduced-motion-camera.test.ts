@@ -1,4 +1,4 @@
-// Map camera moves under prefers-reduced-motion. MapLibre (4.x, camera.ts)
+// Map camera moves under prefers-reduced-motion. MapLibre (camera.ts)
 // already turns flyTo/easeTo, and fitBounds through them, into a jump when the
 // reader asks for less motion, unless a call passes `essential: true`. Checked
 // in a real browser (2026-11-19, /view filter fit): 78 move events over 1.3 s
@@ -24,11 +24,11 @@ describe('map camera respects reduced motion', () => {
       'utf8',
     );
     // easeTo (and fitBounds with linear: true)
-    expect(camera).toContain(
-      'if (options.animate === false || (!options.essential && browser.prefersReducedMotion)) options.duration = 0;',
+    expect(camera).toMatch(
+      /if \(options\.animate === false \|\| \(!options\.essential && browser\.prefersReducedMotion\)\) \{\s*options\.duration = 0;/,
     );
     // flyTo (and fitBounds by default) falls through to jumpTo
     const flyTo = camera.slice(camera.indexOf('flyTo(options: FlyToOptions'));
-    expect(flyTo.slice(0, 400)).toContain('!options.essential && browser.prefersReducedMotion');
+    expect(flyTo.slice(0, 600)).toMatch(/!options\.essential && browser\.prefersReducedMotion\) \{[^}]*\}?[^}]*jumpTo/);
   });
 });

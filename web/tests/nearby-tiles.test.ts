@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-// geojson-vt and vt-pbf come with maplibre-gl; they cut and encode test tiles the way tippecanoe's do.
+// @maplibre/geojson-vt and vt-pbf come with maplibre-gl; they cut and encode test tiles the way tippecanoe's do.
 // @ts-expect-error no types
-import geojsonvt from 'geojson-vt';
+import { GeoJSONVT } from '@maplibre/geojson-vt';
 // @ts-expect-error no types
-import vtpbf from 'vt-pbf';
+import { fromGeojsonVt } from '@maplibre/vt-pbf';
 import { nearestInTiles, tilesCovering, type TileData } from '../functions/lib/nearby-tiles';
 import { lngLatToTile } from '../functions/lib/tile-math';
 
@@ -18,14 +18,14 @@ const fc = {
     { type: 'Feature', properties: { wetname: 'X', descr: 'Others (non-wetland area)' }, geometry: { type: 'Polygon', coordinates: [[[88.37, 22.565], [88.38, 22.565], [88.38, 22.575], [88.37, 22.575], [88.37, 22.565]]] } },
   ],
 };
-const index = geojsonvt(fc, { maxZoom: Z, indexMaxZoom: Z, buffer: 64, tolerance: 0 });
+const index = new GeoJSONVT(fc, { maxZoom: Z, indexMaxZoom: Z, buffer: 64, tolerance: 0 });
 
 function tiles(lat: number, lng: number, km: number): TileData[] {
   const d = km / 111;
   return tilesCovering({ xmin: lng - d, ymin: lat - d, xmax: lng + d, ymax: lat + d }, Z).flatMap(({ x, y }) => {
     const t = index.getTile(Z, x, y);
     if (!t) return [];
-    const buf: Uint8Array = vtpbf.fromGeojsonVt({ layer: t });
+    const buf: Uint8Array = fromGeojsonVt({ layer: t });
     return [{ z: Z, x, y, data: buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer }];
   });
 }
