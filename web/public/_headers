@@ -110,9 +110,8 @@
   Cache-Control: no-cache
 
 
-# The challenge video's covers and captions: each name carries its version.
-/challenge-video/*
-  X-Robots-Tag: noindex, nofollow
+# The challenge page's pictures, and its video's covers and captions: each name carries its version.
+/challenge-media/*
   Cache-Control: public, max-age=31536000, immutable
 
 # OpenAI plugin portal domain check: the token alone, as plain text.

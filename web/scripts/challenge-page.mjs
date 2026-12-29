@@ -1,32 +1,40 @@
 // The parts of /challenge built from data: the questions to start with (their layers from catalog.json) and the video.
+import { readdirSync } from 'node:fs';
 import { escapeHtml as esc } from '../../shared/format.mjs';
 
 /** CoRE Stack's page for the challenge: ideas, set-up steps, examples, rules and the entry form. */
 export const CORE_PAGE = 'https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html';
 
-/** Questions bharatlas can answer by itself. Only layers that are free for any use (tests/challenge.test.ts). */
+/** Questions bharatlas can answer by itself, each with a picture drawn from its layers (`pic`, by
+ *  scripts/draw_challenge_pictures.py). `orange` and `green` say what the colours mean. The first layer is the one the
+ *  picture opens. Only layers that are free for any use (tests/challenge.test.ts). */
 export const QUESTIONS = [
-  { q: 'Which tanks and ponds in our block are not in use, and why?', how: 'The census of water bodies says what kind of owner each one has, if it is in use, and why not.', layers: ['wbc1_water_bodies'] },
-  { q: 'Is the water in the wells near us going up or down?', how: 'Many government wells have readings for several years, before and after the monsoon.', layers: ['wris_groundwater_levels'] },
-  { q: 'Where has the groundwater near us been tested, and what did they find?', how: 'See fluoride, nitrate, arsenic and more, for each well that was tested in 2023.', layers: ['gw_quality_cgwb_2023'] },
-  { q: 'What is the soil in our village short of?', how: 'Soil tests show nitrogen, phosphorus, potassium and carbon. Not every village has them.', layers: ['slusi_soil_health'] },
-  { q: 'Which of our villages are on the lists for tribal areas and schemes?', how: 'Check a village against the Fifth Schedule areas and the Dharti Aaba scheme.', layers: ['scheduled_areas_fifth', 'dajgua_villages'] },
-  { q: 'Which national parks and sanctuaries are close to our villages?', how: 'See where each one is, how big it is and when it was notified.', layers: ['gs_wildlife'] },
+  { q: 'Which tanks are not in use?', pic: 'tanks', place: 'Around Kolar, Karnataka', orange: 'Not in use', green: 'In use', layers: ['wbc1_water_bodies'] },
+  { q: 'Is the water in our wells going down?', pic: 'wells', place: 'Karnataka and nearby', orange: 'Getting deeper', green: 'Coming up', layers: ['wris_groundwater_levels'] },
+  { q: 'Is there too much fluoride in our wells?', pic: 'quality', place: 'Telangana', orange: 'Above the limit', green: 'Within the limit', layers: ['gw_quality_cgwb_2023'] },
+  { q: 'What is our soil short of?', pic: 'soil', place: 'Around Kurnool, Andhra Pradesh', orange: 'Low in organic carbon', green: 'Not low', layers: ['slusi_soil_health'] },
+  { q: 'Which villages are on a tribal scheme’s list?', pic: 'sched', place: 'South Jharkhand', orange: 'On the Dharti Aaba list', green: 'Other Fifth Schedule villages', pale: true, layers: ['dajgua_villages', 'scheduled_areas_fifth'] },
+  { q: 'Which villages are close to a national park?', pic: 'parks', place: 'Kanha and Pench', orange: 'Village within 5 km', green: 'Park or sanctuary', layers: ['gs_wildlife', 'lgd_villages'] },
 ];
 
-export function questionList(questions, catalog, label) {
-  const byId = new Map(catalog.layers.map((l) => [l.id, l]));
-  const link = (id) => {
-    if (!byId.has(id)) throw new Error(`challenge-page: no layer ${id} in catalog.json`);
-    return `<a href="/view/${esc(id)}">${esc(label(byId.get(id)))}</a>`;
-  };
-  return `<ul class="asks">${questions.map(({ q, how, layers }) =>
-    `<li><h3>${esc(q)}</h3><p>${esc(how)}</p><p class="open">Open the map: ${layers.map(link).join(', ')}</p></li>`).join('\n')}</ul>`;
+const MEDIA = new URL('../public/challenge-media/', import.meta.url);
+
+export function questionList(questions, catalog) {
+  const ids = new Set(catalog.layers.map((l) => l.id));
+  const files = readdirSync(MEDIA);
+  return `<ul class="asks">${questions.map(({ q, pic, place, orange, green, pale, layers }) => {
+    const gone = layers.find((id) => !ids.has(id));
+    if (gone) throw new Error(`challenge-page: no layer ${gone} in catalog.json`);
+    const file = files.find((f) => f.startsWith(`${pic}.`));
+    if (!file) throw new Error(`challenge-page: no picture ${pic} in public/challenge-media`);
+    return `<li><a href="/view/${esc(layers[0])}"><img src="/challenge-media/${file}" alt="Map: ${esc(place)}" width="720" height="480" loading="lazy" />` +
+      `<h3>${esc(q)}</h3></a><p class="key"><span>${esc(orange)}</span><span${pale ? ' class="pale"' : ''}>${esc(green)}</span></p><p class="muted">${esc(place)}</p></li>`;
+  }).join('\n')}</ul>`;
 }
 
 /** The video "How to use bharatlas", ending with what CoRE Stack adds. null until it is made: the page then shows no
  *  gap. To add it: { title, text, length, wide, upright, cover, coverUpright, captions }, the film on
- *  data.bharatlas.com, covers and captions in public/challenge-video/ with their version in the name. */
+ *  data.bharatlas.com, covers and captions in public/challenge-media/ with their version in the name. */
 export const VIDEO = null;
 
 export const videoHtml = (v) => (v ? `<section class="watch" id="video">

@@ -854,7 +854,7 @@ await renderPage('challenge', {
     ],
   },
 }, {
-  CH_QUESTIONS: questionList(QUESTIONS, catalog, (l) => LEVEL_META[l.level]?.label || l.id),
+  CH_QUESTIONS: questionList(QUESTIONS, catalog),
   CH_VIDEO: videoHtml(VIDEO),
 });
 

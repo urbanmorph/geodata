@@ -8,33 +8,41 @@
     <!-- HEAD_ICONS -->
     <style>
       <!-- TOKENS -->
-      main :is(p, li, dd) { font-size: var(--fs-md); }
+      main :is(p, li) { font-size: var(--fs-md); }
+      /* Short texts: they run the full width. */
+      .page main :is(p, ul, h1) { max-width: none; }
       main h2 { font-size: var(--fs-2xl); margin-top: 0; }
       main > section { margin-top: var(--sp-7); padding-top: var(--sp-5); border-top: var(--border-edge); }
       main [id] { scroll-margin-top: var(--sp-4); }
-      main :is(p, dd) a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
+      main p a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; }
       .muted { color: var(--muted); }
       .acts { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-5) 0 0; }
       .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-7); align-items: start; }
-      .two h3, .three h3, .asks h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-lg); line-height: 1.35; }
-      .find { display: flex; gap: var(--sp-2); margin: var(--sp-3) 0; }
+      .two h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-lg); }
+      .find { display: flex; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
       .find input { flex: 1; min-width: 0; min-height: 48px; padding: var(--sp-2-5) var(--sp-3); font: inherit; font-size: var(--fs-md); color: var(--fg); background: var(--bg-elevated); border: var(--border-edge); border-radius: var(--radius-sm); }
-      .prompt { margin: var(--sp-3) 0; padding: var(--sp-4); background: var(--land); border: var(--border-line); border-radius: var(--radius-sm); }
-      .page .three, .page .asks { display: grid; gap: var(--sp-5) var(--sp-7); max-width: none; margin: var(--sp-5) 0 0; padding: 0; list-style: none; }
-      .page .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .page .asks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .three li, .asks li { display: flex; flex-direction: column; margin: 0; padding-top: var(--sp-3); border-top: var(--border-line); }
-      .three p, .asks p { margin: 0; }
-      .three .go { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; font-weight: var(--fw-bold); }
-      .asks .open { margin-top: var(--sp-1); color: var(--muted); }
-      .next { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: var(--sp-6); align-items: start; }
+      .prompt { margin: 0; padding: var(--sp-4); background: var(--land); border: var(--border-line); border-radius: var(--radius-sm); }
+      .two .acts { margin-top: var(--sp-3); }
+      .page :is(.three, .asks) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6); margin: 0; padding: 0; list-style: none; }
+      :is(.three, .asks) li { margin: 0; }
+      :is(.three, .asks) h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-lg); line-height: 1.3; }
+      :is(.three, .asks) p { margin: 0; }
+      .three li { display: flex; gap: var(--sp-4); }
+      .three svg { flex: none; color: var(--brand-green); }
+      .three h3 a { text-decoration: underline; text-underline-offset: 3px; }
+      /* Question, map, and what its two colours mean. */
+      .asks li > a { display: block; color: var(--fg); }
+      .asks li > a:hover { text-decoration: none; }
+      .asks li > a:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+      .asks img { display: block; width: 100%; height: auto; margin-bottom: var(--sp-3); border: var(--border-edge); border-radius: var(--radius-sm); }
+      .key { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); }
+      .key span::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: var(--sp-1-5); border-radius: 50%; background: var(--accent-fill); }
+      .key span + span::before { background: #12804A; }
+      .key span.pale::before { background: #A9D3BB; }
+      .next { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: var(--sp-6); align-items: center; }
       .next img { display: block; width: 100%; height: auto; border: var(--border-edge); border-radius: var(--radius-sm); }
-      .links { padding-left: var(--sp-5); }
+      .page .links { display: flex; flex-wrap: wrap; gap: 0 var(--sp-6); margin: 0; padding: 0; list-style: none; }
       .links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
-      .facts { margin: var(--sp-4) 0 0; }
-      .facts > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-3) 0; border-top: var(--border-line); }
-      .facts dt { font-weight: var(--fw-bold); }
-      .facts dd { margin: 0; }
       /* The video sits beside the title; until there is one (challenge-page.mjs), the text has the row to itself. */
       .top:has(.watch) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-7); align-items: center; }
       .watch :is(h2, p) { margin: var(--sp-2) 0 0; }
@@ -42,11 +50,11 @@
       .watch video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0B1B3F; border: var(--border-edge); border-radius: var(--radius-sm); }
       @media (max-width: 860px) {
         .two, .top:has(.watch), .page .three { grid-template-columns: minmax(0, 1fr); }
+        .page .asks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       @media (max-width: 640px) {
         .page .asks { grid-template-columns: minmax(0, 1fr); }
-        .next, .facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
-        .next img { width: 110px; margin-top: var(--sp-3); }
+        .next { grid-template-columns: 84px minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
         /* The upright video, no taller than the screen. */
         .watch video { aspect-ratio: 9 / 16; width: min(100%, 44svh, 360px); margin: 0 auto; }
       }
@@ -57,78 +65,63 @@
     <main id="main">
       <div id="home" class="top">
         <div>
-        <h1 class="page-title">Answer a question about your place with India’s open maps</h1>
-        <p class="page-lead">bharatlas puts public information about India on maps: water, soil, forests, villages, schemes and more. Use them to study a place, to write a report, or to make a map that India does not have yet. It is free, and you do not need to sign up.</p>
-        <p class="acts"><a class="btn btn--fill" href="/take-part#request">Request a map</a><a class="btn btn--line" href="/preview">Add a map</a></p>
+          <h1 class="page-title">Answer a question about your place with India’s open maps</h1>
+          <p class="page-lead">Free maps of water, soil, forests, villages and schemes. You do not need to sign up.</p>
+          <p class="acts"><a class="btn btn--fill" href="/take-part#request">Request a map</a><a class="btn btn--line" href="/preview">Add a map</a></p>
         </div>
         <!-- CH_VIDEO -->
       </div>
 
+      <section id="ideas" aria-labelledby="ideas-h">
+        <h2 id="ideas-h">What can you find out?</h2>
+        <!-- CH_QUESTIONS -->
+      </section>
+
       <section id="try" aria-labelledby="try-h">
-        <h2 id="try-h">Start with a place you know</h2>
-        <p>You can then judge for yourself if the maps are right.</p>
+        <h2 id="try-h">Try it with a place you know</h2>
         <div class="two">
           <div>
             <h3>Look at the map</h3>
-            <p>Search for your village, town or ward.</p>
             <form class="find" action="/" role="search"><input type="search" name="q" required aria-label="Village, town or ward" placeholder="Village, town or ward" /><button class="btn btn--line" type="submit">Search</button></form>
-            <p>Or <a href="/layers">see all the maps</a> we have.</p>
+            <p>Or <a href="/layers">see all the maps</a>.</p>
           </div>
           <div>
             <h3>Ask an AI assistant</h3>
-            <p><a href="/mcp">Connect your assistant to bharatlas</a>. It is free, and you do not need a key. Then ask:</p>
-            <p class="prompt">Use bharatlas. Tell me about [village], [block], [district], [state]. What is the soil, and the rock below? Where are the nearest wells, and is their water level going up or down? Which rivers, forests and schemes are there? Give the source and the year for each answer. Tell me what you could not find.</p>
-            <button class="btn btn--line" type="button" data-copy="Use bharatlas. Tell me about [village], [block], [district], [state]. What is the soil, and the rock below? Where are the nearest wells, and is their water level going up or down? Which rivers, forests and schemes are there? Give the source and the year for each answer. Tell me what you could not find.">Copy</button>
+            <p class="prompt">Use bharatlas. Tell me about [village], [district]: the soil, the wells, the forests and the schemes there. Give the source and the year for each answer.</p>
+            <p class="acts"><button class="btn btn--line" type="button" data-copy="Use bharatlas. Tell me about [village], [district]: the soil, the wells, the forests and the schemes there. Give the source and the year for each answer.">Copy</button><a class="btn btn--line" href="/mcp">Connect your assistant</a></p>
           </div>
         </div>
       </section>
 
-      <section id="ideas" aria-labelledby="ideas-h">
-        <h2 id="ideas-h">Six questions to start with</h2>
-        <p>bharatlas can help you answer these today. Change them to suit your place.</p>
-        <!-- CH_QUESTIONS -->
-      </section>
-
       <section id="send" aria-labelledby="send-h">
         <h2 id="send-h">Is the map you need not here?</h2>
-        <p>There are three ways to get it on bharatlas. Everyone can then use it.</p>
         <ul class="three">
-          <li><h3>Ask us to make it</h3><p>Choose this if the information is public but not on a map, such as a government list or a notification. It is free. We check within 7 days if we can make it.</p><a class="go" href="/take-part#request">Request a map</a></li>
-          <li><h3>Upload it</h3><p>Choose this if you already have the map as a file. We check it, then publish it with your name.</p><a class="go" href="/preview">Add a map</a></li>
-          <li><h3>Collect it together</h3><p>Choose this if the information is still in the field. Make a form, share the link, and people add points from their phones.</p><a class="go" href="https://collect.bharatlas.com">Start a collect map</a></li>
+          <li><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg><div><h3><a href="/take-part#request">Request it</a></h3><p>The information is public, but not on a map. We make it for free.</p></div></li>
+          <li><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg><div><h3><a href="/preview">Upload it</a></h3><p>You have the map as a file. We publish it with your name.</p></div></li>
+          <li><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><div><h3><a href="https://collect.bharatlas.com">Collect it together</a></h3><p>Share a form. People add points from their phones.</p></div></li>
         </ul>
-        <p class="muted">Please leave out people’s names, phone numbers and the exact location of homes.</p>
       </section>
 
-      <section id="corestack" aria-labelledby="core-h">
-        <div class="next">
-          <div>
-            <h2 id="core-h">Do more with CoRE Stack</h2>
-            <p>bharatlas tells you what is at a place, and what is around it. <a href="https://core-stack.org">CoRE Stack</a> tells you how the water, crops and trees of that place have changed since 2017.</p>
-            <p>For example, bharatlas can show if a tank belongs to the panchayat and if it is in use. CoRE Stack can show how much of the tank had water in each year.</p>
-            <p>Their page has everything you need to use both:</p>
-            <ul class="links">
-              <li><a href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html#csos">Ideas for organisations that work with communities</a></li>
-              <li><a href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html#researchers">Questions for researchers</a></li>
-              <li><a href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html#starter-kit">How to connect both to your AI assistant</a></li>
-              <li><a href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html#mock-ups">Examples that others have made</a></li>
-            </ul>
-          </div>
-          <img src="/corestack-logo.webp" alt="CoRE Stack" width="300" height="371" loading="lazy" />
+      <section id="corestack" class="next" aria-labelledby="core-h">
+        <img src="/corestack-logo.webp" alt="CoRE Stack" width="300" height="371" loading="lazy" />
+        <div>
+          <h2 id="core-h">Do more with CoRE Stack</h2>
+          <p>bharatlas shows if a tank is in use. <a href="https://core-stack.org">CoRE Stack</a> shows how much water it had in each year since 2017.</p>
+          <ul class="links">
+            <li><a href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html#csos">Ideas for CSOs</a></li>
+            <li><a href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html#researchers">Questions for researchers</a></li>
+            <li><a href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html#starter-kit">How to set up both</a></li>
+            <li><a href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html#mock-ups">Examples</a></li>
+          </ul>
         </div>
       </section>
 
       <section id="share" aria-labelledby="share-h">
         <h2 id="share-h">Join the challenge</h2>
-        <p>CoRE Stack and bharatlas invite you to make something useful from this data: a report, a plan, a story, a dashboard or a new map. It should help someone answer a real question about water, farming, forests or land.</p>
-        <dl class="facts">
-          <div><dt>When</dt><dd>There is no last date. Send your work when it is ready. You can make it better later, and send it again.</dd></div>
-          <div><dt>Send your work</dt><dd>Read <a href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html#submissions">what to send, and the rules</a>. Then use CoRE Stack’s entry form. It is a Google form.</dd></div>
-          <div><dt>Made a new map?</dt><dd><a href="/preview">Add it to bharatlas</a> too, so that everyone can use it.</dd></div>
-          <div><dt>Need help?</dt><dd>Bring your question to the weekly call, every Friday at 3 pm from 8 January 2027. The link to the call is shared in the <a href="https://groups.google.com/g/core-stack-nrm/">core-stack-nrm</a> group.</dd></div>
-          <div><dt>Before you use a map</dt><dd>Its page shows the licence, and how to give credit. A few maps are for non-commercial use only. <a href="/docs#licences">Read about licences</a>.</dd></div>
-        </dl>
-        <p class="acts"><a class="btn btn--fill" href="https://docs.google.com/forms/d/e/1FAIpQLSdK7Vo2YBu-_l9iWoNEI4gHaUZ86EFm7nayrWJ5FKIIVj4ovA/viewform">Open the entry form</a><a class="btn btn--line" href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html">See CoRE Stack’s challenge page</a></p>
+        <p>Make something useful with both: a report, a plan, a story, a dashboard or a new map. There is no last date.</p>
+        <p>Need help? Join the weekly call, every Friday at 3 pm from 8 January 2027. The link is shared in the <a href="https://groups.google.com/g/core-stack-nrm/">core-stack-nrm</a> group.</p>
+        <p>Each map’s page shows its licence. A few are for non-commercial use only. <a href="/docs#licences">Read about licences</a>.</p>
+        <p class="acts"><a class="btn btn--fill" href="https://docs.google.com/forms/d/e/1FAIpQLSdK7Vo2YBu-_l9iWoNEI4gHaUZ86EFm7nayrWJ5FKIIVj4ovA/viewform">Send your work to CoRE Stack</a><a class="btn btn--line" href="https://core-stack.org/wp-content/uploads/2026/12/core-stack-bharatlas-challenge.html#submissions">Read the rules</a></p>
       </section>
     </main>
     <!-- FOOTER -->

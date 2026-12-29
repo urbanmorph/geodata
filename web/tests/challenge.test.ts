@@ -39,7 +39,7 @@ describe('the challenge page', () => {
     for (const part of ['csos', 'researchers', 'starter-kit', 'mock-ups', 'submissions']) expect(html, part).toContain(`href="${CORE_PAGE}#${part}"`);
     expect(html).toMatch(/href="https:\/\/docs\.google\.com\/forms\//);
   });
-  it('is one short page', () => expect(visible.split(' ').length).toBeLessThan(1100));
+  it('is one short page', () => expect(visible.split(' ').length).toBeLessThan(560));
 });
 
 describe('the questions to start with', () => {
@@ -49,16 +49,21 @@ describe('the questions to start with', () => {
     for (const id of QUESTIONS.flatMap((q: { layers: string[] }) => q.layers)) {
       expect(byId.has(id), id).toBe(true);
       expect(layerIsNonCommercial(byId.get(id)), id).toBe(false);
-      expect(html).toContain(`href="/view/${id}"`);
+    }
+    for (const { layers: [first], pic } of QUESTIONS) {
+      expect(html).toContain(`href="/view/${first}"`);
+      const src = html.match(new RegExp(`/challenge-media/${pic}\\.[0-9a-f]{8}\\.webp`))?.[0] ?? '';
+      expect(statSync(resolve(web, 'public', src.slice(1))).size, pic).toBeLessThan(100_000);
     }
   });
   it('stop the build when a layer is gone', () => {
-    expect(() => questionList([{ q: 'Q', how: 'H', layers: ['gone'] }], { layers: [] }, () => '')).toThrow(/gone/);
+    expect(() => questionList([{ q: 'Q', pic: 'tanks', layers: ['gone'] }], { layers: [] })).toThrow(/gone/);
+    expect(() => questionList([{ q: 'Q', pic: 'nope', layers: [] }], { layers: [] })).toThrow(/nope/);
   });
 });
 
 describe('the video', () => {
-  const v = { title: 'How to use bharatlas', text: 'T', length: 'Three minutes', wide: 'https://data.bharatlas.com/w.mp4', upright: 'https://data.bharatlas.com/u.mp4', cover: '/challenge-video/w.webp', coverUpright: '/challenge-video/u.webp', captions: '/challenge-video/c.vtt' };
+  const v = { title: 'How to use bharatlas', text: 'T', length: 'Three minutes', wide: 'https://data.bharatlas.com/w.mp4', upright: 'https://data.bharatlas.com/u.mp4', cover: '/challenge-media/w.webp', coverUpright: '/challenge-media/u.webp', captions: '/challenge-media/c.vtt' };
   it('has its place near the top, and shows nothing until there is one', () => {
     expect(read('challenge.template.html')).toMatch(/id="home"[\s\S]*page-title[\s\S]*<!-- CH_VIDEO -->[\s\S]*id="try"/);
     expect(videoHtml(null)).toBe('');
