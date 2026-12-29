@@ -173,7 +173,7 @@ def hide_file(row: dict) -> str | None:
         for dst in moves.values():
             s3.delete_object(Bucket=BUCKET, Key=dst)
         sys.exit(f"{sub_id}'s file was not moved: its row changed while this ran. Look again, then run hide.")
-    d1(f"UPDATE publications SET r2_key='{esc(new)}' WHERE submission_id='{esc(sub_id)}' AND r2_key='{esc(old)}'")
+    d1(f"UPDATE publications SET r2_key='{esc(new)}' WHERE submission_id='{esc(sub_id)}'")
     for src in moves:
         try:
             s3.delete_object(Bucket=BUCKET, Key=src)
@@ -199,6 +199,14 @@ def set_status(sub_id: str, status: str, reason: str | None = None) -> None:
         problems = problems_for(cur, admin_token_counts([sub_id]))
         if problems:
             sys.exit(f"cannot accept {sub_id}: " + '; '.join(problems))
+    # A key nobody was told stays; any other is moved: stored before uploads got a random folder, once live, or
+    # rejected before by a run that may have stopped short of the move.
+    move = status == 'rejected' and (cur['status'] != 'pending' or not SECRET_KEY.match(cur['r2_key']))
+    if move:
+        try:
+            r2_size(cur['r2_key'])
+        except Exception as e:
+            sys.exit(f'Storage cannot be reached, so its file could not be hidden. Nothing was changed. ({e!r})')
     extra = f", rejection_reason='{esc(reason)}'" if reason else ''
     if status == 'accepted':
         # When it went live: the hourly CI gate rebuilds the site for accepts in the last 70 minutes.
@@ -216,8 +224,7 @@ def set_status(sub_id: str, status: str, reason: str | None = None) -> None:
     if status == 'accepted':
         print('  It is now live in the catalog. Promote to curated parity with:')
         print(f'    python3 scripts/bake_community.py {sub_id}')
-    # Its key is known if it was ever live, or was stored before uploads got a random folder.
-    if status == 'rejected' and (cur['status'] == 'accepted' or not SECRET_KEY.match(cur['r2_key'])):
+    if move:
         hide_file(dict(cur, status=status))
         if cur['status'] == 'accepted':
             print('  If it was baked, its layer files and its catalog.json entry are still public: take those out too.')

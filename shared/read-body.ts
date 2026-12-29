@@ -35,11 +35,11 @@ export async function readBytes(req: Request, max: number): Promise<Uint8Array |
   return bytes;
 }
 
-/** The request's JSON object (null when it is not one), or TooLarge. */
+/** The request's JSON object (null when it is not one, or its body breaks off), or TooLarge. */
 export async function readJson(req: Request, max: number): Promise<JsonBody | null | TooLarge> {
-  const bytes = await readBytes(req, max);
-  if (bytes instanceof TooLarge) return bytes;
   try {
+    const bytes = await readBytes(req, max);
+    if (bytes instanceof TooLarge) return bytes;
     const b = JSON.parse(new TextDecoder().decode(bytes));
     return b && typeof b === 'object' && !Array.isArray(b) ? (b as JsonBody) : null;
   } catch {

@@ -74,6 +74,7 @@ def fake_d1(monkeypatch):
             return [] if calls.lost else [{'id': 'abc'}]
         return []
     monkeypatch.setattr(m, 'd1', d1)
+    monkeypatch.setattr(m, 'r2_size', lambda key: 1000)
     monkeypatch.setattr(m, 'hide_file', lambda row: calls.append(f"hide {row['id']} {row['status']}"))
     return calls
 
@@ -207,6 +208,26 @@ def test_a_waiting_file_already_at_a_random_address_stays_put(fake_d1, monkeypat
     monkeypatch.setitem(ROW, 'r2_key', 'community/abc/aB3_dE6-gH9jK2mN5pQ8sT/w.geojson')
     m.set_status('abc', 'rejected')
     assert not any(c.startswith('hide') for c in fake_d1)
+
+
+def test_rejecting_again_after_a_failed_move_moves_the_file(fake_d1, monkeypatch):
+    monkeypatch.setitem(ROW, 'r2_key', 'community/abc/aB3_dE6-gH9jK2mN5pQ8sT/w.geojson')
+    monkeypatch.setitem(ROW, 'status', 'rejected')   # was live; the first reject stopped before the move
+    m.set_status('abc', 'rejected')
+    assert fake_d1[-1] == 'hide abc rejected'
+
+
+def test_reject_changes_nothing_when_storage_cannot_be_reached(fake_d1, monkeypatch):
+    monkeypatch.setattr(m, 'r2_size', lambda key: (_ for _ in ()).throw(KeyError('CLOUDFLARE_ACCOUNT_ID')))
+    with pytest.raises(SystemExit, match='Nothing was changed'):
+        m.set_status('abc', 'rejected')
+    assert not any('UPDATE' in c or c.startswith('hide') for c in fake_d1)
+
+
+def test_the_publication_follows_the_file_even_after_an_earlier_half_move(monkeypatch):
+    s3 = FakeS3('community/abc/aB3_dE6-gH9jK2mN5pQ8sT/abc.geojson')
+    _, sql = hide(monkeypatch, s3, dict(ROW, status='rejected', r2_key='community/abc/aB3_dE6-gH9jK2mN5pQ8sT/abc.geojson'))
+    assert sql[1].endswith("WHERE submission_id='abc'")   # not by the old key, which it may no longer hold
 
 
 def test_an_accepted_submission_is_never_moved(monkeypatch):

@@ -27,6 +27,10 @@ describe('readJson / readBytes', () => {
     const body = new ReadableStream<Uint8Array>({ start(c) { for (const b of bytes) c.enqueue(new Uint8Array([b])); c.close(); } });
     expect(await readJson(post(body), 100)).toEqual({ a: 'बेंगलुरु' });
   });
+  it('a body that breaks off part way is not JSON, not a crash', async () => {
+    const body = new ReadableStream<Uint8Array>({ pull(c) { c.error(new Error('connection lost')); } });
+    expect(await readJson(post(body), 100)).toBeNull();
+  });
   it('refuses a body over the cap, exactly at the cap is fine', async () => {
     expect(await readBytes(post('12345'), 5)).toHaveLength(5);
     expect(await readBytes(post('123456'), 5)).toBeInstanceOf(TooLarge);
