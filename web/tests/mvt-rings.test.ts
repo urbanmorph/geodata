@@ -6,7 +6,7 @@
 // wound backwards was found by /nearby and missed by /locate. Both now share one rule.
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error no types
-import vtpbf from 'vt-pbf';
+import { fromGeojsonVt } from '@maplibre/vt-pbf';
 import { polygonsOfRings } from '../functions/lib/tile-math';
 import { findFeaturesAtPoint } from '../functions/lib/mvt-locate';
 import { nearestInTiles } from '../functions/lib/nearby-tiles';
@@ -32,7 +32,7 @@ describe('polygonsOfRings', () => {
 // (counter-clockwise in tile space). Hand-built: geojson-vt would rewind it.
 function backwardsSquareTile(): ArrayBuffer {
   const ring = [[1000, 1000], [1000, 3000], [3000, 3000], [3000, 1000], [1000, 1000]];
-  const buf: Uint8Array = vtpbf.fromGeojsonVt({ layer: { features: [{ type: 3, geometry: [ring], tags: { name: 'square' } }] } });
+  const buf: Uint8Array = fromGeojsonVt({ layer: { features: [{ type: 3, geometry: [ring], tags: { name: 'square' } }] } });
   return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
 }
 

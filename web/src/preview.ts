@@ -134,6 +134,7 @@ function renderOnMap(fc: FC, bbox: Report['bbox']) {
     filter: DATA_BASE_FILTERS.point,
   });
   if (bbox) {
+    map.resize(); // made while its box was hidden: it learns its size before it frames the file
     map.fitBounds([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], { padding: 32, duration: 600 });
   }
 }

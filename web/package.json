@@ -24,7 +24,7 @@
     "hyparquet": "^1.33.0",
     "hyparquet-compressors": "^1.1.1",
     "jszip": "^3.10.1",
-    "maplibre-gl": "^4.7.1",
+    "maplibre-gl": "^5.24.2",
     "pbf": "^4.0.2",
     "pmtiles": "^3.2.1",
     "zstd-wasm-decoder": "0.2.3"
