@@ -1,0 +1,133 @@
+{
+ "code": "bharatlas-intercity_bus_stands-2026.12",
+ "dataset": "intercity_bus_stands",
+ "title": "Intercity bus stands, OpenStreetMap and KSRTC (croyla/ksrtc-gtfs)",
+ "description": "Published under the Open Database License (ODbL 1.0): you may copy, change and share it if you credit © OpenStreetMap contributors and the sources named here and share changed versions of the data under ODbL. The stops of these feeds (Kadamba Transport Corporation GTFS (ktclgoa.com), CC-BY-4.0, https://ktclgoa.com/gtfs/; KSRTC Karnataka intercity GTFS (croyla/ksrtc-gtfs), MIT-0, https://github.com/croyla/ksrtc-gtfs): KSRTC Karnataka intercity, bus stands and stops on its routes, some outside Karnataka (its timetable ran from August to September 2026; stops only); and the Kadamba (Goa) feed's stops outside Goa, on its routes into Karnataka and Maharashtra (its stops in Goa are city bus stops, in Public transport stops). And every bus station in OpenStreetMap (amenity=bus_station), which also holds city bus stations and depots mapped as stations, leaving out anything mapped as disused or under construction. One row per place: points of one name within 300 m, or of any name within 50 m, are one, and an OpenStreetMap station within 200 m of a feed stop is that stop. state is the LGD state (lgd_states) the point falls in (empty for the few points on the coast or a river just outside that boundary). Every row names its source, source_licence and source_version (the feed's version or start date, or the OpenStreetMap extract date); stop_id is the feed's, osm_type and osm_id OpenStreetMap's. Names and positions are as published. Map tiles rebaked by bharatlas with the popup fields only; every column is in the parquet and the downloads.",
+ "released": "2026-12-29",
+ "sha256": "15367e74dde682f4fb32c535d10453a29ea20172000bd5e943fc1546425becd9",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-intercity_bus_stands-2026.12+sha256:15367e74dde682f4fb32c535d10453a29ea20172000bd5e943fc1546425becd9",
+ "files": [
+  {
+   "name": "intercity_bus_stands.geojson",
+   "sha256": "2e1d563751255ece2f0b71ff415d1b45de47fa51628296efbb94b50d31c3f407",
+   "bytes": 2878218,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.497e8917.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/intercity_bus_stands.geojson"
+  },
+  {
+   "name": "intercity_bus_stands.kml",
+   "sha256": "135dc201f88e31edf70715fbd6517e03775f75c2298af78c94d50ed2e0289b90",
+   "bytes": 4746215,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.9784d404.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/intercity_bus_stands.kml"
+  },
+  {
+   "name": "intercity_bus_stands.parquet",
+   "sha256": "235591a237b39e4af2bf768015aa0cdca4034fd15fc174d386679684fa0a0435",
+   "bytes": 353786,
+   "rows": 6347,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.d6ea8a51.parquet",
+   "columns": [
+    {
+     "name": "name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "operator",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "state",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "stop_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "osm_type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "osm_id",
+     "type": "BIGINT"
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source_licence",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source_version",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/intercity_bus_stands.parquet"
+  },
+  {
+   "name": "intercity_bus_stands.shp.zip",
+   "sha256": "bd083c6d0ce07b1841fafacc95f130216e8aee2ce4558c8fc2e141ef59c13d2f",
+   "bytes": 409577,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Intercity_Bus_Stands.3952165e.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/intercity_bus_stands.shp.zip"
+  }
+ ],
+ "licence": "ODbL-1.0",
+ "attribution": {
+  "sources": [
+   {
+    "name": "© OpenStreetMap contributors; Kadamba Transport Corporation GTFS (ktclgoa.com); KSRTC Karnataka intercity GTFS (croyla/ksrtc-gtfs)",
+    "url": "https://www.openstreetmap.org/copyright",
+    "fetched": "2026-12-20"
+   },
+   {
+    "name": "bharatlas",
+    "url": "https://bharatlas.com"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "© OpenStreetMap contributors; Kadamba Transport Corporation GTFS (ktclgoa.com); KSRTC Karnataka intercity GTFS (croyla/ksrtc-gtfs); bharatlas. Intercity bus stands, OpenStreetMap and KSRTC (croyla/ksrtc-gtfs), as released by bharatlas: bharatlas-intercity_bus_stands-2026.12 (sha256:15367e74dde682f4fb32c535d10453a29ea20172000bd5e943fc1546425becd9). https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/",
+ "url": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/",
+ "w3id_proposed": "https://w3id.org/bharatlas/intercity_bus_stands/2026.12",
+ "previous": null,
+ "layer": {
+  "id": "intercity_bus_stands",
+  "view": "https://bharatlas.com/view/intercity_bus_stands"
+ }
+}

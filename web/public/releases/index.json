@@ -5,6 +5,8 @@
   "bus_stops": "bharatlas-bus_stops-2026.12",
   "catalog": "bharatlas-catalog-2026.11",
   "cw": "bharatlas-cw-2026.11",
+  "ferry_stops": "bharatlas-ferry_stops-2026.12",
+  "intercity_bus_stands": "bharatlas-intercity_bus_stands-2026.12",
   "ir_stations": "bharatlas-ir_stations-2026.12",
   "lgd_districts": "bharatlas-lgd_districts-2026.12",
   "mgnrega_districts": "bharatlas-mgnrega_districts-2026.11",
@@ -12,6 +14,7 @@
   "osm_tunnels": "bharatlas-osm_tunnels-2026.12",
   "osm_underground_utilities": "bharatlas-osm_underground_utilities-2026.12",
   "overture_places_india": "bharatlas-overture_places_india-2026.12",
+  "transit_stops": "bharatlas-transit_stops-2026.12",
   "urban_rail_lines": "bharatlas-urban_rail_lines-2026.12",
   "urban_rail_stations": "bharatlas-urban_rail_stations-2026.12"
  },
@@ -103,6 +106,52 @@
      "url": "https://bharatlas.com/releases/bharatlas-urban_rail_lines-2026.12/urban_rail_lines.shp.zip",
      "sha256": "4851c44de8c49ccab21f2ddc06e0fea2c6dec3a83a9b94cab2cf0ff15242c85f",
      "bytes": 358646,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-transit_stops-2026.12",
+   "dataset": "transit_stops",
+   "title": "Public transport stops, Indian Railways, OpenStreetMap and city transit feeds",
+   "released": "2026-12-29",
+   "sha256": "a64ae9b57909e20d6fe3d1b72b0e205c4a458fd6b82758c5f87fbffabcad4e51",
+   "pin": "bharatlas-transit_stops-2026.12+sha256:a64ae9b57909e20d6fe3d1b72b0e205c4a458fd6b82758c5f87fbffabcad4e51",
+   "url": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/transit_stops/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "transit_stops.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/transit_stops.geojson",
+     "sha256": "84a82787098bbb1248d699c94bc9ea935e4ca5a7f1afa3e6d502fdbeba91bb1c",
+     "bytes": 33599101,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "transit_stops.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/transit_stops.kml",
+     "sha256": "fa56aadcc0f2c8f5c71d5b23d057bf2f66d8e381541cc6f550f837679038ffcd",
+     "bytes": 54828419,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "transit_stops.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/transit_stops.parquet",
+     "sha256": "97225f8a306d02006ec13eea196327a3c33e5c7baf4977208812f16e18751487",
+     "bytes": 2860435,
+     "rows": 62839,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "transit_stops.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/transit_stops.shp.zip",
+     "sha256": "6a6e0dcca04ab6b99c275e0b6b1573138bc8c48fd5f9f75268e08b30f2de5a32",
+     "bytes": 3489443,
      "rows": null,
      "licence": "ODbL-1.0"
     }
@@ -373,6 +422,98 @@
      "bytes": 1533868,
      "rows": null,
      "licence": "CC-BY-4.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-intercity_bus_stands-2026.12",
+   "dataset": "intercity_bus_stands",
+   "title": "Intercity bus stands, OpenStreetMap and KSRTC (croyla/ksrtc-gtfs)",
+   "released": "2026-12-29",
+   "sha256": "15367e74dde682f4fb32c535d10453a29ea20172000bd5e943fc1546425becd9",
+   "pin": "bharatlas-intercity_bus_stands-2026.12+sha256:15367e74dde682f4fb32c535d10453a29ea20172000bd5e943fc1546425becd9",
+   "url": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/intercity_bus_stands/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "intercity_bus_stands.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/intercity_bus_stands.geojson",
+     "sha256": "2e1d563751255ece2f0b71ff415d1b45de47fa51628296efbb94b50d31c3f407",
+     "bytes": 2878218,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "intercity_bus_stands.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/intercity_bus_stands.kml",
+     "sha256": "135dc201f88e31edf70715fbd6517e03775f75c2298af78c94d50ed2e0289b90",
+     "bytes": 4746215,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "intercity_bus_stands.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/intercity_bus_stands.parquet",
+     "sha256": "235591a237b39e4af2bf768015aa0cdca4034fd15fc174d386679684fa0a0435",
+     "bytes": 353786,
+     "rows": 6347,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "intercity_bus_stands.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-intercity_bus_stands-2026.12/intercity_bus_stands.shp.zip",
+     "sha256": "bd083c6d0ce07b1841fafacc95f130216e8aee2ce4558c8fc2e141ef59c13d2f",
+     "bytes": 409577,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-ferry_stops-2026.12",
+   "dataset": "ferry_stops",
+   "title": "Ferry and water metro stops, OpenStreetMap and Calcutta Transport",
+   "released": "2026-12-29",
+   "sha256": "f071a0b4852c65ffc9deb0df9be0ec93349ad9a2c401831cae367651cdf60e30",
+   "pin": "bharatlas-ferry_stops-2026.12+sha256:f071a0b4852c65ffc9deb0df9be0ec93349ad9a2c401831cae367651cdf60e30",
+   "url": "https://bharatlas.com/releases/bharatlas-ferry_stops-2026.12/",
+   "w3id_proposed": "https://w3id.org/bharatlas/ferry_stops/2026.12",
+   "manifest": "https://bharatlas.com/releases/bharatlas-ferry_stops-2026.12/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "ferry_stops.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-ferry_stops-2026.12/ferry_stops.geojson",
+     "sha256": "51a6b3d9d403fc55f1959ec98400feec542a6c1f103815adb83c2dcdda413e0c",
+     "bytes": 368526,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "ferry_stops.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-ferry_stops-2026.12/ferry_stops.kml",
+     "sha256": "c8e21c76b28c59b7a7e36ee1ecd2723993682805eb3aa406821aeb693d34e627",
+     "bytes": 604066,
+     "rows": null,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "ferry_stops.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-ferry_stops-2026.12/ferry_stops.parquet",
+     "sha256": "99dfc73b9c8eaefcb67a2125faf4a4633c05334030f765fa29a6b0cda421360b",
+     "bytes": 50556,
+     "rows": 873,
+     "licence": "ODbL-1.0"
+    },
+    {
+     "name": "ferry_stops.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-ferry_stops-2026.12/ferry_stops.shp.zip",
+     "sha256": "0d2dba36b7deabe8b0e500781d388c0634480f1f5657c6b544442e505fc1728d",
+     "bytes": 52242,
+     "rows": null,
+     "licence": "ODbL-1.0"
     }
    ]
   },

@@ -251,3 +251,17 @@ def test_build_reads_a_local_parquet_for_a_layer_not_yet_on_r2(tmp_path, monkeyp
     layer = {'id': 'new_polys', 'rows': 3, 'parquet': {'url': 'https://r2.invalid/x.parquet', 'bytes': 1}}
     pm, checks = rt.build(layer, rt.Deadline(30), {}, src=flat)
     assert pm.exists() and checks['kind'] == 'polygon' and set(checks['fields']) == {'id', 'kind'}
+
+
+def test_a_new_source_starts_over_and_the_same_one_keeps_its_steps(tmp_path):
+    # Dec 2026: the stops layers' new parquet was published, and the tiles kept from November's were used again
+    work = tmp_path / 'stops'
+    work.mkdir()
+    (work / 'tiles.pmtiles').write_text('made before sources were noted')
+    rt.start_over_if_changed(work, 'https://x/a.parquet')
+    assert not (work / 'tiles.pmtiles').exists()
+    (work / 'tiles.pmtiles').write_text('from a')
+    rt.start_over_if_changed(work, 'https://x/a.parquet')
+    assert (work / 'tiles.pmtiles').read_text() == 'from a'
+    rt.start_over_if_changed(work, 'https://x/b.parquet')
+    assert not (work / 'tiles.pmtiles').exists()
