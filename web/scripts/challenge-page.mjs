@@ -32,10 +32,18 @@ export function questionList(questions, catalog) {
   }).join('\n')}</ul>`;
 }
 
-/** The video "How to use bharatlas", ending with what CoRE Stack adds. null until it is made: the page then shows no
- *  gap. To add it: { title, text, length, wide, upright, cover, coverUpright, captions }, the film on
- *  data.bharatlas.com, covers and captions in public/challenge-media/ with their version in the name. */
-export const VIDEO = null;
+/** The video beside the title; null hides it. The film is on data.bharatlas.com, its covers and captions are in
+ *  public/challenge-media/. Each name carries its version: a new cut gets new names. */
+export const VIDEO = {
+  title: 'How to use bharatlas',
+  text: 'See how to find the water bodies in your district, ask the people who live there, and take part in the challenge.',
+  length: '2 minutes 22 seconds, in English.',
+  wide: 'https://data.bharatlas.com/site/challenge/howto-wide.72d1b94b.mp4',
+  upright: 'https://data.bharatlas.com/site/challenge/howto-upright.4db80d2b.mp4',
+  cover: '/challenge-media/howto-cover-wide.c5d81c66.webp',
+  coverUpright: '/challenge-media/howto-cover.0ef3740f.webp',
+  captions: '/challenge-media/howto-captions-en.0dc11f74.vtt',
+};
 
 export const videoHtml = (v) => (v ? `<section class="watch" id="video">
   <video controls controlslist="nodownload" disablepictureinpicture playsinline preload="none" width="1280" height="720" poster="${esc(v.cover)}" data-upright="${esc(v.coverUpright)}" aria-label="${esc(v.title)}">

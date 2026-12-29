@@ -7,7 +7,7 @@ import { onRequestPost } from '../functions/api/challenge';
 import { STATIC_PAGES as SITEMAP } from '../../shared/sitemap.mjs';
 import { layerIsNonCommercial } from '../../shared/licences.mjs';
 // @ts-expect-error: plain .mjs
-import { QUESTIONS, questionList, videoHtml, CORE_PAGE } from '../scripts/challenge-page.mjs';
+import { QUESTIONS, questionList, VIDEO, videoHtml, CORE_PAGE } from '../scripts/challenge-page.mjs';
 
 const web = resolve(__dirname, '..');
 const read = (f: string) => readFileSync(resolve(web, f), 'utf8');
@@ -65,7 +65,7 @@ describe('the questions to start with', () => {
 
 describe('the video', () => {
   const v = { title: 'How to use bharatlas', text: 'T', length: 'Three minutes', wide: 'https://data.bharatlas.com/w.mp4', upright: 'https://data.bharatlas.com/u.mp4', cover: '/challenge-media/w.webp', coverUpright: '/challenge-media/u.webp', captions: '/challenge-media/c.vtt' };
-  it('has its place near the top, and shows nothing until there is one', () => {
+  it('has its place near the top, and shows nothing when there is none', () => {
     expect(read('challenge.template.html')).toMatch(/id="home"[\s\S]*page-title[\s\S]*<!-- CH_VIDEO -->[\s\S]*id="try"/);
     expect(videoHtml(null)).toBe('');
   });
@@ -75,6 +75,14 @@ describe('the video', () => {
     expect(h).not.toMatch(/autoplay/);
     expect(h).toMatch(/<source media="\(max-width: 640px\)" src="https:\/\/data\.bharatlas\.com\/u\.mp4"/);
     expect(h).toMatch(/<track kind="captions" srclang="en"/);
+  });
+  it('is on the page, with every file we keep here in place and its version in its name', () => {
+    expect(html).toContain('<h2>How to use bharatlas</h2>');
+    for (const k of ['wide', 'upright']) expect(VIDEO[k]).toMatch(/^https:\/\/data\.bharatlas\.com\/site\/challenge\/[\w-]+\.[0-9a-f]{8}\.mp4$/);
+    for (const k of ['cover', 'coverUpright', 'captions']) {
+      expect(VIDEO[k]).toMatch(/^\/challenge-media\/[\w-]+\.[0-9a-f]{8}\.(webp|vtt)$/);
+      expect(statSync(resolve(web, 'public', VIDEO[k].slice(1))).size, k).toBeGreaterThan(0);
+    }
   });
   it('may play from our own file store', () => {
     expect(read('public/_headers')).toMatch(/Content-Security-Policy:[^\n]*; media-src 'self' https:\/\/data\.bharatlas\.com;/);
