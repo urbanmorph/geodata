@@ -16,6 +16,7 @@ Classes (the owner's decisions of 18 Nov 2026):
 
 The class is inferred from the layer's category and level by RULES (each with its reason); OVERRIDES sets it, or a
 per-layer row-count tolerance with its reason, where the rules are wrong. Both are short, for the owner to review.
+A block written by hand for a layer (its audit is not one this file writes) is kept; only its next_due is worked out.
 
 `next_due` is a month after the last build (fetched_at, or the layer's newest release if later) for monthly
 rebuilds, and null otherwise. check_updates.py recomputes it for the "Due or overdue" table in the Source updates
@@ -151,6 +152,11 @@ OVERRIDES: dict[str, dict] = {
 }
 
 
+# How every audit audit_text writes begins; any other was written by hand.
+TOOL_AUDIT = re.compile(r'none while frozen|row count within [\d.]+% of the previous version; schema diff \(')
+DATED = ('audited_at', 'next_due', 'audit_result')      # what a build or a run records, beside how it is kept
+
+
 def _pct(x: float) -> str:
     return f'{x * 100:g}%'
 
@@ -166,8 +172,18 @@ def audit_text(klass: str, tolerance: float | None, class_audit: str | None = No
     return out + ('; the class audit (counts against the reference)' if klass == 'fast' else '')
 
 
+def by_hand(block: dict | None) -> bool:
+    """Was this refresh block written for its layer (by its bake, say) and not by this file? Its audit then says
+    something audit_text never does."""
+    audit = (block or {}).get('audit')
+    return bool(audit) and not TOOL_AUDIT.match(audit)
+
+
 def infer(layer: dict) -> tuple[dict, str]:
-    """(the refresh block without audited_at and next_due, the reason for its class)."""
+    """(the refresh block without audited_at and next_due, the reason for its class). A block the layer already has
+    that was written by hand stays as it is."""
+    if by_hand(layer.get('refresh')):
+        return {k: v for k, v in layer['refresh'].items() if k not in DATED}, 'written by hand for the layer'
     over = OVERRIDES.get(layer['id'], {})
     if 'tolerance' in over and not over.get('tolerance_reason'):
         raise ValueError(f'{layer["id"]}: a tolerance override needs a tolerance_reason')
@@ -272,8 +288,8 @@ def last_refresh(layer: dict, releases: dict | None, identical_on: str | None) -
 
 def populate(catalog: dict, releases: dict | None) -> dict:
     for layer in catalog['layers']:
-        old = layer.pop('refresh', None) or {}     # re-added last, so the key sits at the end of every layer
         block, _ = infer(layer)
+        old = layer.pop('refresh', None) or {}     # re-added last, so the key sits at the end of every layer
         tolerance = {k: block.pop(k) for k in ('tolerance', 'tolerance_reason') if k in block}
         # audit_result (the numbers of the last build's class audit) is written by the layer's bake, kept here
         result = {'audit_result': old['audit_result']} if 'audit_result' in old else {}
