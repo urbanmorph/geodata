@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""List what came in through the forms on /challenge (challenge_entries in D1), newest first, for the owner to read.
+"""List what came in through the forms /challenge had until 29 December 2026 (challenge_entries in D1), newest first.
 
-The site sends no email, so look here. Add what you accept to web/challenge.json by hand, without the sender's
-name for a problem, then set its status. Reads with the deploy token in web/.dev.vars (never printed).
+The site sends no email, so look here, then set the entry's status. An entry is deleted a year after it came.
+Reads with the deploy token in web/.dev.vars (never printed).
 
     python3 scripts/list_challenge_entries.py              # status 'new'
     python3 scripts/list_challenge_entries.py --all

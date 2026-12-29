@@ -38,6 +38,7 @@ export const FOOTER_GROUPS = [
       ['Request a layer', '/take-part#request'],
       ['Support layers', '/take-part#support'],
       ['Grants', '/take-part#grants'],
+      ['Challenge', '/challenge'],
     ],
   },
   {
