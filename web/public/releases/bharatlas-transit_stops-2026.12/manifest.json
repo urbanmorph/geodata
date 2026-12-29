@@ -1,0 +1,141 @@
+{
+ "code": "bharatlas-transit_stops-2026.12",
+ "dataset": "transit_stops",
+ "title": "Public transport stops, Indian Railways, OpenStreetMap and city transit feeds",
+ "description": "Published under the Open Database License (ODbL 1.0): you may copy, change and share it if you credit © OpenStreetMap contributors and the sources named here and share changed versions of the data under ODbL. One row per train, tram and city bus stop, with its mode: rail (every Indian Railways station in the Railway stations layer, ir_stations: CRIS via PM GatiShakti and the IR GIS portal, and Wikidata; CC BY 4.0, credit Indian Railways (CRIS); station_code is the railway's code), metro and rrts (the Metro and RRTS stations layer, urban_rail_stations, from OpenStreetMap), tram (Kolkata) and bus. There is no monorail row while the Mumbai Monorail is suspended. City bus stops come from these GTFS feeds (stops only, no timetables): BMTC GTFS (Vonter/bmtc-gtfs), ODbL-1.0, https://github.com/Vonter/bmtc-gtfs; PMPML GTFS (croyla/pmpml-gtfs), MIT-0, https://github.com/croyla/pmpml-gtfs; Mumbai region GTFS (croyla/mumbai-gtfs), MIT-0, https://github.com/croyla/mumbai-gtfs; Ahmedabad GTFS (croyla/amd-gtfs), MIT, https://github.com/croyla/amd-gtfs; CUMTA MTC GTFS (cumta.org), none stated (government data, republished with credit), https://cumta.tn.gov.in/; TGSRTC GTFS, Open Data Telangana (via reclaimchennai/tgsrtc), GODL-India, https://www.tgsrtc.telangana.gov.in/open-data; Kadamba Transport Corporation GTFS (ktclgoa.com), CC-BY-4.0, https://ktclgoa.com/gtfs/; Hubballi-Dharwad BRTS GTFS (croyla/hdbrts-gtfs), MIT, https://github.com/croyla/hdbrts-gtfs; Rajkot Rajpath GTFS (croyla/rrl-gtfs), MIT-0, https://github.com/croyla/rrl-gtfs; Davangere city bus GTFS (croyla/dvg-gtfs), MIT-0, https://github.com/croyla/dvg-gtfs; Calcutta Transport GTFS (arkodeepg/calcutta-transport), ODbL-1.0, https://github.com/arkodeepg/calcutta-transport. TGSRTC: only the stops of the official Hyderabad feed of Open Data Telangana (Government Open Data License India; \"Contains data provided by TGSRTC\"), read from the reclaimchennai/tgsrtc copy because the original download needs a form; the stops that copy adds from the TGSRTC bus tracker are left out. Kadamba (Goa): the feed's timetable ended in August 2025; its stops in Goa are kept, and those of its routes into Karnataka and Maharashtra are in Intercity bus stands. Navi Mumbai comes from the Mumbai region feed (NMMT). Kolkata: the bus, minibus and tram stops of the Calcutta Transport feed (its share autos, metro and suburban rail are left out; rail and metro rows come from the layers above). A city with a feed takes its bus stops from the feed only; OpenStreetMap (highway=bus_stop, or a bus platform) gives the stops of Delhi (NCT) and Kochi, inside the city's boundary layer (lgd_states, wards_kochi). The CUMTA feed is government data with no licence stated, republished with credit (bharatlas.com/about#sources-and-licensing); takedown on request. Intercity buses are in Intercity bus stands (intercity_bus_stands), ferries in Ferry and water metro stops (ferry_stops). state is the LGD state (lgd_states) the point falls in (empty for the few points on the coast or a river just outside that boundary). Every row names its source, source_licence and source_version (the feed's version or start date, or the OpenStreetMap extract date); stop_id is the feed's, osm_type and osm_id OpenStreetMap's. Names and positions are as published. For rail rows source_version is the ir_stations build date.",
+ "released": "2026-12-29",
+ "sha256": "a64ae9b57909e20d6fe3d1b72b0e205c4a458fd6b82758c5f87fbffabcad4e51",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-transit_stops-2026.12+sha256:a64ae9b57909e20d6fe3d1b72b0e205c4a458fd6b82758c5f87fbffabcad4e51",
+ "files": [
+  {
+   "name": "transit_stops.geojson",
+   "sha256": "84a82787098bbb1248d699c94bc9ea935e4ca5a7f1afa3e6d502fdbeba91bb1c",
+   "bytes": 33599101,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Transit_Stops.75abf3f9.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/transit_stops.geojson"
+  },
+  {
+   "name": "transit_stops.kml",
+   "sha256": "fa56aadcc0f2c8f5c71d5b23d057bf2f66d8e381541cc6f550f837679038ffcd",
+   "bytes": 54828419,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Transit_Stops.3dd06e86.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/transit_stops.kml"
+  },
+  {
+   "name": "transit_stops.parquet",
+   "sha256": "97225f8a306d02006ec13eea196327a3c33e5c7baf4977208812f16e18751487",
+   "bytes": 2860435,
+   "rows": 62839,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Transit_Stops.31bcf755.parquet",
+   "columns": [
+    {
+     "name": "name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "mode",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "operator",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "city",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "state",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "stop_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "station_code",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "osm_type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "osm_id",
+     "type": "BIGINT"
+    },
+    {
+     "name": "source",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source_licence",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "source_version",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/transit_stops.parquet"
+  },
+  {
+   "name": "transit_stops.shp.zip",
+   "sha256": "6a6e0dcca04ab6b99c275e0b6b1573138bc8c48fd5f9f75268e08b30f2de5a32",
+   "bytes": 3489443,
+   "rows": null,
+   "licence": "ODbL-1.0",
+   "source_url": "https://data.bharatlas.com/transport/transit/Transit_Stops.cbd66ed3.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/transit_stops.shp.zip"
+  }
+ ],
+ "licence": "ODbL-1.0",
+ "attribution": {
+  "sources": [
+   {
+    "name": "© OpenStreetMap contributors; Indian Railways (CRIS); BMTC GTFS (Vonter/bmtc-gtfs); PMPML GTFS (croyla/pmpml-gtfs); Mumbai region GTFS (croyla/mumbai-gtfs); Ahmedabad GTFS (croyla/amd-gtfs); CUMTA MTC GTFS (cumta.org); TGSRTC GTFS, Open Data Telangana (via reclaimchennai/tgsrtc); Kadamba Transport Corporation GTFS (ktclgoa.com); Hubballi-Dharwad BRTS GTFS (croyla/hdbrts-gtfs); Rajkot Rajpath GTFS (croyla/rrl-gtfs); Davangere city bus GTFS (croyla/dvg-gtfs); Calcutta Transport GTFS (arkodeepg/calcutta-transport)",
+    "url": "https://www.openstreetmap.org/copyright",
+    "fetched": "2026-12-20"
+   },
+   {
+    "name": "bharatlas",
+    "url": "https://bharatlas.com"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "© OpenStreetMap contributors; Indian Railways (CRIS); BMTC GTFS (Vonter/bmtc-gtfs); PMPML GTFS (croyla/pmpml-gtfs); Mumbai region GTFS (croyla/mumbai-gtfs); Ahmedabad GTFS (croyla/amd-gtfs); CUMTA MTC GTFS (cumta.org); TGSRTC GTFS, Open Data Telangana (via reclaimchennai/tgsrtc); Kadamba Transport Corporation GTFS (ktclgoa.com); Hubballi-Dharwad BRTS GTFS (croyla/hdbrts-gtfs); Rajkot Rajpath GTFS (croyla/rrl-gtfs); Davangere city bus GTFS (croyla/dvg-gtfs); Calcutta Transport GTFS (arkodeepg/calcutta-transport); bharatlas. Public transport stops, Indian Railways, OpenStreetMap and city transit feeds, as released by bharatlas: bharatlas-transit_stops-2026.12 (sha256:a64ae9b57909e20d6fe3d1b72b0e205c4a458fd6b82758c5f87fbffabcad4e51). https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/",
+ "url": "https://bharatlas.com/releases/bharatlas-transit_stops-2026.12/",
+ "w3id_proposed": "https://w3id.org/bharatlas/transit_stops/2026.12",
+ "previous": null,
+ "layer": {
+  "id": "transit_stops",
+  "view": "https://bharatlas.com/view/transit_stops"
+ }
+}

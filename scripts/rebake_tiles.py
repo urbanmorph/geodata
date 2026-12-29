@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -351,6 +352,18 @@ def flat_parquet(con, src: Path, fmt: str, part: Path) -> None:
                     FROM {read} WHERE {geom} IS NOT NULL) TO '{part}' (FORMAT PARQUET)""")
 
 
+def start_over_if_changed(work: Path, url: str) -> None:
+    """Drop the steps kept in `work` when they were made from another source file: a layer's new parquet has a new
+    URL, and tiles kept from the old one must not be published for it."""
+    made_from = work / 'source.url'
+    if made_from.exists() and made_from.read_text() == url:
+        return
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    made_from.write_text(url)
+
+
 def build(layer: dict, deadline: Deadline, catalog: dict | None = None,
           src: Path | None = None) -> tuple[Path, dict]:
     """The checked PMTiles file for one layer and its check record. `src`: a
@@ -360,6 +373,7 @@ def build(layer: dict, deadline: Deadline, catalog: dict | None = None,
     work = WORK / lid
     if src is None:
         url, fmt = source_of(layer)
+        start_over_if_changed(work, url)
         src = work / f'source.{fmt}'
         download(url, src)
     else:

@@ -1,14 +1,14 @@
 {
   "version": 2,
-  "url": "https://data.bharatlas.com/name-index/ferry_stops.3af81ce4.idx",
-  "bytes": 18014,
+  "url": "https://data.bharatlas.com/name-index/ferry_stops.c08f6815.idx",
+  "bytes": 17964,
   "dir": [
-    17936,
-    18014
+    17900,
+    17964
   ],
-  "entries": 1188,
+  "entries": 1187,
   "blocks": 2,
-  "places": 486,
+  "places": 485,
   "search": {
     "name": "name",
     "context": [
@@ -16,7 +16,7 @@
     ]
   },
   "parquet": {
-    "url": "https://data.bharatlas.com/transport/transit/Ferry_Stops.974a5db1.parquet",
-    "bytes": 50651
+    "url": "https://data.bharatlas.com/transport/transit/Ferry_Stops.8c14120f.parquet",
+    "bytes": 50556
   }
 }
