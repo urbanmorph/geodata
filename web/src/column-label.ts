@@ -12,7 +12,7 @@ const KNOWN: Record<string, string> = {
   ac_name: 'Assembly seat', pc_name: 'Lok Sabha seat', ac_no: 'Assembly seat number', pc_no: 'Lok Sabha seat number',
   ulbname: 'Town', ulbnm: 'Town', wardname: 'Ward', ward_lgd_name: 'Ward', sttnname: 'Station', stn_code: 'Station code', sttntype: 'Station type',
   // the 1st Census of Water Bodies: its form's field names
-  ref_water_body_in_use_id_name: 'In use', scheme_status_reason_name: 'Why not in use', ref_water_body_type_id_name: 'Type of water body',
+  water_body_name: 'Water body name', ref_water_body_in_use_id_name: 'In use', scheme_status_reason_name: 'Why not in use', ref_water_body_type_id_name: 'Type of water body',
   water_body_ownership_name: 'Owned by', water_body_nature_name: 'Natural or man-made', manmade_water_body_type_name: 'Built of',
   ref_reason_water_body_in_use_id1_name: 'Used for', reason_water_body_in_use_name2: 'Used for (second)', reason_water_body_in_use_name3: 'Used for (third)',
   ref_selection_id_water_body_encroached_name: 'Encroached', ref_selection_id_encroachment_assessed_name: 'Encroachment assessed', area_encroached_percentage: 'Area encroached (%)',
