@@ -12,6 +12,7 @@ import { sendWhenOnline, OUTBOX_CHANGED, type OutboxChange } from './send-queue'
 import { escapeHtml, plural } from './util';
 import { toast } from './toast';
 import { wireLocate } from './geo/locate-button';
+import { currentTilesUrl } from './geo/catalog';
 import { linkProblemHtml, isLinkProblem } from './link-problem';
 import { rememberMap, pendingAdminToken, keepNewAdminLink } from './maps-store';
 import { startAutoSync } from './syncing';
@@ -75,21 +76,25 @@ async function boot(): Promise<void> {
   installBasemapSwitcher(initialBasemap);
   watchBasemapConnection();
   const allowsShapes = resetDraw(S.meta.schema.geometry);
+  const reftoggle = document.getElementById('reftoggle') as HTMLButtonElement | null;
+  const refShown = () => reftoggle?.getAttribute('aria-pressed') !== 'false';
   S.map.on('load', () => {
     if (!isView && allowsShapes) setupDrawLayers();
     // Loaded only when the form has a reference layer (it pulls in pmtiles).
-    if (S.meta.schema.reference_layer) {
-      const url = S.meta.schema.reference_layer.pmtiles_url;
-      void import('./geo/reference').then((r) => r.addReferenceOverlay(S.map, url)).catch(() => {});
+    const ref = S.meta.schema.reference_layer;
+    if (ref) {
+      void Promise.all([import('./geo/reference'), currentTilesUrl(ref)]).then(async ([r, url]) => {
+        await r.addReferenceOverlay(S.map, url);
+        r.setReferenceVisible(S.map, refShown());   // switched off while it was loading
+      }).catch(() => {});
     }
     if (isAdmin) syncReviewLayer();   // admin: the clickable, status-coloured review layer (driven by the list)
     else void loadRecords();          // view / collect: published points as context
     if (!isView) void showQueued();   // points kept on this phone, not sent yet
   });
 
-  const reftoggle = document.getElementById('reftoggle') as HTMLButtonElement | null;
   if (reftoggle) reftoggle.onclick = () => {
-    const on = reftoggle.getAttribute('aria-pressed') !== 'true';
+    const on = !refShown();
     reftoggle.setAttribute('aria-pressed', String(on));
     reftoggle.style.opacity = on ? '1' : '0.55';
     void import('./geo/reference').then((r) => r.setReferenceVisible(S.map, on));
