@@ -23,8 +23,8 @@ describe('the challenge page', () => {
     expect(visible).toContain('There is no last date.');
   });
   it('sends people to request a map or add one, and keeps no form of its own but the search', () => {
-    expect(html).toMatch(/href="\/take-part#request"/);
-    expect(html).toMatch(/href="\/preview"/);
+    expect(html).toMatch(/href="\/take-part\?from=challenge#request"/);
+    expect(html).toMatch(/href="\/preview\?from=challenge"/);
     expect(html.match(/<form\b[^>]*>/g)).toEqual([expect.stringMatching(/action="\/"/)]);
     expect(html).not.toMatch(/<textarea|turnstile/i);
   });

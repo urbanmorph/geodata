@@ -3,6 +3,7 @@
 // as JSON TEXT; callers stringify on write and parse on read.
 
 import type { Field } from '../../src/schema/validate-record';
+import type { CameFrom } from '../../../shared/came-from';
 
 type DB = Pick<D1Database, 'prepare'>;
 
@@ -44,6 +45,7 @@ export interface NewCollectionRow {
   moderation: number;
   ip_hash: string;
   client_key_hash?: string | null; // SHA-256 of the create wizard's key; NULL = none sent
+  came_from?: CameFrom | null; // the page of ours it was made from (shared/came-from.ts), for the maintainer only
 }
 
 /** The INSERT for a new collection, unrun (createCollection batches it with its links). */
@@ -51,10 +53,10 @@ export function collectionInsert(db: DB, c: NewCollectionRow): D1PreparedStateme
   return db
     .prepare(
       `INSERT INTO collections
-       (id, created_at, updated_at, status, name, description, data_year, purpose, schema_doc, license, moderation, ip_hash, client_key_hash)
-       VALUES (?, ?, ?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, created_at, updated_at, status, name, description, data_year, purpose, schema_doc, license, moderation, ip_hash, client_key_hash, came_from)
+       VALUES (?, ?, ?, 'open', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .bind(c.id, now(), now(), c.name, c.description, c.data_year, c.purpose, c.schema_doc, c.license, c.moderation, c.ip_hash, c.client_key_hash ?? null);
+    .bind(c.id, now(), now(), c.name, c.description, c.data_year, c.purpose, c.schema_doc, c.license, c.moderation, c.ip_hash, c.client_key_hash ?? null, c.came_from ?? null);
 }
 
 /** The map an earlier create with this client key made, if any. */

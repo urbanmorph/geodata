@@ -40,6 +40,7 @@
       <li><span class="k">Requests, support and grants</span> <span>From the form on <a href="/take-part">Take part</a>: what you wrote or chose (including what you will use a layer for, if you say), the search that brought you there, the credit you chose (a name, organisation, handle, or anonymous, shown as “Requested by X”, “Requested anonymously” or “Supported by X”), and your email, only to write back to you and seen only by the maintainer.</span></li>
       <li><span class="k">Votes and problem reports</span> <span>If you mark a layer useful, a one-way hash of your IP so each person counts once; take the vote back and it is deleted. After a year the hash is replaced with one linked to no one, so the count stays. If you report a problem: what you wrote, the layer, the point you pinned and your email if you give one. Feedback an AI assistant sends with the bharatlas MCP tool <code>layer_feedback</code>, only when you ask it to, has no email.</span></li>
       <li><span class="k">Collect maps</span> <span>On <a href="https://collect.bharatlas.com">collect.bharatlas.com</a>, each map's owner decides what it asks for and shows you why before you add anything. When you add a point we keep your answers, where the point is and when you added it, any photos (with when they were taken, and where if the point was placed there), and a name only if you choose to give one. A published point, its photos and your name appear on the map and in the layer's credits. On maps that use it, a model on Cloudflare Workers AI reads photos to suggest notes; a note is published only if the map's owner accepts it.</span></li>
+      <li><span class="k">Where you came from</span> <span>When you send a request or a layer, or make a collect map, whether you came from our <a href="/challenge">challenge page</a>. Only that, and no other site or page.</span></li>
       <li><span class="k">IP hashes</span> <span>A one-way SHA-256 hash of your IP address, salted with a secret, kept with what you send for rate limits and abuse checks. For each API or MCP call, and each download, a daily hash with the layer, kept 2 days to count each caller once a day. Never your IP itself.</span></li>
       <li><span class="k">API and MCP calls</span> <span>The layer and endpoint, how long it took, which Cloudflare data centre answered and, for the bharatlas MCP, its version. We read your <code>User-Agent</code> only to tell apps, AI tools and crawlers apart, and don't store it. Never the point you asked about. Answers to point lookups are cached for up to two hours, keyed by the question and linked to no one.</span></li>
       <li><span class="k">Searches</span> <span>The words searched for, on the site or through the API and MCP, counted per day with how many layers they found, whether the search box had an answer and whether a result was opened, so we can fix searches that find nothing. Never your IP or the time. Anything that looks like an email, phone number, coordinate, map link or an address with a number in it is dropped; please don't type names or addresses. A point you type in the search box is looked up on our server to name its ward, and is never kept with the searches. Kept 90 days.</span></li>
@@ -94,13 +95,14 @@
     <section>
     <h2>Changes</h2>
     <p>Substantive changes get a dated note here.</p>
+    <p>2026-12-30: when you send us a map or a request, or make a collect map, we now note whether you came from our challenge page (see What we keep above).</p>
     <p>2026-12-29: our own forms for the challenge with CoRE Stack are closed, so we no longer collect them. The challenge page now links to CoRE Stack's form.</p>
     <p>2026-12-25: the forms for the challenge with CoRE Stack are described, and who sees them.</p>
     <p>2026-12-23: a search is now counted with whether it had an answer and whether a result was opened, and addresses with a number in them are no longer kept (see Searches above).</p>
     <p>2026-12-17: one rule for how long we keep personal data (one year); collect.bharatlas.com, basemaps and the other services involved are now described; a Your data section.</p>
     <p>2026-12-11: we now keep the words people search for, not linked to who searched (see Searches above).</p>
 
-    <p class="footnote">Last updated: 2026-12-29.</p>
+    <p class="footnote">Last updated: 2026-12-30.</p>
     </section>
     </main>
 

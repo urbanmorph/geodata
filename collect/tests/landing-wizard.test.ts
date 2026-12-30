@@ -20,6 +20,7 @@ vi.mock('../src/send-queue', () => ({ queuedFor: async () => [], sendWhenOnline:
 
 const posts: Array<{ url: string; body: any }> = [];
 beforeAll(async () => {
+  (window as unknown as { happyDOM: { setURL(u: string): void } }).happyDOM.setURL('https://collect.bharatlas.com/?from=challenge');
   document.body.innerHTML = '<div id="app"></div>';
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const body = init?.body ? JSON.parse(String(init.body)) : null;
@@ -79,6 +80,7 @@ describe('the guided create flow keeps the home screen whole', () => {
     const created = posts.find((p) => p.url.endsWith('/collections'))!;
     expect(created.body.schema_doc).toMatchObject({ geometry: ['point'], mode: 'photos_ai' });
     expect(created.body.schema_doc.fields[0].type).toBe('photo');
+    expect(created.body.came_from).toBe('challenge');   // the challenge page's link, ?from=challenge
     expect($('h1').textContent).toBe('Garbage spots in Ward 12 is ready');
     expect(app().textContent).toMatch(/Sync is on/);
     expect(app().textContent).toMatch(/Manage → Share/);

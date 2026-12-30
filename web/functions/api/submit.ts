@@ -21,6 +21,7 @@ import { json as j } from '../lib/http';
 import { findByClientKey, findDuplicateByHash, tokenInsert, type KeyedSubmission, type TokenInput } from '../lib/submissions';
 import { persistSubmission } from '../lib/persist-submission';
 import { mimeFor } from '../../../shared/mime.mjs';
+import { cameFrom } from '../../../shared/came-from';
 import { generateToken, hashToken, tokenPrefix } from '../lib/tokens';
 import {
   nanoid, secretName, sha256Hex, sanitizeFilename, ipHashFor, submitterSalt, parseDataYear, parseContactEmail, parseClientKey,
@@ -330,6 +331,7 @@ async function handleSubmit(
         validation_report: JSON.stringify(result.report),
         r2_key: r2Key,
         client_key_hash: clientKeyHash,
+        came_from: cameFrom(f('came_from')),
       },
       adminToken: await adminTokenRow(id, adminToken),
     },

@@ -13,6 +13,7 @@ import { checkRateLimit, refundRateLimit } from '../lib/ratelimit';
 import { json, logFailure, logOutcome } from '../lib/http';
 import { EMAIL, ipHashFor, nanoid, submitterSalt } from '../lib/submit-helpers';
 import { SUPPORT_COST } from '../../../shared/requested-by.mjs';
+import { cameFrom } from '../../../shared/came-from';
 import { MAX_FORM_BYTES, readJson, TooLarge } from '../../../shared/read-body';
 
 const LIMITS = { what: 2000, place: 200, source: 500, use: 1000, name: 80, email: 200, q: 200 } as const;
@@ -106,9 +107,9 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   try {
     await ctx.env.DB.prepare(
       `INSERT INTO layer_requests (id, created_at, kind, what, place, source, use_for, credit_name, email, query, ip_hash,
-         support_layer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         support_layer, came_from) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(reference, new Date().toISOString(), r.kind, r.what, r.place, r.source, r.use_for, r.credit_name, r.email, r.query,
-      ipHash, r.layers.join(' ')).run();
+      ipHash, r.layers.join(' '), cameFrom(body.came_from)).run();
   } catch (e) {
     note({ outcome: 'failed', status: 500, reason: 'insert', detail: (e as Error).message });
     // Nothing was kept, so the send does not count against the hour.

@@ -73,6 +73,8 @@ def main():
                    and [r[1] for r in conn.execute("PRAGMA table_info(deploy_marks)") if r[5]] == ["name"]))
     lr = cols(conn, "layer_requests")
     checks.append(("layer_requests gained kind (0023)", "kind" in lr))
+    for t in ("layer_requests", "submissions", "collections"):
+        checks.append((f"{t} gained came_from (0032)", "came_from" in cols(conn, t)))
     checks += [(f"layer_requests gained {c} (0024)", c in lr) for c in ("layer_id", "lat", "lng", "channel")]
     checks.append(("table layer_votes exists (0024)", "layer_votes" in tl))
     pk = [r[1] for r in sorted(conn.execute("PRAGMA table_info(layer_votes)"), key=lambda r: r[5]) if r[5]]

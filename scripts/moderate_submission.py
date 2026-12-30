@@ -95,8 +95,11 @@ def problems_for(row: dict, tokens: dict[str, int]) -> list[str]:
 
 
 def list_pending() -> None:
+    # came_from: the upload's own, or that of the collect map it was published from
     rows = d1("SELECT id, name, category, feature_count, is_original, source_url, bytes, r2_key, "
-              "substr(COALESCE(created_at,''),1,10) day FROM submissions WHERE status='pending' ORDER BY created_at DESC")
+              "substr(COALESCE(created_at,''),1,10) day, COALESCE(came_from, "
+              "(SELECT c.came_from FROM collections c WHERE c.id = submissions.collection_id)) came_from "
+              "FROM submissions WHERE status='pending' ORDER BY created_at DESC")
     if not rows:
         print('No pending submissions. 🎉')
         return
@@ -106,6 +109,8 @@ def list_pending() -> None:
         print(f"  {r['id']}  {(r.get('name') or '(no name)')[:44]}")
         print(f"      {r.get('feature_count')} features · {r.get('category')} · {r.get('day')} · "
               f"{(r.get('source_url') or '')[:50]}")
+        if r.get('came_from'):
+            print(f"      came from: the {r['came_from']} page")
         for p in problems_for(r, tokens):
             print(f'      ✗ {p}: cannot be accepted')
     print('\nAccept:  python3 scripts/moderate_submission.py accept <id>')

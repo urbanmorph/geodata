@@ -13,6 +13,7 @@ import { validateNewCollection, validateCollectionEdit } from '../../src/schema/
 import { CLIENT_ID } from '../../src/schema/validate-record';
 import { mapUrl } from '../../src/map-path';
 import { background, captchaRefusal, rejecter, type Defer } from './handler-kit';
+import { cameFrom } from '../../../shared/came-from';
 
 // ---- POST /collections -----------------------------------------------------
 
@@ -63,7 +64,7 @@ export async function createCollection(env: Env, req: Request, defer?: Defer): P
   const links = await newLinks(env, id);
   // The map and its three links in one transaction: a map is never left without them.
   try {
-    await env.DB.batch([db.collectionInsert(env.DB, { id, ...v.value, moderation, ip_hash: ipHash, client_key_hash: clientKey }), ...links.stmts]);
+    await env.DB.batch([db.collectionInsert(env.DB, { id, ...v.value, moderation, ip_hash: ipHash, client_key_hash: clientKey, came_from: cameFrom(body.came_from) }), ...links.stmts]);
   } catch (e) {
     // Two repeats raced past the lookup; the unique index kept one map. Return it.
     const raced = clientKey && (await db.collectionByClientKey(env.DB, clientKey));

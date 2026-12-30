@@ -67,3 +67,11 @@ def test_a_new_request_shows_what_it_will_be_used_for():
              'credit_name': '', 'what': 'Check dams', 'place': '', 'source': '', 'query': '',
              'use_for': 'A donor impact report'}]
     assert 'use: A donor impact report' in lr.table(rows)
+
+
+def test_a_request_from_the_challenge_page_says_so():
+    row = {'id': 'req_abcdefghij', 'created_at': '2026-12-30T09:00:00Z', 'status': 'new', 'email': 'a@b.in',
+           'credit_name': 'Org A', 'what': 'Wells', 'place': '', 'source': '', 'query': ''}
+    assert 'came from: the challenge page' in lr.table([{**row, 'came_from': 'challenge'}])
+    assert 'came from' not in lr.table([{**row, 'came_from': None}])
+    assert 'came from' not in lr.table([row])

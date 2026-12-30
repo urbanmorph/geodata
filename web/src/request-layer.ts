@@ -7,6 +7,7 @@
 import { SUPPORT_COST } from '../../shared/requested-by.mjs';
 import { layerIsNonCommercial } from '../../shared/licences.mjs';
 import { LEVEL_META } from '../../shared/level-meta.mjs';
+import { cameFromSearch } from '../../shared/came-from';
 import { lazyTurnstile, notReady } from './turnstile-lazy';
 import { KIND_HASH, kindOfHash, type Kind } from './take-part-hash';
 import { getCatalog } from './catalog';
@@ -221,7 +222,7 @@ export function wireRequestForm(): void {
     let shown: { ok: boolean; text: string };
     try {
       const res = await fetchWithTimeout('/api/request-layer', { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(requestBody(k, f, ticked(), q, token)) });
+        body: JSON.stringify({ ...requestBody(k, f, ticked(), q, token), came_from: cameFromSearch(location.search) }) });
       shown = answerText(res.status, (await res.json().catch(() => ({}))) as Parameters<typeof answerText>[1]);
     } catch (e) {
       shown = isTimeout(e) ? { ok: false, text: TIMEOUT_MESSAGE } : answerText(0, {});

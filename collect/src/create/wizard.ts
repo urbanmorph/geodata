@@ -9,6 +9,7 @@
 import { apiJson } from '../api';
 import { newClientId } from '../outbox';
 import { wordmarkHtml } from '../../../shared/brand.mjs';
+import { cameFromSearch } from '../../../shared/came-from';
 import { turnstileToken } from '../turnstile';
 import { mountSchemaBuilder, type BuilderField } from '../schema-builder';
 import { escapeHtml, downloadText } from '../util';
@@ -299,6 +300,7 @@ export function startCreate(host: WizardHost): void {
           schema_doc: schemaDocFor({ geometry: s.geometry, fields: s.fields, mode: s.mode, category: s.category, dataSaver: s.dataSaver, reference: s.ref ? { id: s.ref.id, pmtiles_url: s.ref.pmtiles_url } : null }),
           turnstile_token,
           client_key: clientKey,
+          came_from: cameFromSearch(location.search),
         }),
       });
       // The map exists now: keep its links before anything else (the admin link

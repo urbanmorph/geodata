@@ -2,6 +2,7 @@
 // handoff (handoff.ts) and open /preview, which picks it up already loaded. One copy for every page: this
 // hand-off once broke intermittently in real browsers while passing headless tests, so it is shared, not copied.
 // `from` only names the page in the console breadcrumbs ('home' keeps the home page's lines as they were).
+import { withCameFrom } from '../../shared/came-from';
 
 export async function handOffFile(file: File, from = 'home'): Promise<void> {
   console.log(`[${from}] file:`, file.name, file.size, file.type);
@@ -13,7 +14,7 @@ export async function handOffFile(file: File, from = 'home'): Promise<void> {
     console.error(`[${from}] handoff stash failed`, err);
   }
   console.log(`[${from}] → /preview`);
-  location.assign('/preview');
+  location.assign(withCameFrom('/preview', location.search));
 }
 
 /** Drag-anywhere on the page → handOffFile. body.is-dragging shows the drop overlay (DROP_OVERLAY_CSS). */
