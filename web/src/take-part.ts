@@ -4,9 +4,12 @@
 import { wireOpenFile } from './home-hero';
 import { handOffFile, wireDropAnywhere } from './file-handoff';
 import { wireRequestForm } from './request-layer';
+import { withCameFrom } from '../../shared/came-from';
 
 const add = document.getElementById('tp-add') as HTMLAnchorElement | null;
 const file = document.getElementById('tp-file') as HTMLInputElement | null;
 if (add && file) wireOpenFile(add, file, (f) => void handOffFile(f, 'take-part'));
 wireDropAnywhere('take-part');
 wireRequestForm();
+// Someone sent here by one of our pages is still from there when they go on to the upload page.
+document.querySelectorAll<HTMLAnchorElement>('a[href="/preview"]').forEach((a) => { a.href = withCameFrom('/preview', location.search); });

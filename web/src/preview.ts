@@ -34,6 +34,7 @@ import { parseAdminUrl } from './paste-back';
 import { submitRequired } from './submit-required';
 import { contributeNameFrom } from '../../shared/requested-by.mjs';
 import { relativeTime } from '../../shared/format.mjs';
+import { cameFromSearch } from '../../shared/came-from';
 
 type SuccessPayload = {
   id: string;
@@ -532,6 +533,7 @@ form.addEventListener('submit', async (e) => {
   fd.set('file', selectedFile, selectedFile.name);
   fd.set('turnstile_token', turnstileToken);
   fd.set('client_key', submitKey.current());
+  fd.set('came_from', cameFromSearch(location.search) ?? '');
   let sendBytes = selectedFile.size;
   if (selectedFC && selectedFormat && selectedFormat !== 'geojson' && selectedFormat !== 'json') {
     const fcJson = new Blob([JSON.stringify(selectedFC)], { type: 'application/json' });

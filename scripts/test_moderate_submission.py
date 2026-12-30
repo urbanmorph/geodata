@@ -336,3 +336,16 @@ def test_check_counts_admin_tokens_in_one_query(monkeypatch, capsys):
     m.check_all()
     assert sum('submission_tokens' in q for q in queries) == 1
     assert '5 submissions checked, 3 incomplete.' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('came_from', ['challenge', None])
+def test_the_review_list_says_when_one_came_from_the_challenge_page(monkeypatch, capsys, came_from):
+    sql = []
+    row = {'id': 'abc', 'name': 'Wells', 'category': 'water', 'feature_count': 1, 'is_original': 0, 'source_url': '',
+           'bytes': 10, 'r2_key': 'k', 'day': '2026-12-30', 'came_from': came_from}
+    monkeypatch.setattr(m, 'd1', lambda q: sql.append(q) or [row])
+    monkeypatch.setattr(m, 'admin_token_counts', lambda ids: {'abc': 1})
+    monkeypatch.setattr(m, 'r2_size', lambda key: 10)
+    m.list_pending()
+    assert ('came from: the challenge page' in capsys.readouterr().out) == bool(came_from)
+    assert 'came_from' in sql[0] and 'collections' in sql[0]   # a published collect map: its own mark

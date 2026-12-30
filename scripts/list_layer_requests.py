@@ -58,6 +58,8 @@ def table(rows: list[dict]) -> str:
                 out.append(f'    {k}: {r[k]}')
         if r.get('use_for'):
             out.append(f"    use: {r['use_for']}")
+        if r.get('came_from'):
+            out.append(f"    came from: the {r['came_from']} page")
     return '\n'.join(out)
 
 

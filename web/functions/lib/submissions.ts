@@ -1,6 +1,7 @@
 // D1 helpers for the submissions + submission_tokens tables.
 // Functions are tiny so tests can mock D1 with a fake prepare/bind/run/first.
 import { SUBMISSION_ID, SUBMISSION_VIEW_SQL } from './submissions-sql';
+import type { CameFrom } from '../../../shared/came-from';
 
 type RunnableD1 = Pick<D1Database, 'prepare'>;
 
@@ -28,6 +29,8 @@ export type SubmissionRow = {
   r2_key: string;
   /** sha256 of the browser's client_key (migration 0027); null or absent when none was sent. */
   client_key_hash?: string | null;
+  /** The page of ours the contributor came from (shared/came-from.ts), for the maintainer: never selected by a public query. */
+  came_from?: CameFrom | null;
 };
 
 /** The INSERT for one submission row, unrun, so it can go in a D1 batch. */
@@ -37,8 +40,8 @@ export function submissionInsert(db: RunnableD1, row: SubmissionRow): D1Prepared
       `INSERT INTO submissions
        (id, created_at, status, name, description, category, license, attribution, source_url, data_year, is_original,
         format, bytes, feature_count, geometry_types, content_hash, ip_hash, validation_report, r2_key, contact_email,
-        client_key_hash)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        client_key_hash, came_from)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       row.id,
@@ -62,6 +65,7 @@ export function submissionInsert(db: RunnableD1, row: SubmissionRow): D1Prepared
       row.r2_key,
       row.contact_email,
       row.client_key_hash ?? null,
+      row.came_from ?? null,
     );
 }
 
