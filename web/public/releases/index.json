@@ -9,7 +9,7 @@
   "intercity_bus_stands": "bharatlas-intercity_bus_stands-2026.12",
   "ir_stations": "bharatlas-ir_stations-2026.12",
   "lgd_districts": "bharatlas-lgd_districts-2026.12",
-  "mgnrega_districts": "bharatlas-mgnrega_districts-2026.11",
+  "mgnrega_districts": "bharatlas-mgnrega_districts-2027.01",
   "osm_mines_caves": "bharatlas-osm_mines_caves-2026.12",
   "osm_tunnels": "bharatlas-osm_tunnels-2026.12",
   "osm_underground_utilities": "bharatlas-osm_underground_utilities-2026.12",
@@ -19,6 +19,52 @@
   "urban_rail_stations": "bharatlas-urban_rail_stations-2026.12"
  },
  "releases": [
+  {
+   "code": "bharatlas-mgnrega_districts-2027.01",
+   "dataset": "mgnrega_districts",
+   "title": "MGNREGA by District (2025-26), MoRD",
+   "released": "2027-01-01",
+   "sha256": "ccc7b33a222ea060f62d5dc031e7186dca4f613c01bc2fc0b6c45cb5a3c5930e",
+   "pin": "bharatlas-mgnrega_districts-2027.01+sha256:ccc7b33a222ea060f62d5dc031e7186dca4f613c01bc2fc0b6c45cb5a3c5930e",
+   "url": "https://bharatlas.com/releases/bharatlas-mgnrega_districts-2027.01/",
+   "w3id_proposed": "https://w3id.org/bharatlas/mgnrega_districts/2027.01",
+   "manifest": "https://bharatlas.com/releases/bharatlas-mgnrega_districts-2027.01/manifest.json",
+   "previous": "bharatlas-mgnrega_districts-2026.11",
+   "files": [
+    {
+     "name": "mgnrega_districts.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-mgnrega_districts-2027.01/mgnrega_districts.geojson",
+     "sha256": "09610b21391cdb2c4df8492c95cb78ec471928423e79b664106a9e5797ae199b",
+     "bytes": 128786790,
+     "rows": null,
+     "licence": "GODL-India"
+    },
+    {
+     "name": "mgnrega_districts.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-mgnrega_districts-2027.01/mgnrega_districts.kml",
+     "sha256": "0966d1b63c9f1a981287648a649c8d1bfda886ffb49f4e13c8b3adae3fe69015",
+     "bytes": 102480277,
+     "rows": null,
+     "licence": "GODL-India"
+    },
+    {
+     "name": "mgnrega_districts.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-mgnrega_districts-2027.01/mgnrega_districts.parquet",
+     "sha256": "6f0f0d97cc789cf2d975227544af96799dbd885bf5a99b8171cf5c89d4abafa7",
+     "bytes": 57029613,
+     "rows": 792,
+     "licence": "GODL-India"
+    },
+    {
+     "name": "mgnrega_districts.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-mgnrega_districts-2027.01/mgnrega_districts.shp.zip",
+     "sha256": "da887ab5637317961d158aae8e17e557877649e50d6a5dda108c327f15ee9a0f",
+     "bytes": 54206478,
+     "rows": null,
+     "licence": "GODL-India"
+    }
+   ]
+  },
   {
    "code": "bharatlas-urban_rail_stations-2026.12",
    "dataset": "urban_rail_stations",

@@ -148,24 +148,16 @@ STATE_ALIASES = {
     'dn haveli and dd': 'the dadra and nagar haveli and daman and diu',
 }
 
-# (NREGA state, NREGA district) -> LGD district name: renames since the LGD
-# vintage and spelling variants (checked Nov 2026).
+# (NREGA state, NREGA district) -> LGD district name: spelling variants (checked Nov 2026).
+# For a district LGD has renamed or respelt, use CODE_ALIASES: names change, codes do not.
 NAME_ALIASES = {
-    ('maharashtra', 'ahilyanagar'): 'ahmednagar',
     ('bihar', 'gayaji'): 'gaya',
-    ('karnataka', 'bengaluru south'): 'ramanagara',
-    ('west bengal', 'dakshin dinajpur'): 'dinajpur dakshin',
-    ('west bengal', 'uttar dinajpur'): 'dinajpur uttar',
-    ('west bengal', 'north 24 parganas'): '24 paraganas north',
-    ('west bengal', 'south 24 parganas'): '24 paraganas south',
-    ('chhattisgarh', 'khairagarh chhuikhadan gandai'): 'khairgarh chhuikhadan gandai',
-    ('karnataka', 'chamaraja nagara'): 'chamarajanagara',
     ('madhya pradesh', 'ashok nagar'): 'ashoknagar',
     ('telangana', 'rangareddy'): 'ranga reddy',
 }
-# Left unmatched on purpose (listed in the layer notes): Keyi Panyor (2024,
-# carved from Lower Subansiri; no LGD polygon yet) and Gorkhaland Territorial
-# Administration (spans Darjeeling's hills and Kalimpong, not one district).
+# Left unmatched on purpose (listed in the layer notes): the Gorkhaland Territorial
+# Administration spans Darjeeling's hills and Kalimpong, not one district.
+EXPECTED_UNMATCHED = {('west bengal', 'gorkhaland territorial administration gta')}
 
 # Hand-checked (NREGA state, NREGA district) -> LGD district code, vendored
 # from the rural Land Ledger pipeline (nature-credit/pipeline/pull_mgnrega.py).
@@ -196,6 +188,26 @@ CODE_ALIASES = {(norm(st), norm(d)): c for (st, d), c in {
     ('WEST BENGAL', '24 PARGANAS SOUTH'): 304, ('WEST BENGAL', 'PASCHIM MEDINIPUR'): 318,
     ('WEST BENGAL', 'PURBA MEDINIPUR'): 317, ('WEST BENGAL', 'Darjeeling Gorkha Hill Council (DGHC)'): 309,
     ('WEST BENGAL', 'SILIGURI MAHAKUMA PARISAD'): 309,
+    # Respelt or renamed in LGD's December 2026 file; MGNREGA still uses these names, some only in past years.
+    ('ANDHRA PRADESH', 'ANANTAPUR'): 502, ('ANDHRA PRADESH', 'KONASEEMA'): 747,
+    ('ANDHRA PRADESH', 'VISAKHAPATANAM'): 520, ('ANDHRA PRADESH', 'Y.S.R'): 504, ('ASSAM', 'KARIMGANJ'): 293,
+    ('CHHATTISGARH', 'BALODA BAZAR'): 644, ('CHHATTISGARH', 'BALRAMPUR'): 649, ('CHHATTISGARH', 'DANTEWADA'): 376,
+    ('CHHATTISGARH', 'KANKER'): 381, ('CHHATTISGARH', 'KHAIRAGARH CHHUIKHADAN GANDAI'): 759,
+    ('GUJARAT', 'AHMADABAD'): 438, ('GUJARAT', 'DANG'): 444, ('GUJARAT', 'DOHAD'): 445,
+    ('HARYANA', 'CHARKI DADRI'): 701, ('HIMACHAL PRADESH', 'LAHUL AND SPITI'): 21,
+    ('KARNATAKA', 'BENGALURU SOUTH'): 631, ('KARNATAKA', 'RAMANAGARA'): 631, ('KARNATAKA', 'CHAMARAJA NAGARA'): 531,
+    ('MADHYA PRADESH', 'KHARGONE'): 414, ('MADHYA PRADESH', 'NARSINGHPUR'): 418,
+    ('MAHARASHTRA', 'AHILYANAGAR'): 466, ('MAHARASHTRA', 'AHMEDNAGAR'): 466,
+    ('ODISHA', 'BALESHWAR'): 346, ('ODISHA', 'KENDUJHAR'): 361, ('PUDUCHERRY', 'PONDICHERRY'): 600,
+    ('TAMIL NADU', 'KANCHIPURAM'): 574, ('TAMIL NADU', 'VILLUPURAM'): 596, ('UTTAR PRADESH', 'BARABANKI'): 129,
+    ('UTTAR PRADESH', 'KUSHI NAGAR'): 160, ('UTTAR PRADESH', 'MAHARAJGANJ'): 164,
+    ('UTTAR PRADESH', 'SANT KABEER NAGAR'): 178, ('UTTAR PRADESH', 'SHRAVASTI'): 181,
+    ('UTTAR PRADESH', 'SIDDHARTH NAGAR'): 182, ('UTTARAKHAND', 'RUDRA PRAYAG'): 54,
+    ('UTTARAKHAND', 'UDAM SINGH NAGAR'): 56, ('UTTARAKHAND', 'UTTAR KASHI'): 57,
+    ('WEST BENGAL', 'COOCHBEHAR'): 308, ('WEST BENGAL', 'DAKSHIN DINAJPUR'): 310,
+    ('WEST BENGAL', 'DINAJPUR DAKSHIN'): 310, ('WEST BENGAL', 'UTTAR DINAJPUR'): 311,
+    ('WEST BENGAL', 'DINAJPUR UTTAR'): 311, ('WEST BENGAL', 'MALDAH'): 316,
+    ('WEST BENGAL', 'NORTH 24 PARGANAS'): 303, ('WEST BENGAL', 'SOUTH 24 PARGANAS'): 304,
 }.items()}  # fmt: skip
 
 
@@ -204,6 +216,7 @@ def match_districts(nrega: list[tuple[str, str]], lgd: list[dict]) -> tuple[dict
     by_state: dict[str, dict[str, int]] = {}
     for d in lgd:
         by_state.setdefault(norm(d['stname']), {})[norm(d['dtname'])] = int(d['dist_lgd'])
+    codes = {code for names in by_state.values() for code in names.values()}
     hits, unmatched = {}, []
     for st, dt in nrega:
         nst, ndt = norm(st), norm(dt)
@@ -211,11 +224,19 @@ def match_districts(nrega: list[tuple[str, str]], lgd: list[dict]) -> tuple[dict
         if code is None:
             names = by_state.get(STATE_ALIASES.get(nst, nst), {})
             code = names.get(NAME_ALIASES.get((nst, ndt), ndt))
-        if code is None:
+        if code not in codes:
             unmatched.append((st, dt))
         else:
             hits[(st, dt)] = code
     return hits, unmatched
+
+
+def check_unmatched(unmatched: list[tuple[str, str]]) -> None:
+    """Raise if a district beyond EXPECTED_UNMATCHED has no LGD match: a boundary
+    refresh that respells names would otherwise blank those districts quietly."""
+    lost = [f'{st} / {dt}' for st, dt in unmatched if (norm(st), norm(dt)) not in EXPECTED_UNMATCHED]
+    if lost:
+        raise ValueError(f'{len(lost)} NREGA districts match no LGD district, add them to CODE_ALIASES: ' + '; '.join(lost))
 
 
 def year_col(fin_year: str) -> str:
@@ -267,7 +288,10 @@ def notes(unmatched: list[str]) -> str:
             'Rs lakh. NREGA districts are matched to LGD districts by name within the state, with '
             'hand-checked renames; districts without a match have no values. MGNREGA reports Rajasthan as its 33 '
             'districts before the 2023 reorganisation and Nagaland as 11 districts, so there an older district\'s '
-            'figures include the newer districts carved from it, which show no values. Urban districts '
+            'figures include the newer districts carved from it, which show no values. The same goes for other new '
+            'districts that MGNREGA did not report separately in 2025-26, such as Maihar, Pandhurna and Mauganj in '
+            'Madhya Pradesh, and Markapuram and Polavaram in Andhra Pradesh. Six new Ladakh districts are listed '
+            'without a shape, because NIC does not draw them yet. Urban districts '
             '(Delhi, Mumbai, Chennai, Kolkata, Hyderabad, Chandigarh) have no MGNREGA. Darjeeling covers the '
             'Siliguri subdivision only (the hill areas report as GTA, which spans Darjeeling and '
             f'Kalimpong). NREGA districts with no LGD polygon: {left}.')
@@ -310,6 +334,7 @@ def bake(out_dir: Path = OUT_DIR) -> dict:
         lgd = [dict(zip(('dist_lgd', 'dtname', 'stname'), r)) for r in
                con.execute(f"SELECT dist_lgd, dtname, stname FROM '{districts}'").fetchall()]
         rows, unmatched = district_rows(full, trend, lgd)
+        check_unmatched(unmatched)
         cols = sorted({k for r in rows.values() for k in r}, key=lambda c: (c.startswith('exp_'), c))
         values = tmp / 'values.json'
         values.write_text(json.dumps([{'dist_lgd_key': k, **v} for k, v in rows.items()]))
@@ -343,16 +368,19 @@ def pull(refresh: bool = False, max_minutes: float = 50) -> tuple[list[dict], li
 
 
 SPEC = pipeline.LayerSpec(LAYER_ID, 'MGNREGA by District (2025-26)', 'districts', description(), CATEGORY[0], SOURCE,
-                          'GODL-India', ATTRIBUTION, BASENAME, R2_PREFIX, TAGS, category_title=CATEGORY[1])
+                          'GODL-India', ATTRIBUTION, BASENAME, R2_PREFIX, TAGS, category_title=CATEGORY[1],
+                          as_built=True)
 upload = SPEC.upload
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
              summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
-    """Patch catalog.json + the manifest in place (never rebuild). Idempotent: the layer keeps its place,
-    its first fetched_at and any rebaked tiles (pipeline.register_layer)."""
+    """Patch catalog.json + the manifest in place (never rebuild). The layer keeps its place, colours, source
+    check and update plan; its files and fetched_at are this build's (as_built). Run rebake_tiles.py afterwards:
+    its tiles also carry the columns the filter uses."""
     def entry(s: dict, prev: dict, r2: str) -> dict:
-        return catalog_entry(s['rows'], s['sizes'], pipeline.now_iso(), r2, s['unmatched'], names=s['names'])
+        kept = {k: prev[k] for k in ('choropleth', 'source_check', 'refresh') if k in prev}
+        return {**catalog_entry(s['rows'], s['sizes'], pipeline.now_iso(), r2, s['unmatched'], names=s['names']), **kept}
     SPEC.register(entry, lambda s, r2: SPEC.manifest_row(s, notes(s['unmatched'])),
                   catalog_path, manifest_path, summary_path, r2_public)
 
