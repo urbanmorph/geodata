@@ -9785,7 +9785,10 @@
         "faults",
         "fractures",
         "geological structure",
-        "joints"
+        "joints",
+        "dykes",
+        "folds",
+        "shear zones"
       ],
       "refresh": {
         "class": "slow",
@@ -11189,7 +11192,10 @@
         "fault lines",
         "faults",
         "fractures",
-        "geomorphology mapping"
+        "geomorphology mapping",
+        "dykes",
+        "folds",
+        "shear zones"
       ],
       "refresh": {
         "class": "slow",
