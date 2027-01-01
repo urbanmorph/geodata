@@ -289,8 +289,9 @@ def notes(unmatched: list[str]) -> str:
             'hand-checked renames; districts without a match have no values. MGNREGA reports Rajasthan as its 33 '
             'districts before the 2023 reorganisation and Nagaland as 11 districts, so there an older district\'s '
             'figures include the newer districts carved from it, which show no values. The same goes for other new '
-            'districts that MGNREGA does not report separately yet, such as Maihar, Pandhurna and Mauganj in Madhya '
-            'Pradesh. Urban districts '
+            'districts that MGNREGA did not report separately in 2025-26, such as Maihar, Pandhurna and Mauganj in '
+            'Madhya Pradesh, and Markapuram and Polavaram in Andhra Pradesh. Six new Ladakh districts are listed '
+            'without a shape, because NIC does not draw them yet. Urban districts '
             '(Delhi, Mumbai, Chennai, Kolkata, Hyderabad, Chandigarh) have no MGNREGA. Darjeeling covers the '
             'Siliguri subdivision only (the hill areas report as GTA, which spans Darjeeling and '
             f'Kalimpong). NREGA districts with no LGD polygon: {left}.')
