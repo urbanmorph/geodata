@@ -182,3 +182,33 @@ def test_a_column_with_nan_still_gets_a_finite_range_and_bins(tmp_path):
     con.execute(f"COPY (SELECT CASE WHEN i = 5 THEN 'NaN'::DOUBLE ELSE i::DOUBLE END AS v FROM range(200) r(i)) TO '{path}'")
     v = fs.stats_for_parquet(path, con)['columns'][0]
     assert (v['min'], v['max']) == (0, 199) and sum(v['bins']['counts']) == 199
+
+
+def _text_col(name, *values):
+    return {'name': name, 'type': 'string', 'top_values': [{'v': v, 'n': 1} for v in values]}
+
+
+def test_canonical_is_the_words_not_a_long_number_code():
+    """The Filter panel shows one column of a group: 'Dyke', never '121512'."""
+    cols = [_text_col('symid', '121212', '121512'), _text_col('l2descript', 'Joint/Fracture', 'Dyke')]
+    assert fs.pick_canonical(['l2descript', 'symid'], cols) == 'l2descript'
+    cols = [_text_col('low_range', '18949', '18594'), _text_col('Corporation', 'West', 'East'),
+            _text_col('corporation_kn', 'ಪಶ್ಚಿಮ', 'ಪೂರ್ವ'), _text_col('corporation_id', '5', '2')]
+    assert fs.pick_canonical([c['name'] for c in cols], cols) == 'Corporation'
+
+
+def test_canonical_keeps_a_short_number_people_use():
+    """A zone number stays ahead of the name of the officer in charge of it."""
+    cols = [_text_col('zone', '17', '4'), _text_col('zone_officer', 'A Person', 'B Person')]
+    assert fs.pick_canonical(['zone', 'zone_officer'], cols) == 'zone'
+
+
+def test_baked_files_follow_the_rule():
+    """A change to pick_canonical has to reach the files the site serves."""
+    stats_dir = Path(__file__).resolve().parent.parent / 'web' / 'public' / 'api-data' / 'filter-stats'
+    stale = []
+    for path in sorted(stats_dir.glob('*.json')):
+        d = json.loads(path.read_text())
+        stale += [f'{path.stem}: {g["canonical"]}' for g in d.get('column_groups') or []
+                  if g['canonical'] != fs.pick_canonical(g['members'], d['columns'])]
+    assert stale == []

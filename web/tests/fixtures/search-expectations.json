@@ -3227,5 +3227,9 @@
 {
 "q": "ಬೆಂಗಳೂರು ವಾರ್ಡ್",
 "layer": "wards_bengaluru_gba"
-}
+},
+{"q": "dyke", "layer": "gsi_lineaments_250k"},
+{"q": "fold", "layer": "gsi_lineaments_250k"},
+{"q": "shear zone", "layer": "gsi_lineaments_250k"},
+{"q": "dykes", "layer": "bhuvan_lineaments_50k"}
 ]

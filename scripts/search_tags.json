@@ -75,10 +75,13 @@
   "waterlogging"
  ],
  "bhuvan_lineaments_50k": [
+  "dykes",
   "fault lines",
   "faults",
+  "folds",
   "fractures",
-  "geomorphology mapping"
+  "geomorphology mapping",
+  "shear zones"
  ],
  "bhuvan_states": [
   "isro",
@@ -361,11 +364,14 @@
   "भूस्खलन"
  ],
  "gsi_lineaments_250k": [
+  "dykes",
   "fault lines",
   "faults",
+  "folds",
   "fractures",
   "geological structure",
-  "joints"
+  "joints",
+  "shear zones"
  ],
  "gsi_lithology_50k": [
   "geological map",
