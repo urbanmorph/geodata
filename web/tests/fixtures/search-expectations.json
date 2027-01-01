@@ -3231,5 +3231,13 @@
 {"q": "dyke", "layer": "gsi_lineaments_250k"},
 {"q": "fold", "layer": "gsi_lineaments_250k"},
 {"q": "shear zone", "layer": "gsi_lineaments_250k"},
-{"q": "dykes", "layer": "bhuvan_lineaments_50k"}
+{"q": "dykes", "layer": "bhuvan_lineaments_50k"},
+{"q": "planned transmission line", "layer": "planned_transmission_lines"},
+{"q": "ISTS", "layer": "planned_transmission_lines"},
+{"q": "TBCB", "layer": "planned_transmission_lines"},
+{"q": "industrial area", "layer": "industrial_areas"},
+{"q": "SEZ", "layer": "industrial_areas"},
+{"q": "industrial estate", "layer": "industrial_areas"},
+{"q": "mining lease", "layer": "mining_leases_major"},
+{"q": "mining area", "layer": "mining_leases_major"}
 ]

@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/industrial_areas.bfabfd1b.idx",
+  "bytes": 412635,
+  "dir": [
+    412256,
+    412635
+  ],
+  "entries": 13724,
+  "blocks": 22,
+  "places": 4550,
+  "search": {
+    "name": "park_name",
+    "context": [
+      "dist_name",
+      "st_name"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.4cc8c935.parquet",
+    "bytes": 7683980
+  }
+}

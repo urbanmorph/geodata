@@ -1,0 +1,316 @@
+state,district,mineral,leases,area_ha
+Andhra Pradesh,Alluri Sitaramaraju,Limestone,2,10.34
+Andhra Pradesh,Anakapalle,Limestone,2,6.38
+Andhra Pradesh,Anantapur,Limestone,28,1213.274
+Andhra Pradesh,Anantapuram,Iron Ore,6,143.486
+Andhra Pradesh,Guntur,Limestone,1,521.691
+Andhra Pradesh,Kurnool,Gold,1,597.82
+Andhra Pradesh,Kurnool,Iron Ore,7,31.561
+Andhra Pradesh,Nandyal,Iron Ore,21,392.852
+Andhra Pradesh,Nandyal,Limestone,119,8463.01
+Andhra Pradesh,Ntr District,Iron Ore,5,25.57
+Andhra Pradesh,Ntr District,Limestone,14,3587.828
+Andhra Pradesh,Palnadu,Limestone,30,4461.04
+Andhra Pradesh,Parkasam,Garnet,4,4.704
+Andhra Pradesh,Parkasam,Iron Ore,3,33.981
+Andhra Pradesh,Parkasam,Kyanite,1,35.762
+Andhra Pradesh,Parvathipuram Manyam,Iron Ore,1,529.04
+Andhra Pradesh,Parvathipuram Manyam,Manganese Ore,7,75.334
+Andhra Pradesh,Parvathipuram Manyam,Semi Precious Stone,3,47.94
+Andhra Pradesh,Spsr Nellore,Iron Ore,1,40.469
+Andhra Pradesh,Spsr Nellore,Limeshell,2,75.583
+Andhra Pradesh,Spsr Nellore,Vermiculite,45,618.754
+Andhra Pradesh,Srikakulam,Limeshell,1,4.0
+Andhra Pradesh,Vizianagaram,Manganese Ore,25,548.575
+Andhra Pradesh,Vizianagaram,Moulding Sand,2,23.47
+Andhra Pradesh,Vizianagaram,Semi Precious Stone,10,77.958
+Andhra Pradesh,Ysr Kaddappa,Iron Ore,12,1052.4
+Andhra Pradesh,Ysr Kaddappa,Limestone,23,3417.67
+Assam,Dima Hasao,Limestone,4,518.5
+Assam,Karbi Anglong,Limestone,1,171.0
+Bihar,Kaimur (Bhabua),Limestone,1,201.59
+Bihar,Rohtas,Limestone,6,414.878
+Chhattisgarh,Balod,Iron Ore,4,2562.69
+Chhattisgarh,Baloda Bazar,Bauxite,1,257.923
+Chhattisgarh,Baloda Bazar,Limestone,17,5045.32
+Chhattisgarh,Balrampur,Bauxite,3,3742.624
+Chhattisgarh,Balrampur,Graphite,1,67.11
+Chhattisgarh,Balrampur,Limestone,1,249.03
+Chhattisgarh,Bastar,Limestone,7,27.941
+Chhattisgarh,Bemetara,Limestone,1,17.9
+Chhattisgarh,Bilaspur,Limestone,3,1788.625
+Chhattisgarh,Dantewada,Iron Ore,7,2900.787
+Chhattisgarh,Dantewada,Tin Ore,5,73.413
+Chhattisgarh,Durg,Limestone,29,1552.146
+Chhattisgarh,Durg,Moulding Sand,2,8.08
+Chhattisgarh,Janjgir Champa,Limestone,2,667.031
+Chhattisgarh,Jashpur,Tin Ore,2,37.484
+Chhattisgarh,Kabirdham,Bauxite,2,664.328
+Chhattisgarh,Kabirdham,Limestone,1,12.145
+Chhattisgarh,Kanker,Iron Ore,8,3517.515
+Chhattisgarh,Kondagaon,Bauxite,2,27.28
+Chhattisgarh,Mohla Manpur Ambagarh,Iron Ore,2,190.71
+Chhattisgarh,Narayanpur,Iron Ore,1,192.25
+Chhattisgarh,Raipur,Limestone,7,451.586
+Chhattisgarh,Rajnandgaon,Moulding Sand,1,2.832
+Chhattisgarh,Sukma,Tin Ore,6,183.972
+Chhattisgarh,Surguja,Bauxite,8,872.393
+Goa,North Goa,Iron Ore,7,892.0553
+Goa,South Goa,Bauxite,1,40.92
+Goa,South Goa,Iron Ore,4,217.7048
+Goa,South Goa,Manganese Ore,1,62.54
+Gujarat,Amreli,Bauxite,1,12.676
+Gujarat,Amreli,Limestone,6,1844.3652
+Gujarat,Aravali,Bauxite,3,6.27
+Gujarat,Banaskantha,Copper Ore,1,184.984
+Gujarat,Bhavnagar,Limestone,6,2951.0505
+Gujarat,Devbhumi Dwarka,Bauxite,76,2446.4117
+Gujarat,Devbhumi Dwarka,Limestone,27,1063.559
+Gujarat,Gir Somnath,Limestone,48,3074.4445
+Gujarat,Jamnagar,Limestone,21,1612.2415
+Gujarat,Junagadh,Limestone,15,191.5526
+Gujarat,Kheda,Bauxite,10,63.5612
+Gujarat,Kutchh,Bauxite,11,2048.6557
+Gujarat,Kutchh,Limestone,7,5943.2444
+Gujarat,Porbandar,Bauxite,6,112.3694
+Gujarat,Porbandar,Limestone,75,1823.5741
+Gujarat,Rajkot,Limestone,3,12.0
+Gujarat,Rajkot,Perlite,1,144.8831
+Gujarat,Sabarkantha,Bauxite,2,26.2851
+Gujarat,Surat,Limestone,2,1044.4401
+Gujarat,Vadodara,Fluorite,1,63.2
+Haryana,Mahendergarh,Limestone,4,46.85
+Himachal Pradesh,Bilaspur,Limestone,1,231.25
+Himachal Pradesh,Mandi,Limestone,1,725.855
+Himachal Pradesh,Mandi,Rock Salt,1,8.122
+Himachal Pradesh,Sirmour,Limestone,32,419.763
+Himachal Pradesh,Solan,Limestone,2,793.479
+Jammu & Kashmir (UT),Anantnag,Limestone,22,216.17
+Jammu & Kashmir (UT),Poonch,Limestone,1,15.89
+Jammu & Kashmir (UT),Pulwama,Limestone,9,249.401
+Jammu & Kashmir (UT),Reasi,Magnesite,1,485.3
+Jammu & Kashmir (UT),Sirmour,Limestone,1,4.25
+Jammu & Kashmir (UT),Srinagar,Limestone,3,220.28
+Jharkhand,Gumla,Bauxite,25,2301.446
+Jharkhand,Latehar,Bauxite,2,476.04
+Jharkhand,Lohardaga,Bauxite,16,760.003
+Jharkhand,Palamau,Graphite,11,423.5659
+Jharkhand,Palamau,Limestone,1,1043.41
+Jharkhand,Ramgarh,Limestone,4,87.43
+Jharkhand,Ranchi,Limestone,4,1289.528
+Jharkhand,Saraikela-Kharswan,Kyanite,2,27.8
+Jharkhand,Singhbhum (E),Copper Ore,3,2313.371
+Jharkhand,Singhbhum (E),Gold,2,74.05
+Jharkhand,Singhbhum (E),Kyanite,3,95.692
+Jharkhand,Singhbhum (W),Iron Ore,14,8087.417
+Jharkhand,Singhbhum (W),Limestone,10,844.263
+Jharkhand,Singhbhum (W),Manganese Ore,2,240.44
+Karnataka,Badami,Limestone,1,4.86
+Karnataka,Bagalkot,Iron Ore,2,35.19
+Karnataka,Bagalkot,Limestone,73,4240.012
+Karnataka,Ballari,Iron Ore,5,343.9
+Karnataka,Belgaum,Aluminous Laterite,1,90.36
+Karnataka,Belgaum,Limestone,10,1177.761
+Karnataka,Bellary,Iron Ore,50,5967.23
+Karnataka,Bellary,Manganese Ore,2,161.65
+Karnataka,Chickamaglur,Iron Ore,1,4.89
+Karnataka,Chitradurga,Copper Ore,2,416.83
+Karnataka,Chitradurga,Iron Ore,6,311.44
+Karnataka,Chitradurga,Limestone,10,1291.29
+Karnataka,Chitradurga,Manganese Ore,13,242.692
+Karnataka,Davanagere,Manganese Ore,3,69.44
+Karnataka,Gulbarga,Gold,1,55.73
+Karnataka,Gulbarga,Limestone,15,6671.47
+Karnataka,Hassan,Kyanite,1,2.93
+Karnataka,Mysore,Kyanite,1,12.14
+Karnataka,Mysore,Magnesite,5,152.63
+Karnataka,North Kanara,Limeshell,8,288.12
+Karnataka,Raichur,Gold,5,993.44
+Karnataka,Shimoga,Limestone,1,40.12
+Karnataka,Tumkur,Iron Ore,4,194.24
+Karnataka,Tumkur,Limestone,2,324.92
+Karnataka,Tumkur,Manganese Ore,4,200.24
+Karnataka,Vijayanagara,Limestone,1,581.54
+Kerala,Alappuzha,Limeshell,1,4.9
+Kerala,Ernakulam,Graphite,1,1.2544
+Kerala,Kottayam,Limeshell,1,94.5
+Kerala,Kozhikode,Iron Ore,1,86.06
+Kerala,Palakkad,Limestone,1,234.94
+Ladakh (UT),Leh,Borax,1,159.0
+Madhya Pradesh,Alirajpur,Manganese Ore,1,15.26
+Madhya Pradesh,Anuppur,Bauxite,3,170.825
+Madhya Pradesh,Balaghat,Bauxite,1,40.468
+Madhya Pradesh,Balaghat,Copper Ore,1,479.9
+Madhya Pradesh,Balaghat,Manganese Ore,58,1494.506
+Madhya Pradesh,Chhatarpur,Iron Ore,1,4.896
+Madhya Pradesh,Chhatarpur,Phosphorite,2,61.958
+Madhya Pradesh,Chhindwara,Manganese Ore,6,98.857
+Madhya Pradesh,Damoh,Limestone,2,1254.538
+Madhya Pradesh,Dhar,Limestone,28,2781.557
+Madhya Pradesh,Dindori,Bauxite,1,20.151
+Madhya Pradesh,Gwalior,Iron Ore,4,30.686
+Madhya Pradesh,Jabalpur,Bauxite,4,36.559
+Madhya Pradesh,Jabalpur,Iron Ore,31,383.687
+Madhya Pradesh,Jabalpur,Limestone,1,12.27
+Madhya Pradesh,Jabalpur,Manganese Ore,7,40.32
+Madhya Pradesh,Jhabua,Manganese Ore,2,37.25
+Madhya Pradesh,Jhabua,Phosphorite,3,49.11
+Madhya Pradesh,Katni,Bauxite,17,235.647
+Madhya Pradesh,Katni,Limestone,89,4868.826
+Madhya Pradesh,Katni,Manganese Ore,1,48.562
+Madhya Pradesh,Maihar,Limestone,1,26.224
+Madhya Pradesh,Narsinghpur,Limestone,1,3.19
+Madhya Pradesh,Nimuch,Limestone,12,2814.999
+Madhya Pradesh,Panna,Diamond,2,275.962
+Madhya Pradesh,Panna,Limestone,4,6982.801
+Madhya Pradesh,Rewa,Bauxite,10,126.801
+Madhya Pradesh,Rewa,Limestone,18,2544.562
+Madhya Pradesh,Sagar,Iron Ore,1,11.82
+Madhya Pradesh,Sagar,Limestone,2,55.04
+Madhya Pradesh,Sagar,Phosphorite,1,52.8
+Madhya Pradesh,Satna,Bauxite,20,234.77
+Madhya Pradesh,Satna,Iron Ore,1,16.19
+Madhya Pradesh,Satna,Limestone,114,14689.56
+Madhya Pradesh,Sidhi,Bauxite,3,10.487
+Madhya Pradesh,Sidhi,Limestone,4,566.168
+Madhya Pradesh,Katni,Limestone,3,5.775
+Maharashtra,Bhandara,Kyanite,3,58.9
+Maharashtra,Bhandara,Manganese Ore,7,563.52
+Maharashtra,Bhandara,Sillimanite,3,79.45
+Maharashtra,Chandrapur,Iron Ore,1,15.07
+Maharashtra,Chandrapur,Fluorite,1,31.22
+Maharashtra,Chandrapur,Iron Ore,1,10.21
+Maharashtra,Chandrapur,Limestone,15,4568.7
+Maharashtra,Gadchiroli,Iron Ore,8,461.08
+Maharashtra,Gondiya,Iron Ore,3,35.54
+Maharashtra,Kolhapur,Bauxite,7,1408.99
+Maharashtra,Nagpur,Manganese Ore,28,987.826
+Maharashtra,Raigarh,Bauxite,9,614.525
+Maharashtra,Ratnagiri,Bauxite,4,455.26
+Maharashtra,Sindhudurg,Iron Ore,9,474.6996
+Maharashtra,Yavatmal,Limestone,26,2641.01
+Meghalaya,Dima Hasao,Limestone,1,200.0
+Meghalaya,East Jaintia Hills,Limestone,22,405.4202
+Meghalaya,East Khasi Hills,Limestone,4,474.23
+Meghalaya,West Khasi Hills,Limestone,1,4.64
+Odisha,Bargarh,Graphite,1,14.937
+Odisha,Bargarh,Limestone,1,428.892
+Odisha,Baripada,Iron Ore,1,45.931
+Odisha,Bhawanipatana,Garnet,1,25.127
+Odisha,Bolangir,Graphite,2,66.199
+Odisha,Dhenkanal,Chromite,3,939.314
+Odisha,Jajpur,Chromite,14,3929.474
+Odisha,Kalahandi,Cat'S Eye,1,17.122
+Odisha,Kalahandi,Garnet,1,33.532
+Odisha,Kalahandi,Graphite,3,69.872
+Odisha,Keonjhar,Chromite,2,1110.237
+Odisha,Keonjhar,Iron Ore,52,21464.0045
+Odisha,Keonjhar,Manganese Ore,11,3244.4484
+Odisha,Koraput,Bauxite,5,3237.925
+Odisha,Koraput,Limestone,2,1140.761
+Odisha,Malkhangiri,Limestone,1,802.25
+Odisha,Mayurbhanj,Iron Ore,4,913.525
+Odisha,Nuapada,Graphite,3,121.259
+Odisha,Rayagada,Bauxite,1,1388.74
+Odisha,Rayagada,Gemstone,1,41.485
+Odisha,Rayagada,Graphite,7,419.171
+Odisha,Rayagada,Manganese Ore,3,546.8
+Odisha,Sonepur,"Gemstone, Quartz",4,54.037
+Odisha,Sonepur,Semi Precious Stone,1,23.104
+Odisha,Sundargarh,Bauxite,2,223.578
+Odisha,Sundargarh,Iron Ore,41,8357.577
+Odisha,Sundargarh,Limestone,9,2228.804
+Odisha,Sundargarh,Manganese Ore,8,887.9607
+Rajasthan,Ajmer,Emerald,1,46.32
+Rajasthan,Ajmer,Garnet,3,14.9954
+Rajasthan,Ajmer,Lead & Zinc Ore,1,480.45
+Rajasthan,Ajmer,Limestone,2,1305.3
+Rajasthan,Ajmer,Vermiculite,1,4.3059
+Rajasthan,Ajmer,Wollastonite,5,39.13
+Rajasthan,Rajasthan,Limestone,1,65.82
+Rajasthan,Rajasthan,Manganese Ore,1,18.898
+Rajasthan,Barmer,Selenite,3,480.3466
+Rajasthan,Barmer,Siliceous Earth,7,78.1811
+Rajasthan,Beawar,Wollastonite,1,4.92
+Rajasthan,Bhilwara,Garnet,4,16.6761
+Rajasthan,Bhilwara,Iron Ore,2,1989.885
+Rajasthan,Bhilwara,Kyanite,1,5.0
+Rajasthan,Bhilwara,Lead & Zinc Ore,1,1200.0
+Rajasthan,Bikaner,Selenite,1,145.0
+Rajasthan,Bundi,Limestone,1,1516.88
+Rajasthan,Chittorgarh,Limestone,12,6539.478
+Rajasthan,Dungarpur,Fluorite,1,5.0
+Rajasthan,Jaipur,Epidote,1,4.0515
+Rajasthan,Jaipur,Iron Ore,2,29.3457
+Rajasthan,Jaipur,Limestone,2,581.15
+Rajasthan,Jaisalmer,Limestone,5,3729.6
+Rajasthan,Jaisalmer,Siliceous Earth,9,85.7275
+Rajasthan,Jalore,Fluorite,1,4.75
+Rajasthan,Jhunjhunu,Copper Ore,3,706.75
+Rajasthan,Jhunjhunu,Iron Ore,4,37.4792
+Rajasthan,Jhunjhunu,Limestone,1,624.0
+Rajasthan,Jodhpur,Limestone,1,195.7064
+Rajasthan,Kota,Limestone,1,895.42
+Rajasthan,Kotputli,Limestone,1,318.78
+Rajasthan,Kotputli-Behror,Garnet,1,4.9
+Rajasthan,Nagaur,Limestone,10,3889.2699
+Rajasthan,Pali,Limestone,6,2576.425
+Rajasthan,Pali,Magnesite,1,5.0
+Rajasthan,Pali,Wollastonite,2,28.865
+Rajasthan,"Pali, Udaipur",Wollastonite,1,49.48
+Rajasthan,Rajsamand,Garnet,1,4.3633
+Rajasthan,Rajsamand,Lead & Zinc Ore,3,1725.8325
+Rajasthan,Sikar,Iron Ore,2,184.95
+Rajasthan,Sirohi,Lead & Zinc Ore,1,63.0
+Rajasthan,Sirohi,Limestone,5,1124.0246
+Rajasthan,Tonk,Garnet,2,9.7585
+Rajasthan,Udaipur,Bauxite,1,123.2
+Rajasthan,Udaipur,Lead & Zinc Ore,4,3620.0
+Rajasthan,Udaipur,Limestone,2,916.6351
+Rajasthan,Udaipur,Phosphorite,1,1370.369
+Tamilnadu,Ariyalur,Limestone,95,4308.877
+Tamilnadu,Coimbatore,Limestone,2,67.89
+Tamilnadu,Cuddalore,Limeshell,1,4.615
+Tamilnadu,Dindigul,Limestone,34,72.6969
+Tamilnadu,Karur,Limestone,30,88.475
+Tamilnadu,Karur,Magnesite,2,4.415
+Tamilnadu,Krishnagiri,Limestone,2,2.455
+Tamilnadu,Madurai,Graphite,2,5.68
+Tamilnadu,Madurai,Limestone,15,58.07
+Tamilnadu,Namakkal,Bauxite,2,224.235
+Tamilnadu,Namakkal,Limestone,16,64.69
+Tamilnadu,Namakkal,Magnesite,2,3.27
+Tamilnadu,Perambalur,Limestone,19,52.91
+Tamilnadu,Salem,Bauxite,1,190.53
+Tamilnadu,Salem,Limestone,44,218.683
+Tamilnadu,Salem,Magnesite,14,1461.782
+Tamilnadu,Sivagangai,Graphite,3,242.73
+Tamilnadu,Tenkasi,Limestone,19,69.17
+Tamilnadu,Theni,Limestone,3,6.77
+Tamilnadu,Thirupathur,Vermiculite,1,23.71
+Tamilnadu,Tirunelveli,Limestone,45,489.544
+Tamilnadu,Tiruppur,Magnesite,1,3.635
+Tamilnadu,Trichy,Garnet,8,32.37
+Tamilnadu,Trichy,Limestone,18,37.313
+Tamilnadu,Tuticorin,Limestone,11,66.987
+Tamilnadu,Virudhunagar,Limestone,28,959.856
+Telangana,Adilabad,Limestone,1,334.21
+Telangana,Adilabad,Manganese Ore,12,576.051
+Telangana,Bhadradri Kothagudem,Garnet,4,9.63
+Telangana,Khammam,Iron Ore,1,5.38
+Telangana,Komaram Bheem Asifabad,Limestone,2,285.91
+Telangana,Mahabubabad,Iron Ore,3,24.0
+Telangana,Mancherial,Limestone,4,576.224
+Telangana,Mulugu,Iron Ore,1,17.05
+Telangana,Nalgonda,Limestone,3,1087.746
+Telangana,Peddapalli,Limestone,2,482.54
+Telangana,Ranga Reddy,Amethyst,1,0.89
+Telangana,Suryapet,Limestone,35,4707.878
+Telangana,Vikarabad,Limestone,5,1253.649
+Telangana,Yadadri - Bhongir,Amethyst,1,4.94
+Uttar Pradesh,Sonbhadra,Limestone,3,1694.21
+Uttarakhand,Bageshwar,Magnesite,1,165.086
+Uttarakhand,Chamoli,Magnesite,1,4.133
+Uttarakhand,Pithoragarh,Magnesite,2,8.425
+Uttarakhand,Tehri Garhwal,Limestone,2,8.905
+West Bengal,Purulia,Apatite,1,13.47

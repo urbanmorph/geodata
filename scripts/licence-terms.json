@@ -52,20 +52,21 @@
    "verdict": "fail",
    "seen_at": "2026-11-20",
    "layers": [
-    "gsi_landslide_inventory",
-    "ngdr_earthquakes",
-    "gsi_geology_2m",
+    "district_geology",
     "gsi_coal_blocks",
     "gsi_critical_minerals",
+    "gsi_drilling_boreholes",
+    "gsi_geology_2m",
+    "gsi_geomorphology_250k",
+    "gsi_geothermal_springs",
+    "gsi_hydrocarbon_blocks",
+    "gsi_landslide_inventory",
+    "gsi_landslide_polygons",
     "gsi_lineaments_250k",
     "gsi_lithology_50k",
-    "gsi_geomorphology_250k",
-    "district_geology",
-    "gsi_drilling_boreholes",
-    "gsi_hydrocarbon_blocks",
     "gsi_mineral_deposits",
-    "gsi_geothermal_springs",
-    "gsi_landslide_polygons"
+    "mining_leases_major",
+    "ngdr_earthquakes"
    ],
    "sha256": "845302d523b0a77f204c88e23f72098c3e7e89463032ed7deb6ae0e1a85127cc"
   },
@@ -430,8 +431,10 @@
    "verdict": "ok",
    "seen_at": "2026-11-20",
    "layers": [
+    "gs_highways",
     "gs_wildlife",
-    "gs_highways"
+    "industrial_areas",
+    "planned_transmission_lines"
    ],
    "sha256": "0e41e585df114e054d50a86461058f5e82f53b89f5c36ad099ede11eb08bd10e"
   },
@@ -684,22 +687,32 @@
     "fsi_recorded_forest_area",
     "gsi_coal_blocks",
     "gsi_critical_minerals",
+    "gsi_drilling_boreholes",
     "gsi_geology_2m",
     "gsi_geomorphology_250k",
+    "gsi_geothermal_springs",
+    "gsi_hydrocarbon_blocks",
     "gsi_landslide_inventory",
+    "gsi_landslide_polygons",
     "gsi_lineaments_250k",
     "gsi_lithology_50k",
+    "gsi_mineral_deposits",
     "gw_quality_postmonsoon",
     "gw_quality_premonsoon",
+    "industrial_areas",
     "ir_tracks",
     "jjm_facilities",
+    "livingatlas_wards",
     "marine_police_stations",
+    "mining_leases_major",
     "ndem_cyclone_tracks",
     "ndem_floods_1998_2022",
     "ndem_landslide_hazard",
+    "ndem_landslides",
     "ngdr_earthquakes",
     "nhp_hospitals",
     "nin_health_facilities",
+    "planned_transmission_lines",
     "pmgsy_habitations",
     "pmgsy_roads",
     "police_stations_ap",
@@ -728,14 +741,7 @@
     "wris_lakes",
     "wris_river_polygons",
     "wris_waterbodies",
-    "wris_watersheds",
-    "gsi_drilling_boreholes",
-    "gsi_hydrocarbon_blocks",
-    "gsi_mineral_deposits",
-    "gsi_geothermal_springs",
-    "ndem_landslides",
-    "gsi_landslide_polygons",
-    "livingatlas_wards"
+    "wris_watersheds"
    ],
    "sha256": "52b7b69ad25f669ff775a0447d6f85a9bfacf2fd612b1d33e08faaac810caf33"
   },
@@ -2240,6 +2246,20 @@
    },
    "decided": "2026-11-15 (owner, policy B): publicly funded government map data is republished with credit even where a site's terms ask for permission; taken down if the publisher asks. 2026-12-06 (owner): data taken straight from a government source is CC-BY-4.0 with credit",
    "sha256": "8d5e7b925ca613f3c2a89cc6244980eadd03b691ff5e73e36a671df855c0bf3f"
+  },
+  {
+   "id": "india_industrial_land_bank",
+   "publisher": "India Industrial Land Bank (DPIIT, built by BISAG-N)",
+   "url": "https://iis.ncog.gov.in/parks",
+   "kind": "manual",
+   "reason": "the site's footer and map carry the only terms; there is no terms page",
+   "stated": "All rights reserved; the map says it is for official use (compiler: CC0-1.0)",
+   "quote": "All rights reserved by National Centre of Geo-Informatics",
+   "verdict": "fail",
+   "layers": [
+    "industrial_areas"
+   ],
+   "seen_at": "2027-01-01"
   }
  ]
 }

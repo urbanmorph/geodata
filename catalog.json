@@ -1514,6 +1514,21 @@
       "label": "Mandis (agricultural markets)",
       "unit": "mandis",
       "description": "Where India's mandis are: wholesale and farmers' markets for farm produce, and which of them you can look up on Agmarknet, the government price site."
+    },
+    "planned_transmission_lines": {
+      "label": "New and planned transmission lines",
+      "unit": "lines",
+      "description": "Inter-state power lines that are out for bids, being built or lately finished, with their status checked against government reports."
+    },
+    "industrial_areas": {
+      "label": "Industrial areas and SEZs",
+      "unit": "areas",
+      "description": "India's industrial areas, parks and estates, and its special economic zones, with boundaries where there are any."
+    },
+    "mining_leases_major": {
+      "label": "Mining leases (major minerals)",
+      "unit": "leases",
+      "description": "Land leased for mining iron ore, limestone, bauxite and other major minerals, as mapped in 2022. Coal is not here."
     }
   },
   "level_order": [
@@ -1726,7 +1741,10 @@
     "gaez_crop_suitability_blocks",
     "crop_apy_districts",
     "bengaluru_lake_drain_buffers",
-    "mandis"
+    "mandis",
+    "planned_transmission_lines",
+    "industrial_areas",
+    "mining_leases_major"
   ],
   "layers": [
     {
@@ -16846,6 +16864,309 @@
         "audited_at": null,
         "next_due": null
       }
+    },
+    {
+      "id": "planned_transmission_lines",
+      "level": "planned_transmission_lines",
+      "source": "PM GatiShakti (Ministry of Power), CEA and CTUIL",
+      "rows": 411,
+      "parquet": {
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.e96e3cf9.parquet",
+        "bytes": 1262294
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.332420d7.pmtiles",
+        "bytes": 4509898
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.9cc557b9.geojson",
+        "bytes": 3017968
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.69176136.kml",
+        "bytes": 2678280
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.45b41a33.shp.zip",
+        "bytes": 1146760
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Ministry of Power, on PM GatiShakti",
+          "url": "https://gis.pmgatishakti.gov.in/"
+        },
+        "publisher": {
+          "name": "ramSeraph (DataMeet)",
+          "url": "https://github.com/ramSeraph/indianopenmaps"
+        }
+      },
+      "category": "infrastructure",
+      "provenance": "curated",
+      "notes": "411 routes from the Ministry of Power's map on PM GatiShakti, collected by ramSeraph (DataMeet) in March 2026. We looked up every line in the November 2026 monthly reports of the Central Electricity Authority (https://cea.nic.in/reports/dashboardView?headingId=107&subHeadingId=1003&subSubHeadingId=10053&title=Transmission+Schemes&lang=en) and CTUIL (https://ctuil.in/rtmtbcb), and in CTUIL's July 2026 bidding calendar. 317 lines are in them, and for 171 the reports give a newer status than the map. status_now has 18 lines out for bids, 180 being built and 213 finished; status is what the map said. The other 94 lines are not in the reports we read, so they keep the map's status of March 2026, and status_from says so; the map has 63 of them as finished. A few are old lines that are getting new wires. Lines were matched by the names of both ends and the voltage. For 256 the drawn length also agrees with the reported circuit kilometres; for 36 it does not (match_check). 40 routes are earlier drawings of a line that is also drawn later (route). This is not every new line: of 180 lines CEA lists as being built, 65 have no route here. A route drawn for bidding can change when the line is surveyed. Use it to plan, not to find the exact place of a tower.",
+      "tags": [
+        "transmission line",
+        "transmission lines",
+        "power line",
+        "power grid",
+        "ISTS",
+        "TBCB",
+        "RTM",
+        "LILO",
+        "route survey",
+        "under construction",
+        "under bidding",
+        "CTUIL",
+        "CEA",
+        "PGCIL",
+        "POWERGRID",
+        "765 kV",
+        "400 kV",
+        "high tension line",
+        "electricity",
+        "GatiShakti"
+      ],
+      "choropleth": {
+        "column": "status_now",
+        "label": "Status now",
+        "classes": [
+          {
+            "value": "Under bidding",
+            "color": "#B0479E"
+          },
+          {
+            "value": "Under construction",
+            "color": "#F28C28"
+          },
+          {
+            "value": "Commissioned",
+            "color": "#2B6CB0"
+          }
+        ]
+      },
+      "fetched_at": "2027-01-01T00:00:00+00:00",
+      "source_check": {
+        "method": "github_release",
+        "url": "https://github.com/ramSeraph/indian_power_infra/releases/download/power-lines/GatiShakti_Power_Transmission_Lines.parquet",
+        "checked_at": "2027-01-01T00:00:00+00:00",
+        "changed_at": null
+      },
+      "refresh": {
+        "class": "fast",
+        "check": "weekly",
+        "rebuild": "monthly",
+        "release": "monthly",
+        "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
+        "audited_at": null,
+        "next_due": "2027-02-01"
+      }
+    },
+    {
+      "id": "industrial_areas",
+      "level": "industrial_areas",
+      "source": "PM GatiShakti (DPIIT) and India Industrial Land Bank",
+      "rows": 4748,
+      "parquet": {
+        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.4cc8c935.parquet",
+        "bytes": 7683980
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.e378b6bc.pmtiles",
+        "bytes": 7718425
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.94cb5ac5.geojson",
+        "bytes": 36209763
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.61f390f7.kml",
+        "bytes": 39126014
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.49326918.shp.zip",
+        "bytes": 7113624
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "DPIIT, India Industrial Land Bank and PM GatiShakti",
+          "url": "https://iis.ncog.gov.in/parks"
+        },
+        "publisher": {
+          "name": "ramSeraph (DataMeet)",
+          "url": "https://github.com/ramSeraph/indianopenmaps"
+        }
+      },
+      "category": "economy",
+      "provenance": "curated",
+      "notes": "4,248 industrial areas, parks and estates from the India Industrial Land Bank and 376 special economic zones, as shown on PM GatiShakti and collected by ramSeraph (DataMeet) in March 2026. We checked them with newer papers. The government counted 4,523 parks on 23 December 2025, so this layer still lacks some. 321 outlines are drawn by us around the plots the Land Bank showed in October 2026: 124 of these are named parks that were not on the map, and the rest were only points. 1,589 places are still points with no boundary (boundary_from). Zones were looked up in the Commerce Ministry's lists of notified zones (31 December 2025) and operational zones (31 March 2026): 278 are operational, 85 are notified but not in the operational list, and 13 were not found in either (sez_status). Some zones notified since 2024 are not on the map. A zone can also be here as a park of the Land Bank. 26 places are far from the state they are listed in, so the source has the place or the state wrong (place_check). 40 parks repeat the shape of another park, as the source has them. total_land is as the states filled it in, and for Andhra Pradesh it is clearly in another unit. Officers' names, phone numbers and emails in the source are left out.",
+      "tags": [
+        "industrial area",
+        "industrial areas",
+        "industrial park",
+        "industrial estate",
+        "SEZ",
+        "special economic zone",
+        "GIDC",
+        "MIDC",
+        "APIIC",
+        "SIDCUL",
+        "RIICO",
+        "KIADB",
+        "SIPCOT",
+        "UPSIDA",
+        "IILB",
+        "industrial land",
+        "factory",
+        "factories",
+        "industry",
+        "textile park",
+        "IT park",
+        "GatiShakti"
+      ],
+      "choropleth": {
+        "column": "kind",
+        "label": "Kind",
+        "classes": [
+          {
+            "value": "Industrial area",
+            "color": "#F28C28"
+          },
+          {
+            "value": "Industrial park",
+            "color": "#12804A"
+          },
+          {
+            "value": "Industrial estate",
+            "color": "#2B6CB0"
+          },
+          {
+            "value": "Special economic zone",
+            "color": "#B0479E"
+          },
+          {
+            "value": "Other",
+            "color": "#6B7280"
+          }
+        ]
+      },
+      "fetched_at": "2027-01-01T00:00:00+00:00",
+      "source_check": {
+        "method": "github_release",
+        "url": "https://github.com/ramSeraph/indian_industries/releases/download/general/GatiShakti_Industrial_Parks.parquet",
+        "checked_at": "2027-01-01T00:00:00+00:00",
+        "changed_at": null
+      },
+      "refresh": {
+        "class": "regular",
+        "check": "weekly",
+        "rebuild": "monthly_if_changed",
+        "release": "on_rebuild",
+        "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
+        "audited_at": null,
+        "next_due": "2027-02-01"
+      }
+    },
+    {
+      "id": "mining_leases_major",
+      "level": "mining_leases_major",
+      "source": "GSI (NGDR) and IBM",
+      "rows": 2578,
+      "parquet": {
+        "url": "https://data.bharatlas.com/economy/mining-leases-major/Mining_Leases_Major.068f3628.parquet",
+        "bytes": 3003631
+      },
+      "pmtiles": {
+        "url": "https://data.bharatlas.com/economy/mining-leases-major/Mining_Leases_Major.34fdbd36.pmtiles",
+        "bytes": 3875391
+      },
+      "geojson": {
+        "url": "https://data.bharatlas.com/economy/mining-leases-major/Mining_Leases_Major.6ba55143.geojson",
+        "bytes": 11624081
+      },
+      "kml": {
+        "url": "https://data.bharatlas.com/economy/mining-leases-major/Mining_Leases_Major.7f8a14a5.kml",
+        "bytes": 12685397
+      },
+      "shapefile": {
+        "url": "https://data.bharatlas.com/economy/mining-leases-major/Mining_Leases_Major.4855c3ea.shp.zip",
+        "bytes": 2800490
+      },
+      "licence": "CC0-1.0",
+      "attribution": {
+        "primary": {
+          "name": "Geological Survey of India (NGDR)",
+          "url": "https://geodataindia.gov.in/"
+        },
+        "publisher": {
+          "name": "ramSeraph (DataMeet)",
+          "url": "https://github.com/ramSeraph/indianopenmaps"
+        }
+      },
+      "category": "economy",
+      "provenance": "curated",
+      "notes": "2,578 leases, about 250,195 hectares, from the 2022 map of the Geological Survey of India's National Geoscience Data Repository, collected by ramSeraph (DataMeet). No newer map is open to all. Coal, atomic minerals and minor minerals such as sand and building stone are not here. We compared it with the Indian Bureau of Mines' list of 31 March 2025 (https://ibm.gov.in/), which counts 2,680 leases and 287,016 hectares. That list gives only the number of leases of each mineral in each district, so it cannot say whether one lease is still running. ibm_2025 says what it shows: for 2,512 leases the mineral is still leased in that district, for 53 only in other districts of the state, and for 13 nowhere in the state. ibm_leases_2025 is the number of leases it counts there. The map has clearly fewer leases than the 2025 list in Madhya Pradesh (388 of 460), Andhra Pradesh (249 of 376), Odisha (116 of 185), Maharashtra (102 of 125), Telangana (61 of 75), Jammu & Kashmir (24 of 37), Meghalaya (18 of 28), Goa (7 of 13), and none in Haryana and Ladakh. It has more in Gujarat (437 against 322), Chhattisgarh (166 against 123), Rajasthan (165 against 123), Jharkhand (133 against 99), where leases have probably ended since. 15 leases in Chhattisgarh have the district Kathua, which is in Jammu and Kashmir: that is how the source has them. holder is given only for registered companies and public bodies. Names of people and family firms, mine names that may be a person's, and all phone numbers, emails and addresses, are left out. Check with the state mining department before you rely on a boundary.",
+      "tags": [
+        "mining lease",
+        "mining leases",
+        "mine",
+        "mines",
+        "mining area",
+        "quarry",
+        "iron ore",
+        "limestone",
+        "bauxite",
+        "manganese",
+        "chromite",
+        "graphite",
+        "mineral",
+        "major minerals",
+        "IBM",
+        "NGDR",
+        "mining block"
+      ],
+      "choropleth": {
+        "column": "kind",
+        "label": "Mineral",
+        "classes": [
+          {
+            "value": "Limestone",
+            "color": "#2B6CB0"
+          },
+          {
+            "value": "Iron ore",
+            "color": "#B23A48"
+          },
+          {
+            "value": "Bauxite",
+            "color": "#F28C28"
+          },
+          {
+            "value": "Manganese ore",
+            "color": "#6B3FA0"
+          },
+          {
+            "value": "Other minerals",
+            "color": "#12804A"
+          }
+        ]
+      },
+      "fetched_at": "2027-01-01T00:00:00+00:00",
+      "source_check": {
+        "method": "github_release",
+        "url": "https://github.com/ramSeraph/indian_land_features/releases/download/mining/NGDR_Major_Mining_Leases_2022.parquet",
+        "checked_at": "2027-01-01T00:00:00+00:00",
+        "changed_at": null
+      },
+      "refresh": {
+        "class": "regular",
+        "check": "weekly",
+        "rebuild": "monthly_if_changed",
+        "release": "on_rebuild",
+        "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
+        "audited_at": null,
+        "next_due": "2027-02-01"
+      }
     }
   ],
   "state_extracts": [],
@@ -19478,6 +19799,18 @@
     "Agmarknet, India Data Portal, Bhuvan and state boards": {
       "name": "NRSC, ISRO/DOS",
       "url": "https://www.nrsc.gov.in/"
+    },
+    "PM GatiShakti (Ministry of Power), CEA and CTUIL": {
+      "name": "Ministry of Power, on PM GatiShakti",
+      "url": "https://gis.pmgatishakti.gov.in/"
+    },
+    "PM GatiShakti (DPIIT) and India Industrial Land Bank": {
+      "name": "DPIIT, India Industrial Land Bank and PM GatiShakti",
+      "url": "https://iis.ncog.gov.in/parks"
+    },
+    "GSI (NGDR) and IBM": {
+      "name": "Geological Survey of India (NGDR)",
+      "url": "https://geodataindia.gov.in/"
     }
   },
   "licence_summary": {

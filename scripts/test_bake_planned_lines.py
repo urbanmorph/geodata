@@ -1,0 +1,67 @@
+"""planned_transmission_lines: how a report's table row and a line's new columns are read.
+
+Run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest scripts/test_bake_planned_lines.py -q"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import bake_planned_lines as b  # noqa: E402
+import ists_lines as il  # noqa: E402
+
+
+def test_only_completed_means_finished():
+    row = ['1', 'A - B 400 kV D/c line', 'TL', '400', 'Sep-26', 'Commissioning of line is matching with C', 'X Ltd', 'WR']
+    assert b.ctuil_status(1, row, 'CTUIL status TBCB WR 2026-11')['status'] == il.BUILDING
+    row[5] = 'Completed'
+    assert b.ctuil_status(1, row, 'CTUIL status TBCB WR 2026-11')['status'] == il.COMMISSIONED
+
+
+def test_a_scheme_row_is_not_a_line():
+    assert b.cea_building(1, ['3', 'Scheme with a line'] + [''] * 15, 'CEA') is None
+    assert b.cea_building(1, ['', 'A - B 400 kV D/c line', 'X', '1,020'] + [''] * 13, 'CEA')['ckm'] == 1020
+
+
+def test_a_line_in_the_reports_takes_their_status():
+    r = il.official_row(name='A - B 765 kV D/c line', status=il.COMMISSIONED, source='CEA', ckm=20.0, agency='X',
+                        report='CEA bid lines finished 2026-11', due_first='2026-01', due_now=None, finished='2026-02')
+    c = b.compared({'gid': 1, 'map_status': 'Under Bidding', 'km': 10.04}, {'row': r, 'check': il.NAME_AND_LENGTH})
+    assert (c['status_now'], c['status_from']) == (il.COMMISSIONED, 'CEA, November 2026')
+    assert (c['finished'], c['due']) == ('2026-02', None)
+
+
+def test_a_line_not_in_them_keeps_the_maps_and_says_so():
+    c = b.compared({'gid': 1, 'map_status': 'Under Construction', 'km': 1}, None)
+    assert (c['status_now'], c['status_from'], c['official_id']) == (il.BUILDING, b.MAP_ONLY, None)
+
+
+def test_the_reviewed_files_agree_with_each_other():
+    rows = b.official_rows()
+    for gid, hand in b.reviewed().items():
+        assert hand['why'], gid
+        assert any(r['name'].startswith(hand['official_name']) for r in rows), gid
+    assert all(b.report_name(r['report']) for r in rows)
+
+
+def test_a_charged_line_is_finished_even_in_the_report_of_lines_being_built():
+    def status(length, remark):
+        return b.cea_building(1, ['', 'A - B 400 kV D/c line', 'X', length] + [''] * 12 + [remark], 'CEA')['status']
+    for said in ('TL Charged on 08.08.2026', 'Line charged on 26.03.2026', 'Charged on 31.03.2025', 'TL Completed',
+                 'Deemed COD declared w.e.f 19-11-2024', 'First Circuit Charged: 11-Oct-26 & Second Circuit Charged: 12-Oct-26'):
+        assert status('', said) == il.COMMISSIONED, said
+    for said in ('Check Survey completed.', 'Physically completed. Line charging is expected', 'Land registration completed', ''):
+        assert status('', said) == il.BUILDING, said
+    assert status('20', 'TL Completed') == il.BUILDING
+
+
+def test_a_bay_is_not_a_line():
+    assert b.line_name('Ext. at Maheshwaram (PG) SS, 2no. 765kV Line bays') is None
+    assert b.line_name('Extension of Essar-Lakadia 400 kV D/C line up to Jam Khambhaliya PS')
+    assert b.line_name('PPSac.hora PS - Rajgarh(PG) 400 kV D/c line').startswith('Pachora PS')
+
+
+def test_only_the_newest_month_of_a_report_is_read():
+    old, new, other = (Path(f'{n}.pdf') for n in ('CEA x 2026-10', 'CEA x 2026-11', 'CTUIL y 2026-07'))
+    assert b.newest([new, old, other]) == [new, other]

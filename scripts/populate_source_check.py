@@ -59,6 +59,11 @@ def manual(reason: str, url: str | None = None) -> dict:
     return {'method': 'manual', 'url': url, 'reason': reason}
 
 
+def ramseraph(repo: str, asset: str) -> dict:
+    return {'method': 'github_release',
+            'url': f'https://github.com/ramSeraph/{repo}/releases/download/{asset}.parquet'}
+
+
 DERIVED_FROM_LGD = 'derived by bharatlas from lgd_states; refresh it when lgd_states changes'
 
 # Layers whose upstream the generic rules below would get wrong. Kept short and reviewable.
@@ -109,6 +114,10 @@ OVERRIDES: dict[str, dict] = {
     'subsidence_megacities': manual('a paper\'s published data on figshare, pinned at version 3 '
                                     '(scripts/bake_subsidence_megacities.py); figshare refuses HEAD requests and no '
                                     'check method reads its API yet', 'https://doi.org/10.7294/25856260.v3'),
+    # the maps behind them; the reports they are compared with are read by hand (scripts/bake_<layer>.py says which)
+    'planned_transmission_lines': ramseraph('indian_power_infra', 'power-lines/GatiShakti_Power_Transmission_Lines'),
+    'industrial_areas': ramseraph('indian_industries', 'general/GatiShakti_Industrial_Parks'),
+    'mining_leases_major': ramseraph('indian_land_features', 'mining/NGDR_Major_Mining_Leases_2022'),
     'mandis': manual('made from several lists (scripts/bake_mandis.py); Agmarknet publishes no version or date for its '
                      'market list, so read it again and compare the names', 'https://agmarknet.gov.in/'),
     'atal_bhujal_wells': manual('data.gov.in serves the file only after a login; the layer is CoRE Stack\'s copy, '

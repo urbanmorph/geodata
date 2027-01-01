@@ -13,8 +13,8 @@ import {
 } from './basemaps';
 import { onFirstRender, openGenerations, framesFromFile, showPopupAt } from './map-startup';
 import {
-  DATA_FILL, DATA_FILL_OPACITY, DATA_LINE, DATA_POINT, DATA_SELECTED, DATA_BASE_FILTERS, POLYGON_GEOM_FILTER,
-  INTERACTIVE_LAYERS, fillOutlineColor,
+  DATA_FILL, DATA_FILL_OPACITY, DATA_LINE, DATA_SELECTED, DATA_BASE_FILTERS, POLYGON_GEOM_FILTER,
+  INTERACTIVE_LAYERS, fillOutlineColor, pointColor,
 } from './map-paint';
 import { showLayerError } from './layer-errors';
 import { featureCollectionBounds, INDIA_BBOX, type FC } from './validate';
@@ -371,8 +371,8 @@ function addDataLayers(sourceId: string, sourceLayer?: string, choropleth?: Chor
     filter: POINT_GEOM_FILTER,
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 4, 3, 10, 5, 14, 7],
-      'circle-color': DATA_POINT,
-      'circle-opacity': 0.75,
+      'circle-color': pointColor(kinds),
+      'circle-opacity': kinds ? 0.9 : 0.75,
       'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 4, 0.5, 10, 1],
       'circle-stroke-color': '#fff',
     },

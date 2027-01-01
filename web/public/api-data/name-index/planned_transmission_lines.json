@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/planned_transmission_lines.95e2e1ea.idx",
+  "bytes": 65343,
+  "dir": [
+    65189,
+    65343
+  ],
+  "entries": 1861,
+  "blocks": 5,
+  "places": 410,
+  "search": {
+    "name": "line_name",
+    "also": [
+      "official_name"
+    ],
+    "context": [
+      "voltage",
+      "status_now"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.e96e3cf9.parquet",
+    "bytes": 1262294
+  }
+}

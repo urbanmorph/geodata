@@ -2,6 +2,7 @@
 // India-green land, chakra-navy edges and points, saffron for a selection.
 import type { ExpressionSpecification, FilterSpecification } from 'maplibre-gl';
 import { PALETTE } from '../../shared/brand.mjs';
+import { fillColorExpr, type ChoroplethSpec } from '../../shared/choropleth.mjs';
 
 export const DATA_FILL = PALETTE.green;
 export const DATA_FILL_OPACITY = 0.18;
@@ -45,6 +46,11 @@ export const DATA_BASE_FILTERS = {
  * grid even with the outline layers filtered). */
 export function fillOutlineColor(fill: string | ExpressionSpecification): ExpressionSpecification {
   return ['case', ['has', OVERVIEW_MARKER], 'rgba(0, 0, 0, 0)', fill];
+}
+
+/** Points take their kind's colour on a layer coloured by kind, the one the legend shows. */
+export function pointColor(kinds: ChoroplethSpec | null): string | ExpressionSpecification {
+  return kinds ? (fillColorExpr(kinds) as ExpressionSpecification) : DATA_POINT;
 }
 
 /** The layer map's data layers a reader can hover and click (popups, filter framing). */

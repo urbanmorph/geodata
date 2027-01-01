@@ -86,6 +86,7 @@
     "hriday_cities": "hriday_cities.eab9113c.pmtiles",
     "india_boundary": "india_boundary.999f09a2.pmtiles",
     "india_flood_inventory": "INDIA_FLOOD_INVENTORY_V3.pmtiles",
+    "industrial_areas": "Industrial_Areas.e378b6bc.pmtiles",
     "intercity_bus_stands": "Intercity_Bus_Stands.9b7fa4ac.pmtiles",
     "ir_stations": "IR_Stations_Merged.7b5f8c33.pmtiles",
     "ir_tracks": "IR_Tracks.pmtiles",
@@ -107,6 +108,7 @@
     "mgnrega_districts": "MGNREGA_Districts_2025_26.a0c363ff.pmtiles",
     "mh_industrial_zones": "mh_industrial_zones.78f92f59.pmtiles",
     "mi6_wells_districts": "MI6_Wells_Districts_2017_18.edbe90a9.pmtiles",
+    "mining_leases_major": "Mining_Leases_Major.34fdbd36.pmtiles",
     "minority_blocks": "minority_blocks.47337fe0.pmtiles",
     "minority_towns": "minority_towns.8dc45c62.pmtiles",
     "nclt_benches": "nclt_benches.56ca5280.pmtiles",
@@ -126,6 +128,7 @@
     "osm_tunnels": "OSM_Tunnels.4d1f6b1b.pmtiles",
     "osm_underground_utilities": "OSM_Underground_Utilities.f25b0f3c.pmtiles",
     "overture_places_india": "overture_places_india.pmtiles",
+    "planned_transmission_lines": "Planned_Transmission_Lines.332420d7.pmtiles",
     "pmgsy_blocks": "PMGSY_Blocks.pmtiles",
     "pmgsy_habitations": "PMGSY_Habitations.57ce07aa.pmtiles",
     "pmgsy_roads": "pmgsy_roads.ef6db65b.pmtiles",
@@ -741,6 +744,12 @@
       97.171,
       34.455
     ],
+    "industrial_areas": [
+      69.021,
+      6.959,
+      96.172,
+      34.56
+    ],
     "intercity_bus_stands": [
       68.964,
       8.082,
@@ -867,6 +876,12 @@
       97.413,
       37.088
     ],
+    "mining_leases_major": [
+      68.579,
+      8.18,
+      93.593,
+      34.088
+    ],
     "minority_blocks": [
       68.484,
       7.471,
@@ -980,6 +995,12 @@
       6.83,
       97.24,
       36.941
+    ],
+    "planned_transmission_lines": [
+      69.343,
+      8.169,
+      95.898,
+      34.309
     ],
     "pmgsy_blocks": [
       68.484,
