@@ -457,20 +457,28 @@ def detect_equivalences(
 
 
 _CODE_NAME_RX = re.compile(r'(code|_lgd|_id|^id$)', re.IGNORECASE)
+_LONG_NUMBER_RX = re.compile(r'\d{4,}')
+
+
+def _holds_number_codes(col: dict) -> bool:
+    """Every value is a number of four digits or more (121512): a code nobody
+    picks by. A short one (zone 17) is a number people use."""
+    values = [str(v['v']).strip() for v in col.get('top_values') or []]
+    return bool(values) and all(_LONG_NUMBER_RX.fullmatch(v) for v in values)
 
 
 def pick_canonical(group: list[str], columns: list[dict]) -> str:
     """Choose the most human-readable representative of an equivalence group:
-    prefer strings over ints; prefer names that don't look like codes; fall
-    back to alphabetic order for stability."""
+    prefer names and values that don't look like codes; prefer strings over
+    ints; fall back to alphabetic order for stability."""
     by_name = {c['name']: c for c in columns}
 
-    def score(name: str) -> tuple[int, int, int, str]:
+    def score(name: str) -> tuple[int, int, int, int, str]:
         c = by_name.get(name, {'type': 'string'})
         is_string = 1 if c['type'] == 'string' else 0
         not_code = 0 if _CODE_NAME_RX.search(name) else 1
         # Prefer shorter names within the same other-axis tie.
-        return (not_code, is_string, -len(name), name)
+        return (not_code, 0 if _holds_number_codes(c) else 1, is_string, -len(name), name)
 
     return sorted(group, key=score, reverse=True)[0]
 
