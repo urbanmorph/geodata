@@ -1,14 +1,14 @@
 {
   "version": 2,
-  "url": "https://data.bharatlas.com/name-index/mgnrega_districts.ffc825ef.idx",
-  "bytes": 45889,
+  "url": "https://data.bharatlas.com/name-index/mgnrega_districts.0e73dc77.idx",
+  "bytes": 46509,
   "dir": [
-    45826,
-    45889
+    46427,
+    46509
   ],
-  "entries": 1794,
-  "blocks": 2,
-  "places": 785,
+  "entries": 1812,
+  "blocks": 3,
+  "places": 786,
   "search": {
     "name": "dtname",
     "also": [
@@ -20,7 +20,7 @@
     ]
   },
   "parquet": {
-    "url": "https://data.bharatlas.com/economy/mgnrega-districts/MGNREGA_Districts_2025_26.parquet",
-    "bytes": 24229000
+    "url": "https://data.bharatlas.com/economy/mgnrega-districts/MGNREGA_Districts_2025_26.b684ddcc.parquet",
+    "bytes": 57029613
   }
 }

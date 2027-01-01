@@ -260,3 +260,20 @@ def test_trend_columns_stop_at_the_layer_year():
     ]
     rows, _ = m.district_rows(full, trend, LGD)
     assert 'exp_2025_26' in rows[484] and 'exp_2026_27' not in rows[484]
+
+
+def test_register_replaces_the_tiles_and_date_of_an_earlier_build(tmp_path):
+    # The first build's parquet had no version in its name, so its rebaked tiles (old boundaries) were kept.
+    import json
+    cat, man, summ = (tmp_path / f'{n}.json' for n in ('catalog', 'manifest', 'summary'))
+    base = 'https://r2.example/economy/mgnrega-districts/MGNREGA_Districts_2025_26'
+    old = {'id': 'mgnrega_districts', 'level': 'mgnrega_districts', 'fetched_at': '2026-11-19T15:33:44+00:00',
+           'parquet': {'url': f'{base}.parquet', 'bytes': 1}, 'pmtiles': {'url': f'{base}.57e1171b.pmtiles', 'bytes': 1},
+           'choropleth': {'column': 'Total_Exp'}, 'source_check': {'method': 'ckan'}, 'refresh': {'class': 'regular'}}
+    cat.write_text(json.dumps({'layers': [old], 'level_meta': {}, 'level_order': [], 'attribution': {}, 'categories': {}}))
+    man.write_text('[]')
+    summ.write_text(json.dumps({'rows': 792, 'sizes': SIZES, 'names': NAMES, 'unmatched': []}))
+    m.register(cat, man, summ, 'https://r2.example')
+    new = json.loads(cat.read_text())['layers'][0]
+    assert new['pmtiles']['url'].endswith('/X.pmtiles') and new['fetched_at'] > old['fetched_at']
+    assert all(new[k] == old[k] for k in ('choropleth', 'source_check', 'refresh'))  # set by other tools, kept

@@ -368,16 +368,19 @@ def pull(refresh: bool = False, max_minutes: float = 50) -> tuple[list[dict], li
 
 
 SPEC = pipeline.LayerSpec(LAYER_ID, 'MGNREGA by District (2025-26)', 'districts', description(), CATEGORY[0], SOURCE,
-                          'GODL-India', ATTRIBUTION, BASENAME, R2_PREFIX, TAGS, category_title=CATEGORY[1])
+                          'GODL-India', ATTRIBUTION, BASENAME, R2_PREFIX, TAGS, category_title=CATEGORY[1],
+                          as_built=True)
 upload = SPEC.upload
 
 
 def register(catalog_path: Path = CATALOG, manifest_path: Path = MANIFEST,
              summary_path: Path = SUMMARY, r2_public: str | None = None) -> None:
-    """Patch catalog.json + the manifest in place (never rebuild). Idempotent: the layer keeps its place,
-    its first fetched_at and any rebaked tiles (pipeline.register_layer)."""
+    """Patch catalog.json + the manifest in place (never rebuild). The layer keeps its place, colours, source
+    check and update plan; its files and fetched_at are this build's (as_built). Run rebake_tiles.py afterwards:
+    its tiles also carry the columns the filter uses."""
     def entry(s: dict, prev: dict, r2: str) -> dict:
-        return catalog_entry(s['rows'], s['sizes'], pipeline.now_iso(), r2, s['unmatched'], names=s['names'])
+        kept = {k: prev[k] for k in ('choropleth', 'source_check', 'refresh') if k in prev}
+        return {**catalog_entry(s['rows'], s['sizes'], pipeline.now_iso(), r2, s['unmatched'], names=s['names']), **kept}
     SPEC.register(entry, lambda s, r2: SPEC.manifest_row(s, notes(s['unmatched'])),
                   catalog_path, manifest_path, summary_path, r2_public)
 
