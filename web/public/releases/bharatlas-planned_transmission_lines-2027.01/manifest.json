@@ -1,0 +1,241 @@
+{
+ "code": "bharatlas-planned_transmission_lines-2027.01",
+ "dataset": "planned_transmission_lines",
+ "title": "New and planned transmission lines, PM GatiShakti (Ministry of Power), CEA and CTUIL",
+ "description": "411 routes from the Ministry of Power's map on PM GatiShakti, collected by ramSeraph (DataMeet) in March 2026. We looked up every line in the November 2026 monthly reports of the Central Electricity Authority (https://cea.nic.in/reports/dashboardView?headingId=107&subHeadingId=1003&subSubHeadingId=10053&title=Transmission+Schemes&lang=en) and CTUIL (https://ctuil.in/rtmtbcb), and in CTUIL's July 2026 bidding calendar. 317 lines are in them, and for 171 the reports give a newer status than the map. status_now has 18 lines out for bids, 180 being built and 213 finished; status is what the map said. The other 94 lines are not in the reports we read, so they keep the map's status of March 2026, and status_from says so; the map has 63 of them as finished. A few are old lines that are getting new wires. Lines were matched by the names of both ends and the voltage. For 257 the drawn length also agrees with the reported circuit kilometres; for 36 it does not (match_check). 40 routes are earlier drawings of a line that is also drawn later (route). 15 more lines that CEA lists as being built have no published route. We drew each as a straight line between its two ends, which come from CTUIL's papers, PM GatiShakti and VEDAS, and only where the reported length fits that distance. The real line will not run there (route, shown_as). They are not in the counts above. This is not every new line: of 180 lines CEA lists as being built, 49 are not here at all. A route drawn for bidding can change when the line is surveyed. Use it to plan, not to find the exact place of a tower.",
+ "released": "2027-01-02",
+ "sha256": "9161049110cb5dfcb874c90b1616d819a66f13cd96a063b7ada1f681546637fa",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-planned_transmission_lines-2027.01+sha256:9161049110cb5dfcb874c90b1616d819a66f13cd96a063b7ada1f681546637fa",
+ "files": [
+  {
+   "name": "planned_transmission_lines.geojson",
+   "sha256": "26b528b32719d147897933abc9c346267de10bf9b58f1a934ebe109de08d6512",
+   "bytes": 3048277,
+   "rows": null,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.1839a54e.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.geojson"
+  },
+  {
+   "name": "planned_transmission_lines.kml",
+   "sha256": "fb9ff68c36ee9855b823fe6f3ccdccdd9cacfac94c7cc576312c03270889c8e6",
+   "bytes": 2719706,
+   "rows": null,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.c07aaf53.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.kml"
+  },
+  {
+   "name": "planned_transmission_lines.parquet",
+   "sha256": "4e9b79d13581ff9b2693e5fd635acfb708fb2441e20e77bf1a806c6caa9b8532",
+   "bytes": 1264637,
+   "rows": 426,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.e0e75d9e.parquet",
+   "columns": [
+    {
+     "name": "id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "region",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "line_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "voltage",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "length_km",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "no_of_ckt",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "condu_type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "bundl_type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ntr_line",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "owner",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "status",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ckt_comm_y",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "impl_mode",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "nip_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "opgw",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "fbr_comm_y",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "opgw_ckt",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "owner_opgw",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "t_fbr_opgw",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "fbr_pwr_ap",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "fbr_tel_se",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sy_ps_loca",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "symbology",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "remarks",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "gid",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "status_now",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "status_from",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "due",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "finished",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "official_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "official_ckm",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "official_agency",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "official_report",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "match_check",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "route",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "route_km",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "shown_as",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.parquet"
+  },
+  {
+   "name": "planned_transmission_lines.shp.zip",
+   "sha256": "19b3a2f04e44215adf5bad8057b080d4f156bc575ef4a4607e5476b7f0a21c41",
+   "bytes": 1150240,
+   "rows": null,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.d4874727.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.shp.zip"
+  }
+ ],
+ "licence": "CC0-1.0",
+ "attribution": {
+  "sources": [
+   {
+    "name": "Ministry of Power, on PM GatiShakti",
+    "url": "https://gis.pmgatishakti.gov.in/",
+    "fetched": "2027-01-01T00:00:00+00:00"
+   },
+   {
+    "name": "ramSeraph (DataMeet)",
+    "url": "https://github.com/ramSeraph/indianopenmaps"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "Ministry of Power, on PM GatiShakti; ramSeraph (DataMeet). New and planned transmission lines, PM GatiShakti (Ministry of Power), CEA and CTUIL, as released by bharatlas: bharatlas-planned_transmission_lines-2027.01 (sha256:9161049110cb5dfcb874c90b1616d819a66f13cd96a063b7ada1f681546637fa). https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/",
+ "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/",
+ "w3id_proposed": "https://w3id.org/bharatlas/planned_transmission_lines/2027.01",
+ "previous": null,
+ "layer": {
+  "id": "planned_transmission_lines",
+  "view": "https://bharatlas.com/view/planned_transmission_lines"
+ }
+}
