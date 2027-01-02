@@ -10,6 +10,9 @@ CTUIL and in CTUIL's bidding calendar. The map's own columns are kept as they ar
   review    list the lines with no official row, with the nearest names
   bake, upload, register
 
+A line that CEA lists as being built and the map lacks is drawn as a straight line when both its ends are known from
+official points (ists_stations.csv, ists_straight_lines.csv) and the reported length fits the distance between them.
+
 scripts/ists_reviewed_matches.csv holds the matches a person made by reading both names: gid, the official name, why.
 """
 from __future__ import annotations
@@ -32,6 +35,7 @@ WORK = pipeline.work_dir(LAYER_ID, 'PLANNED_LINES_WORK')
 RAW = WORK / 'raw'
 OFFICIAL = HERE / 'ists_official.csv'
 REVIEWED = HERE / 'ists_reviewed_matches.csv'
+STATIONS, STRAIGHT = HERE / 'ists_stations.csv', HERE / 'ists_straight_lines.csv'
 ROUTES_URL = ('https://github.com/ramSeraph/indian_power_infra/releases/download/power-lines/'
               'GatiShakti_Power_Transmission_Lines.parquet')
 ROUTES = RAW / 'GatiShakti_Power_Transmission_Lines.parquet'
@@ -175,7 +179,9 @@ def review() -> None:
 
 COMPARED = {'status_now': 'VARCHAR', 'status_from': 'VARCHAR', 'due': 'VARCHAR', 'finished': 'VARCHAR',
             'official_name': 'VARCHAR', 'official_ckm': 'DOUBLE', 'official_agency': 'VARCHAR',
-            'official_report': 'VARCHAR', 'match_check': 'VARCHAR', 'route': 'VARCHAR', 'route_km': 'DOUBLE'}
+            'official_report': 'VARCHAR', 'match_check': 'VARCHAR', 'route': 'VARCHAR', 'route_km': 'DOUBLE',
+            'shown_as': 'VARCHAR'}
+NO_ROUTE = f'{il.BUILDING}, route not published'
 MAP_ONLY = 'PM GatiShakti map, March 2026 (not in the reports)'
 
 
@@ -208,30 +214,64 @@ def as_of(rows: list[dict], word: str = '') -> str:
     return max(r['report'].split(' ')[-1] for r in rows if word in r['report'])
 
 
+def straight_lines(con, rows: list[dict], drawn: set[str], path: Path = STRAIGHT) -> list[dict]:
+    """The lines being built that the map lacks, from end to end. One that is finished by now, or has a route, is left out;
+    one whose reported length does not fit its two ends stops the bake, because an end must be wrong."""
+    at = {r['station']: (float(r['lon']), float(r['lat'])) for r in sl.read_csv(STATIONS)}
+    out = []
+    for r in sl.read_csv(path):
+        named = [x for x in rows if x['name'] == r['official_name']]
+        if not named:
+            raise SystemExit(f"{path.name}: no official row is named {r['official_name']!r}")
+        row = next((x for x in named if x['status'] == il.BUILDING and x['ckm']), None)
+        if row is None or row['key'] in drawn:
+            continue
+        a, b = at[r['from_station']], at[r['to_station']]
+        wkt = f'LINESTRING ({a[0]} {a[1]}, {b[0]} {b[1]})'
+        km = con.execute('SELECT ST_Length_Spheroid(ST_GeomFromText(?)) / 1000', [wkt]).fetchone()[0]
+        if not il.ends_agree(km, row['ckm']):
+            raise SystemExit(f"{path.name}: {r['name']} is {km:.0f} km end to end but {row['ckm']} ckm in the report")
+        c = compared({'gid': None, 'map_status': None, 'km': km}, {'row': row, 'check': None})
+        out.append({**c, 'route': il.STRAIGHT, 'route_km': None, 'shown_as': NO_ROUTE,
+                    'line_name': r['name'], 'voltage': f"{r['kv']} kV", 'wkt': wkt})
+    return out
+
+
 def bake() -> dict:
     con = pipeline.make_con()
     rows, by_hand = official_rows(), reviewed()
     out = [compared(x, find(x, rows, by_hand)) for x in read_lines(con)]
     il.mark_earlier_routes(out)
+    for r in out:
+        r['shown_as'] = r['status_now']
+    drawn = {r['official_id'] for r in out}
+    straight = straight_lines(con, rows, drawn)
+    ends = WORK / 'straight.json'
+    pipeline.write_json(ends, [{k: r.get(k) for k in ('line_name', 'voltage', 'wkt', *COMPARED)} for r in straight])
     flat = WORK / 'compared.json'
     pipeline.write_json(flat, [{k: r.get(k) for k in ('gid', *COMPARED)} for r in out])
     schema = ', '.join(f"{c}: '{t}'" for c, t in {'gid': 'BIGINT', **COMPARED}.items())
     con.execute(f"""CREATE TABLE lines AS SELECT l.* EXCLUDE (geometry, bbox, gid, __gid), l.gid,
         {', '.join('c.' + c for c in COMPARED)}, l.geometry
         FROM '{ROUTES}' l JOIN read_json('{flat}', format = 'array', columns = {{{schema}}}) c ON c.gid = l.gid::BIGINT""")
-    drawn = {r['official_id'] for r in out}
+    named = {'line_name': 'VARCHAR', 'voltage': 'VARCHAR', 'wkt': 'VARCHAR', **COMPARED}
+    extra = ', '.join(f"{c}: '{t}'" for c, t in named.items())
+    con.execute(f"""INSERT INTO lines BY NAME SELECT * EXCLUDE (wkt), ST_SetCRS(ST_GeomFromText(wkt), 'OGC:CRS84') AS geometry
+        FROM read_json('{ends}', format = 'array', columns = {{{extra}}})""")
     open_lines = {r['key']: r for r in rows if r['status'] == il.BUILDING and r['ckm'] and len(r['_at']) > 1}
     return sl.publish(con, 'lines', SPEC, TILE_FIELDS, {
         'pulled_at': sl.CHECKED, 'as_of': month_name(as_of(rows)), 'bids_as_of': month_name(as_of(rows, 'bidding')),
         'from_map': sum(r['official_id'] is None for r in out),
         'finished_from_map': sum(r['official_id'] is None and r['status_now'] == il.COMMISSIONED for r in out),
         'by_status': dict(Counter(r['status_now'] for r in out)),
+        'straight': len(straight),
         'changed': sum(r['official_id'] is not None and r['status_now'].lower() != r['map_status'].lower() for r in out),
         'in_reports': sum(r['official_id'] is not None for r in out),
         'length_checked': sum(r.get('match_check') == il.NAME_AND_LENGTH for r in out),
         'length_differs': sum(r.get('match_check') == il.LENGTH_DIFFERS for r in out),
         'earlier_routes': sum(r['route'] == il.EARLIER for r in out),
-        'being_built': len(open_lines), 'being_built_without_route': len(set(open_lines) - drawn)}, WORK, max_zoom=12)
+        'being_built': len(open_lines),
+        'being_built_without_route': len(set(open_lines) - drawn - {r['official_id'] for r in straight})}, WORK, max_zoom=12)
 
 
 # ── register ─────────────────────────────────────────────────────────────────
@@ -249,16 +289,18 @@ SPEC = pipeline.LayerSpec(
     source_url=ROUTES_URL, source_org='Ministry of Power (PM GatiShakti), Central Electricity Authority, CTUIL',
     as_built=True)
 TILE_FIELDS = ['line_name', 'voltage', 'status_now', 'status_from', 'due', 'finished', 'official_agency', 'official_ckm',
-               'route_km', 'route', 'match_check', 'status']
-COLOURS = {'column': 'status_now', 'label': 'Status now', 'classes': [
+               'route_km', 'route', 'match_check', 'status',
+               'shown_as']
+COLOURS = {'column': 'shown_as', 'label': 'Status now', 'classes': [
     {'value': il.BIDDING, 'color': '#B0479E'}, {'value': il.BUILDING, 'color': '#F28C28'},
+    {'value': NO_ROUTE, 'color': '#8A6D1F'},
     {'value': il.COMMISSIONED, 'color': '#2B6CB0'}]}
 
 
 def notes(s: dict) -> str:
     n = s['by_status']
-    return (f"{s['rows']:,} routes from the Ministry of Power's map on PM GatiShakti, collected by ramSeraph (DataMeet) in "
-            f"March 2026. We looked up every line in the {s['as_of']} monthly reports of the Central Electricity "
+    return (f"{s['rows'] - s['straight']:,} routes from the Ministry of Power's map on PM GatiShakti, collected by ramSeraph "
+            f"(DataMeet) in March 2026. We looked up every line in the {s['as_of']} monthly reports of the Central Electricity "
             f"Authority ({CEA_PAGE}) and CTUIL ({CTUIL_PAGE}), and in CTUIL's {s['bids_as_of']} bidding calendar. "
             f"{s['in_reports']:,} lines are in them, and for {s['changed']:,} the reports give a newer status than the map. "
             f"status_now has {n.get(il.BIDDING, 0):,} lines out for bids, {n.get(il.BUILDING, 0):,} being built and "
@@ -268,8 +310,12 @@ def notes(s: dict) -> str:
             f"Lines were matched by the names of both ends and the voltage. For {s['length_checked']:,} the drawn length also "
             f"agrees with the reported circuit kilometres; for {s['length_differs']:,} it does not (match_check). "
             f"{s['earlier_routes']:,} routes are earlier drawings of a line that is also drawn later (route). "
+            f"{s['straight']:,} more lines that CEA lists as being built have no published route. We drew each as a straight "
+            "line between its two ends, which come from CTUIL's papers, PM GatiShakti and VEDAS, and only where the "
+            "reported length fits "
+            'that distance. The real line will not run there (route, shown_as). They are not in the counts above. '
             f"This is not every new line: of {s['being_built']:,} lines CEA lists as being built, "
-            f"{s['being_built_without_route']:,} have no route here. A route drawn for bidding can change when the line is "
+            f"{s['being_built_without_route']:,} are not here at all. A route drawn for bidding can change when the line is "
             'surveyed. Use it to plan, not to find the exact place of a tower.')
 
 

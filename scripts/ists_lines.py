@@ -13,10 +13,12 @@ import re
 SURE = 0.95
 ALIKE = 0.84                # Ananthpuram is Ananthapuram; Solapur is not Kolhapur
 LENGTH_WITHIN = 0.15
+DETOUR = (0.95, 1.5)        # a route over the straight distance: 1.03 to 1.51 for nine in ten lines on the map
 WHOLE = 0.8                 # a drawing this much as long as another is of the whole line
 COMMISSIONED, BUILDING, BIDDING = 'Commissioned', 'Under construction', 'Under bidding'
 NAME_AND_LENGTH, NAME_ONLY, LENGTH_DIFFERS = 'name and length agree', 'name agrees', 'name agrees, length differs'
 LATEST, EARLIER = 'latest', 'earlier route of the same line'
+STRAIGHT = 'straight line between its two ends: no route is published'
 STAGE = {'Under Bidding': 0, 'Under Construction': 1, 'Commissioned': 2}
 ROMAN = {'i': 1, 'ii': 2, 'iii': 3, 'iv': 4, 'v': 5, 'vi': 6, 'vii': 7}
 MONTHS = ('jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec')
@@ -88,6 +90,11 @@ def length_agrees(route_km: float | None, ckm: float | None, name: str) -> bool 
         return None
     circuits = (1, 2, 4) if is_loop(name) else (1,) if re.search(r's\s*/\s*c', name.lower()) else (2,)
     return any(abs(ckm / (route_km * n) - 1) <= LENGTH_WITHIN for n in circuits)
+
+
+def ends_agree(straight_km: float, ckm: float) -> bool:
+    """Whether a double-circuit line of this reported length can join two places this far apart."""
+    return DETOUR[0] <= ckm / 2 / straight_km <= DETOUR[1]
 
 
 def month(text: str | None) -> str | None:

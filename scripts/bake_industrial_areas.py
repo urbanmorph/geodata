@@ -4,6 +4,7 @@
 Parks are from the India Industrial Land Bank (IILB) as shown on PM GatiShakti in March 2026, and zones from its SEZ
 map. A park that the map shows only as a point gets an outline from its plots in the IILB (October 2026), and named
 parks whose plots are there but which the map lacks are added. SEZs are looked up in the Commerce Ministry's lists.
+A place that is still a point takes the outline of the same place where another entry or its own named plots have one.
 Names, phone numbers and emails of park officers are left out, and so are account and payment fields.
 
   fetch     the two maps (the plots file is put in raw by hand: plot owners' columns were dropped when it was read)
@@ -196,7 +197,87 @@ def read_plots(con) -> None:
     con.execute(f"CREATE TABLE found AS {outlines('pn')}")
 
 
+# ── a point whose place has an outline under another entry ───────────────────
+
+NEAR_M = 1000                # a point further than this from an outline is another place
+SAME_SITE = 0.85             # Vettampadi is Vettambadi
+SMALLEST_HA = 1              # a smaller outline beside a point is a shed or a plot, not the estate
+AREA_WITHIN = 2              # an outline over twice, or under half, the listed area is not the whole place
+COMMON = frozenset('''ip industrial indl industrila industrail indusrial park area estate ia ie apiic private pvt limited ltd sez
+    special economic zone sidco sipcot the formerly udl layout of and at midc gidc developers company phase stage'''.split())
+TELLING = frozenset('expn exp extn expansion it emc msme an micro mip fpip'.split())    # words that part two neighbours
+NUMBERS = {'i': '1', 'ii': '2', 'iii': '3', 'iv': '4', 'v': '5', 'ist': '1', '1st': '1', '2nd': '2', '3rd': '3', '4th': '4',
+           '4h': '4'}
+
+
+def site(name: str) -> tuple[str, list[str], set[str]]:
+    """A place's own name, its phase or block numbers, and the words that tell it from a neighbour."""
+    plain = re.sub(r'\(\s*formerly.*', '', (name or '').lower())
+    found = [NUMBERS.get(w, w) for w in re.findall(r'[a-z]+|\d+(?:st|nd|rd|th|h)?', plain)]
+    own = [w for w in found if len(w) > 1 and not w.isdigit() and w not in COMMON and w not in TELLING]
+    return ''.join(own), sorted(w for w in found if w.isdigit() or len(w) == 1), TELLING & set(found)
+
+
+def same_site(a: str, b: str, inside: bool) -> bool:
+    (x, nx, tx), (y, ny, ty) = site(a), site(b)
+    if inside:                                       # an auto nagar (AN) entered twice, once without the letters
+        tx, ty = tx - {'an'}, ty - {'an'}
+    return len(x) > 3 and nx == ny and tx == ty and _alike(x, y) >= SAME_SITE
+
+
+def hectares(sez_area: str | None, total_land: str | None) -> float | None:
+    """The listed area. A zone's ends with the sum after its additions; a park's under 1 is in an unknown unit."""
+    found = re.findall(r'\d+(?:\.\d+)?', sez_area.split('=')[-1]) if sez_area else \
+        re.findall(r'^\d+(?:\.\d+)?$', total_land or '')
+    return float(found[0]) if found and float(found[0]) > 1 else None
+
+
+def area_fits(ha: float, known: float | None) -> bool:
+    return known is None or 1 / AREA_WITHIN <= ha / known <= AREA_WITHIN
+
+
+def choose(near: list[dict]) -> dict:
+    """{point: outline}, the best first. An outline goes to one place of a known area only: the closest to that area."""
+    def worse(r):
+        off = abs(r['ha'] / r['known'] - 1) if r['known'] else 1
+        return r['m'] > 0, off, r['m'], str(r['point']), str(r['outline'])
+    out, sized = {}, set()
+    for r in sorted((r for r in near if r['m'] <= NEAR_M and area_fits(r['ha'], r['known'])
+                     and (r['m'] == 0 or r['ha'] >= SMALLEST_HA) and same_site(r['name'], r['other'], r['m'] == 0)), key=worse):
+        if r['point'] in out or (r['known'] and r['outline'] in sized):
+            continue
+        out[r['point']] = r['outline']
+        if r['known']:
+            sized.add(r['outline'])
+    return out
+
+
+def borrow_outlines(con) -> int:
+    """Give the points of `places` the outline of the same place: another entry's, or one around its own named plots."""
+    con.execute('CREATE SEQUENCE nth')
+    con.execute("ALTER TABLE places ADD COLUMN n BIGINT DEFAULT nextval('nth')")
+    con.execute(f"""CREATE TABLE points AS SELECT n, park_name, sez_area_ha, total_land, {METRES.format('geometry')} AS m
+        FROM places WHERE boundary_from = '{POINT}'""")
+    con.execute(f"""CREATE TABLE near_plots AS SELECT p.* FROM plots p SEMI JOIN (SELECT DISTINCT b.pid, b.st FROM boxes b
+        JOIN points k ON ST_DWithin(b.m, k.m, {NEAR_M}) WHERE b.nm IS NOT NULL AND b.pid IS NOT NULL) USING (pid, st)""")
+    con.execute(f"""CREATE TABLE shapes AS
+        SELECT 'e' || n AS k, park_name AS nm, geometry AS g, {METRES.format('geometry')} AS m, '{SAME_ENTRY}' AS src,
+            NULL::BIGINT AS plots FROM places WHERE ST_Dimension(geometry) = 2
+        UNION ALL SELECT 'p' || pid || st, nm, g, {METRES.format('g')}, '{FROM_PLOTS}', plots FROM ({outlines('near_plots')})""")
+    got = con.execute(f"""SELECT p.n, p.park_name, s.k, s.nm, ST_Distance(p.m, s.m), ST_Area(s.m) / 1e4, p.sez_area_ha,
+        p.total_land FROM points p JOIN shapes s ON ST_DWithin(p.m, s.m, {NEAR_M})
+        WHERE p.park_name IS NOT NULL AND s.nm IS NOT NULL""").fetchall()
+    pairs = choose([dict(point=n, name=a, outline=k, other=o, m=d, ha=ha, known=hectares(sa, tl))
+                    for n, a, k, o, d, ha, sa, tl in got])
+    pipeline.write_json(WORK / 'borrowed.json', [{'n': n, 'k': k} for n, k in pairs.items()])
+    con.execute(f"""UPDATE places SET geometry = s.g, boundary_from = s.src, plots_joined = s.plots
+        FROM read_json('{WORK / 'borrowed.json'}', format = 'array', columns = {{n: 'BIGINT', k: 'VARCHAR'}}) b
+        JOIN shapes s USING (k) WHERE places.n = b.n""")
+    return len(pairs)
+
+
 ON_MAP = 'the map (PM GatiShakti)'
+SAME_ENTRY = 'another entry for the same place'
 FROM_PLOTS = 'its plots (India Industrial Land Bank, October 2026)'
 POINT = 'none: a point only'
 PLACED, MISPLACED = 'in or near its state', 'far from its state: the source has the place or the state wrong'
@@ -235,7 +316,8 @@ def bake() -> dict:
                'Ministry of Commerce, on PM GatiShakti' AS listed_by, z.geometry
         FROM '{SEZ}' z JOIN read_json('{WORK / 'zones.json'}', format = 'array',
              columns = {{gid: 'VARCHAR', sez_status: 'VARCHAR'}}) s USING (gid)""")
-    con.execute(f"""CREATE TABLE areas AS SELECT * EXCLUDE (geometry), CASE {far_from_state('st_name', 'geometry')}
+    borrowed = borrow_outlines(con)
+    con.execute(f"""CREATE TABLE areas AS SELECT * EXCLUDE (geometry, n), CASE {far_from_state('st_name', 'geometry')}
         WHEN true THEN '{MISPLACED}' WHEN false THEN '{PLACED}' END AS place_check, geometry FROM places""")
 
     def tally(column: str, where: str = 'true') -> dict:
@@ -243,11 +325,13 @@ def bake() -> dict:
 
     return sl.publish(con, 'areas', SPEC, TILE_FIELDS, {
         'pulled_at': sl.CHECKED, 'kinds': tally('kind'), 'listed_by': tally('listed_by'), 'boundary': tally('boundary_from'),
+        'borrowed': borrowed,
         'zones': tally('sez_status', 'sez_status IS NOT NULL'),
         'misplaced': tally('place_check').get(MISPLACED, 0),
         'parks_2025': sum(int(r['parks']) for r in sl.read_csv(PIB)),
-        'same_shape': con.execute("""SELECT coalesce(sum(n - 1), 0)::INT FROM (SELECT count(*) AS n FROM areas
-            WHERE ST_Dimension(geometry) = 2 GROUP BY ST_AsWKB(geometry))""").fetchone()[0]}, WORK, max_zoom=13)
+        'same_shape': con.execute(f"""SELECT coalesce(sum(n - 1), 0)::INT FROM (SELECT count(*) AS n FROM areas
+            WHERE ST_Dimension(geometry) = 2 AND boundary_from <> '{SAME_ENTRY}'
+            GROUP BY ST_AsWKB(geometry))""").fetchone()[0]}, WORK, max_zoom=13)
 
 
 # ── register ─────────────────────────────────────────────────────────────────
@@ -280,7 +364,10 @@ def notes(s: dict) -> str:
             f"We checked them with newer papers. The government counted {s['parks_2025']:,} parks on 23 December 2025, so this "
             f"layer still lacks some. {s['boundary'].get(FROM_PLOTS, 0):,} outlines are drawn by us around the plots the Land "
             f"Bank showed in October 2026: {found:,} of these are named parks that were not on the map, and the rest were only "
-            f"points. {s['boundary'].get(POINT, 0):,} places are still points with no boundary (boundary_from). "
+            f"points. {s['boundary'].get(SAME_ENTRY, 0):,} more points took the outline that another entry "
+            f"has for the same place: "
+            'the name had to agree, and the area too where it is listed. '
+            f"{s['boundary'].get(POINT, 0):,} places are still points with no boundary (boundary_from). "
             "Zones were looked up in the Commerce Ministry's "
             f"lists of notified zones (31 December 2025) and operational zones (31 March 2026): "
             f"{z.get(RUNNING, 0):,} are operational, "

@@ -88,3 +88,32 @@ def test_one_listed_zone_is_one_zone_on_the_map():
     near, far = ('DLF Limited', 'Village Silokhera, Gurgaon', '', 'HR'), ('DLF Limited', 'Kherki Daula, Gurgaon', '', 'HR')
     assert look.statuses({'far': far, 'near': near}) == {'near': b.RUNNING, 'far': b.NOT_FOUND}
     assert look.statuses({'far': far}, {'far': b.NOTIFIED}) == {'far': b.NOTIFIED}
+
+
+def test_the_same_estate_is_known_under_its_two_spellings():
+    assert b.same_site('SIDCO INDUSTRIAL ESTATE, VETTAMPADI', 'Vettambadi', inside=False)
+    assert b.same_site('Jigani 2nd phase IA', 'Jigani 2nd Stage Industrial Estate', inside=False)
+    assert b.same_site('Cochin Special Economic Zone', 'COCHIN SEZ', inside=True)
+
+
+def test_a_neighbour_is_not_the_same_estate():
+    assert not b.same_site('Kishangarh III', 'Kishangarh I&II', inside=False)
+    assert not b.same_site('YSR EMC - KOPPARTHY (EXPN)', 'YSR EMC - KOPPARTHY', inside=False)
+    assert not b.same_site('IP_MANGALAGIRI', 'IT_PARK_MANGALAGIRI', inside=False)
+    assert not b.same_site('MSME-PEDDAPURAM', 'IP-PEDDAPURAM', inside=True)
+    assert b.same_site('AN_MACHERLA', 'Macherla', inside=True)
+    assert not b.same_site('SIDCO Industrial Estate', 'Industrial Estate', inside=True)      # no name of its own
+
+
+def test_a_known_area_is_read_and_must_fit():
+    assert b.hectares('404.70 (De-notified17.894) = 386.806', None) == 386.806
+    assert b.hectares(None, '176.12') == 176.12 and b.hectares(None, '0.0021') is None and b.hectares(None, None) is None
+    assert b.area_fits(40.2, 41.69) and b.area_fits(10, None) and not b.area_fits(0.1, 570.7)
+
+
+def test_each_point_takes_its_best_outline_and_a_sized_zone_does_not_share():
+    def near(point, outline, ha, km=0.0, sized=None):
+        return dict(point=point, name='Mahindra World City', outline=outline, other='MAHINDRA WORLD CITY', m=km * 1000,
+                    ha=ha, known=sized)
+    got = b.choose([near('a', 'x', 51.4, 0.4, 45.9), near('b', 'x', 51.4, 0.4, 32.5), near('c', 'x', 0.3, 0.1)])
+    assert got == {'a': 'x'}                       # b is further from the area; a far scrap of 0.3 ha is no estate

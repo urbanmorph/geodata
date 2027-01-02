@@ -1,0 +1,16 @@
+name,kv,from_station,to_station,official_name
+Gadag-II PS – Koppal-II PS 400 kV 2nd D/c line,400,Gadag-II,Koppal-II,Gadag-II PS – Koppal-II PS 400 kV (Quad) 2nd D/c line
+Mandsaur PS – Khandwa (New) 765 kV D/c line,765,Mandsaur,Khandwa PS,Mandsaur PS – Khandwa (New) 765 kV D/C line
+Mahan – Rewa PS 400 kV D/c line,400,Mahan,Rewa,Mahan (existing bus) – Rewa PS (PG) 400 kV D/c (Quad ACSR/AAAC/AL59 moose equivalent) line
+Parli New – Bidar 765 kV D/c line,765,Parli New,Bidar,Parli New – Bidar 765 kV D/C line with 240 MVAr SLR at Bidar end on both circuits
+Bellary – Davanagere 400 kV 2nd D/c line,400,Bellary,Davanagere,Bellary-Davanagere 2nd 400kV (Quad) D/c Line
+Angul – Srikakulam 765 kV 2nd D/c line,765,Angul,Srikakulam,Angul – Srikakulam 765 kV 2nd D/c line (about 275 km) with 240 MVAR SLR at both ends on both circuits
+Tumkur-II – Madhugiri 400 kV D/c line,400,Tumkur-II,Madhugiri,Tumkur-II – Madhugiri 400 kV (Quad) D/C line
+Lakadia-II – Halvad 765 kV D/c line,765,Lakadia-II,Halvad,Lakadia-II – Halvad 765 kV D/C line
+Lakadia-II – Ahmedabad 765 kV D/c line,765,Lakadia-II,Ahmedabad,Lakadia-II – Ahmedabad 765 kV D/C line
+Lakadia-II – Vataman 765 kV D/c line,765,Lakadia-II,Vataman,Lakadia-II – Vataman 765 kV D/C line
+Pendurthi (Vizag) – Srikakulam 765 kV D/c line,765,Pendurthi,Srikakulam,Pendurthi (Vizag) – Srikakulam 765 kV D/c line
+Ananthapuram-III – Krishnagiri 765 kV D/c line,765,Ananthapuram-III,Krishnagiri,4500 MVA each at 400kV level Ananthapuram-III – Krishnagiri 765 kV D/C line with 240 MVAr SLR (convertible) at Ananthapuram-III end on both circuits
+Vadodara (GIS) – Halvad 765 kV D/c line,765,Vadodara,Halvad,Vadodara (GIS) – Halvad 765 kV D/C line to be terminated into Lakadia – Halvad 765 kV D/C line (near Halvad S/s)
+Bareilly (765/400 kV) – Bareilly (PG) 400 kV 2nd D/c line,400,Bareilly 765/400,Bareilly PG,400 kV Bareilly (765/400 kV) – Bareilly (PG) D/c line (Quad) (2nd)
+"Udumalpet – Madurai 400 kV line, being changed to D/c",400,Udumalpet,Madurai,Upgradation / Conversion of Udumalpet - Madurai 400kV S/c line to Udumalpet Madurai 400kV (quad) Dic line along with associated bay upgradation works at Udumalpet and Madurai substations.

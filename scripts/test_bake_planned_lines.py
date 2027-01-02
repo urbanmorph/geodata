@@ -6,10 +6,14 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bake_planned_lines as b  # noqa: E402
 import ists_lines as il  # noqa: E402
+import pipeline  # noqa: E402
+import survey_layers as sl  # noqa: E402
 
 
 def test_only_completed_means_finished():
@@ -65,3 +69,33 @@ def test_a_bay_is_not_a_line():
 def test_only_the_newest_month_of_a_report_is_read():
     old, new, other = (Path(f'{n}.pdf') for n in ('CEA x 2026-10', 'CEA x 2026-11', 'CTUIL y 2026-07'))
     assert b.newest([new, old, other]) == [new, other]
+
+
+def _straight(tmp_path, ckm, status=il.BUILDING, drawn=()):
+    f = tmp_path / 'straight.csv'
+    f.write_text('name,kv,from_station,to_station,official_name\nParli New – Bidar,765,Parli New,Bidar,P - B 765 kV D/c line\n')
+    row = il.official_row(name='P - B 765 kV D/c line', status=status, source='CEA', ckm=ckm, agency='X',
+                          report='CEA bid lines being built 2026-11', due_first=None, due_now='2027-10', finished=None)
+    return b.straight_lines(pipeline.make_con(), [row], {row['key']} if drawn else set(), f)
+
+
+def test_a_line_with_no_route_is_drawn_from_end_to_end_and_says_so(tmp_path):
+    r, = _straight(tmp_path, 240.0)
+    assert r['wkt'].startswith('LINESTRING (76.3588 18.6083') and r['voltage'] == '765 kV'
+    assert (r['route'], r['shown_as'], r['status_now'], r['route_km']) == (il.STRAIGHT, b.NO_ROUTE, il.BUILDING, None)
+
+
+def test_a_line_that_is_finished_or_has_a_route_is_not_drawn_straight(tmp_path):
+    assert _straight(tmp_path, 240.0, il.COMMISSIONED) == [] and _straight(tmp_path, 240.0, drawn=True) == []
+
+
+def test_a_length_that_does_not_fit_the_two_ends_stops_the_bake(tmp_path):
+    with pytest.raises(SystemExit, match='end to end'):
+        _straight(tmp_path, 500.0)
+
+
+def test_every_straight_line_has_both_its_ends():
+    at = {r['station']: r for r in sl.read_csv(b.STATIONS)}
+    assert all(r['source'] and r['url'].startswith('https://') for r in at.values())
+    used = {r[k] for r in sl.read_csv(b.STRAIGHT) for k in ('from_station', 'to_station')}
+    assert used == set(at)
