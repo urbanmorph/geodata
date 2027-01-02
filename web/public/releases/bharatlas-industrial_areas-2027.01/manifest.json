@@ -2,37 +2,37 @@
  "code": "bharatlas-industrial_areas-2027.01",
  "dataset": "industrial_areas",
  "title": "Industrial areas and SEZs, PM GatiShakti (DPIIT) and India Industrial Land Bank",
- "description": "4,248 industrial areas, parks and estates from the India Industrial Land Bank and 376 special economic zones, as shown on PM GatiShakti and collected by ramSeraph (DataMeet) in March 2026. We checked them with newer papers. The government counted 4,523 parks on 23 December 2025, so this layer still lacks some. 354 outlines are drawn by us around the plots the Land Bank showed in October 2026: 124 of these are named parks that were not on the map, and the rest were only points. 63 more points took the outline that another entry has for the same place: the name had to agree, and the area too where it is listed. 1,493 places are still points with no boundary (boundary_from). Zones were looked up in the Commerce Ministry's lists of notified zones (31 December 2025) and operational zones (31 March 2026): 278 are operational, 85 are notified but not in the operational list, and 13 were not found in either (sez_status). Some zones notified since 2024 are not on the map. A zone can also be here as a park of the Land Bank. 26 places are far from the state they are listed in, so the source has the place or the state wrong (place_check). 51 parks repeat the shape of another park, as the source has them. total_land is as the states filled it in, and for Andhra Pradesh it is clearly in another unit. Officers' names, phone numbers and emails in the source are left out.",
+ "description": "4,248 industrial areas, parks and estates from the India Industrial Land Bank and 376 special economic zones, as shown on PM GatiShakti and collected by ramSeraph (DataMeet) in March 2026. We checked them with newer papers. The government counted 4,523 parks on 23 December 2025, so this layer still lacks some. 332 outlines are drawn by us around the plots the Land Bank showed in October 2026: 123 of these are named parks that were not on the map, and the rest were only points. 65 more points took the outline that another entry has for the same place: the name had to agree, and the area too where it is listed. 1,512 places are still points with no boundary (boundary_from). Zones were looked up in the Commerce Ministry's lists of notified zones (31 December 2025) and operational zones (31 March 2026): 279 are operational, 84 are notified but not in the operational list, and 13 were not found in either (sez_status). Some zones notified since 2024 are not on the map. A zone can also be here as a park of the Land Bank. 25 places are far from the state they are listed in, so the source has the place or the state wrong (place_check). 51 parks repeat the shape of another park, as the source has them. total_land is as the states filled it in: mostly hectares, and 0 where nothing was filled in. For Andhra Pradesh the values under 0.5 fit the shapes only as tens of thousands of acres (0.01 is about 40 hectares). Where the plots cover under half of a place, we left it as a point. Officers' names, phone numbers and emails in the source are left out.",
  "released": "2027-01-02",
- "sha256": "27e60413fe96af4e2d5dcb73bfe05fb36a3ea3bfa449d01e1895c12bec66a5b2",
+ "sha256": "4c74df80e1a545006d8bf0bbbfd1268c5542c1138f09afc8fe87a3f51e48d1d8",
  "sha256_of": "SHA256SUMS",
- "pin": "bharatlas-industrial_areas-2027.01+sha256:27e60413fe96af4e2d5dcb73bfe05fb36a3ea3bfa449d01e1895c12bec66a5b2",
+ "pin": "bharatlas-industrial_areas-2027.01+sha256:4c74df80e1a545006d8bf0bbbfd1268c5542c1138f09afc8fe87a3f51e48d1d8",
  "files": [
   {
    "name": "industrial_areas.geojson",
-   "sha256": "b5aef77446d8f81a9db5bee68a0053d6ca1db12163563bad0a90ab7ea417b910",
-   "bytes": 36623904,
+   "sha256": "e273e8ebcc630ed0f48ac432aeeec832fb7eb593b914744b27cb60c3697a7bb1",
+   "bytes": 36576291,
    "rows": null,
    "licence": "CC0-1.0",
-   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.9f785d3a.geojson",
+   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.be07120d.geojson",
    "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.geojson"
   },
   {
    "name": "industrial_areas.kml",
-   "sha256": "e6b916e6d603727bcdf7eba05b91abc1b94bcc1778bc9e478478bff4398a06c4",
-   "bytes": 39479049,
+   "sha256": "af40041c61d021eabf887a2afbd736d2983dd7a983d101d33e74c4e8c5e779d3",
+   "bytes": 39434492,
    "rows": null,
    "licence": "CC0-1.0",
-   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.75ad9bd3.kml",
+   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.13af79b2.kml",
    "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.kml"
   },
   {
    "name": "industrial_areas.parquet",
-   "sha256": "7a0043083c7b20b6358656d69ab3dee5f9cedecb1227d211d8783e2e5b727fea",
-   "bytes": 7724645,
-   "rows": 4748,
+   "sha256": "bcf54ef3a6d78805e7ed54ee8bf46b6173f59e63a6735fabebdb4e281c5a92b0",
+   "bytes": 7709950,
+   "rows": 4747,
    "licence": "CC0-1.0",
-   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.16c72c8f.parquet",
+   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.a94a9175.parquet",
    "columns": [
     {
      "name": "kind",
@@ -515,11 +515,11 @@
   },
   {
    "name": "industrial_areas.shp.zip",
-   "sha256": "f092d1aa6b83a38264dcc86736fe4966aa8e5a185c1d704c56246193c55e8f14",
-   "bytes": 7179714,
+   "sha256": "cc0bdccf505f58dfd81e23a687a56d6817d5bd6a6edb016fc40ef390a3163b9c",
+   "bytes": 7163954,
    "rows": null,
    "licence": "CC0-1.0",
-   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.1b4edfb0.shp.zip",
+   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.5f61c98b.shp.zip",
    "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.shp.zip"
   }
  ],
@@ -538,7 +538,7 @@
   ],
   "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
  },
- "citation": "DPIIT, India Industrial Land Bank and PM GatiShakti; ramSeraph (DataMeet). Industrial areas and SEZs, PM GatiShakti (DPIIT) and India Industrial Land Bank, as released by bharatlas: bharatlas-industrial_areas-2027.01 (sha256:27e60413fe96af4e2d5dcb73bfe05fb36a3ea3bfa449d01e1895c12bec66a5b2). https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/",
+ "citation": "DPIIT, India Industrial Land Bank and PM GatiShakti; ramSeraph (DataMeet). Industrial areas and SEZs, PM GatiShakti (DPIIT) and India Industrial Land Bank, as released by bharatlas: bharatlas-industrial_areas-2027.01 (sha256:4c74df80e1a545006d8bf0bbbfd1268c5542c1138f09afc8fe87a3f51e48d1d8). https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/",
  "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/",
  "w3id_proposed": "https://w3id.org/bharatlas/industrial_areas/2027.01",
  "previous": null,

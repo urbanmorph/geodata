@@ -16970,7 +16970,7 @@
         "release": "monthly",
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
-        "next_due": "2027-02-01"
+        "next_due": "2027-02-02"
       }
     },
     {
@@ -17076,7 +17076,7 @@
         "release": "on_rebuild",
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
-        "next_due": "2027-02-01"
+        "next_due": "2027-02-02"
       }
     },
     {
@@ -17177,7 +17177,7 @@
         "release": "on_rebuild",
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
-        "next_due": "2027-02-01"
+        "next_due": "2027-02-02"
       }
     }
   ],

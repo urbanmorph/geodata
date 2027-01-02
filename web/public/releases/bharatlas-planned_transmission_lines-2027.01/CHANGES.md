@@ -9,6 +9,6 @@ The first release under a release code.
 - planned_transmission_lines.parquet: 426 rows
 - planned_transmission_lines.shp.zip
 
-Release SHA-256 (of SHA256SUMS): `9161049110cb5dfcb874c90b1616d819a66f13cd96a063b7ada1f681546637fa`
+Release SHA-256 (of SHA256SUMS): `cdca5ec523f471dcd92fda0ec87d7d89d8333a39c925b911f07bdfc8914e5c1f`
 
-Pin: `bharatlas-planned_transmission_lines-2027.01+sha256:9161049110cb5dfcb874c90b1616d819a66f13cd96a063b7ada1f681546637fa`
+Pin: `bharatlas-planned_transmission_lines-2027.01+sha256:cdca5ec523f471dcd92fda0ec87d7d89d8333a39c925b911f07bdfc8914e5c1f`

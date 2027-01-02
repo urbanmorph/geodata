@@ -27,8 +27,8 @@
    "dataset": "planned_transmission_lines",
    "title": "New and planned transmission lines, PM GatiShakti (Ministry of Power), CEA and CTUIL",
    "released": "2027-01-02",
-   "sha256": "9161049110cb5dfcb874c90b1616d819a66f13cd96a063b7ada1f681546637fa",
-   "pin": "bharatlas-planned_transmission_lines-2027.01+sha256:9161049110cb5dfcb874c90b1616d819a66f13cd96a063b7ada1f681546637fa",
+   "sha256": "cdca5ec523f471dcd92fda0ec87d7d89d8333a39c925b911f07bdfc8914e5c1f",
+   "pin": "bharatlas-planned_transmission_lines-2027.01+sha256:cdca5ec523f471dcd92fda0ec87d7d89d8333a39c925b911f07bdfc8914e5c1f",
    "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/",
    "w3id_proposed": "https://w3id.org/bharatlas/planned_transmission_lines/2027.01",
    "manifest": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/manifest.json",
@@ -37,32 +37,32 @@
     {
      "name": "planned_transmission_lines.geojson",
      "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.geojson",
-     "sha256": "26b528b32719d147897933abc9c346267de10bf9b58f1a934ebe109de08d6512",
-     "bytes": 3048277,
+     "sha256": "33bcca0565aef66ec9c1421897a64fc5f0fce283dc34ae15d098b053f83d5c77",
+     "bytes": 3088063,
      "rows": null,
      "licence": "CC0-1.0"
     },
     {
      "name": "planned_transmission_lines.kml",
      "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.kml",
-     "sha256": "fb9ff68c36ee9855b823fe6f3ccdccdd9cacfac94c7cc576312c03270889c8e6",
-     "bytes": 2719706,
+     "sha256": "43e8dab729409cb099ff6d595ff50915597a7e19b315c422c34c37795b374495",
+     "bytes": 2750892,
      "rows": null,
      "licence": "CC0-1.0"
     },
     {
      "name": "planned_transmission_lines.parquet",
      "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.parquet",
-     "sha256": "4e9b79d13581ff9b2693e5fd635acfb708fb2441e20e77bf1a806c6caa9b8532",
-     "bytes": 1264637,
+     "sha256": "106a1cc92ee7eead3960ffdd5124c9cc83e4b7d260193a9d3dcacf854a15f1dd",
+     "bytes": 1266973,
      "rows": 426,
      "licence": "CC0-1.0"
     },
     {
      "name": "planned_transmission_lines.shp.zip",
      "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.shp.zip",
-     "sha256": "19b3a2f04e44215adf5bad8057b080d4f156bc575ef4a4607e5476b7f0a21c41",
-     "bytes": 1150240,
+     "sha256": "9df719fce3b95460ae415f7d2bb724f1242a5c9d826e8d7920c7ecff8bfa1a81",
+     "bytes": 1152141,
      "rows": null,
      "licence": "CC0-1.0"
     }
@@ -165,8 +165,8 @@
    "dataset": "industrial_areas",
    "title": "Industrial areas and SEZs, PM GatiShakti (DPIIT) and India Industrial Land Bank",
    "released": "2027-01-02",
-   "sha256": "27e60413fe96af4e2d5dcb73bfe05fb36a3ea3bfa449d01e1895c12bec66a5b2",
-   "pin": "bharatlas-industrial_areas-2027.01+sha256:27e60413fe96af4e2d5dcb73bfe05fb36a3ea3bfa449d01e1895c12bec66a5b2",
+   "sha256": "4c74df80e1a545006d8bf0bbbfd1268c5542c1138f09afc8fe87a3f51e48d1d8",
+   "pin": "bharatlas-industrial_areas-2027.01+sha256:4c74df80e1a545006d8bf0bbbfd1268c5542c1138f09afc8fe87a3f51e48d1d8",
    "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/",
    "w3id_proposed": "https://w3id.org/bharatlas/industrial_areas/2027.01",
    "manifest": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/manifest.json",
@@ -175,32 +175,32 @@
     {
      "name": "industrial_areas.geojson",
      "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.geojson",
-     "sha256": "b5aef77446d8f81a9db5bee68a0053d6ca1db12163563bad0a90ab7ea417b910",
-     "bytes": 36623904,
+     "sha256": "e273e8ebcc630ed0f48ac432aeeec832fb7eb593b914744b27cb60c3697a7bb1",
+     "bytes": 36576291,
      "rows": null,
      "licence": "CC0-1.0"
     },
     {
      "name": "industrial_areas.kml",
      "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.kml",
-     "sha256": "e6b916e6d603727bcdf7eba05b91abc1b94bcc1778bc9e478478bff4398a06c4",
-     "bytes": 39479049,
+     "sha256": "af40041c61d021eabf887a2afbd736d2983dd7a983d101d33e74c4e8c5e779d3",
+     "bytes": 39434492,
      "rows": null,
      "licence": "CC0-1.0"
     },
     {
      "name": "industrial_areas.parquet",
      "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.parquet",
-     "sha256": "7a0043083c7b20b6358656d69ab3dee5f9cedecb1227d211d8783e2e5b727fea",
-     "bytes": 7724645,
-     "rows": 4748,
+     "sha256": "bcf54ef3a6d78805e7ed54ee8bf46b6173f59e63a6735fabebdb4e281c5a92b0",
+     "bytes": 7709950,
+     "rows": 4747,
      "licence": "CC0-1.0"
     },
     {
      "name": "industrial_areas.shp.zip",
      "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.shp.zip",
-     "sha256": "f092d1aa6b83a38264dcc86736fe4966aa8e5a185c1d704c56246193c55e8f14",
-     "bytes": 7179714,
+     "sha256": "cc0bdccf505f58dfd81e23a687a56d6817d5bd6a6edb016fc40ef390a3163b9c",
+     "bytes": 7163954,
      "rows": null,
      "licence": "CC0-1.0"
     }
