@@ -45,7 +45,8 @@ def test_the_reviewed_files_agree_with_each_other():
     rows = b.official_rows()
     for gid, hand in b.reviewed().items():
         assert hand['why'], gid
-        assert any(r['name'].startswith(hand['official_name']) for r in rows), gid
+        for part in hand['official_name'].split(b.PARTS):
+            assert any(r['name'].startswith(part) for r in rows), gid
     assert all(b.report_name(r['report']) for r in rows)
 
 
@@ -99,3 +100,42 @@ def test_every_straight_line_has_both_its_ends():
     assert all(r['source'] and r['url'].startswith('https://') for r in at.values())
     used = {r[k] for r in sl.read_csv(b.STRAIGHT) for k in ('from_station', 'to_station')}
     assert used == set(at)
+
+
+def _building(remark, towers=('', '', '', '')):
+    row = ['', 'A - B 765 kV D/c line', 'X', '140', '', '', 'Mar-25', 'Mar-28', 'Mar - 28', *towers, '', '', '', remark]
+    return b.cea_building(1, row, 'CEA bid lines being built 2026-11')
+
+
+def test_a_stopped_project_is_not_under_construction():
+    assert _building('Engineering work in progress. Work on hold. It stands deferred indefinitely')['status'] == il.STOPPED
+    assert _building('b) Stringing on hold (9 kms) : Churu (4 kms)')['status'] == il.BUILDING
+    assert _building('4 km due to non-finalization of termination point')['status'] == il.BUILDING
+    row = ['', 'A - B 400 kV D/c line', 'TL', '400', '31-Dec-2026', 'TSA has been Terminated', 'X Ltd', 'NER']
+    got = b.ctuil_status(1, row, 'CTUIL')
+    assert (got['status'], got['due_first']) == (il.STOPPED, '2026-12')
+    row[5] = 'On Hold'
+    assert b.ctuil_status(1, row, 'CTUIL')['status'] == il.STOPPED
+
+
+def test_a_bid_on_hold_stays_on_hold_over_the_page():
+    def scheme(no, scope, remark=''):
+        return [no, scope, '', '', '', '', remark]
+    rows = b.with_remarks([(10, scheme('4', '• A - B 765 kV D/c line', 'Bidding- On Hold')),
+                           (11, scheme('Sr. No.', '', 'Remarks')),
+                           (11, scheme('', '• C - D 765 kV D/c line')), (11, scheme('5', '• E - F 765 kV D/c line'))])
+    assert [x['status'] for p, r in rows for x in b.bidding(p, r, 'CTUIL')] == [il.STOPPED, il.STOPPED, il.BIDDING]
+
+
+def test_tower_progress_is_read():
+    got = _building('', ('336', '329.00', '241', '26.00'))
+    assert [got[c] for c in b.PROGRESS] == [336, 329, 241, 26.0]
+    assert [_building('')[c] for c in b.PROGRESS] == [None] * 4
+
+
+def test_a_line_listed_in_two_parts_is_their_sum():
+    rows = [il.official_row(name=n, status=il.BUILDING, source='CEA', ckm=c, agency='X', report='CEA x 2026-11')
+            for n, c in (('Panchkula - Point PW 400 kV D/c', 180.0), ('Point PW - Wangtoo 400 kV D/c', 170.0))]
+    hand = {132: {'gid': '132', 'official_name': 'Panchkula - Point || Point PW - W', 'why': 'x'}}
+    m = b.find({'gid': 132, 'name': 'Wangtoo - Panchkula 400 kV D/c', 'km': 174.6}, rows, hand)
+    assert m['row']['ckm'] == 350 and m['check'] == il.NAME_AND_LENGTH and m['also'] == [rows[1]['key']]

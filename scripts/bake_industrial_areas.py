@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE))
 import bake_formats  # noqa: E402
 import pipeline  # noqa: E402
 import survey_layers as sl  # noqa: E402
+from pipeline import log  # noqa: E402
 
 LAYER_ID = 'industrial_areas'
 WORK = pipeline.work_dir(LAYER_ID, 'INDUSTRIAL_AREAS_WORK')
@@ -165,8 +166,10 @@ def far_from_state(state: str, shape: str) -> str:
 
 # ── parks ────────────────────────────────────────────────────────────────────
 
-def kind(park_type: str | None) -> str:
-    return KINDS.get(park_type or '', OTHER)
+def kind(park_type: str | None, name: str | None = None) -> str:
+    """The source's own type; where it gives none of these, the kind that the place's name says."""
+    said = re.search(r'industrial[ _]+(area|park|estate)\b', name or '', re.I)
+    return KINDS.get(park_type or '') or (f'Industrial {said[1].lower()}' if said else OTHER)
 
 
 def outlines(table: str) -> str:
@@ -225,11 +228,37 @@ def same_site(a: str, b: str, inside: bool) -> bool:
     return len(x) > 3 and nx == ny and tx == ty and _alike(x, y) >= SAME_SITE
 
 
-def hectares(sez_area: str | None, total_land: str | None) -> float | None:
-    """The listed area. A zone's ends with the sum after its additions; a park's under 1 is in an unknown unit."""
+AP_UNIT_HA = 4046.86         # Andhra Pradesh's areas under 0.5 fit its shapes as tens of thousands of acres
+
+
+def hectares(sez_area: str | None, total_land: str | None, state: str | None = None) -> float | None:
+    """The listed area. A zone's ends with the sum after its additions; a park's under 1 is in an unknown unit, but for
+    Andhra Pradesh's."""
     found = re.findall(r'\d+(?:\.\d+)?', sez_area.split('=')[-1]) if sez_area else \
         re.findall(r'^\d+(?:\.\d+)?$', total_land or '')
-    return float(found[0]) if found and float(found[0]) > 1 else None
+    area = float(found[0]) if found else 0
+    if state == 'ANDHRA PRADESH' and not sez_area and 0 < area < 0.5:
+        return area * AP_UNIT_HA
+    return area if area > 1 else None
+
+
+def is_scrap(ha: float, known: float | None, plots: int, of: str | None) -> bool:
+    """Whether an outline drawn from plots is only a small part of the place: it has under half the plots, and it does not
+    cover half the listed area. A number of plots smaller than what is drawn is no count, so there the area decides."""
+    total = int(float(of)) if re.fullmatch(r'\d+(\.\d+)?', of or '') else 0
+    if total and total / AREA_WITHIN <= plots <= total:
+        return False
+    return ha < known / AREA_WITHIN if known else plots < total / AREA_WITHIN
+
+
+def drop_scraps(con) -> int:
+    """Put back the point of a place whose outline is a scrap. A named park known by its plots alone has no other shape."""
+    rows = con.execute(f"""SELECT n, ST_Area_Spheroid(geometry) / 1e4, sez_area_ha, total_land, st_name, plots_joined, totalplots
+        FROM places WHERE boundary_from = '{FROM_PLOTS}' AND spot IS NOT NULL""").fetchall()
+    bad = [n for n, ha, sez, land, st, plots, of in rows if is_scrap(ha, hectares(sez, land, st), plots, of)]
+    con.execute(f"""UPDATE places SET geometry = spot, boundary_from = '{POINT}', plots_joined = NULL
+        WHERE n IN (SELECT unnest(?::BIGINT[]))""", [bad])
+    return len(bad)
 
 
 def area_fits(ha: float, known: float | None) -> bool:
@@ -254,8 +283,6 @@ def choose(near: list[dict]) -> dict:
 
 def borrow_outlines(con) -> int:
     """Give the points of `places` the outline of the same place: another entry's, or one around its own named plots."""
-    con.execute('CREATE SEQUENCE nth')
-    con.execute("ALTER TABLE places ADD COLUMN n BIGINT DEFAULT nextval('nth')")
     con.execute(f"""CREATE TABLE points AS SELECT n, park_name, sez_area_ha, total_land, {METRES.format('geometry')} AS m
         FROM places WHERE boundary_from = '{POINT}'""")
     con.execute(f"""CREATE TABLE near_plots AS SELECT p.* FROM plots p SEMI JOIN (SELECT DISTINCT b.pid, b.st FROM boxes b
@@ -289,7 +316,7 @@ def bake() -> dict:
     shapes = bake_formats.fetch_layer_file(pipeline.CATALOG_PATH, 'lgd_states', 'parquet', RAW / 'lgd_states.parquet')
     con.execute(f"""CREATE TABLE states AS SELECT STNAME AS state_name, ST_SetCRS(geometry, 'OGC:CRS84') AS state_shape
         FROM '{shapes}'""")
-    con.create_function('kind_of', kind, ['VARCHAR'], 'VARCHAR', null_handling='special')
+    con.create_function('kind_of', kind, ['VARCHAR', 'VARCHAR'], 'VARCHAR', null_handling='special')
     on_map = {g: (n, p, d, st) for g, n, p, d, st in con.execute(
         f"SELECT gid, name, location, date, state_code FROM '{SEZ}'").fetchall()}
     by_hand = {r['gid']: WORDS[r['status']] for r in sl.read_csv(ZONES_REVIEWED)}
@@ -297,28 +324,35 @@ def bake() -> dict:
     pipeline.write_json(WORK / 'zones.json', said)
     keep = [c for c in sl.columns_of(con, f"(SELECT * FROM '{PARKS}')") if not LEFT_OUT.search(c)]
     con.execute(f"""CREATE TABLE places AS
-        SELECT kind_of(k.park_type) AS kind, {', '.join(f'k."{c}"' for c in keep if c != 'project_ur')},
+        SELECT kind_of(k.park_type, k.park_name) AS kind, {', '.join(f'k."{c}"' for c in keep if c != 'project_ur')},
                CASE WHEN NOT regexp_matches(k.project_ur, '{sl.EMAIL}') THEN k.project_ur END AS project_ur,
                NULL::VARCHAR AS sez_status,
                CASE WHEN f.g IS NOT NULL THEN '{FROM_PLOTS}' WHEN ST_Dimension(k.geometry) = 0 THEN '{POINT}'
                     ELSE '{ON_MAP}' END AS boundary_from, f.plots AS plots_joined,
                'India Industrial Land Bank, on PM GatiShakti' AS listed_by,
                coalesce(f.g, CASE WHEN ST_Dimension(k.geometry) = 2
-                   THEN ST_CollectionExtract(ST_MakeValid(k.geometry), 3) ELSE k.geometry END) AS geometry
+                   THEN ST_CollectionExtract(ST_MakeValid(k.geometry), 3) ELSE k.geometry END) AS geometry,
+               CASE WHEN ST_Dimension(k.geometry) = 0 THEN k.geometry END AS spot
         FROM '{PARKS}' k LEFT JOIN filled f ON f.pid = k.objectid AND f.st = k.st_name AND ST_Dimension(k.geometry) = 0
         UNION ALL BY NAME
-        SELECT '{OTHER}' AS kind, pid AS objectid, st AS st_name, nm AS park_name, '{FROM_PLOTS}' AS boundary_from,
+        SELECT kind_of(NULL, nm) AS kind, pid AS objectid, st AS st_name, nm AS park_name, '{FROM_PLOTS}' AS boundary_from,
                plots AS plots_joined, 'India Industrial Land Bank, plots only' AS listed_by, g AS geometry FROM found
         UNION ALL BY NAME
         SELECT 'Special economic zone' AS kind, z.id, upper(z.state) AS st_name, z.dname AS dist_name, z.name AS park_name,
                'Special Economic Zones' AS park_type, z.type_sez AS sector, z.location, z.area_h AS sez_area_ha,
                z.date AS sez_notified, z.category AS sez_owner_type, s.sez_status, '{POINT}' AS boundary_from,
-               'Ministry of Commerce, on PM GatiShakti' AS listed_by, z.geometry
+               'Ministry of Commerce, on PM GatiShakti' AS listed_by, z.geometry, z.geometry AS spot
         FROM '{SEZ}' z JOIN read_json('{WORK / 'zones.json'}', format = 'array',
              columns = {{gid: 'VARCHAR', sez_status: 'VARCHAR'}}) s USING (gid)""")
+    con.execute('CREATE SEQUENCE nth')
+    con.execute("ALTER TABLE places ADD COLUMN n BIGINT DEFAULT nextval('nth')")
+    scraps = drop_scraps(con)
     borrowed = borrow_outlines(con)
-    con.execute(f"""CREATE TABLE areas AS SELECT * EXCLUDE (geometry, n), CASE {far_from_state('st_name', 'geometry')}
+    log(f'{scraps} outlines cover only a part of their place, and {drop_scraps(con)} of the borrowed ones: points again')
+    con.execute(f"""CREATE TABLE areas AS SELECT * EXCLUDE (geometry, n, spot), CASE {far_from_state('st_name', 'geometry')}
         WHEN true THEN '{MISPLACED}' WHEN false THEN '{PLACED}' END AS place_check, geometry FROM places""")
+    con.execute(f"""DELETE FROM areas WHERE place_check = '{MISPLACED}'
+        AND listed_by = 'India Industrial Land Bank, plots only'""")      # a park we add must at least be in its state
 
     def tally(column: str, where: str = 'true') -> dict:
         return dict(con.execute(f'SELECT {column}, count(*) FROM areas WHERE {where} GROUP BY 1 ORDER BY 2 DESC').fetchall())
@@ -377,7 +411,9 @@ def notes(s: dict) -> str:
             f"{s['misplaced']:,} places are far from the state they are listed in, so the source has the place or the "
             'state wrong (place_check). '
             f"{s['same_shape']:,} parks repeat the shape of another park, as the source has them. total_land is as the states "
-            'filled it in, and for Andhra Pradesh it is clearly in another unit. Officers\' names, phone numbers and emails in '
+            'filled it in: mostly hectares, and 0 where nothing was filled in. For Andhra Pradesh the values under 0.5 fit the '
+            'shapes only as tens of thousands of acres (0.01 is about 40 hectares). Where the plots cover under half of a '
+            'place, we left it as a point. Officers\' names, phone numbers and emails in '
             'the source are left out.')
 
 

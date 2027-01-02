@@ -16871,24 +16871,24 @@
       "source": "PM GatiShakti (Ministry of Power), CEA and CTUIL",
       "rows": 426,
       "parquet": {
-        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.e0e75d9e.parquet",
-        "bytes": 1264637
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.2c1914b4.parquet",
+        "bytes": 1266960
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.45b76113.pmtiles",
-        "bytes": 4746798
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.159a63f7.pmtiles",
+        "bytes": 5039833
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.1839a54e.geojson",
-        "bytes": 3048277
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.c764b72a.geojson",
+        "bytes": 3087885
       },
       "kml": {
-        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.c07aaf53.kml",
-        "bytes": 2719706
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.0c13155a.kml",
+        "bytes": 2750714
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.d4874727.shp.zip",
-        "bytes": 1150240
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.1cbb8795.shp.zip",
+        "bytes": 1152166
       },
       "licence": "CC0-1.0",
       "attribution": {
@@ -16903,7 +16903,7 @@
       },
       "category": "infrastructure",
       "provenance": "curated",
-      "notes": "411 routes from the Ministry of Power's map on PM GatiShakti, collected by ramSeraph (DataMeet) in March 2026. We looked up every line in the November 2026 monthly reports of the Central Electricity Authority (https://cea.nic.in/reports/dashboardView?headingId=107&subHeadingId=1003&subSubHeadingId=10053&title=Transmission+Schemes&lang=en) and CTUIL (https://ctuil.in/rtmtbcb), and in CTUIL's July 2026 bidding calendar. 317 lines are in them, and for 171 the reports give a newer status than the map. status_now has 18 lines out for bids, 180 being built and 213 finished; status is what the map said. The other 94 lines are not in the reports we read, so they keep the map's status of March 2026, and status_from says so; the map has 63 of them as finished. A few are old lines that are getting new wires. Lines were matched by the names of both ends and the voltage. For 257 the drawn length also agrees with the reported circuit kilometres; for 36 it does not (match_check). 40 routes are earlier drawings of a line that is also drawn later (route). 15 more lines that CEA lists as being built have no published route. We drew each as a straight line between its two ends, which come from CTUIL's papers, PM GatiShakti and VEDAS, and only where the reported length fits that distance. The real line will not run there (route, shown_as). They are not in the counts above. This is not every new line: of 180 lines CEA lists as being built, 49 are not here at all. A route drawn for bidding can change when the line is surveyed. Use it to plan, not to find the exact place of a tower.",
+      "notes": "411 routes from the Ministry of Power's map on PM GatiShakti, collected by ramSeraph (DataMeet) in March 2026. We looked up every line in the November 2026 monthly reports of the Central Electricity Authority (https://cea.nic.in/reports/dashboardView?headingId=107&subHeadingId=1003&subSubHeadingId=10053&title=Transmission+Schemes&lang=en) and CTUIL (https://ctuil.in/rtmtbcb), and in CTUIL's July 2026 bidding calendar. 317 lines are in them, and for 177 the reports give a newer status than the map. status_now has 12 lines out for bids, 178 being built, 8 on hold or cancelled and 213 finished; status is what the map said. The other 94 lines are not in the reports we read, so they keep the map's status of March 2026, and status_from says so; the map has 63 of them as finished. Many of those were built before 2000, and a few of the lines out for bids are state lines in Uttar Pradesh. Lines were matched by the names of both ends and the voltage. For 259 the drawn length also agrees with the reported circuit kilometres; for 35 it does not (match_check). 40 routes are earlier drawings of a line that is also drawn later (route). 15 more lines that CEA lists as being built have no published route. We drew each as a straight line between its two ends, which come from CTUIL's papers, PM GatiShakti and VEDAS, and only where the reported length fits that distance. The real line will not run there (route, shown_as). They are not in the counts above. For 166 lines CEA also gives the progress: towers planned, foundations laid, towers put up and circuit kilometres of wire strung. This is not every new line: of 179 lines CEA lists as being built, 47 are not here at all. A route drawn for bidding can change when the line is surveyed. Use it to plan, not to find the exact place of a tower.",
       "tags": [
         "transmission line",
         "transmission lines",
@@ -16924,7 +16924,11 @@
         "400 kV",
         "high tension line",
         "electricity",
-        "GatiShakti"
+        "GatiShakti",
+        "right of way",
+        "220 kV",
+        "HVDC",
+        "tower"
       ],
       "choropleth": {
         "column": "shown_as",
@@ -16941,6 +16945,10 @@
           {
             "value": "Under construction, route not published",
             "color": "#8A6D1F"
+          },
+          {
+            "value": "On hold or cancelled",
+            "color": "#B3261E"
           },
           {
             "value": "Commissioned",
@@ -16962,33 +16970,33 @@
         "release": "monthly",
         "audit": "row count within 25% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode; the class audit (counts against the reference)",
         "audited_at": null,
-        "next_due": "2027-02-02"
+        "next_due": "2027-02-01"
       }
     },
     {
       "id": "industrial_areas",
       "level": "industrial_areas",
       "source": "PM GatiShakti (DPIIT) and India Industrial Land Bank",
-      "rows": 4748,
+      "rows": 4747,
       "parquet": {
-        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.16c72c8f.parquet",
-        "bytes": 7724645
+        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.a94a9175.parquet",
+        "bytes": 7709950
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.44e85fba.pmtiles",
-        "bytes": 7747710
+        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.d72e88cd.pmtiles",
+        "bytes": 7745503
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.9f785d3a.geojson",
-        "bytes": 36623904
+        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.be07120d.geojson",
+        "bytes": 36576291
       },
       "kml": {
-        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.75ad9bd3.kml",
-        "bytes": 39479049
+        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.13af79b2.kml",
+        "bytes": 39434492
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.1b4edfb0.shp.zip",
-        "bytes": 7179714
+        "url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.5f61c98b.shp.zip",
+        "bytes": 7163954
       },
       "licence": "CC0-1.0",
       "attribution": {
@@ -17003,7 +17011,7 @@
       },
       "category": "economy",
       "provenance": "curated",
-      "notes": "4,248 industrial areas, parks and estates from the India Industrial Land Bank and 376 special economic zones, as shown on PM GatiShakti and collected by ramSeraph (DataMeet) in March 2026. We checked them with newer papers. The government counted 4,523 parks on 23 December 2025, so this layer still lacks some. 354 outlines are drawn by us around the plots the Land Bank showed in October 2026: 124 of these are named parks that were not on the map, and the rest were only points. 63 more points took the outline that another entry has for the same place: the name had to agree, and the area too where it is listed. 1,493 places are still points with no boundary (boundary_from). Zones were looked up in the Commerce Ministry's lists of notified zones (31 December 2025) and operational zones (31 March 2026): 278 are operational, 85 are notified but not in the operational list, and 13 were not found in either (sez_status). Some zones notified since 2024 are not on the map. A zone can also be here as a park of the Land Bank. 26 places are far from the state they are listed in, so the source has the place or the state wrong (place_check). 51 parks repeat the shape of another park, as the source has them. total_land is as the states filled it in, and for Andhra Pradesh it is clearly in another unit. Officers' names, phone numbers and emails in the source are left out.",
+      "notes": "4,248 industrial areas, parks and estates from the India Industrial Land Bank and 376 special economic zones, as shown on PM GatiShakti and collected by ramSeraph (DataMeet) in March 2026. We checked them with newer papers. The government counted 4,523 parks on 23 December 2025, so this layer still lacks some. 332 outlines are drawn by us around the plots the Land Bank showed in October 2026: 123 of these are named parks that were not on the map, and the rest were only points. 65 more points took the outline that another entry has for the same place: the name had to agree, and the area too where it is listed. 1,512 places are still points with no boundary (boundary_from). Zones were looked up in the Commerce Ministry's lists of notified zones (31 December 2025) and operational zones (31 March 2026): 279 are operational, 84 are notified but not in the operational list, and 13 were not found in either (sez_status). Some zones notified since 2024 are not on the map. A zone can also be here as a park of the Land Bank. 25 places are far from the state they are listed in, so the source has the place or the state wrong (place_check). 51 parks repeat the shape of another park, as the source has them. total_land is as the states filled it in: mostly hectares, and 0 where nothing was filled in. For Andhra Pradesh the values under 0.5 fit the shapes only as tens of thousands of acres (0.01 is about 40 hectares). Where the plots cover under half of a place, we left it as a point. Officers' names, phone numbers and emails in the source are left out.",
       "tags": [
         "industrial area",
         "industrial areas",
@@ -17068,7 +17076,7 @@
         "release": "on_rebuild",
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
-        "next_due": "2027-02-02"
+        "next_due": "2027-02-01"
       }
     },
     {
@@ -17109,7 +17117,7 @@
       },
       "category": "economy",
       "provenance": "curated",
-      "notes": "2,578 leases, about 250,195 hectares, from the 2022 map of the Geological Survey of India's National Geoscience Data Repository, collected by ramSeraph (DataMeet). No newer map is open to all. Coal, atomic minerals and minor minerals such as sand and building stone are not here. We compared it with the Indian Bureau of Mines' list of 31 March 2025 (https://ibm.gov.in/), which counts 2,680 leases and 287,016 hectares. That list gives only the number of leases of each mineral in each district, so it cannot say whether one lease is still running. ibm_2025 says what it shows: for 2,512 leases the mineral is still leased in that district, for 53 only in other districts of the state, and for 13 nowhere in the state. ibm_leases_2025 is the number of leases it counts there. The map has clearly fewer leases than the 2025 list in Madhya Pradesh (388 of 460), Andhra Pradesh (249 of 376), Odisha (116 of 185), Maharashtra (102 of 125), Telangana (61 of 75), Jammu & Kashmir (24 of 37), Meghalaya (18 of 28), Goa (7 of 13), and none in Haryana and Ladakh. It has more in Gujarat (437 against 322), Chhattisgarh (166 against 123), Rajasthan (165 against 123), Jharkhand (133 against 99), where leases have probably ended since. 15 leases in Chhattisgarh have the district Kathua, which is in Jammu and Kashmir: that is how the source has them. holder is given only for registered companies and public bodies. Names of people and family firms, mine names that may be a person's, and all phone numbers, emails and addresses, are left out. Check with the state mining department before you rely on a boundary.",
+      "notes": "2,578 leases, about 250,195 hectares, from the 2022 map of the Geological Survey of India's National Geoscience Data Repository, collected by ramSeraph (DataMeet). No newer map is open to all. An older government map with no date has some leases that are not here. Nothing shows if they still run, so we left them out. Coal, atomic minerals and minor minerals such as sand and building stone are not here. We compared it with the Indian Bureau of Mines' list of 31 March 2025 (https://ibm.gov.in/), which counts 2,680 leases and 287,016 hectares. That list gives only the number of leases of each mineral in each district, so it cannot say whether one lease is still running. ibm_2025 says what it shows: for 2,512 leases the mineral is still leased in that district, for 53 only in other districts of the state, and for 13 nowhere in the state. ibm_leases_2025 is the number of leases it counts there. The map has clearly fewer leases than the 2025 list in Madhya Pradesh (388 of 460), Andhra Pradesh (249 of 376), Odisha (116 of 185), Maharashtra (102 of 125), Telangana (61 of 75), Jammu & Kashmir (24 of 37), Meghalaya (18 of 28), Goa (7 of 13), and none in Haryana and Ladakh. It has more in Gujarat (437 against 322), Chhattisgarh (166 against 123), Rajasthan (165 against 123), Jharkhand (133 against 99), where leases have probably ended since. 15 leases in Chhattisgarh have the district Kathua, which is in Jammu and Kashmir: that is how the source has them. holder is given only for registered companies and public bodies. Names of people and family firms, mine names that may be a person's, and all phone numbers, emails and addresses, are left out. Check with the state mining department before you rely on a boundary.",
       "tags": [
         "mining lease",
         "mining leases",
@@ -17169,7 +17177,7 @@
         "release": "on_rebuild",
         "audit": "row count within 10% of the previous version; schema diff (removed or renamed columns noted in CHANGES.md); licence and source unchanged; flat bbox and Hilbert sort; tiles decode",
         "audited_at": null,
-        "next_due": "2027-02-02"
+        "next_due": "2027-02-01"
       }
     }
   ],

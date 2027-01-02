@@ -244,7 +244,9 @@ def notes(s: dict) -> str:
     more = [f'{st} ({a} against {b})' for st, (a, b) in by.items() if b >= 10 and a > 1.15 * b]
     none = [st for st, (a, _) in by.items() if not a]
     return (f"{s['rows']:,} leases, about {s['hectares']:,} hectares, from the 2022 map of the Geological Survey of India's "
-            'National Geoscience Data Repository, collected by ramSeraph (DataMeet). No newer map is open to all. Coal, '
+            'National Geoscience Data Repository, collected by ramSeraph (DataMeet). No newer map is open to all. '
+            'An older government map '
+            'with no date has some leases that are not here. Nothing shows if they still run, so we left them out. Coal, '
             'atomic minerals and minor minerals such as sand and building stone are not here. '
             f"We compared it with the Indian Bureau of Mines' list of 31 March 2025 ({IBM_PAGE}), which counts {IBM_LEASES:,} "
             f'leases and {IBM_HA:,} hectares. That list gives only the number of leases of each mineral in each district, so '

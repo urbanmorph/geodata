@@ -117,3 +117,24 @@ def test_each_point_takes_its_best_outline_and_a_sized_zone_does_not_share():
                     ha=ha, known=sized)
     got = b.choose([near('a', 'x', 51.4, 0.4, 45.9), near('b', 'x', 51.4, 0.4, 32.5), near('c', 'x', 0.3, 0.1)])
     assert got == {'a': 'x'}                       # b is further from the area; a far scrap of 0.3 ha is no estate
+
+
+def test_a_scrap_of_an_estate_is_not_its_outline():
+    assert b.is_scrap(1.0, 847.98, 2, '954')            # two plots of a large estate
+    assert b.is_scrap(2.8, None, 2, '671') and b.is_scrap(1.9, 218.5, 1, '0')
+    assert not b.is_scrap(21.9, 20.2, 1, '6')           # few plots, but they cover the listed area
+    assert not b.is_scrap(7.5, 106.9, 62, '65') and b.is_scrap(22.8, 203.2, 99, '1')
+    assert not b.is_scrap(5, None, 7, '12') and not b.is_scrap(0.5, None, 1, None)
+
+
+def test_andhra_pradesh_gives_small_areas_in_another_unit():
+    assert round(b.hectares(None, '0.0714', 'ANDHRA PRADESH')) == 289
+    assert b.hectares(None, '218.53', 'ANDHRA PRADESH') == 218.53
+    assert b.hectares(None, '0.0714', 'KERALA') is None and b.hectares(None, '0', 'ANDHRA PRADESH') is None
+
+
+def test_a_place_of_no_kind_is_known_by_its_name():
+    assert b.kind('Other', 'SIDCO INDUSTRIAL ESTATE, VETTAMPADI') == 'Industrial estate'
+    assert b.kind(None, 'Ambernath Industrial Area') == 'Industrial area'
+    assert b.kind('Industrial Region', 'Unnao Industrial Area Site-III') == 'Industrial area'
+    assert b.kind('Industrial Park', 'X Industrial Estate') == 'Industrial park' and b.kind('Other', 'Food park') == b.OTHER

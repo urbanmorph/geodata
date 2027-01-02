@@ -42,13 +42,18 @@ ROUTES = RAW / 'GatiShakti_Power_Transmission_Lines.parquet'
 CEA_PAGE = ('https://cea.nic.in/reports/dashboardView?headingId=107&subHeadingId=1003&subSubHeadingId=10053'
             '&title=Transmission+Schemes&lang=en')
 CTUIL_PAGE = 'https://ctuil.in/rtmtbcb'
-COLUMNS = ['report', 'page', 'name', 'status', 'ckm', 'agency', 'due_first', 'due_now', 'finished']
+PROGRESS = ['towers_planned', 'foundations_done', 'towers_erected', 'ckm_strung']      # CEA's columns 10 to 13
+COLUMNS = ['report', 'page', 'name', 'status', 'ckm', 'agency', 'due_first', 'due_now', 'finished', *PROGRESS]
+PARTS = ' || '               # between the names of a line that the reports list in parts
 LINE = re.compile(r'lilo|\bline\b|d/?c|s/?c', re.I)
 NOT_A_LINE = re.compile(r'^\W*(ext\b|extn|extension (at|of .*s/s)|establish|'
                         r'augment|creation|installation|provision|\d+ ?(no|x\b)|statcom)'
                         r'|^(?!.*(d/?c|s/?c|lilo)).*\bbays?\b', re.I)
 # CEA clears the length of a line that is done and says so in the last column
 DONE = re.compile(r'^(tl|tx\.? ?line|line)?\s*(charged|completed)\b|^deemed cod|second circuit charged', re.I)
+# the whole project, not one stretch of its wires ("Stringing on hold (9 kms)")
+HALTED = re.compile(r'\b(work|project kept|bidding\W*) ?on hold|^on hold|tsa has been terminated|deferred indefinitely'
+                    r'|de-notified', re.I)
 GARBLED = {'PPSac.hora PS': 'Pachora PS', 'IRCaTghs.anesda': 'Raghanesda', 'bMuos rreenaac tPoSr.': 'Morena PS',
            'fDuitsucroen)nection': 'Disconnection', 'b±o5t0h0 s kuVbs HtaVtioDnCs': '±500 kV HVDC', 'ePnodint PW*': 'Point PW*',
            'BPhuass Se e-c2t i:o Kn-oIIlh)apur': 'Kolhapur'}
@@ -71,8 +76,10 @@ def cea_building(page: int, r: list[str], report: str) -> dict | None:
     if len(r) != 17 or r[0] or not (name := line_name(r[1])):
         return None
     done = number(r[3]) is None and DONE.search(r[16])
-    return dict(report=report, page=page, name=name, status=il.COMMISSIONED if done else il.BUILDING, ckm=number(r[3]),
-                agency=r[2], due_first=il.month(r[7]), due_now=None if done else il.month(r[8]), finished=None)
+    status = il.COMMISSIONED if done else il.STOPPED if HALTED.search(r[16]) else il.BUILDING
+    return dict(report=report, page=page, name=name, status=status, ckm=number(r[3]),
+                agency=r[2], due_first=il.month(r[7]), due_now=None if done else il.month(r[8]), finished=None,
+                **{c: number(x) for c, x in zip(PROGRESS, r[9:13])})
 
 
 def cea_finished(page: int, r: list[str], report: str) -> dict | None:
@@ -89,15 +96,29 @@ def ctuil_status(page: int, r: list[str], report: str) -> dict | None:
     i = r.index('TL')
     dates = [m for x in r[i + 1:] if (m := il.month(x))]
     done = any(x.lower() == 'completed' for x in r[i + 1:])
-    return dict(report=report, page=page, name=r[i - 1], status=il.COMMISSIONED if done else il.BUILDING, ckm=None,
+    halted = any(HALTED.search(x) for x in r[i + 1:])
+    return dict(report=report, page=page, name=r[i - 1], ckm=None,
+                status=il.COMMISSIONED if done else il.STOPPED if halted else il.BUILDING,
                 agency=r[-2], due_first=dates[0] if dates else None,
                 due_now=None if done or len(dates) < 2 else dates[-1], finished=None)
+
+
+def with_remarks(rows: list[tuple[int, list[str]]]) -> list[tuple[int, list[str]]]:
+    """The calendar's rows, each with its scheme's remark: a scheme goes on over the page without its number."""
+    out, remark = [], ''
+    for page, r in rows:
+        if r[0].startswith('Sr'):
+            continue
+        remark = r[-1] if r[0] else r[-1] or remark
+        out.append((page, [*r[:-1], remark]))
+    return out
 
 
 def bidding(page: int, r: list[str], report: str) -> list[dict]:
     """The lines named in a scheme of the bidding calendar, one bullet each."""
     scope = max(r, key=len, default='')
-    return [dict(report=report, page=page, name=sl.tidy(part), status=il.BIDDING, ckm=None, agency=None, due_first=None,
+    status = il.STOPPED if HALTED.search(r[-1]) else il.BIDDING
+    return [dict(report=report, page=page, name=sl.tidy(part), status=status, ckm=None, agency=None, due_first=None,
                  due_now=None, finished=None)
             for part in re.split(r'[•]|\uf0b7', scope)[1:]
             if LINE.search(part) and not re.match(r'\s*(\d|establish|augment|installation)', part, re.I)]
@@ -115,7 +136,8 @@ def read_reports() -> None:
         kind = (cea_finished if 'finished' in stem else cea_building if stem.startswith('CEA') else
                 bidding if 'bidding' in stem else ctuil_status)
         found = []
-        for page, r in sl.tables(pdf):
+        table = sl.tables(pdf)
+        for page, r in with_remarks(table) if kind is bidding else table:
             got = kind(page, r, stem)
             found += got if isinstance(got, list) else [got] if got else []
         if not found:
@@ -126,8 +148,9 @@ def read_reports() -> None:
 
 
 def official_rows(path: Path = OFFICIAL) -> list[dict]:
-    return il.settle([il.official_row(**{**{k: v or None for k, v in r.items()}, 'ckm': number(r['ckm']),
-                                         'source': r['report'].split(' ')[0]}) for r in sl.read_csv(path)])
+    def read(r):
+        return {**r, **{c: number(r[c]) for c in ('ckm', *PROGRESS)}, 'source': r['report'].split(' ')[0]}
+    return il.settle([il.official_row(**read({k: v or None for k, v in r.items()})) for r in sl.read_csv(path)])
 
 
 def reviewed(path: Path = REVIEWED) -> dict[int, dict]:
@@ -140,13 +163,17 @@ def find(line: dict, rows: list[dict], by_hand: dict[int, dict]) -> dict | None:
     if hand:
         if not hand['official_name']:
             return None
-        named = [r for r in rows if r['name'].startswith(hand['official_name'])]
-        if not named:
-            raise SystemExit(f"ists_reviewed_matches.csv, gid {line['gid']}: no official row starts {hand['official_name']!r}")
-        best = next((r for r in named if r['ckm'] is not None), named[0])
+        parts = []
+        for start in hand['official_name'].split(PARTS):
+            named = [r for r in rows if r['name'].startswith(start)]
+            if not named:
+                raise SystemExit(f"ists_reviewed_matches.csv, gid {line['gid']}: no official row starts {start!r}")
+            parts.append(next((r for r in named if r['ckm'] is not None), named[0]))
+        best = parts[0] if len(parts) == 1 else {
+            **parts[0], 'name': '; '.join(r['name'] for r in parts), 'ckm': sum(r['ckm'] for r in parts)}
         fits = il.length_agrees(line['km'], best['ckm'], line['name'])
         return {'row': best, 'check': il.NAME_ONLY if fits is None else il.NAME_AND_LENGTH if fits
-                else il.LENGTH_DIFFERS}
+                else il.LENGTH_DIFFERS, 'also': [r['key'] for r in parts[1:]]}
     return il.match(line['name'], line['kv'], line['km'], line['map_status'], rows)
 
 
@@ -180,7 +207,7 @@ def review() -> None:
 COMPARED = {'status_now': 'VARCHAR', 'status_from': 'VARCHAR', 'due': 'VARCHAR', 'finished': 'VARCHAR',
             'official_name': 'VARCHAR', 'official_ckm': 'DOUBLE', 'official_agency': 'VARCHAR',
             'official_report': 'VARCHAR', 'match_check': 'VARCHAR', 'route': 'VARCHAR', 'route_km': 'DOUBLE',
-            'shown_as': 'VARCHAR'}
+            'shown_as': 'VARCHAR', **{c: 'DOUBLE' if c == 'ckm_strung' else 'INTEGER' for c in PROGRESS}}
 NO_ROUTE = f'{il.BUILDING}, route not published'
 MAP_ONLY = 'PM GatiShakti map, March 2026 (not in the reports)'
 
@@ -203,8 +230,10 @@ def compared(line: dict, m: dict | None) -> dict:
         own = {'Under Bidding': il.BIDDING, 'Under Construction': il.BUILDING}
         return {**out, 'status_now': own.get(line['map_status'], line['map_status']), 'status_from': MAP_ONLY}
     r = m['row']
-    return {**out, 'official_id': r['key'], 'status_now': r['status'], 'status_from': report_name(r['report']),
-            'due': r['due_now'] or r['due_first'] if r['status'] != il.COMMISSIONED else None, 'finished': r['finished'],
+    return {**out, 'official_id': r['key'], 'also': m.get('also', []), **{c: r.get(c) for c in PROGRESS},
+            'status_now': r['status'], 'status_from': report_name(r['report']),
+            'due': r['due_now'] or r['due_first'] if r['status'] in (il.BUILDING, il.BIDDING) else None,
+            'finished': r['finished'],
             'official_name': r['name'], 'official_ckm': r['ckm'], 'official_agency': r['agency'],
             'official_report': r['report'], 'match_check': m['check']}
 
@@ -244,7 +273,7 @@ def bake() -> dict:
     il.mark_earlier_routes(out)
     for r in out:
         r['shown_as'] = r['status_now']
-    drawn = {r['official_id'] for r in out}
+    drawn = {k for r in out for k in (r['official_id'], *r.get('also', []))}
     straight = straight_lines(con, rows, drawn)
     ends = WORK / 'straight.json'
     pipeline.write_json(ends, [{k: r.get(k) for k in ('line_name', 'voltage', 'wkt', *COMPARED)} for r in straight])
@@ -264,7 +293,7 @@ def bake() -> dict:
         'from_map': sum(r['official_id'] is None for r in out),
         'finished_from_map': sum(r['official_id'] is None and r['status_now'] == il.COMMISSIONED for r in out),
         'by_status': dict(Counter(r['status_now'] for r in out)),
-        'straight': len(straight),
+        'straight': len(straight), 'with_towers': sum(r.get('towers_planned') is not None for r in [*out, *straight]),
         'changed': sum(r['official_id'] is not None and r['status_now'].lower() != r['map_status'].lower() for r in out),
         'in_reports': sum(r['official_id'] is not None for r in out),
         'length_checked': sum(r.get('match_check') == il.NAME_AND_LENGTH for r in out),
@@ -285,16 +314,16 @@ SPEC = pipeline.LayerSpec(
     'Planned_Transmission_Lines', 'infra/planned-transmission-lines',
     ['transmission line', 'transmission lines', 'power line', 'power grid', 'ISTS', 'TBCB', 'RTM', 'LILO', 'route survey',
      'under construction', 'under bidding', 'CTUIL', 'CEA', 'PGCIL', 'POWERGRID', '765 kV', '400 kV', 'high tension line',
-     'electricity', 'GatiShakti'],
+     'electricity', 'GatiShakti', 'right of way', '220 kV', 'HVDC', 'tower'],
     source_url=ROUTES_URL, source_org='Ministry of Power (PM GatiShakti), Central Electricity Authority, CTUIL',
     as_built=True)
 TILE_FIELDS = ['line_name', 'voltage', 'status_now', 'status_from', 'due', 'finished', 'official_agency', 'official_ckm',
-               'route_km', 'route', 'match_check', 'status',
+               'route_km', 'route', 'match_check', 'status', *PROGRESS,
                'shown_as']
 COLOURS = {'column': 'shown_as', 'label': 'Status now', 'classes': [
     {'value': il.BIDDING, 'color': '#B0479E'}, {'value': il.BUILDING, 'color': '#F28C28'},
     {'value': NO_ROUTE, 'color': '#8A6D1F'},
-    {'value': il.COMMISSIONED, 'color': '#2B6CB0'}]}
+    {'value': il.STOPPED, 'color': '#B3261E'}, {'value': il.COMMISSIONED, 'color': '#2B6CB0'}]}
 
 
 def notes(s: dict) -> str:
@@ -303,10 +332,12 @@ def notes(s: dict) -> str:
             f"(DataMeet) in March 2026. We looked up every line in the {s['as_of']} monthly reports of the Central Electricity "
             f"Authority ({CEA_PAGE}) and CTUIL ({CTUIL_PAGE}), and in CTUIL's {s['bids_as_of']} bidding calendar. "
             f"{s['in_reports']:,} lines are in them, and for {s['changed']:,} the reports give a newer status than the map. "
-            f"status_now has {n.get(il.BIDDING, 0):,} lines out for bids, {n.get(il.BUILDING, 0):,} being built and "
-            f"{n.get(il.COMMISSIONED, 0):,} finished; status is what the map said. The other {s['from_map']:,} lines are not in "
+            f"status_now has {n.get(il.BIDDING, 0):,} lines out for bids, {n.get(il.BUILDING, 0):,} being built, "
+            f"{n.get(il.STOPPED, 0):,} on hold or cancelled and {n.get(il.COMMISSIONED, 0):,} finished; "
+            f"status is what the map said. The other {s['from_map']:,} lines are not in "
             f"the reports we read, so they keep the map's status of March 2026, and status_from says so; the map has "
-            f"{s['finished_from_map']:,} of them as finished. A few are old lines that are getting new wires. "
+            f"{s['finished_from_map']:,} of them as finished. Many of those were built before 2000, "
+            "and a few of the lines out for bids are state lines in Uttar Pradesh. "
             f"Lines were matched by the names of both ends and the voltage. For {s['length_checked']:,} the drawn length also "
             f"agrees with the reported circuit kilometres; for {s['length_differs']:,} it does not (match_check). "
             f"{s['earlier_routes']:,} routes are earlier drawings of a line that is also drawn later (route). "
@@ -314,6 +345,8 @@ def notes(s: dict) -> str:
             "line between its two ends, which come from CTUIL's papers, PM GatiShakti and VEDAS, and only where the "
             "reported length fits "
             'that distance. The real line will not run there (route, shown_as). They are not in the counts above. '
+            f"For {s['with_towers']:,} lines CEA also gives the progress: towers planned, foundations laid, towers put up and "
+            'circuit kilometres of wire strung. '
             f"This is not every new line: of {s['being_built']:,} lines CEA lists as being built, "
             f"{s['being_built_without_route']:,} are not here at all. A route drawn for bidding can change when the line is "
             'surveyed. Use it to plan, not to find the exact place of a tower.')

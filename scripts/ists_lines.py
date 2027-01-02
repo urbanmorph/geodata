@@ -16,6 +16,7 @@ LENGTH_WITHIN = 0.15
 DETOUR = (0.95, 1.5)        # a route over the straight distance: 1.03 to 1.51 for nine in ten lines on the map
 WHOLE = 0.8                 # a drawing this much as long as another is of the whole line
 COMMISSIONED, BUILDING, BIDDING = 'Commissioned', 'Under construction', 'Under bidding'
+STOPPED = 'On hold or cancelled'
 NAME_AND_LENGTH, NAME_ONLY, LENGTH_DIFFERS = 'name and length agree', 'name agrees', 'name agrees, length differs'
 LATEST, EARLIER = 'latest', 'earlier route of the same line'
 STRAIGHT = 'straight line between its two ends: no route is published'
@@ -98,8 +99,8 @@ def ends_agree(straight_km: float, ckm: float) -> bool:
 
 
 def month(text: str | None) -> str | None:
-    """'Sep - 27' and 'Jan-2014' as 2027-09 and 2014-01."""
-    m = re.match(r'\s*([A-Za-z]{3})[a-z]*\W*(\d{4}|\d{2})\s*$', text or '')
+    """'Sep - 27', 'Jan-2014' and '22-Jul-2028' as 2027-09, 2014-01 and 2028-07."""
+    m = re.match(r'\s*(?:\d{1,2}-)?([A-Za-z]{3})[a-z]*\W*(\d{4}|\d{2})\s*$', text or '')
     if not m or m[1].lower() not in MONTHS:
         return None
     return f"{2000 + int(m[2]) % 100}-{MONTHS.index(m[1].lower()) + 1:02d}"
@@ -138,10 +139,20 @@ def match(name: str, kv: int | None, route_km: float | None, map_status: str, ro
 def settle(rows: list[dict]) -> list[dict]:
     """The rows without those a newer word overtakes: the two reports are not updated together, so one can still list as
     being built a line the other says is charged. A row with its length stays: CEA clears it when the line is done.
-    The reports of finished lines do not count here: they also have old lines between the same two stations."""
+    The reports of finished lines do not count here: they also have old lines between the same two stations.
+    A line one monthly report says is stopped is not still being built in the other."""
     done = {r['key'] for r in rows if r['status'] == COMMISSIONED and 'finished' not in r.get('report', '')}
     open_ = {r['key'] for r in rows if r['status'] == BUILDING and r['ckm'] is not None}
-    return [r for r in rows if r['status'] == COMMISSIONED or r['key'] not in done - open_]
+    halted = {r['key'] for r in rows if r['status'] == STOPPED and 'bidding' not in r.get('report', '')}
+    building = {r['key'] for r in rows if r['status'] == BUILDING}
+
+    def stands(r):
+        if r['status'] == BUILDING:
+            return r['key'] not in halted and r['key'] not in done - open_
+        if r['status'] == STOPPED and r['key'] not in halted:       # the calendar is older than the monthly reports
+            return r['key'] not in building | done
+        return r['status'] == COMMISSIONED or r['key'] not in done - open_
+    return [r for r in rows if stands(r)]
 
 
 def mark_earlier_routes(rows: list[dict]) -> None:

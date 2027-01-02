@@ -99,6 +99,7 @@ def test_a_line_one_report_says_is_done_is_done():
 
 def test_month():
     assert il.month('Sep - 27') == '2027-09' and il.month('Dec-25') == '2025-12' and il.month('Jan-2014') == '2014-01'
+    assert il.month('22-Jul-2028') == '2028-07'
     assert il.month('Completed') is None and il.month('') is None
 
 
@@ -114,3 +115,11 @@ def test_a_second_line_is_not_the_first():
 
 def test_one_line_in_two_reports_has_one_key():
     assert official('KPS2 (GIS) - Halvad 765 kV D/c line')['key'] == official('Halvad – KPS2 765kV D/C line')['key']
+
+
+def test_a_stopped_line_is_not_still_being_built():
+    cea = official('Navinal - Bhuj 765 kV D/c line', ckm=140, report='CEA bid lines being built 2026-11')
+    held = official(cea['name'], il.STOPPED, source='CTUIL', report='CTUIL status TBCB WR 2026-11')
+    assert il.settle([cea, held]) == [held]
+    old_bid = official(cea['name'], il.STOPPED, source='CTUIL', report='CTUIL bidding calendar 2026-07')
+    assert il.settle([cea, old_bid]) == [cea]
