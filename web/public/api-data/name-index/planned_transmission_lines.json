@@ -1,14 +1,14 @@
 {
   "version": 2,
-  "url": "https://data.bharatlas.com/name-index/planned_transmission_lines.bf46e3db.idx",
-  "bytes": 66787,
+  "url": "https://data.bharatlas.com/name-index/planned_transmission_lines.f9805cb6.idx",
+  "bytes": 62356,
   "dir": [
-    66647,
-    66787
+    62127,
+    62356
   ],
-  "entries": 1928,
+  "entries": 1811,
   "blocks": 5,
-  "places": 425,
+  "places": 398,
   "search": {
     "name": "line_name",
     "also": [
@@ -20,7 +20,7 @@
     ]
   },
   "parquet": {
-    "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.2388f358.parquet",
-    "bytes": 1266973
+    "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.950cb47c.parquet",
+    "bytes": 1248578
   }
 }
