@@ -139,3 +139,12 @@ def test_a_line_listed_in_two_parts_is_their_sum():
     hand = {132: {'gid': '132', 'official_name': 'Panchkula - Point || Point PW - W', 'why': 'x'}}
     m = b.find({'gid': 132, 'name': 'Wangtoo - Panchkula 400 kV D/c', 'km': 174.6}, rows, hand)
     assert m['row']['ckm'] == 350 and m['check'] == il.NAME_AND_LENGTH and m['also'] == [rows[1]['key']]
+
+
+def test_a_dropped_scheme_stays_stopped_after_it_leaves_the_calendar():
+    def row(name, status):
+        return {'name': name, 'status': status}
+    now = [row('Halvad - Vataman 765 kV D/c line', il.BIDDING)]
+    old = [row('Halvad – Vataman 765 kV D/C line', il.STOPPED), row('Halvad – Kandla 765 kV D/c line', il.STOPPED),
+           row('Karur - Pugalur 400 kV line', il.BIDDING)]
+    assert b.still_stopped(now, old) == [old[1]]

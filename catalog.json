@@ -16871,24 +16871,24 @@
       "source": "PM GatiShakti (Ministry of Power), CEA and CTUIL",
       "rows": 426,
       "parquet": {
-        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.2c1914b4.parquet",
-        "bytes": 1266960
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.2388f358.parquet",
+        "bytes": 1266973
       },
       "pmtiles": {
-        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.159a63f7.pmtiles",
-        "bytes": 5039833
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.70f63c80.pmtiles",
+        "bytes": 5039775
       },
       "geojson": {
-        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.c764b72a.geojson",
-        "bytes": 3087885
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.c0e52764.geojson",
+        "bytes": 3088063
       },
       "kml": {
-        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.0c13155a.kml",
-        "bytes": 2750714
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.94dd73fe.kml",
+        "bytes": 2750892
       },
       "shapefile": {
-        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.1cbb8795.shp.zip",
-        "bytes": 1152166
+        "url": "https://data.bharatlas.com/infra/planned-transmission-lines/Planned_Transmission_Lines.0b4fa454.shp.zip",
+        "bytes": 1152141
       },
       "licence": "CC0-1.0",
       "attribution": {
@@ -16903,7 +16903,7 @@
       },
       "category": "infrastructure",
       "provenance": "curated",
-      "notes": "411 routes from the Ministry of Power's map on PM GatiShakti, collected by ramSeraph (DataMeet) in March 2026. We looked up every line in the November 2026 monthly reports of the Central Electricity Authority (https://cea.nic.in/reports/dashboardView?headingId=107&subHeadingId=1003&subSubHeadingId=10053&title=Transmission+Schemes&lang=en) and CTUIL (https://ctuil.in/rtmtbcb), and in CTUIL's July 2026 bidding calendar. 317 lines are in them, and for 177 the reports give a newer status than the map. status_now has 12 lines out for bids, 178 being built, 8 on hold or cancelled and 213 finished; status is what the map said. The other 94 lines are not in the reports we read, so they keep the map's status of March 2026, and status_from says so; the map has 63 of them as finished. Many of those were built before 2000, and a few of the lines out for bids are state lines in Uttar Pradesh. Lines were matched by the names of both ends and the voltage. For 259 the drawn length also agrees with the reported circuit kilometres; for 35 it does not (match_check). 40 routes are earlier drawings of a line that is also drawn later (route). 15 more lines that CEA lists as being built have no published route. We drew each as a straight line between its two ends, which come from CTUIL's papers, PM GatiShakti and VEDAS, and only where the reported length fits that distance. The real line will not run there (route, shown_as). They are not in the counts above. For 166 lines CEA also gives the progress: towers planned, foundations laid, towers put up and circuit kilometres of wire strung. This is not every new line: of 179 lines CEA lists as being built, 47 are not here at all. A route drawn for bidding can change when the line is surveyed. Use it to plan, not to find the exact place of a tower.",
+      "notes": "411 routes from the Ministry of Power's map on PM GatiShakti, collected by ramSeraph (DataMeet) in March 2026. We looked up every line in the November 2026 monthly reports of the Central Electricity Authority (https://cea.nic.in/reports/dashboardView?headingId=107&subHeadingId=1003&subSubHeadingId=10053&title=Transmission+Schemes&lang=en) and CTUIL (https://ctuil.in/rtmtbcb), and in CTUIL's November 2026 bidding calendar. 317 lines are in them, and for 177 the reports give a newer status than the map. status_now has 12 lines out for bids, 178 being built, 8 on hold or cancelled and 213 finished; status is what the map said. The other 94 lines are not in the reports we read, so they keep the map's status of March 2026, and status_from says so; the map has 63 of them as finished. Many of those were built before 2000, and a few of the lines out for bids are state lines in Uttar Pradesh. Lines were matched by the names of both ends and the voltage. For 259 the drawn length also agrees with the reported circuit kilometres; for 35 it does not (match_check). 40 routes are earlier drawings of a line that is also drawn later (route). 15 more lines that CEA lists as being built have no published route. We drew each as a straight line between its two ends, which come from CTUIL's papers, PM GatiShakti and VEDAS, and only where the reported length fits that distance. The real line will not run there (route, shown_as). They are not in the counts above. For 166 lines CEA also gives the progress: towers planned, foundations laid, towers put up and circuit kilometres of wire strung. This is not every new line: of 179 lines CEA lists as being built, 47 are not here at all. A route drawn for bidding can change when the line is surveyed. Use it to plan, not to find the exact place of a tower.",
       "tags": [
         "transmission line",
         "transmission lines",

@@ -129,6 +129,14 @@ def newest(pdfs: list[Path]) -> list[Path]:
     return sorted({p.stem.rsplit(' ', 1)[0]: p for p in sorted(pdfs)}.values())
 
 
+def still_stopped(rows: list[dict], earlier: list[dict]) -> list[dict]:
+    """The stopped schemes of an earlier calendar that no newer paper names: a scheme that is dropped leaves the calendar."""
+    def key(r):
+        return il.official_row(name=r['name'], status=r['status'], source='')['key']
+    known = {key(r) for r in rows}
+    return [r for r in earlier if r['status'] == il.STOPPED and key(r) not in known]
+
+
 def read_reports() -> None:
     rows: list[dict] = []
     for pdf in newest(list(RAW.glob('reports/*.pdf'))):
@@ -144,6 +152,8 @@ def read_reports() -> None:
             raise SystemExit(f'{pdf.name}: no lines read; has its table changed?')
         log(f'{stem}: {len(found)} lines')
         rows += found
+    for pdf in sorted(RAW.glob('reports/*bidding*.pdf'), reverse=True)[1:]:
+        rows += still_stopped(rows, [x for p, r in with_remarks(sl.tables(pdf)) for x in bidding(p, r, pdf.stem)])
     sl.write_csv(OFFICIAL, COLUMNS, rows)
 
 
