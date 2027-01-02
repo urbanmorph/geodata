@@ -222,5 +222,8 @@
   "gaez_crop_suitability_blocks": {"name": "block_name", "also": ["block_lgd"], "context": ["district", "state"]},
   "crop_apy_districts": {"name": "district", "also": ["dist_lgd"], "context": ["state"]},
   "bengaluru_lake_drain_buffers": {"name": "name"},
-  "mandis": {"name": "name", "also": ["also_written"], "context": ["district", "state"]}
+  "mandis": {"name": "name", "also": ["also_written"], "context": ["district", "state"]},
+  "planned_transmission_lines": {"name": "line_name", "also": ["official_name"], "context": ["voltage", "status_now"]},
+  "industrial_areas": {"name": "park_name", "context": ["dist_name", "st_name"]},
+  "mining_leases_major": {"name": "mine_name", "also": ["holder", "mine_code"], "context": ["mineral_na", "district", "state"]}
 }

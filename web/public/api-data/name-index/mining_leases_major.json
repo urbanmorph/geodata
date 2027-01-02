@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "url": "https://data.bharatlas.com/name-index/mining_leases_major.ea5b356f.idx",
+  "bytes": 255531,
+  "dir": [
+    255279,
+    255531
+  ],
+  "entries": 8049,
+  "blocks": 15,
+  "places": 1803,
+  "search": {
+    "name": "mine_name",
+    "also": [
+      "holder",
+      "mine_code"
+    ],
+    "context": [
+      "mineral_na",
+      "district",
+      "state"
+    ]
+  },
+  "parquet": {
+    "url": "https://data.bharatlas.com/economy/mining-leases-major/Mining_Leases_Major.068f3628.parquet",
+    "bytes": 3003631
+  }
+}

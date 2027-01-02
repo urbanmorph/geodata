@@ -6,19 +6,114 @@
   "catalog": "bharatlas-catalog-2026.11",
   "cw": "bharatlas-cw-2026.11",
   "ferry_stops": "bharatlas-ferry_stops-2026.12",
+  "industrial_areas": "bharatlas-industrial_areas-2027.01",
   "intercity_bus_stands": "bharatlas-intercity_bus_stands-2026.12",
   "ir_stations": "bharatlas-ir_stations-2026.12",
   "lgd_districts": "bharatlas-lgd_districts-2026.12",
   "mgnrega_districts": "bharatlas-mgnrega_districts-2027.01",
+  "mining_leases_major": "bharatlas-mining_leases_major-2027.01",
   "osm_mines_caves": "bharatlas-osm_mines_caves-2026.12",
   "osm_tunnels": "bharatlas-osm_tunnels-2026.12",
   "osm_underground_utilities": "bharatlas-osm_underground_utilities-2026.12",
   "overture_places_india": "bharatlas-overture_places_india-2026.12",
+  "planned_transmission_lines": "bharatlas-planned_transmission_lines-2027.01",
   "transit_stops": "bharatlas-transit_stops-2026.12",
   "urban_rail_lines": "bharatlas-urban_rail_lines-2026.12",
   "urban_rail_stations": "bharatlas-urban_rail_stations-2026.12"
  },
  "releases": [
+  {
+   "code": "bharatlas-planned_transmission_lines-2027.01",
+   "dataset": "planned_transmission_lines",
+   "title": "New and planned transmission lines, PM GatiShakti (Ministry of Power), CEA and CTUIL",
+   "released": "2027-01-02",
+   "sha256": "cdca5ec523f471dcd92fda0ec87d7d89d8333a39c925b911f07bdfc8914e5c1f",
+   "pin": "bharatlas-planned_transmission_lines-2027.01+sha256:cdca5ec523f471dcd92fda0ec87d7d89d8333a39c925b911f07bdfc8914e5c1f",
+   "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/",
+   "w3id_proposed": "https://w3id.org/bharatlas/planned_transmission_lines/2027.01",
+   "manifest": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "planned_transmission_lines.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.geojson",
+     "sha256": "33bcca0565aef66ec9c1421897a64fc5f0fce283dc34ae15d098b053f83d5c77",
+     "bytes": 3088063,
+     "rows": null,
+     "licence": "CC0-1.0"
+    },
+    {
+     "name": "planned_transmission_lines.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.kml",
+     "sha256": "43e8dab729409cb099ff6d595ff50915597a7e19b315c422c34c37795b374495",
+     "bytes": 2750892,
+     "rows": null,
+     "licence": "CC0-1.0"
+    },
+    {
+     "name": "planned_transmission_lines.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.parquet",
+     "sha256": "106a1cc92ee7eead3960ffdd5124c9cc83e4b7d260193a9d3dcacf854a15f1dd",
+     "bytes": 1266973,
+     "rows": 426,
+     "licence": "CC0-1.0"
+    },
+    {
+     "name": "planned_transmission_lines.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-planned_transmission_lines-2027.01/planned_transmission_lines.shp.zip",
+     "sha256": "9df719fce3b95460ae415f7d2bb724f1242a5c9d826e8d7920c7ecff8bfa1a81",
+     "bytes": 1152141,
+     "rows": null,
+     "licence": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-mining_leases_major-2027.01",
+   "dataset": "mining_leases_major",
+   "title": "Mining leases (major minerals), GSI (NGDR) and IBM",
+   "released": "2027-01-02",
+   "sha256": "a0b379c92baaf7e1e0dcf0910a899b876617ed58d8ed2d0ca7dcac0a07fc5c40",
+   "pin": "bharatlas-mining_leases_major-2027.01+sha256:a0b379c92baaf7e1e0dcf0910a899b876617ed58d8ed2d0ca7dcac0a07fc5c40",
+   "url": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/",
+   "w3id_proposed": "https://w3id.org/bharatlas/mining_leases_major/2027.01",
+   "manifest": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "mining_leases_major.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/mining_leases_major.geojson",
+     "sha256": "0336c41faeed04bb6039f3cd1db528e7be7c9c101435a5f6a5cb96193520a3d3",
+     "bytes": 11624081,
+     "rows": null,
+     "licence": "CC0-1.0"
+    },
+    {
+     "name": "mining_leases_major.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/mining_leases_major.kml",
+     "sha256": "f400c41a28354fbf2c1c7a325629554a66ab678bd79c45edc10bff81b76693aa",
+     "bytes": 12685397,
+     "rows": null,
+     "licence": "CC0-1.0"
+    },
+    {
+     "name": "mining_leases_major.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/mining_leases_major.parquet",
+     "sha256": "151eb3d2c302a18c07613240189c80e58f4587f0fdea3dceb2d19d2eac1157a7",
+     "bytes": 3003631,
+     "rows": 2578,
+     "licence": "CC0-1.0"
+    },
+    {
+     "name": "mining_leases_major.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/mining_leases_major.shp.zip",
+     "sha256": "614304f15b0372e05d36f290c584685a0a4248d76bc6165580545f07ac8f9066",
+     "bytes": 2800490,
+     "rows": null,
+     "licence": "CC0-1.0"
+    }
+   ]
+  },
   {
    "code": "bharatlas-mgnrega_districts-2027.01",
    "dataset": "mgnrega_districts",
@@ -62,6 +157,52 @@
      "bytes": 54206478,
      "rows": null,
      "licence": "GODL-India"
+    }
+   ]
+  },
+  {
+   "code": "bharatlas-industrial_areas-2027.01",
+   "dataset": "industrial_areas",
+   "title": "Industrial areas and SEZs, PM GatiShakti (DPIIT) and India Industrial Land Bank",
+   "released": "2027-01-02",
+   "sha256": "4c74df80e1a545006d8bf0bbbfd1268c5542c1138f09afc8fe87a3f51e48d1d8",
+   "pin": "bharatlas-industrial_areas-2027.01+sha256:4c74df80e1a545006d8bf0bbbfd1268c5542c1138f09afc8fe87a3f51e48d1d8",
+   "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/",
+   "w3id_proposed": "https://w3id.org/bharatlas/industrial_areas/2027.01",
+   "manifest": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/manifest.json",
+   "previous": null,
+   "files": [
+    {
+     "name": "industrial_areas.geojson",
+     "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.geojson",
+     "sha256": "e273e8ebcc630ed0f48ac432aeeec832fb7eb593b914744b27cb60c3697a7bb1",
+     "bytes": 36576291,
+     "rows": null,
+     "licence": "CC0-1.0"
+    },
+    {
+     "name": "industrial_areas.kml",
+     "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.kml",
+     "sha256": "af40041c61d021eabf887a2afbd736d2983dd7a983d101d33e74c4e8c5e779d3",
+     "bytes": 39434492,
+     "rows": null,
+     "licence": "CC0-1.0"
+    },
+    {
+     "name": "industrial_areas.parquet",
+     "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.parquet",
+     "sha256": "bcf54ef3a6d78805e7ed54ee8bf46b6173f59e63a6735fabebdb4e281c5a92b0",
+     "bytes": 7709950,
+     "rows": 4747,
+     "licence": "CC0-1.0"
+    },
+    {
+     "name": "industrial_areas.shp.zip",
+     "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.shp.zip",
+     "sha256": "cc0bdccf505f58dfd81e23a687a56d6817d5bd6a6edb016fc40ef390a3163b9c",
+     "bytes": 7163954,
+     "rows": null,
+     "licence": "CC0-1.0"
     }
    ]
   },

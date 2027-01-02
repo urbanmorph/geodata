@@ -129,7 +129,7 @@ describe('a layer coloured by kind', () => {
 // drops the block; this catches that (re-run the script).
 const VALUE_LAYERS = ['mgnrega_districts', 'cityfinance_ulbs', 'state_finance', 'mi6_wells_districts', 'corestack_lulc_blocks', 'property_tax_chennai_wards', 'cityfinance_ulb_balance_sheets', 'one_landcover_blocks',
   'gaez_crop_suitability_districts', 'gaez_crop_suitability_blocks', 'crop_apy_districts'];
-const KIND_LAYERS = ['bengaluru_lake_drain_buffers'];
+const KIND_LAYERS = ['bengaluru_lake_drain_buffers', 'planned_transmission_lines', 'industrial_areas', 'mining_leases_major'];
 describe('catalog choropleths', () => {
   const catalog = JSON.parse(readFileSync(resolve(__dirname, '../../catalog.json'), 'utf8')) as {
     layers: { id: string; choropleth?: { column: string; label: string; unit: string; breaks: number[] } }[];

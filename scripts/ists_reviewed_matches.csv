@@ -1,0 +1,71 @@
+gid,official_name,why
+2,Pare HEP (NEEPCO) – North Lakhimpur (AEGCL),AEGCL is the state company that owns the station
+3,Mangalore (Udupi PCL) – Kasargode,the Udupi power plant near Mangalore
+7,Hatsinghmari – Ampati,the map adds the states
+11,NK – Gaya,NK is North Karanpura
+12,Warora (Pool) – Warangal (New) 765 kV,the official name adds its reactors; the length agrees
+14,Warangal (New) – Chilakaluripeta 765 kV,the official name adds its reactors; the length agrees
+15,Warangal (New) – Hyderabad 765 kV,the official name adds its reactors; the length agrees
+16,Hyderabad- Kurnol 765 kV,the official name adds its reactors; the length agrees
+23,LILO of 400 kV D/C Amargarh (Kunzer)- Samba line,Kunzer is where Amargarh station is
+24,765kV D/C KPS1 to KPS2 GIS,same ends; the official name adds how it is connected
+25,Kadarpur-Sohna road 400 kV,Sohana is Sohna Road
+27,LILO of Lonikhand – Kalwa 400 kV,"same loop, at Pune"
+33,Prithala-Kadarpur 400 kV,the map writes Pirthal
+37,Vadavi – Zerda (Kansari),Kansari is also called Zerda
+38,Limdi (Chorania) – Vadavi,Limbdi is also called Chorania
+39,Dhule - Dhule(Mah),the state company's Dhule station
+44,Rajgarh – Karamsad,Kasor station is at Karamsad; the length agrees
+45,Khargone TPP – Khandwa pool,the power plant at Khargone
+49,Nizamabad – Yeddumailaram (Shankarpalli),the official name adds the village
+52,Madhugiri (Tumkur) – Bidadi,the official name adds the district
+53,Kudgi TPS – Narendra 400 kV 2xD/C,line A of the pair
+59,LILO of one circuit of Biswanath Chariyalli,"same loop, at Gohpur"
+66,Purnea – Biharshariff,spelt Purnia on the map
+67,Kishanganj (PG) – Darbhanga (DMTCL),the official name adds the companies
+68,Vindhyachal STPS - IV & V,same ends
+72,Purulia PSP (WB) – Ranchi (PG),the map writes Purilia
+77,Raigarh (Kotra) – Champa (Pool) 765 kV S/C,one of two lines with these ends
+79,Champa (Pool) – Dharamjaygarh 765 kV S/C,one of two lines with these ends
+80,OPGC TPS– Jharsuguda,same ends
+82,Bhopal-Bhopal (MP),the state company's Bhopal station
+83,LILO of one ckt of Aurangabad – Padghe,"same loop, at Pune"
+87,765 kV Fatehgarh Pooling sub-station - Bhadla,run at 400 kV at first
+90,Kudgi TPS – Narendra 400 kV 2xD/C,line B of the pair
+92,LILO of Gurgaon – Manesar,"same loop, at Sohna Road"
+126,Nange (GIS) Pooling Station – Koldam 400 kV D/C line (~49,awarded since the July calendar
+127,±800 kV HVDC line (Hexa lapwing) between Bhadla (HVDC) and Fatehpur,same ends
+128,400 kV 2xD/c Bhadla III-Bhadla (HVDC),line-2 of the pair
+132,Panchkula- Point PW* || Point PW*,listed in two parts that meet at Point PW
+133,LILO of one circuit of Jhangi PS - Wangtoo 400 kV D/c line at Shongtong,generation switchyard of Shongtong
+137,NK – Chandwa,NK is North Karanpura
+138,400 kV D/c Khandukhal (Srinagar) – Rampura (Kashipur),the official name adds the towns
+140,LILO of both circuits of Pugalur – Pugalur (HVDC),"same loop, at Karur"
+144,,a reused tower section with no row of its own
+175,LILO of one ckt of 400 kV D/C Sikar (PG)-Neemrana,"same loop, at Babai"
+196,LILO of both ckts of Bikaner II PS - Bikaner III PS (Quad) at Bikaner-IV,same loop
+204,LILO of one ckt of 765kV Agra (PG) – Fatehpur (PG) 2xS/c line at Ghiror,"the map leaves out the station, Ghiror"
+205,LILO of both ckt of 765 kV Aligarh (PG) - Orai (PG) D/c line at Ghiror,"the map leaves out the station, Ghiror"
+216,LILO of both circuits of Misa (POWERGRID) – New Mariani (POWERGRID),"same loop, at Bokajan"
+228,Kudankulam Nuclear Power Plant (3&4) – Tuticorin-II,KNPP is Kudankulam Nuclear Power Plant
+285,LILO of Pune-III – Boisar-II 765 kV D/C line at South Kalamb,the map writes South Kala Amba
+286,Padghe (PG) – Kharghar 400 kV D/c (quad) line,same line
+299,Kathalguri (NEEPCO) - Namsai,same ends
+314,765kV D/C Ahmedabad- New Navsari,same ends
+330,400kV D/C Jeypore (POWERGRID)-Jagdalpur,same ends
+353,LILO of one circuit of 765 kV Chittorgarh - Banaskanta D/C line at Rishabdeo,"the map leaves out the station, Rishabdeo"
+356,,"the older line this section uses, not a row of its own"
+357,LILO of both circuits of Agra – Jaipur (south),"the loop out of the same loop, at Dausa"
+358,LILO of both circuits of Agra – Jaipur (south),"the loop in of the same loop, at Dausa"
+360,LILO of both circuits of Jaipur (Phagi)-Gwalior,"circuit 1 of the same loop, at Dausa"
+361,LILO of both circuits of Jaipur (Phagi)-Gwalior,"circuit 2 of the same loop, at Dausa"
+369,Transmission line for change of termination from 400 kV switchyard to 765 kV switchyard for Tuticorin PS,one end of this work
+370,Transmission line for change of termination from 400 kV switchyard to 765 kV switchyard for Tuticorin PS,the other end of this work
+381,Siwani – Patran (Indi Grid),IndiGrid written as two words
+393,LILO of Wardha – Raipur 765 kV one D/c line,"same loop, at Nagpur"
+396,765 kV Vindhyachal Pool - Prayagraj D/C line,the main line; the bypass is a short part of the same scheme
+402,LILO of Lakadia – Vadodara 765 kV D/c line at Vataman,"the map leaves out the station, Vataman"
+407,LILO of both circuits of 765 kV Varanasi- Gaya,"circuit 2 of the same loop, at Robertsganj"
+408,Kudankulam Nuclear Power Plant (3&4) – Tuticorin-II,KNPP is Kudankulam Nuclear Power Plant
+236,Gogamukh (ISTS) (Assam) – Gerukamukh (Arunachal Pradesh) 132 kV D/c line,Gerukamuch is Gerukamukh; the report also names the two states
+347,LILO of both circuits of existing Bongaigaon (POWERGRID) – Balipara (POWERGRID),"the loop at Bornagar: the report's cell is cut off after at"

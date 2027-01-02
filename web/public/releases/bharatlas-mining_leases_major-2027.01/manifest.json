@@ -1,0 +1,217 @@
+{
+ "code": "bharatlas-mining_leases_major-2027.01",
+ "dataset": "mining_leases_major",
+ "title": "Mining leases (major minerals), GSI (NGDR) and IBM",
+ "description": "2,578 leases, about 250,195 hectares, from the 2022 map of the Geological Survey of India's National Geoscience Data Repository, collected by ramSeraph (DataMeet). No newer map is open to all. An older government map with no date has some leases that are not here. Nothing shows if they still run, so we left them out. Coal, atomic minerals and minor minerals such as sand and building stone are not here. We compared it with the Indian Bureau of Mines' list of 31 March 2025 (https://ibm.gov.in/), which counts 2,680 leases and 287,016 hectares. That list gives only the number of leases of each mineral in each district, so it cannot say whether one lease is still running. ibm_2025 says what it shows: for 2,512 leases the mineral is still leased in that district, for 53 only in other districts of the state, and for 13 nowhere in the state. ibm_leases_2025 is the number of leases it counts there. The map has clearly fewer leases than the 2025 list in Madhya Pradesh (388 of 460), Andhra Pradesh (249 of 376), Odisha (116 of 185), Maharashtra (102 of 125), Telangana (61 of 75), Jammu & Kashmir (24 of 37), Meghalaya (18 of 28), Goa (7 of 13), and none in Haryana and Ladakh. It has more in Gujarat (437 against 322), Chhattisgarh (166 against 123), Rajasthan (165 against 123), Jharkhand (133 against 99), where leases have probably ended since. 15 leases in Chhattisgarh have the district Kathua, which is in Jammu and Kashmir: that is how the source has them. holder is given only for registered companies and public bodies. Names of people and family firms, mine names that may be a person's, and all phone numbers, emails and addresses, are left out. Check with the state mining department before you rely on a boundary.",
+ "released": "2027-01-02",
+ "sha256": "a0b379c92baaf7e1e0dcf0910a899b876617ed58d8ed2d0ca7dcac0a07fc5c40",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-mining_leases_major-2027.01+sha256:a0b379c92baaf7e1e0dcf0910a899b876617ed58d8ed2d0ca7dcac0a07fc5c40",
+ "files": [
+  {
+   "name": "mining_leases_major.geojson",
+   "sha256": "0336c41faeed04bb6039f3cd1db528e7be7c9c101435a5f6a5cb96193520a3d3",
+   "bytes": 11624081,
+   "rows": null,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/economy/mining-leases-major/Mining_Leases_Major.6ba55143.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/mining_leases_major.geojson"
+  },
+  {
+   "name": "mining_leases_major.kml",
+   "sha256": "f400c41a28354fbf2c1c7a325629554a66ab678bd79c45edc10bff81b76693aa",
+   "bytes": 12685397,
+   "rows": null,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/economy/mining-leases-major/Mining_Leases_Major.7f8a14a5.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/mining_leases_major.kml"
+  },
+  {
+   "name": "mining_leases_major.parquet",
+   "sha256": "151eb3d2c302a18c07613240189c80e58f4587f0fdea3dceb2d19d2eac1157a7",
+   "bytes": 3003631,
+   "rows": 2578,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/economy/mining-leases-major/Mining_Leases_Major.068f3628.parquet",
+   "columns": [
+    {
+     "name": "mine_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "holder",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "kind",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "gid",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "mine_code",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "mineral_na",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "end_use",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "type_miner",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "mode_of_gr",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "survey_num",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "lease_area",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "state",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "district",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "taluka",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "mineral_ca",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dispatches_tons_1920_2021_2122",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ibm_regist",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "method_of_",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "village_na",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "reg_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "region",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "psu_privat",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "colour_str",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "name_of_as",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ministry_o",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "net_result",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "class",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "area",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ibm_2025",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ibm_leases_2025",
+     "type": "BIGINT"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/mining_leases_major.parquet"
+  },
+  {
+   "name": "mining_leases_major.shp.zip",
+   "sha256": "614304f15b0372e05d36f290c584685a0a4248d76bc6165580545f07ac8f9066",
+   "bytes": 2800490,
+   "rows": null,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/economy/mining-leases-major/Mining_Leases_Major.4855c3ea.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/mining_leases_major.shp.zip"
+  }
+ ],
+ "licence": "CC0-1.0",
+ "attribution": {
+  "sources": [
+   {
+    "name": "Geological Survey of India (NGDR)",
+    "url": "https://geodataindia.gov.in/",
+    "fetched": "2027-01-01T00:00:00+00:00"
+   },
+   {
+    "name": "ramSeraph (DataMeet)",
+    "url": "https://github.com/ramSeraph/indianopenmaps"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "Geological Survey of India (NGDR); ramSeraph (DataMeet). Mining leases (major minerals), GSI (NGDR) and IBM, as released by bharatlas: bharatlas-mining_leases_major-2027.01 (sha256:a0b379c92baaf7e1e0dcf0910a899b876617ed58d8ed2d0ca7dcac0a07fc5c40). https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/",
+ "url": "https://bharatlas.com/releases/bharatlas-mining_leases_major-2027.01/",
+ "w3id_proposed": "https://w3id.org/bharatlas/mining_leases_major/2027.01",
+ "previous": null,
+ "layer": {
+  "id": "mining_leases_major",
+  "view": "https://bharatlas.com/view/mining_leases_major"
+ }
+}

@@ -1,0 +1,549 @@
+{
+ "code": "bharatlas-industrial_areas-2027.01",
+ "dataset": "industrial_areas",
+ "title": "Industrial areas and SEZs, PM GatiShakti (DPIIT) and India Industrial Land Bank",
+ "description": "4,248 industrial areas, parks and estates from the India Industrial Land Bank and 376 special economic zones, as shown on PM GatiShakti and collected by ramSeraph (DataMeet) in March 2026. We checked them with newer papers. The government counted 4,523 parks on 23 December 2025, so this layer still lacks some. 332 outlines are drawn by us around the plots the Land Bank showed in October 2026: 123 of these are named parks that were not on the map, and the rest were only points. 65 more points took the outline that another entry has for the same place: the name had to agree, and the area too where it is listed. 1,512 places are still points with no boundary (boundary_from). Zones were looked up in the Commerce Ministry's lists of notified zones (31 December 2025) and operational zones (31 March 2026): 279 are operational, 84 are notified but not in the operational list, and 13 were not found in either (sez_status). Some zones notified since 2024 are not on the map. A zone can also be here as a park of the Land Bank. 25 places are far from the state they are listed in, so the source has the place or the state wrong (place_check). 51 parks repeat the shape of another park, as the source has them. total_land is as the states filled it in: mostly hectares, and 0 where nothing was filled in. For Andhra Pradesh the values under 0.5 fit the shapes only as tens of thousands of acres (0.01 is about 40 hectares). Where the plots cover under half of a place, we left it as a point. Officers' names, phone numbers and emails in the source are left out.",
+ "released": "2027-01-02",
+ "sha256": "4c74df80e1a545006d8bf0bbbfd1268c5542c1138f09afc8fe87a3f51e48d1d8",
+ "sha256_of": "SHA256SUMS",
+ "pin": "bharatlas-industrial_areas-2027.01+sha256:4c74df80e1a545006d8bf0bbbfd1268c5542c1138f09afc8fe87a3f51e48d1d8",
+ "files": [
+  {
+   "name": "industrial_areas.geojson",
+   "sha256": "e273e8ebcc630ed0f48ac432aeeec832fb7eb593b914744b27cb60c3697a7bb1",
+   "bytes": 36576291,
+   "rows": null,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.be07120d.geojson",
+   "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.geojson"
+  },
+  {
+   "name": "industrial_areas.kml",
+   "sha256": "af40041c61d021eabf887a2afbd736d2983dd7a983d101d33e74c4e8c5e779d3",
+   "bytes": 39434492,
+   "rows": null,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.13af79b2.kml",
+   "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.kml"
+  },
+  {
+   "name": "industrial_areas.parquet",
+   "sha256": "bcf54ef3a6d78805e7ed54ee8bf46b6173f59e63a6735fabebdb4e281c5a92b0",
+   "bytes": 7709950,
+   "rows": 4747,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.a94a9175.parquet",
+   "columns": [
+    {
+     "name": "kind",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "objectid",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "st_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "st_lgc",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_lgc",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_cencd",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sub_dist",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "vname",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "park_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "park_sd",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "land_cat",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "land_avail",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "park_type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "poll_cat",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "envtclob",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "landsale_m",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "landsale_1",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "landlease_",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "landlease1",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "leaserenta",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "leaseperio",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "totalplots",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "average_si",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "plotsalloc",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "plots_vaca",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "total_land",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sector",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "mixed_sect",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sub_sector",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "nh",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_nh",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sh",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_sh",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "railst",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_rails",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "airport",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_airpo",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "seaport",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_seapo",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "drytport",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_drytp",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "zonal",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_zonal",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "police_st",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_polic",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "fire_st",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_fire_",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "bank",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_bank",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "hospital",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_hospi",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "elec_avai",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "elec_cap",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "elec_uti",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "water_avai",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "water_cap",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "water_uti",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "gas_avai",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "gas_cap",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "gas_uti",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "stp_avai",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "stp_cap",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "stp_uti",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "elec_pole_",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "powerss_av",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "powerss_ca",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "powerss_ut",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "wtp_avai",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "wtp_cap",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "wtp_uti",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ict_avai",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "ict_speed",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "swd_avai",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "swd_cap",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "swd_uti",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dha",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "pta",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "oth_info",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "url_land_a",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "entry_date",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "plug_play",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "public_pri",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "plug_and_play_type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "vill_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "lat",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "lon",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "st_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "tal_id",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "dist_port",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "port_name",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "park_entry_date",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "gid",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "data_owner_agency",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "park_num",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "level_type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "park_type_old",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "nominated_or_not",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "threshold_limit",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "cumulative_score",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "update_date",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "total_land_acres",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "project_ur",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sez_status",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "boundary_from",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "plots_joined",
+     "type": "BIGINT"
+    },
+    {
+     "name": "listed_by",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "location",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sez_area_ha",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sez_notified",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "sez_owner_type",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "place_check",
+     "type": "VARCHAR"
+    },
+    {
+     "name": "geometry",
+     "type": "GEOMETRY"
+    },
+    {
+     "name": "xmin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymin",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "xmax",
+     "type": "DOUBLE"
+    },
+    {
+     "name": "ymax",
+     "type": "DOUBLE"
+    }
+   ],
+   "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.parquet"
+  },
+  {
+   "name": "industrial_areas.shp.zip",
+   "sha256": "cc0bdccf505f58dfd81e23a687a56d6817d5bd6a6edb016fc40ef390a3163b9c",
+   "bytes": 7163954,
+   "rows": null,
+   "licence": "CC0-1.0",
+   "source_url": "https://data.bharatlas.com/economy/industrial-areas/Industrial_Areas.5f61c98b.shp.zip",
+   "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/industrial_areas.shp.zip"
+  }
+ ],
+ "licence": "CC0-1.0",
+ "attribution": {
+  "sources": [
+   {
+    "name": "DPIIT, India Industrial Land Bank and PM GatiShakti",
+    "url": "https://iis.ncog.gov.in/parks",
+    "fetched": "2027-01-01T00:00:00+00:00"
+   },
+   {
+    "name": "ramSeraph (DataMeet)",
+    "url": "https://github.com/ramSeraph/indianopenmaps"
+   }
+  ],
+  "compiled_by": "bharatlas (https://bharatlas.com; https://github.com/urbanmorph/geodata)"
+ },
+ "citation": "DPIIT, India Industrial Land Bank and PM GatiShakti; ramSeraph (DataMeet). Industrial areas and SEZs, PM GatiShakti (DPIIT) and India Industrial Land Bank, as released by bharatlas: bharatlas-industrial_areas-2027.01 (sha256:4c74df80e1a545006d8bf0bbbfd1268c5542c1138f09afc8fe87a3f51e48d1d8). https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/",
+ "url": "https://bharatlas.com/releases/bharatlas-industrial_areas-2027.01/",
+ "w3id_proposed": "https://w3id.org/bharatlas/industrial_areas/2027.01",
+ "previous": null,
+ "layer": {
+  "id": "industrial_areas",
+  "view": "https://bharatlas.com/view/industrial_areas"
+ }
+}
